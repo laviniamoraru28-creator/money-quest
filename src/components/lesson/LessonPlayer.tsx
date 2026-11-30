@@ -104,7 +104,8 @@ export function LessonPlayer({ activity, backToWorldHref, nextActivityHref, acti
   // illustration+prose panel for the topics that have one, in every
   // launch locale now that each one has its own localized image —
   // see ExplorerComicLesson's own doc comment.
-  const explorerComicTopic = isExplorer && hasExplorerComic(activity.topicId) ? activity.topicId : null;
+  const paymentPractice = isExplorer && activity.topicId === "digital_money";
+  const explorerComicTopic = !paymentPractice && isExplorer && hasExplorerComic(activity.topicId) ? activity.topicId : null;
   const world = getWorldById(activity.worldId);
   const worldThemeColor = world?.themeColor ?? "#0F7A6B";
   // Display order only — handleCheckAnswer below always compares the
@@ -252,7 +253,9 @@ export function LessonPlayer({ activity, backToWorldHref, nextActivityHref, acti
         {(phase==="correct" || activity.isCompleted) && <a href="#mission-result">{t("play.levelComplete")}</a>}
       </nav>
       <div id="mission-story" tabIndex={-1} className="mq-mission-story">
-      {explorerComicTopic ? (
+      {paymentPractice ? (
+        <h1 ref={lessonHeading} tabIndex={-1} className="font-display text-xl font-bold">{activity.title}</h1>
+      ) : explorerComicTopic ? (
         <ExplorerComicLesson topicId={explorerComicTopic} uiLocale={uiLocale} />
       ) : (
       /* The book — a two-page spread on desktop/tablet, stacked into

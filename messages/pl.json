@@ -1,4 +1,14 @@
 {
+  "explorerPaymentLab": {
+    "terminal": "Dotknij karty, aby zapłacić z konta w grze.",
+    "terminalSuccess": "Karta przesyła polecenie płatności.",
+    "terminalHint": "To gotówka. Poszukaj karty.",
+    "balance": "Płacisz telefonem. Gdzie sprawdzisz, ile pieniędzy zostało?",
+    "balanceSuccess": "Saldo konta pokazuje, ile pieniędzy zostało.",
+    "balanceHint": "To narzędzie służy do płacenia. Poszukaj salda.",
+    "next": "Dalej",
+    "again": "Zagraj ponownie"
+  },
   "seo": {
     "defaultTitle": "Money Quest Education - Ucz się o pieniądzach, bawiąc się",
     "defaultDescription": "Jak Money Quest Education obsługuje naukę, dostępność, prywatność i opcjonalne zakupy dorosłych."

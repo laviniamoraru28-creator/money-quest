@@ -1,4 +1,14 @@
 {
+  "explorerPaymentLab": {
+    "terminal": "Toca no cartão para pagar com a conta do jogo.",
+    "terminalSuccess": "O cartão envia a ordem de pagamento.",
+    "terminalHint": "Isso é dinheiro físico. Procura o cartão.",
+    "balance": "Pagaste com o telemóvel. Onde vês quanto dinheiro resta?",
+    "balanceSuccess": "O saldo da conta mostra quanto dinheiro resta.",
+    "balanceHint": "Esse objeto envia o pagamento. Procura o saldo.",
+    "next": "Continuar",
+    "again": "Jogar novamente"
+  },
   "seo": {
     "defaultTitle": "Money Quest Education - Aprenda sobre dinheiro brincando",
     "defaultDescription": "Como o Money Quest Education trata a aprendizagem, a acessibilidade, a privacidade e as compras opcionais dos adultos."

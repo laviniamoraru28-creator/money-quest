@@ -1,4 +1,14 @@
 {
+  "explorerPaymentLab": {
+    "terminal": "Atinge cardul ca să plătești din contul de joc.",
+    "terminalSuccess": "Cardul trimite instrucțiunea de plată.",
+    "terminalHint": "Ai ales numerar. Caută cardul.",
+    "balance": "Ai plătit cu telefonul. Unde vezi câți bani au rămas?",
+    "balanceSuccess": "Soldul contului arată câți bani au rămas.",
+    "balanceHint": "Cu acel obiect poți plăti. Caută soldul.",
+    "next": "Continuă",
+    "again": "Joacă din nou"
+  },
   "seo": {
     "defaultTitle": "Money Quest Education - Învață despre bani prin joc, prin explorare și prin luarea deciziilor",
     "defaultDescription": "Cum gestionează Money Quest Education învățarea, accesibilitatea, confidențialitatea și cumpărăturile opționale ale adulților."

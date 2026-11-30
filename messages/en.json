@@ -1,4 +1,14 @@
 {
+  "explorerPaymentLab": {
+    "terminal": "Tap the card to pay from the pretend account.",
+    "terminalSuccess": "The card sends the payment instruction.",
+    "terminalHint": "That is cash. Find the card.",
+    "balance": "You paid by phone. Where can you see how much money is left?",
+    "balanceSuccess": "The account balance shows the money left.",
+    "balanceHint": "That tool sends the payment. Look for the balance.",
+    "next": "Next",
+    "again": "Play again"
+  },
   "seo": {
     "defaultTitle": "Money Quest Education - Learn about money by playing",
     "defaultDescription": "How Money Quest Education handles learning, accessibility, privacy and optional adult purchases."

@@ -1,4 +1,14 @@
 {
+  "explorerPaymentLab": {
+    "terminal": "Tik op de kaart om vanaf de spelrekening te betalen.",
+    "terminalSuccess": "De kaart geeft de betaalopdracht door.",
+    "terminalHint": "Dat is contant geld. Zoek de kaart.",
+    "balance": "Je hebt met de telefoon betaald. Waar zie je hoeveel geld over is?",
+    "balanceSuccess": "Het saldo laat zien hoeveel geld over is.",
+    "balanceHint": "Daarmee kun je betalen. Zoek het saldo.",
+    "next": "Verder",
+    "again": "Opnieuw spelen"
+  },
   "seo": {
     "defaultTitle": "Money Quest Education - Leer over geld door te spelen",
     "defaultDescription": "Hoe Money Quest Education omgaat met leren, toegankelijkheid, privacy en optionele aankopen door volwassenen."

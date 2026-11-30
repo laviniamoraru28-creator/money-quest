@@ -1,5 +1,6 @@
 "use client";
 
+import {DigitalPaymentPractice} from "@/components/MoneyExamples";
 import Image from "next/image";
 import {ReadAloudButton} from "@/components/ui/ReadAloudButton";
 import {useState} from "react";
@@ -274,12 +275,7 @@ export function ExplorerInteractiveLesson({topicId,onComplete}:{
    })()}
    {topicId==="digital_money" && (() => {
      const c = digitalMoneyLessonCopy[locale];
-     // Used to open on ExplorerMiniShop ("buy an apple, pick coins,
-     // banknote or card"), but that's the exact same shop activity
-     // money_basics already teaches — removed as a duplicate (see
-     // money-quest duplicate-activity audit) rather than re-teaching
-     // "three ways to pay" a second time in a lesson whose own topic
-     // is specifically where DIGITAL money comes from.
+     if (stage === 0) return <DigitalPaymentPractice locale={locale} onAdvance={()=>setStage(1)}/>;
      return <ExplorerPictureChoice
        key="stage-0" prompt={c.prompt1}
        options={[
