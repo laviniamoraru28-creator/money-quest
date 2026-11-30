@@ -13,8 +13,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: 32972d4b807f92398eabb0be9958f59dde625d9c
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
           ref: 7d14a13bbcb4d191b0ae26cc3f437afd108d11bf
           persist-credentials: false
+          path: diagnostic
+          sparse-checkout: scripts/verify-explorer-repeat.ts
+          sparse-checkout-cone-mode: false
+      - run: cp diagnostic/scripts/verify-explorer-repeat.ts scripts/
       - uses: actions/setup-node@v4
         with:
           node-version: '24.22.1'
