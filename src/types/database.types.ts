@@ -13,3 +13,12 @@
  * whole codebase for a change with zero behavioural effect.
  */
 export type AgeBand = "explorer" | "builder" | "strategist";
+
+/**
+ * The 4 launch Quests. Canonical definition lives here (not in
+ * src/lib/agency/engine.ts, which re-exports it for backward
+ * compatibility) so both the Agency engine and the core progress state
+ * (local-progress/state.ts's `lastActivity`) share one definition
+ * rather than each inventing its own.
+ */
+export type Quest = "money" | "entrepreneur" | "leadership" | "ai";

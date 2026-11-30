@@ -96,7 +96,7 @@ export function resetEntrepreneurQuest(band: AgeBand | null): EntrepreneurQuestS
 }
 
 export function useEntrepreneurQuest() {
-  const { state: localProgress, isLoaded: localProgressLoaded } = useLocalProgress();
+  const { state: localProgress, isLoaded: localProgressLoaded, recordLastActivity } = useLocalProgress();
   const band = localProgress.ageBand;
   const [state, setState] = useState<EntrepreneurQuestState>(createDefaultState());
   const [isLoaded, setIsLoaded] = useState(false);
@@ -161,8 +161,9 @@ export function useEntrepreneurQuest() {
   const completeStage = useCallback(
     (stageId: string) => {
       persist(current => completeStagePure(current, stageId));
+      recordLastActivity("entrepreneur", stageId);
     },
-    [persist]
+    [persist, recordLastActivity]
   );
 
   const recordDecision = useCallback(
@@ -175,8 +176,9 @@ export function useEntrepreneurQuest() {
   const completeChallenge = useCallback(
     (challengeId: string) => {
       persist(current => completeChallengePure(current, challengeId));
+      recordLastActivity("entrepreneur", challengeId);
     },
-    [persist]
+    [persist, recordLastActivity]
   );
 
   const toggleRealWorldMission = useCallback(
@@ -208,15 +210,17 @@ export function useEntrepreneurQuest() {
   const completeRunActivity = useCallback(
     (activityId: string) => {
       persist(current => completeRunActivityPure(current, activityId));
+      recordLastActivity("entrepreneur", activityId);
     },
-    [persist]
+    [persist, recordLastActivity]
   );
 
   const completeProblem = useCallback(
     (problemId: string) => {
       persist(current => completeProblemPure(current, problemId));
+      recordLastActivity("entrepreneur", problemId);
     },
-    [persist]
+    [persist, recordLastActivity]
   );
 
   const setStockLevel = useCallback(
@@ -243,8 +247,9 @@ export function useEntrepreneurQuest() {
   const completeAiLabActivity = useCallback(
     (activityId: string) => {
       persist(current => completeAiLabActivityPure(current, activityId));
+      recordLastActivity("entrepreneur", activityId);
     },
-    [persist]
+    [persist, recordLastActivity]
   );
 
   const updateBusinessReview = useCallback(

@@ -1,7 +1,7 @@
 "use client";
 import {AgencyMissionLink} from "@/components/AgencyMissionLink";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useLocalProgress } from "@/lib/local-progress/use-local-progress";
@@ -74,7 +74,7 @@ function Challenge({ band }: { band: AgeBand }) {
   const t = useTranslations();
   const lab = useTranslations("entrepreneurQuest.aiLab");
   const c = lessons[locale];
-  const { state, completeActivity } = useLocalProgress();
+  const { state, completeActivity, recordLastActivity } = useLocalProgress();
   const id = `ai-quest-${band}`;
   const stepId = (index: number) => `${id}-lesson-${index + 1}`;
   const explorer = band === "explorer";
@@ -130,18 +130,24 @@ function Challenge({ band }: { band: AgeBand }) {
   const current = missions.findIndex((_, index) => !state.completedActivityIds.includes(stepId(index)));
   const mission = missions[current];
   const completed = state.completedActivityIds.includes(id);
+  const currentStepId = mission ? stepId(current) : null;
+  // Resuming must cover an UNFINISHED mission too, not only a
+  // completed one - see the Money Quest pages' identical effect.
+  useEffect(() => {
+    if (currentStepId) recordLastActivity("ai", currentStepId);
+  }, [currentStepId, recordLastActivity]);
   return (
     <>
       {mission ? (
         <MissionCard key={stepId(current)} number={current + 1} title={c.titles[current]!} mission={mission} onComplete={() => {
-          completeActivity(stepId(current), true, 0, 0);
-          if (current === missions.length - 1) completeActivity(id, true, 0, 0);
+          completeActivity(stepId(current), true, 0, 0, {quest: "ai"});
+          if (current === missions.length - 1) completeActivity(id, true, 0, 0, {quest: "ai"});
         }} />
       ) : (
         <Card variant="activity" className="space-y-4">
           <Image unoptimized className="mx-auto" alt="" src="/cinematic/rewards/badge-ai.webp" width={120} height={120} />
           <p role="status">{milestones[locale][5]}</p>
-          {!completed && <Button onClick={() => completeActivity(id,true,0,0)}>{t("entrepreneurQuest.continueButton")}</Button>}
+          {!completed && <Button onClick={() => completeActivity(id,true,0,0,{quest: "ai"})}>{t("entrepreneurQuest.continueButton")}</Button>}
           <Link href="/play" className="block min-h-12 underline">{t("nav.backToWorldMap")}</Link>
         </Card>
       )}

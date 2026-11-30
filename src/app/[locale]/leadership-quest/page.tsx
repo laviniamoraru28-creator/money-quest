@@ -1,6 +1,7 @@
 "use client";
 
 import {AgencyMissionLink} from "@/components/AgencyMissionLink";
+import { useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { AcademyCertificateReward } from "@/components/AcademyCertificateReward";
 import { Link } from "@/i18n/navigation";
@@ -16,8 +17,19 @@ const LQ_BADGE_ID_LIST = Object.values(LQ_BADGE_IDS);
 
 export default function LeadershipQuestHubPage() {
   const t = useTranslations();
-  const { state: progressState, isLoaded: progressLoaded } = useLocalProgress();
+  const { state: progressState, isLoaded: progressLoaded, recordLastActivity } = useLocalProgress();
   const { state, isLoaded } = useLeadershipQuest();
+
+  // Resuming must cover an UNFINISHED mission too, not only a
+  // completed one (see the Money Quest pages' identical effect). Must
+  // run before the loading-state early return below, so this hook's
+  // call order stays the same on every render.
+  const nextIncompleteMissionId = LQ_MISSIONS.find((mission) => !state.completedMissionIds.includes(mission.id))?.id;
+  useEffect(() => {
+    if (isLoaded && progressLoaded && nextIncompleteMissionId) {
+      recordLastActivity("leadership", nextIncompleteMissionId);
+    }
+  }, [isLoaded, progressLoaded, nextIncompleteMissionId, recordLastActivity]);
 
   if (!isLoaded || !progressLoaded) {
     return <div className="grid min-h-screen place-items-center bg-fog text-ink/70">{t("common.loading")}</div>;
