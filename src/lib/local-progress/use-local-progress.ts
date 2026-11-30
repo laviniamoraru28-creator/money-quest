@@ -11,10 +11,14 @@ import {
   awardBadge as awardBadgePure,
   recordThreeQuestCompletion as recordThreeQuestCompletionPure,
   recordLastActivity as recordLastActivityPure,
+  getLastActivity,
+  earnToWallet as earnToWalletPure,
+  spendFromWallet as spendFromWalletPure,
   computeLevel,
   MAX_TRANSACTION_HISTORY,
   type LocalProgressState,
   type WalletTransaction,
+  type LastActivity,
 } from "./state";
 import type { AgeBand, Quest } from "@/types/database.types";
 
@@ -29,7 +33,13 @@ const STORAGE_KEY = "moneyquest_local_progress_v1";
 // Keep the current visit usable when browser storage is blocked.
 let memoryState = createDefaultState();
 
-function readFromStorage(): LocalProgressState {
+/** Exported for `scripts/test-local-progress-migration.ts` only - the
+ * one place outside this module that needs to drive the real
+ * migration/validation logic against a mocked `window.localStorage`
+ * without a browser, to prove old saved blobs upgrade safely. No
+ * runtime code outside this file should import it; use the
+ * `useLocalProgress()` hook instead. */
+export function readFromStorage(): LocalProgressState {
   if (typeof window === "undefined") return createDefaultState();
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -64,14 +74,27 @@ function readFromStorage(): LocalProgressState {
         && typeof value.amountMinorUnits === "number" && Number.isSafeInteger(value.amountMinorUnits) && value.amountMinorUnits > 0
         && typeof value.descriptionKey === "string" && typeof value.timestamp === "string" && !Number.isNaN(Date.parse(value.timestamp));
     }).slice(0, MAX_TRANSACTION_HISTORY) : [];
-    const lastActivity = next.lastActivity;
-    next.lastActivity = lastActivity && typeof lastActivity === "object" && !Array.isArray(lastActivity)
-      && ["money","entrepreneur","leadership","ai"].includes((lastActivity as Record<string,unknown>).quest as string)
-      && typeof (lastActivity as Record<string,unknown>).activityId === "string"
-      && typeof (lastActivity as Record<string,unknown>).timestamp === "string"
-      && !Number.isNaN(Date.parse((lastActivity as Record<string,unknown>).timestamp as string))
-      ? lastActivity as LocalProgressState["lastActivity"]
-      : null;
+    function isValidLastActivity(value: unknown): value is LastActivity {
+      if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+      const candidate = value as Record<string, unknown>;
+      return ["money","entrepreneur","leadership","ai"].includes(candidate.quest as string)
+        && typeof candidate.activityId === "string"
+        && typeof candidate.timestamp === "string"
+        && !Number.isNaN(Date.parse(candidate.timestamp as string));
+    }
+    // Migrates the pre-this-release single global `lastActivity` field
+    // (if present in an older saved blob) into today's per-band shape,
+    // attributing it to whichever band was active at the time it was
+    // written - never silently discarded, per this file's own
+    // migration convention.
+    const legacyLastActivity = (parsed as Record<string, unknown>).lastActivity;
+    const parsedLastActivityByBand = (parsed as Record<string, unknown>).lastActivityByBand;
+    const rawLastActivityByBand = parsedLastActivityByBand && typeof parsedLastActivityByBand === "object" && !Array.isArray(parsedLastActivityByBand)
+      ? parsedLastActivityByBand as Record<string, unknown>
+      : (next.ageBand && isValidLastActivity(legacyLastActivity) ? { [next.ageBand]: legacyLastActivity } : {});
+    next.lastActivityByBand = Object.fromEntries(
+      Object.entries(rawLastActivityByBand).filter(([band, value]) => ["explorer","builder","strategist"].includes(band) && isValidLastActivity(value))
+    );
     memoryState = next;
     return next;
   } catch {
@@ -226,10 +249,35 @@ export function useLocalProgress() {
     [persist]
   );
 
+  /** Generic wallet primitives for any feature that moves real coins
+   * outside the activity-reward/savings-goal paths above (e.g. an
+   * Explorer business buying materials or selling to a customer - see
+   * businesses.ts). Same wallet, same transaction ledger - never a
+   * second balance. */
+  const earnToWallet = useCallback(
+    (amountMinorUnits: number, descriptionKey: string) => {
+      persist(earnToWalletPure(readFromStorage(), amountMinorUnits, descriptionKey));
+    },
+    [persist]
+  );
+
+  const spendFromWallet = useCallback(
+    (amountMinorUnits: number, descriptionKey: string) => {
+      const result = spendFromWalletPure(readFromStorage(), amountMinorUnits, descriptionKey);
+      persist(result.state);
+      return result;
+    },
+    [persist]
+  );
+
   return {
     state,
     isLoaded,
     level: computeLevel(state.xpTotal),
+    /** The current band's resume point only - never index
+     * `state.lastActivityByBand` directly from a consumer, so a
+     * missing/null band is handled the same way everywhere. */
+    lastActivity: getLastActivity(state),
     setAgeBand,
     setCurrencyCode,
     completeActivity,
@@ -241,5 +289,7 @@ export function useLocalProgress() {
     awardBadge,
     recordThreeQuestCompletion,
     recordLastActivity,
+    earnToWallet,
+    spendFromWallet,
   };
 }

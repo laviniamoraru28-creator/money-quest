@@ -15,7 +15,7 @@ export default function LessonPage() {
   const router = useRouter();
   const t = useTranslations();
   const locale = useLocale();
-  const { state, isLoaded, completeActivity } = useLocalProgress();
+  const { state, isLoaded, completeActivity, recordLastActivity } = useLocalProgress();
 
   const requestedStructure = getLessonStructureById(params.activityId);
   const requestedWorldId = requestedStructure?.worldId;
@@ -28,6 +28,17 @@ export default function LessonPage() {
       router.replace(`/play/world/${requestedWorldId}/lesson/${correctId}`);
     }
   }, [isLoaded, correctId, requestedWorldId, router]);
+
+  // Resuming must cover an UNFINISHED activity too, not only a
+  // completed one - a child who opens a lesson but never submits an
+  // answer should still resume straight back into it, so this fires on
+  // every valid view, independent of `completeActivity`'s own
+  // (submission-gated) call.
+  useEffect(() => {
+    if (isLoaded && requestedStructure && !correctId && requestedStructure.worldId === params.worldId) {
+      recordLastActivity("money", requestedStructure.id);
+    }
+  }, [isLoaded, requestedStructure, correctId, params.worldId, recordLastActivity]);
 
   if (!isLoaded) return <div className="grid min-h-screen place-items-center bg-fog text-ink/70">{t("common.loading")}</div>;
 

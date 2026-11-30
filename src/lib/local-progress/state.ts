@@ -29,6 +29,13 @@ export interface LastActivity {
   timestamp: string;
 }
 
+/** Keyed per age band, like `certificateCompletionDates` - a family
+ * with children at different bands (or one child who's tried more
+ * than one band) must not have Explorer's resume point clobbered by a
+ * later visit to Builder or Strategist. Only the single most-recent
+ * activity is kept per band, not a history. */
+export type LastActivityByBand = Partial<Record<AgeBand, LastActivity>>;
+
 /**
  * Pure state-transition logic for the entirely local, on-device
  * progress model that replaces every server-side table the old
@@ -82,7 +89,7 @@ export interface LocalProgressState {
   walletSpentTotalMinorUnits: number;
   /** Most-recent-first, capped at MAX_TRANSACTION_HISTORY. */
   transactions: WalletTransaction[];
-  lastActivity: LastActivity | null;
+  lastActivityByBand: LastActivityByBand;
 }
 
 export function createDefaultState(): LocalProgressState {
@@ -100,7 +107,7 @@ export function createDefaultState(): LocalProgressState {
     walletEarnedTotalMinorUnits: 0,
     walletSpentTotalMinorUnits: 0,
     transactions: [],
-    lastActivity: null,
+    lastActivityByBand: {},
   };
 }
 
@@ -132,12 +139,52 @@ export function recordTransaction(
   };
 }
 
-/** Always overwrites - unlike the award-gated functions in this file,
- * "what did the child last touch" should update on every visit, not
- * just a first/correct one, so a child re-opening a finished lesson
- * still sees it as their most recent activity. */
+/** Always overwrites the current band's entry - unlike the
+ * award-gated functions in this file, "what did the child last touch"
+ * should update on every visit, not just a first/correct one, so a
+ * child re-opening a finished lesson still sees it as their most
+ * recent activity. Keyed by `state.ageBand`, never a global single
+ * value, so Explorer/Builder/Strategist each keep their own resume
+ * point independently (a family with children at different bands, or
+ * a child who's tried more than one, must not have one band's
+ * progress overwrite another's). A no-op when no band is selected yet
+ * - there's no band to key the entry under. */
 export function recordLastActivity(state: LocalProgressState, quest: Quest, activityId: string, now: Date = new Date()): LocalProgressState {
-  return { ...state, lastActivity: { quest, activityId, timestamp: now.toISOString() } };
+  const band = state.ageBand;
+  if (!band) return state;
+  return {
+    ...state,
+    lastActivityByBand: { ...state.lastActivityByBand, [band]: { quest, activityId, timestamp: now.toISOString() } },
+  };
+}
+
+/** The one place to read "where should THIS band's child resume" -
+ * callers should never index `lastActivityByBand` directly, so a
+ * missing/null band is handled consistently everywhere. */
+export function getLastActivity(state: LocalProgressState): LastActivity | null {
+  return state.ageBand ? state.lastActivityByBand[state.ageBand] ?? null : null;
+}
+
+/**
+ * Generic wallet primitives for any feature that needs to move real
+ * coins without being a savings goal or an activity reward - e.g. an
+ * Explorer business buying materials or selling to a virtual customer
+ * (see businesses.ts). Deliberately the SAME wallet, logged through the
+ * SAME `recordTransaction` ledger as everything else in this file -
+ * never a second balance, never a parallel ledger, matching this
+ * file's one-wallet rule throughout.
+ */
+export function earnToWallet(state: LocalProgressState, amountMinorUnits: number, descriptionKey: string, now: Date = new Date()): LocalProgressState {
+  if (amountMinorUnits <= 0) return state;
+  return recordTransaction({ ...state, walletBalanceMinorUnits: state.walletBalanceMinorUnits + amountMinorUnits }, "earn", amountMinorUnits, descriptionKey, now);
+}
+
+export function spendFromWallet(state: LocalProgressState, amountMinorUnits: number, descriptionKey: string, now: Date = new Date()): { state: LocalProgressState; success: boolean } {
+  if (amountMinorUnits <= 0 || amountMinorUnits > state.walletBalanceMinorUnits) {
+    return { state, success: false };
+  }
+  const withBalance = { ...state, walletBalanceMinorUnits: state.walletBalanceMinorUnits - amountMinorUnits };
+  return { state: recordTransaction(withBalance, "spend", amountMinorUnits, descriptionKey, now), success: true };
 }
 
 export function computeLevel(xpTotal: number): number {

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { useLocalProgress } from "@/lib/local-progress/use-local-progress";
@@ -17,11 +18,19 @@ import { SimulatorShell } from "@/simulator/components/SimulatorShell";
  */
 export default function SimulatorPage() {
   const t = useTranslations();
-  const { state, isLoaded, completeActivity } = useLocalProgress();
-
-  if (!isLoaded) return <div className="grid min-h-screen place-items-center bg-fog text-ink/70">{t("common.loading")}</div>;
+  const { state, isLoaded, completeActivity, recordLastActivity } = useLocalProgress();
 
   const scenario = state.ageBand ? getStandardScenarioForAgeBand(state.ageBand, t) : undefined;
+
+  // Resuming must cover an UNFINISHED activity too, not only a
+  // completed one - see the lesson/game pages' identical effect.
+  useEffect(() => {
+    if (isLoaded && scenario && state.ageBand) {
+      recordLastActivity("money", `simulator-${state.ageBand}`);
+    }
+  }, [isLoaded, scenario, state.ageBand, recordLastActivity]);
+
+  if (!isLoaded) return <div className="grid min-h-screen place-items-center bg-fog text-ink/70">{t("common.loading")}</div>;
 
   if (!scenario || !state.ageBand) {
     return (

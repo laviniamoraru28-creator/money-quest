@@ -12,7 +12,7 @@ export default function GamePage() {
   const params = useParams<{ worldId: string; activityId: string }>();
   const router = useRouter();
   const t = useTranslations();
-  const { state, isLoaded, completeActivity } = useLocalProgress();
+  const { state, isLoaded, completeActivity, recordLastActivity } = useLocalProgress();
 
   const parsed = parseGameActivityId(params.activityId);
   const config = parsed ? getGameByKey(parsed.key, t) : undefined;
@@ -34,6 +34,16 @@ export default function GamePage() {
       router.replace(`/play/world/${params.worldId}/game/${correctId}`);
     }
   }, [isLoaded, correctId, params.worldId, router]);
+
+  // Resuming must cover an UNFINISHED activity too, not only a
+  // completed one - a child who opens a game but never finishes it
+  // should still resume straight back into it (see the lesson page's
+  // identical effect for the full rationale).
+  useEffect(() => {
+    if (isLoaded && config && parsed && !correctId && !(parsed.ageBand !== state.ageBand && !bandHasVariant)) {
+      recordLastActivity("money", params.activityId);
+    }
+  }, [isLoaded, config, parsed, correctId, bandHasVariant, state.ageBand, params.activityId, recordLastActivity]);
 
   if (!isLoaded) return <div className="grid min-h-screen place-items-center bg-fog text-ink/70">{t("common.loading")}</div>;
 

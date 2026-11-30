@@ -1,7 +1,7 @@
 "use client";
 
 import {AgencyMissionLink} from "@/components/AgencyMissionLink";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useLocalProgress } from "@/lib/local-progress/use-local-progress";
@@ -21,8 +21,21 @@ const EQ_BADGE_ID_LIST = Object.values(EQ_BADGE_IDS);
 export default function EntrepreneurQuestHubPage() {
   const uiLocale = useLocale();
   const t = useTranslations();
-  const { state: progressState, isLoaded: progressLoaded } = useLocalProgress();
+  const { state: progressState, isLoaded: progressLoaded, recordLastActivity } = useLocalProgress();
   const { state, isLoaded, toggleRealWorldMission, updateBusinessField } = useEntrepreneurQuest();
+
+  // Resuming must cover an UNFINISHED stage too, not only a completed
+  // one - a child who's started but not yet finished the next stage
+  // should still resume straight back into this hub (see the Money
+  // Quest pages' identical effect for the full rationale). Must run
+  // before the loading-state early return below, so this hook's call
+  // order stays the same on every render.
+  const nextIncompleteStageId = EQ_STAGES.find((stage) => !state.completedStageIds.includes(stage.id))?.id;
+  useEffect(() => {
+    if (isLoaded && progressLoaded && nextIncompleteStageId) {
+      recordLastActivity("entrepreneur", nextIncompleteStageId);
+    }
+  }, [isLoaded, progressLoaded, nextIncompleteStageId, recordLastActivity]);
 
   if (!isLoaded || !progressLoaded) {
     return <div className="grid min-h-screen place-items-center bg-fog text-ink/70">{t("common.loading")}</div>;

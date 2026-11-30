@@ -1,7 +1,7 @@
 "use client";
 import {AgencyMissionLink} from "@/components/AgencyMissionLink";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useLocalProgress } from "@/lib/local-progress/use-local-progress";
@@ -74,7 +74,7 @@ function Challenge({ band }: { band: AgeBand }) {
   const t = useTranslations();
   const lab = useTranslations("entrepreneurQuest.aiLab");
   const c = lessons[locale];
-  const { state, completeActivity } = useLocalProgress();
+  const { state, completeActivity, recordLastActivity } = useLocalProgress();
   const id = `ai-quest-${band}`;
   const stepId = (index: number) => `${id}-lesson-${index + 1}`;
   const explorer = band === "explorer";
@@ -130,6 +130,12 @@ function Challenge({ band }: { band: AgeBand }) {
   const current = missions.findIndex((_, index) => !state.completedActivityIds.includes(stepId(index)));
   const mission = missions[current];
   const completed = state.completedActivityIds.includes(id);
+  const currentStepId = mission ? stepId(current) : null;
+  // Resuming must cover an UNFINISHED mission too, not only a
+  // completed one - see the Money Quest pages' identical effect.
+  useEffect(() => {
+    if (currentStepId) recordLastActivity("ai", currentStepId);
+  }, [currentStepId, recordLastActivity]);
   return (
     <>
       {mission ? (
