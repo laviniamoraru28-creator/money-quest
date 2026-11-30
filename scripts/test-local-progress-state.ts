@@ -8,6 +8,10 @@ import {
   withdrawFromGoal,
   computeWeeksToGoal,
   removeGoal,
+  recordTransaction,
+  recordLastActivity,
+  awardBadge,
+  MAX_TRANSACTION_HISTORY,
 } from "../src/lib/local-progress/state";
 import type { LocalGoal, LocalProgressState } from "../src/lib/local-progress/state";
 
@@ -114,6 +118,74 @@ check("Level 1 at 99 XP (not yet)", computeLevel(99) === 1);
   check("Zero remaining takes zero weeks, regardless of rate", computeWeeksToGoal(0, 300) === 0);
   check("A zero weekly rate returns null (undefined, not Infinity)", computeWeeksToGoal(1000, 0) === null);
   check("A negative weekly rate also returns null", computeWeeksToGoal(1000, -50) === null);
+}
+
+// --- Wallet transaction history ---
+{
+  const fresh = createDefaultState();
+  const earned = applyActivityCompletion(fresh, "lesson-1", true, 20, 500);
+  check("Earning coins logs exactly one transaction", earned.state.transactions.length === 1);
+  check("The logged transaction is an 'earn' of the right amount", earned.state.transactions[0]?.kind === "earn" && earned.state.transactions[0]?.amountMinorUnits === 500);
+  check("Earning increases the cumulative earned total", earned.state.walletEarnedTotalMinorUnits === 500);
+  check("Earning does not touch the cumulative spent total", earned.state.walletSpentTotalMinorUnits === 0);
+
+  const replay = applyActivityCompletion(earned.state, "lesson-1", true, 20, 500);
+  check("Replaying an already-completed activity logs NO duplicate transaction", replay.state.transactions.length === 1);
+  check("Replaying doesn't inflate the cumulative earned total", replay.state.walletEarnedTotalMinorUnits === 500);
+
+  const wrongAnswerNoTx = applyActivityCompletion(createDefaultState(), "lesson-2", false, 20, 500);
+  check("An incorrect completion logs no transaction either", wrongAnswerNoTx.state.transactions.length === 0);
+
+  let withGoal = applyActivityCompletion(fresh, "a1", true, 10, 1000).state;
+  withGoal = createGoal(withGoal, "A toy robot", 800);
+  const afterContribute = contributeToGoal(withGoal, firstGoal(withGoal).id, 500);
+  check("A savings contribution logs a 'spend' transaction", afterContribute.state.transactions[0]?.kind === "spend" && afterContribute.state.transactions[0]?.amountMinorUnits === 500);
+  check("Contributing increases the cumulative spent total", afterContribute.state.walletSpentTotalMinorUnits === 500);
+
+  const afterWithdraw = withdrawFromGoal(afterContribute.state, firstGoal(afterContribute.state).id, 200);
+  check("A savings withdrawal logs an 'earn' transaction", afterWithdraw.state.transactions[0]?.kind === "earn" && afterWithdraw.state.transactions[0]?.amountMinorUnits === 200);
+  check("Transactions are stored most-recent-first", afterWithdraw.state.transactions[0]?.descriptionKey === "wallet.tx.savingsWithdrawal");
+
+  let manyState = createDefaultState();
+  for (let i = 0; i < MAX_TRANSACTION_HISTORY + 10; i++) {
+    manyState = recordTransaction(manyState, "earn", 1, "wallet.tx.activityReward");
+  }
+  check(`Transaction history is capped at MAX_TRANSACTION_HISTORY (${MAX_TRANSACTION_HISTORY})`, manyState.transactions.length === MAX_TRANSACTION_HISTORY);
+  check("The running earned total is NOT capped - it keeps every unit ever earned", manyState.walletEarnedTotalMinorUnits === MAX_TRANSACTION_HISTORY + 10);
+
+  check("recordTransaction ignores a zero amount (no-op)", recordTransaction(createDefaultState(), "earn", 0, "x").transactions.length === 0);
+  check("recordTransaction ignores a negative amount (no-op)", recordTransaction(createDefaultState(), "earn", -5, "x").transactions.length === 0);
+}
+
+// --- Resume-state tracking (lastActivity) ---
+{
+  const fresh = createDefaultState();
+  check("A fresh state has no lastActivity", fresh.lastActivity === null);
+
+  const viaCompletion = applyActivityCompletion(fresh, "money-1", true, 10, 100, new Date(), "money");
+  check("applyActivityCompletion records lastActivity when given a quest", viaCompletion.state.lastActivity?.quest === "money" && viaCompletion.state.lastActivity?.activityId === "money-1");
+
+  const withoutQuest = applyActivityCompletion(fresh, "money-1", true, 10, 100);
+  check("applyActivityCompletion leaves lastActivity untouched when no quest is given", withoutQuest.state.lastActivity === null);
+
+  const wrongAnswerStillTracks = applyActivityCompletion(fresh, "money-2", false, 10, 100, new Date(), "money");
+  check("lastActivity updates even on an incorrect answer (resume-state is independent of reward-gating)", wrongAnswerStillTracks.state.lastActivity?.activityId === "money-2");
+
+  const direct = recordLastActivity(fresh, "entrepreneur", "eq-stage-3");
+  check("recordLastActivity (the standalone action for EQ/LQ's own hooks) sets quest + activityId", direct.lastActivity?.quest === "entrepreneur" && direct.lastActivity?.activityId === "eq-stage-3");
+
+  const overwritten = recordLastActivity(direct, "leadership", "lq-mission-1");
+  check("A later recordLastActivity call overwrites the earlier one (only the single most-recent activity is kept)", overwritten.lastActivity?.quest === "leadership" && overwritten.lastActivity?.activityId === "lq-mission-1");
+}
+
+// --- Badge awarding is idempotent ---
+{
+  const fresh = createDefaultState();
+  const firstAward = awardBadge(fresh, "first-lesson");
+  check("Awarding a new badge adds it", firstAward.earnedBadgeIds.includes("first-lesson"));
+
+  const secondAward = awardBadge(firstAward, "first-lesson");
+  check("Awarding the same badge again is a no-op (same object reference, no duplicate)", secondAward === firstAward && secondAward.earnedBadgeIds.length === 1);
 }
 
 // --- Reset ---

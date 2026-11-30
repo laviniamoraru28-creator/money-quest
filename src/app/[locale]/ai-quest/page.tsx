@@ -134,14 +134,14 @@ function Challenge({ band }: { band: AgeBand }) {
     <>
       {mission ? (
         <MissionCard key={stepId(current)} number={current + 1} title={c.titles[current]!} mission={mission} onComplete={() => {
-          completeActivity(stepId(current), true, 0, 0);
-          if (current === missions.length - 1) completeActivity(id, true, 0, 0);
+          completeActivity(stepId(current), true, 0, 0, {quest: "ai"});
+          if (current === missions.length - 1) completeActivity(id, true, 0, 0, {quest: "ai"});
         }} />
       ) : (
         <Card variant="activity" className="space-y-4">
           <Image unoptimized className="mx-auto" alt="" src="/cinematic/rewards/badge-ai.webp" width={120} height={120} />
           <p role="status">{milestones[locale][5]}</p>
-          {!completed && <Button onClick={() => completeActivity(id,true,0,0)}>{t("entrepreneurQuest.continueButton")}</Button>}
+          {!completed && <Button onClick={() => completeActivity(id,true,0,0,{quest: "ai"})}>{t("entrepreneurQuest.continueButton")}</Button>}
           <Link href="/play" className="block min-h-12 underline">{t("nav.backToWorldMap")}</Link>
         </Card>
       )}

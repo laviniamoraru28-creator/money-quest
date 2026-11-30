@@ -10,10 +10,13 @@ import {
   removeGoal as removeGoalPure,
   awardBadge as awardBadgePure,
   recordThreeQuestCompletion as recordThreeQuestCompletionPure,
+  recordLastActivity as recordLastActivityPure,
   computeLevel,
+  MAX_TRANSACTION_HISTORY,
   type LocalProgressState,
+  type WalletTransaction,
 } from "./state";
-import type { AgeBand } from "@/types/database.types";
+import type { AgeBand, Quest } from "@/types/database.types";
 
 /**
  * The ONLY place `window.localStorage` is touched directly — every
@@ -53,6 +56,22 @@ function readFromStorage(): LocalProgressState {
       const value=goal as Record<string,unknown>;
       return typeof value.id === "string" && typeof value.name === "string" && typeof value.targetMinorUnits === "number" && Number.isSafeInteger(value.targetMinorUnits) && value.targetMinorUnits > 0 && typeof value.currentMinorUnits === "number" && Number.isSafeInteger(value.currentMinorUnits) && value.currentMinorUnits >= 0 && (value.achievedAt === null || typeof value.achievedAt === "string");
     }) : [];
+    for (const field of ["walletEarnedTotalMinorUnits","walletSpentTotalMinorUnits"] as const) if (!Number.isSafeInteger(next[field]) || next[field] < 0) next[field] = 0;
+    next.transactions = Array.isArray(next.transactions) ? next.transactions.filter((tx: unknown): tx is WalletTransaction => {
+      if (!tx || typeof tx !== "object") return false;
+      const value = tx as Record<string, unknown>;
+      return typeof value.id === "string" && (value.kind === "earn" || value.kind === "spend")
+        && typeof value.amountMinorUnits === "number" && Number.isSafeInteger(value.amountMinorUnits) && value.amountMinorUnits > 0
+        && typeof value.descriptionKey === "string" && typeof value.timestamp === "string" && !Number.isNaN(Date.parse(value.timestamp));
+    }).slice(0, MAX_TRANSACTION_HISTORY) : [];
+    const lastActivity = next.lastActivity;
+    next.lastActivity = lastActivity && typeof lastActivity === "object" && !Array.isArray(lastActivity)
+      && ["money","entrepreneur","leadership","ai"].includes((lastActivity as Record<string,unknown>).quest as string)
+      && typeof (lastActivity as Record<string,unknown>).activityId === "string"
+      && typeof (lastActivity as Record<string,unknown>).timestamp === "string"
+      && !Number.isNaN(Date.parse((lastActivity as Record<string,unknown>).timestamp as string))
+      ? lastActivity as LocalProgressState["lastActivity"]
+      : null;
     memoryState = next;
     return next;
   } catch {
@@ -130,13 +149,27 @@ export function useLocalProgress() {
   );
 
   const completeActivity = useCallback(
-    (activityId: string, wasCorrect: boolean, xpReward: number, coinRewardMinorUnits: number, options?: { inlineReward?: boolean }) => {
-      const result = applyActivityCompletion(readFromStorage(), activityId, wasCorrect, xpReward, coinRewardMinorUnits);
+    (activityId: string, wasCorrect: boolean, xpReward: number, coinRewardMinorUnits: number, options?: { inlineReward?: boolean; quest?: Quest }) => {
+      const result = applyActivityCompletion(readFromStorage(), activityId, wasCorrect, xpReward, coinRewardMinorUnits, new Date(), options?.quest);
       persist(result.state);
-      if(!options?.inlineReward && result.coinsAwarded>0 && typeof window!=="undefined")window.dispatchEvent(new CustomEvent("moneyquest-coin-award",{detail:{amount:result.coinsAwarded,currency:state.currencyCode}}));
+      if (!options?.inlineReward && typeof window !== "undefined") {
+        if (result.coinsAwarded > 0) window.dispatchEvent(new CustomEvent("moneyquest-coin-award", { detail: { amount: result.coinsAwarded, currency: state.currencyCode } }));
+        if (result.xpAwarded > 0) window.dispatchEvent(new CustomEvent("moneyquest-star-award", { detail: { amount: result.xpAwarded } }));
+      }
       return result;
     },
     [state, persist]
+  );
+
+  /** For quests with their own completion state (Entrepreneur Quest,
+   * Leadership Quest) that don't route through `completeActivity` -
+   * their own hooks call this alongside their own completion call so
+   * `lastActivity` still spans all 4 Quests from one shared field. */
+  const recordLastActivity = useCallback(
+    (quest: Quest, activityId: string) => {
+      persist(recordLastActivityPure(readFromStorage(), quest, activityId));
+    },
+    [persist]
   );
 
   const createGoal = useCallback(
@@ -178,7 +211,10 @@ export function useLocalProgress() {
 
   const awardBadge = useCallback(
     (badgeId: string) => {
-      persist(awardBadgePure(readFromStorage(), badgeId));
+      const before = readFromStorage();
+      const next = awardBadgePure(before, badgeId);
+      persist(next);
+      if (next !== before && typeof window !== "undefined") window.dispatchEvent(new CustomEvent("moneyquest-badge-award", { detail: { badgeId } }));
     },
     [persist]
   );
@@ -204,5 +240,6 @@ export function useLocalProgress() {
     resetProgress,
     awardBadge,
     recordThreeQuestCompletion,
+    recordLastActivity,
   };
 }

@@ -70,7 +70,7 @@ export default function GamePage() {
           activityPosition={activityPosition}
           worldId={params.worldId}
           onComplete={(activityId, wasCorrect, xpReward, coinRewardMinorUnits) => {
-            const result = completeActivity(activityId, wasCorrect, xpReward, coinRewardMinorUnits, {inlineReward: true});
+            const result = completeActivity(activityId, wasCorrect, xpReward, coinRewardMinorUnits, {inlineReward: true, quest: "money"});
             return { xpAwarded: result.xpAwarded, coinsAwarded: result.coinsAwarded };
           }}
         />

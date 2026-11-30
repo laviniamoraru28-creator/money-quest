@@ -68,7 +68,7 @@ export default function LessonPage() {
           previousActivityHref={previousActivityHref}
           activityPosition={activityPosition}
           onComplete={(activityId, wasCorrect, xpReward, coinRewardMinorUnits) => {
-            const result = completeActivity(activityId, wasCorrect, xpReward, coinRewardMinorUnits, {inlineReward: true});
+            const result = completeActivity(activityId, wasCorrect, xpReward, coinRewardMinorUnits, {inlineReward: true, quest: "money"});
             return { xpAwarded: result.xpAwarded, coinsAwarded: result.coinsAwarded };
           }}
         />

@@ -32,9 +32,9 @@
  *   mission's own recovery node instead of silently failing or ending
  *   the mission - "meaningful failure", not a dead end.
  */
-import type { AgeBand } from "@/types/database.types";
+import type { AgeBand, Quest } from "@/types/database.types";
 
-export type Quest = "money" | "entrepreneur" | "leadership" | "ai";
+export type { Quest };
 
 /** Named numeric pools a mission tracks - coins, reputation, team morale,
  * trust, etc. Which keys exist is entirely up to each MissionDefinition;

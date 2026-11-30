@@ -1,5 +1,33 @@
 import { isCertificateEligible, requiredCertificateActivities, completionTimestamp } from "@/lib/certificates/eligibility";
-import type { AgeBand } from "@/types/database.types";
+import type { AgeBand, Quest } from "@/types/database.types";
+
+/** A rotating window of the most recent wallet movements - bounded so
+ * `localStorage` never grows unboundedly over a long-lived save. The
+ * running totals below (`walletEarnedTotalMinorUnits`/
+ * `walletSpentTotalMinorUnits`) are NOT derived from this array and
+ * never shrink - they're the permanent ledger; this array is only
+ * "recent activity" for display. */
+export const MAX_TRANSACTION_HISTORY = 50;
+
+export interface WalletTransaction {
+  id: string;
+  kind: "earn" | "spend";
+  amountMinorUnits: number;
+  /** An i18n key (e.g. "wallet.tx.activityReward"), never a pre-built
+   * English string - every transaction description must be
+   * translatable, matching the rest of this codebase's convention. */
+  descriptionKey: string;
+  timestamp: string;
+}
+
+/** Where a child was last active - the data `useLocalProgress` needs
+ * to answer "what should this child see first when they come back?"
+ * (no code here decides what to DO with that - that's Work's UI). */
+export interface LastActivity {
+  quest: Quest;
+  activityId: string;
+  timestamp: string;
+}
 
 /**
  * Pure state-transition logic for the entirely local, on-device
@@ -45,6 +73,16 @@ export interface LocalProgressState {
    * than being repurposed, since other code and tests still read it
    * for exactly that. */
   threeQuestCertificateDates: Partial<Record<"explorer" | "builder" | "strategist", string>>;
+  /** Permanent, cumulative totals - never shrink, unlike the bounded
+   * `transactions` window below. Kept separate from
+   * `walletBalanceMinorUnits` (the net, spendable figure) because the
+   * brief asks for earned/spent as their own figures, e.g. for a
+   * parent-facing "how much has my child earned in total" view. */
+  walletEarnedTotalMinorUnits: number;
+  walletSpentTotalMinorUnits: number;
+  /** Most-recent-first, capped at MAX_TRANSACTION_HISTORY. */
+  transactions: WalletTransaction[];
+  lastActivity: LastActivity | null;
 }
 
 export function createDefaultState(): LocalProgressState {
@@ -59,7 +97,47 @@ export function createDefaultState(): LocalProgressState {
     earnedBadgeIds: [],
     certificateCompletionDates: {},
     threeQuestCertificateDates: {},
+    walletEarnedTotalMinorUnits: 0,
+    walletSpentTotalMinorUnits: 0,
+    transactions: [],
+    lastActivity: null,
   };
+}
+
+/** Appends one transaction (most-recent-first), trims the rotating
+ * window to MAX_TRANSACTION_HISTORY, and bumps the matching permanent
+ * total - the one place either happens, so the two can never drift
+ * apart. Pure; callers persist the returned state same as everywhere
+ * else in this file. */
+export function recordTransaction(
+  state: LocalProgressState,
+  kind: WalletTransaction["kind"],
+  amountMinorUnits: number,
+  descriptionKey: string,
+  now: Date = new Date()
+): LocalProgressState {
+  if (amountMinorUnits <= 0) return state;
+  const transaction: WalletTransaction = {
+    id: `tx-${now.getTime()}-${Math.round(Math.random() * 1000)}`,
+    kind,
+    amountMinorUnits,
+    descriptionKey,
+    timestamp: now.toISOString(),
+  };
+  return {
+    ...state,
+    transactions: [transaction, ...state.transactions].slice(0, MAX_TRANSACTION_HISTORY),
+    walletEarnedTotalMinorUnits: state.walletEarnedTotalMinorUnits + (kind === "earn" ? amountMinorUnits : 0),
+    walletSpentTotalMinorUnits: state.walletSpentTotalMinorUnits + (kind === "spend" ? amountMinorUnits : 0),
+  };
+}
+
+/** Always overwrites - unlike the award-gated functions in this file,
+ * "what did the child last touch" should update on every visit, not
+ * just a first/correct one, so a child re-opening a finished lesson
+ * still sees it as their most recent activity. */
+export function recordLastActivity(state: LocalProgressState, quest: Quest, activityId: string, now: Date = new Date()): LocalProgressState {
+  return { ...state, lastActivity: { quest, activityId, timestamp: now.toISOString() } };
 }
 
 export function computeLevel(xpTotal: number): number {
@@ -85,12 +163,19 @@ export function applyActivityCompletion(
   wasCorrect: boolean,
   xpReward: number,
   coinRewardMinorUnits: number,
-  now: Date = new Date()
+  now: Date = new Date(),
+  quest?: Quest
 ): CompletionResult {
+  // Resume-state updates on every visit, independent of the
+  // award-gating below - re-opening an already-completed activity
+  // should still register as "where the child was last", even though
+  // it earns nothing further.
+  const withLastActivity = quest ? recordLastActivity(state, quest, activityId, now) : state;
+
   const wasFirstCompletion = !state.completedActivityIds.includes(activityId);
 
   if (!wasCorrect || !wasFirstCompletion) {
-    return { state, xpAwarded: 0, coinsAwarded: 0, wasFirstCompletion: wasFirstCompletion && !wasCorrect };
+    return { state: withLastActivity, xpAwarded: 0, coinsAwarded: 0, wasFirstCompletion: wasFirstCompletion && !wasCorrect };
   }
 
   const completedActivityIds = [...state.completedActivityIds, activityId];
@@ -101,14 +186,15 @@ export function applyActivityCompletion(
     && isCertificateEligible(completedActivityIds, band)) {
     certificateCompletionDates[band] = completionTimestamp(now);
   }
+  const withReward = {
+    ...withLastActivity,
+    certificateCompletionDates,
+    xpTotal: state.xpTotal + xpReward,
+    walletBalanceMinorUnits: state.walletBalanceMinorUnits + coinRewardMinorUnits,
+    completedActivityIds,
+  };
   return {
-    state: {
-      ...state,
-      certificateCompletionDates,
-      xpTotal: state.xpTotal + xpReward,
-      walletBalanceMinorUnits: state.walletBalanceMinorUnits + coinRewardMinorUnits,
-      completedActivityIds,
-    },
+    state: coinRewardMinorUnits > 0 ? recordTransaction(withReward, "earn", coinRewardMinorUnits, "wallet.tx.activityReward", now) : withReward,
     xpAwarded: xpReward,
     coinsAwarded: coinRewardMinorUnits,
     wasFirstCompletion: true,
@@ -162,12 +248,13 @@ export function contributeToGoal(state: LocalProgressState, goalId: string, amou
     g.id === goalId ? { ...g, currentMinorUnits: newCurrent, achievedAt: goalAchieved ? new Date().toISOString() : null } : g
   );
 
+  const withBalance = {
+    ...state,
+    walletBalanceMinorUnits: state.walletBalanceMinorUnits - amountMinorUnits,
+    goals: updatedGoals,
+  };
   return {
-    state: {
-      ...state,
-      walletBalanceMinorUnits: state.walletBalanceMinorUnits - amountMinorUnits,
-      goals: updatedGoals,
-    },
+    state: recordTransaction(withBalance, "spend", amountMinorUnits, "wallet.tx.savingsContribution"),
     success: true,
     goalAchieved,
   };
@@ -208,12 +295,13 @@ export function withdrawFromGoal(state: LocalProgressState, goalId: string, amou
   const newCurrent = goal.currentMinorUnits - amountMinorUnits;
   const updatedGoals = state.goals.map((g) => (g.id === goalId ? { ...g, currentMinorUnits: newCurrent } : g));
 
+  const withBalance = {
+    ...state,
+    walletBalanceMinorUnits: state.walletBalanceMinorUnits + amountMinorUnits,
+    goals: updatedGoals,
+  };
   return {
-    state: {
-      ...state,
-      walletBalanceMinorUnits: state.walletBalanceMinorUnits + amountMinorUnits,
-      goals: updatedGoals,
-    },
+    state: recordTransaction(withBalance, "earn", amountMinorUnits, "wallet.tx.savingsWithdrawal"),
     success: true,
     goalAchieved: false,
   };

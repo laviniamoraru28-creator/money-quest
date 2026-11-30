@@ -46,7 +46,7 @@ export default function SimulatorPage() {
           simulationActivityId={`simulator-${state.ageBand}`}
           backHref="/play"
           onComplete={(activityId, wasCorrect, xpReward, coinRewardMinorUnits) => {
-            const result = completeActivity(activityId, wasCorrect, xpReward, coinRewardMinorUnits, {inlineReward: true});
+            const result = completeActivity(activityId, wasCorrect, xpReward, coinRewardMinorUnits, {inlineReward: true, quest: "money"});
             return { xpAwarded: result.xpAwarded, coinsAwarded: result.coinsAwarded };
           }}
         />

@@ -65,7 +65,7 @@ export function resetLeadershipQuest(band: AgeBand | null): LeadershipQuestState
 }
 
 export function useLeadershipQuest() {
-  const { state: localProgress, isLoaded: localProgressLoaded } = useLocalProgress();
+  const { state: localProgress, isLoaded: localProgressLoaded, recordLastActivity } = useLocalProgress();
   const band = localProgress.ageBand;
   const [state, setState] = useState<LeadershipQuestState>(createDefaultState());
   const [isLoaded, setIsLoaded] = useState(false);
@@ -108,15 +108,17 @@ export function useLeadershipQuest() {
   const completeMission = useCallback(
     (missionId: string) => {
       persist(completeMissionPure(state, missionId));
+      recordLastActivity("leadership", missionId);
     },
-    [state, persist]
+    [state, persist, recordLastActivity]
   );
 
   const completeLabScenario = useCallback(
     (scenarioId: string) => {
       persist(completeLabScenarioPure(state, scenarioId));
+      recordLastActivity("leadership", scenarioId);
     },
-    [state, persist]
+    [state, persist, recordLastActivity]
   );
 
   const markUhOhSeen = useCallback(
