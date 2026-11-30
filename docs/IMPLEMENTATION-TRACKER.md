@@ -71,15 +71,15 @@
 
 | ID | Status | Owner | Evidence | Remaining |
 |---|---|---|---|---|
-| PER-01 | NOT_STARTED | Claude (data) + Work (UI) | No returning-visitor detection anywhere; no `lastActivity` field in `LocalProgressState` | Data layer proposed in `TECHNICAL-CONTRACTS.md` §9; UI is Work's |
+| PER-01 | PARTIAL | Claude (data, DONE) + Work (UI) | `LocalProgressState.lastActivity: {quest, activityId, timestamp} \| null` now exists and is written from all 4 Quests — Money/AI Quest via `completeActivity()`'s new `quest` option, EQ/LQ via the new `recordLastActivity()` hook action. See `TECHNICAL-CONTRACTS.md` §9. Unit-tested in `scripts/test-local-progress-state.ts`. | Data layer DONE; the "Welcome Back" screen itself is Work's (explicitly out of scope for this pass) |
 
 ## Rewards
 
 | ID | Status | Owner | Evidence | Remaining |
 |---|---|---|---|---|
 | RWD-01 | PARTIAL | Work (UI) | Coin animation exists (`CoinRewardEffect.tsx`, triggered by `moneyquest-coin-award`, respects reduced motion); no "spend" animation moving coins *out* | Spend-direction animation not found |
-| RWD-02 | NOT_STARTED | Work (UI) + Claude (event) | No star animation component found | Needs `moneyquest-star-award` event (§8 of contracts) + UI |
-| RWD-03 | NOT_STARTED | Work (UI) + Claude (event) | No trophy/badge animation component found | Needs `moneyquest-badge-award`/`moneyquest-trophy-award` events + UI |
+| RWD-02 | PARTIAL | Work (UI) + Claude (event, DONE) | `moneyquest-star-award` (`{amount}`, driven by XP gained) now dispatches from `completeActivity()` — see `TECHNICAL-CONTRACTS.md` §8. No star animation component exists yet | Event DONE; animation UI is Work's |
+| RWD-03 | PARTIAL | Work (UI) + Claude (event, DONE) | `moneyquest-badge-award` (`{badgeId}`) now dispatches from `awardBadge()`, only on a genuinely new award. By decision, no separate trophy event was added — badges and trophies share this one event (see `TECHNICAL-CONTRACTS.md` §8). No badge/trophy animation component exists yet | Event DONE; animation UI is Work's |
 | RWD-04 | CONFLICTING | Work (content) | "Personal Best" and "Creative Thinker": **zero hits anywhere in the repo** — don't currently exist despite "preserve" implying they do. "Problem Solver" exists as two *separate* quest-specific badge IDs (`eq-problem-solver`, `lq-problem-solver`), not one unified achievement | Needs a product decision: were Personal Best/Creative Thinker removed at some point, or never built? See PRODUCT-DECISIONS.md |
 | RWD-05 | DONE | Claude | No streak/absence-penalty mechanic exists in the current local-only architecture (confirmed: 0 hits for "streak" in `src/lib`/`src/components`); `completeActivity()`'s state write is unconditional, the animation event dispatch is separate and conditional — persistence never depends on animation | `docs/gamification-ethics.md` describes the *old* Supabase architecture — needs a rewrite to describe the current one, see PRODUCT-DECISIONS.md |
 
@@ -109,13 +109,13 @@
 | ID | Status | Owner | Evidence | Remaining |
 |---|---|---|---|---|
 | WAL-01 | DONE | Claude | `walletBalanceMinorUnits` field, persists via `localStorage`, survives reload | — |
-| WAL-02 | NOT_STARTED | Claude | Only one net balance field exists; no separate earned/spent totals anywhere in `LocalProgressState` | See `TECHNICAL-CONTRACTS.md` §8 |
-| WAL-03 | NOT_STARTED | Claude | No transaction array anywhere in the state shape | See `TECHNICAL-CONTRACTS.md` §8 |
-| WAL-04 | NOT_STARTED | Claude | Consequence of WAL-03 — nothing to attach an ID to yet | Ships with WAL-03 |
-| WAL-05 | DONE | Claude | `applyActivityCompletion()` checks `wasFirstCompletion` before awarding anything — replaying a completed activity is a guaranteed no-op, verified by reading the function body | — |
-| WAL-06 | PARTIAL | Claude + Work | Spending exists as `contributeToGoal`/`withdrawFromGoal` (savings only); `play/investing-lab` route exists but its relationship to the main wallet balance was not confirmed in this pass | Confirm investing-lab reads/writes the same wallet or is a separate sandbox |
-| WAL-07 | NOT_STARTED | Claude | No description string field anywhere in the reward data layer — only numeric amounts | Ships with WAL-03 |
-| WAL-08 | PARTIAL | Claude | `moneyquest-coin-award` event exists and carries `{amount, currency}`. No star/badge/trophy event exists; `awardBadge()` has no event dispatch at all | See `TECHNICAL-CONTRACTS.md` §8 |
+| WAL-02 | DONE | Claude | `walletEarnedTotalMinorUnits`/`walletSpentTotalMinorUnits` added to `LocalProgressState` (`src/lib/local-progress/state.ts`) — permanent, never-shrink totals, separate from the bounded transaction log. Unit-tested in `scripts/test-local-progress-state.ts` | — |
+| WAL-03 | DONE | Claude | `transactions: WalletTransaction[]` added, most-recent-first, capped at `MAX_TRANSACTION_HISTORY` (50). Written by `recordTransaction()` from `applyActivityCompletion()`/`contributeToGoal()`/`withdrawFromGoal()`. Defensively validated on read in `use-local-progress.ts`. See `TECHNICAL-CONTRACTS.md` §8 | — |
+| WAL-04 | DONE | Claude | Each transaction gets a unique `id` (`tx-<timestamp>-<random>`) | — |
+| WAL-05 | DONE | Claude | `applyActivityCompletion()` checks `wasFirstCompletion` before awarding anything — replaying a completed activity is a guaranteed no-op, verified by reading the function body, and now also logs no duplicate transaction (unit-tested) | — |
+| WAL-06 | DONE | Claude | Confirmed by direct code read: `play/investing-lab/page.tsx` has zero references to `walletBalanceMinorUnits`/`completeActivity`/`xpTotal`/`coinReward` — it is a deliberately separate sandbox simulation, same pattern as EQ's business cash (WAL-10). Spending/earning via `contributeToGoal`/`withdrawFromGoal` now also logs transactions (WAL-03) | Confirmed as correct existing design, not a gap — "support investing" is satisfied by preserving this separation |
+| WAL-07 | DONE | Claude | `WalletTransaction.descriptionKey` is an i18n key (`"wallet.tx.activityReward"`, `"wallet.tx.savingsContribution"`, `"wallet.tx.savingsWithdrawal"`), never a pre-built string, matching the rest of the codebase's translation convention | — |
+| WAL-08 | DONE | Claude | `moneyquest-coin-award` (unchanged), plus new `moneyquest-star-award` (`{amount}`) and `moneyquest-badge-award` (`{badgeId}`) events. By decision, no separate trophy event — badges/trophies share the badge event (see `TECHNICAL-CONTRACTS.md` §8) | — |
 | WAL-09 | DONE | Claude | `isFourQuestCertificateReady()` correctly requires all 4 Quests, same band — see STR-05 | — |
 | WAL-10 | DONE | Claude | Exactly one reward wallet app-wide; EQ's own `cashMinorUnits`/`revenueMinorUnits` is a clearly separate business-simulation sandbox, never read from or written to the main wallet | — |
 | WAL-11 | DONE | Claude | State write happens first, unconditionally; the animation-trigger event is separate and conditional | — |
@@ -147,9 +147,9 @@
 | QA-01 | PARTIAL | Claude | `entrepreneur-quest-age-bands.spec.ts`/`leadership-quest-age-bands.spec.ts` exist but only assert Explorer-vs-the-rest, never Builder≠Strategist (confirmed in PR #157) | Extend once STG-02 ships |
 | QA-02 | DONE | Claude | `multilingual_curriculum_coverage.py` + per-locale CI checks | — |
 | QA-03 | PARTIAL | Claude | Defensive migration pattern exists and works (`readFromStorage()`, `band-scoped-storage.ts`) but no dedicated regression test suite asserting old-shape blobs migrate correctly was found in this pass | Worth a dedicated migration-fixture test |
-| QA-04 | NOT_STARTED | Claude | Depends on WAL-03's transaction history existing first | Ships with WAL-03 |
-| QA-05 | PARTIAL | Claude | The idempotency logic itself is tested indirectly via unit tests on `applyActivityCompletion`; a dedicated "replay attack" regression test was not independently confirmed in this pass | Verify/add an explicit duplicate-completion regression test |
-| QA-06 | NOT_STARTED | Claude | Depends on PER-01's resume-state field existing first | Ships with PER-01 |
+| QA-04 | DONE | Claude | WAL-03's transaction history now exists; `scripts/test-local-progress-state.ts` asserts earn/spend logging, the `MAX_TRANSACTION_HISTORY` cap, and that replaying an already-completed activity logs zero duplicate transactions | — |
+| QA-05 | DONE | Claude | `scripts/test-local-progress-state.ts` has an explicit duplicate-completion regression test: a replay of an already-completed activity awards no XP/coins, doesn't duplicate the `completedActivityIds` entry, and (new) logs no duplicate transaction | — |
+| QA-06 | DONE | Claude | PER-01's `lastActivity` field now exists; `scripts/test-local-progress-state.ts` asserts it's set correctly (including on an incorrect answer), left untouched when no `quest` is given, and that `recordLastActivity()` overwrites correctly for EQ/LQ | — |
 | QA-07 | DONE | Claude | `isFourQuestCertificateReady()` logic correct and live-wired (STR-05/WAL-09) | — |
 | QA-08 | DONE | Claude | `website-quality.yml`'s "Generate and inspect all 27 certificate PDFs" step runs `scripts/test-academy-certificates.ts`, a real generate-and-inspect check | — |
 | QA-09 | PARTIAL | Claude | `accessibility-offline.spec.ts` exists; scope not independently re-verified against the full "offline behaviour" requirement in this pass | Re-verify scope |
