@@ -31,14 +31,16 @@ export default function LessonPage() {
 
   // Resuming must cover an UNFINISHED activity too, not only a
   // completed one - a child who opens a lesson but never submits an
-  // answer should still resume straight back into it, so this fires on
-  // every valid view, independent of `completeActivity`'s own
-  // (submission-gated) call.
+  // answer should still resume straight back into it. Gated on NOT
+  // already completed: re-opening a FINISHED lesson (including a page
+  // reload right after finishing it) must not keep bumping its
+  // timestamp - `completeActivity()`'s own write already recorded the
+  // correct, stable resume point at the moment it was finished.
   useEffect(() => {
-    if (isLoaded && requestedStructure && !correctId && requestedStructure.worldId === params.worldId) {
+    if (isLoaded && requestedStructure && !correctId && requestedStructure.worldId === params.worldId && !state.completedActivityIds.includes(requestedStructure.id)) {
       recordLastActivity("money", requestedStructure.id);
     }
-  }, [isLoaded, requestedStructure, correctId, params.worldId, recordLastActivity]);
+  }, [isLoaded, requestedStructure, correctId, params.worldId, state.completedActivityIds, recordLastActivity]);
 
   if (!isLoaded) return <div className="grid min-h-screen place-items-center bg-fog text-ink/70">{t("common.loading")}</div>;
 

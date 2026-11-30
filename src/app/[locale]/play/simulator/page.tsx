@@ -23,12 +23,13 @@ export default function SimulatorPage() {
   const scenario = state.ageBand ? getStandardScenarioForAgeBand(state.ageBand, t) : undefined;
 
   // Resuming must cover an UNFINISHED activity too, not only a
-  // completed one - see the lesson/game pages' identical effect.
+  // completed one - see the lesson/game pages' identical effect
+  // (including why this is gated on NOT already completed).
   useEffect(() => {
-    if (isLoaded && scenario && state.ageBand) {
+    if (isLoaded && scenario && state.ageBand && !state.completedActivityIds.includes(`simulator-${state.ageBand}`)) {
       recordLastActivity("money", `simulator-${state.ageBand}`);
     }
-  }, [isLoaded, scenario, state.ageBand, recordLastActivity]);
+  }, [isLoaded, scenario, state.ageBand, state.completedActivityIds, recordLastActivity]);
 
   if (!isLoaded) return <div className="grid min-h-screen place-items-center bg-fog text-ink/70">{t("common.loading")}</div>;
 

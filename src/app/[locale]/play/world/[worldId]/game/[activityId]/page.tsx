@@ -38,12 +38,14 @@ export default function GamePage() {
   // Resuming must cover an UNFINISHED activity too, not only a
   // completed one - a child who opens a game but never finishes it
   // should still resume straight back into it (see the lesson page's
-  // identical effect for the full rationale).
+  // identical effect for the full rationale, including why this is
+  // gated on NOT already completed - a reload of a FINISHED game must
+  // not keep bumping its resume timestamp).
   useEffect(() => {
-    if (isLoaded && config && parsed && !correctId && !(parsed.ageBand !== state.ageBand && !bandHasVariant)) {
+    if (isLoaded && config && parsed && !correctId && !(parsed.ageBand !== state.ageBand && !bandHasVariant) && !state.completedActivityIds.includes(params.activityId)) {
       recordLastActivity("money", params.activityId);
     }
-  }, [isLoaded, config, parsed, correctId, bandHasVariant, state.ageBand, params.activityId, recordLastActivity]);
+  }, [isLoaded, config, parsed, correctId, bandHasVariant, state.ageBand, state.completedActivityIds, params.activityId, recordLastActivity]);
 
   if (!isLoaded) return <div className="grid min-h-screen place-items-center bg-fog text-ink/70">{t("common.loading")}</div>;
 
