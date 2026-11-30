@@ -6,7 +6,7 @@ Questions surfaced by the 30 November 2026 baseline audit that need the owner's 
 
 ### 1. Lucas & Friends interaction principles (EXP-02)
 The brief asks for interaction principles "inspired by Lucas & Friends without copying protected assets or code." No existing reference to this exists anywhere in the codebase or docs. **Needed**: a concrete description of which specific interaction principles are meant (pacing? reward cadence? visual language?) from whoever has the reference in mind — this audit found nothing to build from and won't guess at a third party's IP boundary.
-**Decision**: _pending_
+**Decision**: Owner approved 30 November 2026. Applies to every Explorer educational activity, not only Quests. See [mandatory learning rules](OWNER-LEARNING-RULES.md) for the interaction and minimal-text requirements and the Builder animated-comic lesson rule.
 
 ### 2. "Five persistent, customisable virtual businesses" — migration path (EXP-04)
 Today every Entrepreneur Quest child has exactly one business (`EntrepreneurQuestState.business` is a singleton). Moving to an array of 5 needs a real decision on:
