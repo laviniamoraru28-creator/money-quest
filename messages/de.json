@@ -1,4 +1,17 @@
 {
+  "crystalShop": {
+    "title": "Kristallladen",
+    "account": "Übungskonto",
+    "product": "Wähle die zwei Kristalle.",
+    "budget": "Wähle, was du bezahlen kannst.",
+    "instrument": "Tippe auf Karte oder Handy.",
+    "terminal": "Tippe zum Bezahlen auf das Lesegerät.",
+    "receipt": "Du hast drei Kristalle!",
+    "retry": "Drei sind zu teuer. Probiere das kleine Paket.",
+    "card": "Karte",
+    "phone": "Handy",
+    "item": "Kristalle: {count}. Preis: {price}"
+  },
   "explorerPaymentLab": {
     "terminal": "Tippe auf die Karte, um vom Spielkonto zu bezahlen.",
     "terminalSuccess": "Die Karte sendet den Zahlungsauftrag.",

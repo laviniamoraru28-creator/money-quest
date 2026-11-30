@@ -1,4 +1,17 @@
 {
+  "crystalShop": {
+    "title": "Tienda de cristales",
+    "account": "Cuenta de práctica",
+    "product": "Elige los dos cristales.",
+    "budget": "Elige lo que puedes pagar.",
+    "instrument": "Toca la tarjeta o el móvil.",
+    "terminal": "Toca el lector para pagar.",
+    "receipt": "¡Tienes tres cristales!",
+    "retry": "Tres cuestan demasiado. Prueba el paquete pequeño.",
+    "card": "Tarjeta",
+    "phone": "Móvil",
+    "item": "Cristales: {count}. Precio: {price}"
+  },
   "explorerPaymentLab": {
     "terminal": "Toca la tarjeta para pagar desde la cuenta de juego.",
     "terminalSuccess": "La tarjeta envía la orden de pago.",

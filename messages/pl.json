@@ -1,4 +1,17 @@
 {
+  "crystalShop": {
+    "title": "Sklep z kryształami",
+    "account": "Konto do ćwiczeń",
+    "product": "Wybierz dwa kryształy.",
+    "budget": "Wybierz to, na co cię stać.",
+    "instrument": "Dotknij karty lub telefonu.",
+    "terminal": "Dotknij czytnika, aby zapłacić.",
+    "receipt": "Masz trzy kryształy!",
+    "retry": "Trzy kosztują za dużo. Spróbuj mniejszego zestawu.",
+    "card": "Karta",
+    "phone": "Telefon",
+    "item": "Kryształy: {count}. Cena: {price}"
+  },
   "explorerPaymentLab": {
     "terminal": "Dotknij karty, aby zapłacić z konta w grze.",
     "terminalSuccess": "Karta przesyła polecenie płatności.",

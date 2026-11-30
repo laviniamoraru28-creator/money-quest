@@ -1,4 +1,17 @@
 {
+  "crystalShop": {
+    "title": "Kristalwinkel",
+    "account": "Oefenrekening",
+    "product": "Kies de twee kristallen.",
+    "budget": "Kies wat je kunt betalen.",
+    "instrument": "Tik op de kaart of telefoon.",
+    "terminal": "Tik op de lezer om te betalen.",
+    "receipt": "Je hebt drie kristallen!",
+    "retry": "Drie zijn te duur. Probeer het kleine pakje.",
+    "card": "Kaart",
+    "phone": "Telefoon",
+    "item": "Kristallen: {count}. Prijs: {price}"
+  },
   "explorerPaymentLab": {
     "terminal": "Tik op de kaart om vanaf de spelrekening te betalen.",
     "terminalSuccess": "De kaart geeft de betaalopdracht door.",

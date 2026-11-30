@@ -12,6 +12,7 @@ import { AdventureAvatar } from "@/components/AdventureAvatar";
 import { GuidePanel } from "@/components/GuidePanel";
 import { MoneyExamples } from "@/components/MoneyExamples";
 import { explorerOtherTopics } from "@/content/explorer-other-lessons";
+import {CrystalShop} from "@/components/explorer/CrystalShop";
 import { ExplorerInteractiveLesson } from "@/components/explorer/ExplorerInteractiveLesson";
 import { ReadAloudButton } from "@/components/ui/ReadAloudButton";
 import { LessonAssistant } from "@/components/lesson/LessonAssistant";
@@ -162,10 +163,10 @@ export function LessonPlayer({ activity, backToWorldHref, nextActivityHref, acti
           )}
         </div>
       )}
-      {award && (award.xp > 0 || award.coins > 0) && activity.content.rewardMessage && (
+      {award && (award.xp > 0 || award.coins > 0) && !paymentPractice && activity.content.rewardMessage && (
         <p className="mt-2xs text-sm italic text-ink/70">{activity.content.rewardMessage}</p>
       )}
-      {activity.content.challenge && !focusMode && (
+      {activity.content.challenge && !paymentPractice && !focusMode && (
         <div className="mt-sm rounded-md border border-coral/30 bg-coral/10 p-sm">
           <p className="text-xs font-bold uppercase tracking-wide text-ink/70">{t("lesson.tryThisAtHome")}</p>
           <p className="mt-3xs text-sm text-ink/80">{activity.content.challenge}</p>
@@ -197,6 +198,24 @@ export function LessonPlayer({ activity, backToWorldHref, nextActivityHref, acti
       )}
     </div>
   );
+
+  function completeExplorer() {
+    stopSpeech();
+    if (activity.isCompleted || phase === "correct") {
+      explorerReward.current?.focus();
+      return;
+    }
+    const result = onComplete(activity.id, true, activity.xpReward, activity.coinRewardMinorUnits);
+    setAward({xp:result.xpAwarded,coins:result.coinsAwarded});
+    setPhase("correct");
+    playCorrect();
+    requestAnimationFrame(() => explorerReward.current?.focus());
+          }
+
+  if (paymentPractice && isSupportedLocale(uiLocale)) return <div id="mission-decision" data-mission-band="explorer">
+    <CrystalShop locale={uiLocale} currency={rewardCurrencyCode} onComplete={completeExplorer}/>
+    {rewardPanel}
+  </div>;
 
   return (
     <div className="flex flex-col gap-md" data-mission-band={activity.childAgeBand}>
@@ -366,18 +385,7 @@ export function LessonPlayer({ activity, backToWorldHref, nextActivityHref, acti
 
       {hasInteractiveExplorerLesson ? (
         <Card id="mission-decision" tabIndex={-1} variant="activity" className="min-w-0 border-2 border-coral/30 p-3 sm:p-lg">
-          <ExplorerInteractiveLesson topicId={activity.topicId} onComplete={() => {
-            stopSpeech();
-            if (activity.isCompleted || phase === "correct") {
-              explorerReward.current?.focus();
-              return;
-            }
-            const result = onComplete(activity.id, true, activity.xpReward, activity.coinRewardMinorUnits);
-            setAward({xp:result.xpAwarded,coins:result.coinsAwarded});
-            setPhase("correct");
-            playCorrect();
-            requestAnimationFrame(() => explorerReward.current?.focus());
-          }}/>
+          <ExplorerInteractiveLesson topicId={activity.topicId} onComplete={completeExplorer}/>
           {/* Only for locales where the standalone "examples" section
               still exists — removed for English Explorer along with
               the pre-first-lesson money-forms intro it used to link

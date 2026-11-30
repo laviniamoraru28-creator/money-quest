@@ -1,4 +1,17 @@
 {
+  "crystalShop": {
+    "title": "Magazinul de cristale",
+    "account": "Cont de exercițiu",
+    "product": "Alege cele două cristale.",
+    "budget": "Alege ce îți poți permite.",
+    "instrument": "Atinge cardul sau telefonul.",
+    "terminal": "Atinge terminalul pentru a plăti.",
+    "receipt": "Ai trei cristale!",
+    "retry": "Trei costă prea mult. Încearcă pachetul mic.",
+    "card": "Card",
+    "phone": "Telefon",
+    "item": "Cristale: {count}. Preț: {price}"
+  },
   "explorerPaymentLab": {
     "terminal": "Atinge cardul ca să plătești din contul de joc.",
     "terminalSuccess": "Cardul trimite instrucțiunea de plată.",

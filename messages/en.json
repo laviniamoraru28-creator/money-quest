@@ -1,4 +1,17 @@
 {
+  "crystalShop": {
+    "title": "Crystal shop",
+    "account": "Practice account",
+    "product": "Pick the two crystals.",
+    "budget": "Choose what you can afford.",
+    "instrument": "Tap a card or phone.",
+    "terminal": "Tap the reader to pay.",
+    "receipt": "Three crystals are yours!",
+    "retry": "Three costs too much. Try the small pack.",
+    "card": "Card",
+    "phone": "Phone",
+    "item": "Crystals: {count}. Price: {price}"
+  },
   "explorerPaymentLab": {
     "terminal": "Tap the card to pay from the pretend account.",
     "terminalSuccess": "The card sends the payment instruction.",

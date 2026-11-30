@@ -1,6 +1,5 @@
 "use client";
 
-import {DigitalPaymentPractice} from "@/components/MoneyExamples";
 import Image from "next/image";
 import {ReadAloudButton} from "@/components/ui/ReadAloudButton";
 import {useState} from "react";
@@ -16,7 +15,6 @@ import {currenciesLessonCopy} from "@/content/explorer-currencies-lesson";
 import {safetyLessonCopy} from "@/content/explorer-safety-lesson";
 import {longtermLessonCopy} from "@/content/explorer-longterm-lesson";
 import {givingLessonCopy} from "@/content/explorer-giving-lesson";
-import {digitalMoneyLessonCopy} from "@/content/explorer-digital-money-lesson";
 import {investingLessonCopy} from "@/content/explorer-investing-lesson";
 import {moneyBasicsLessonCopy} from "@/content/explorer-money-basics-lesson";
 import {needsWantsLessonCopy} from "@/content/explorer-needs-wants-lesson";
@@ -271,18 +269,6 @@ export function ExplorerInteractiveLesson({topicId,onComplete}:{
          {id:"close", label:c.closeChoice, symbol:"❌", explanation:""},
        ]}
        correctId="send" successMessage={c.success} retryMessage={c.retry}
-       nextLabel={c.next} completeOnCorrect onComplete={complete}/>;
-   })()}
-   {topicId==="digital_money" && (() => {
-     const c = digitalMoneyLessonCopy[locale];
-     if (stage === 0) return <DigitalPaymentPractice locale={locale} onAdvance={()=>setStage(1)}/>;
-     return <ExplorerPictureChoice
-       key="stage-0" prompt={c.prompt1}
-       options={[
-         {id:"sameWay", label:c.sameWay, symbol:"⬇️", explanation:""},
-         {id:"fromNowhere", label:c.fromNowhere, symbol:"❓", explanation:""},
-       ]}
-       correctId="sameWay" successMessage={c.success} retryMessage={c.retry}
        nextLabel={c.next} completeOnCorrect onComplete={complete}/>;
    })()}
    {topicId==="investing_basics" && (() => {
