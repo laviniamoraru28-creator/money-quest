@@ -175,8 +175,12 @@ check("Level 1 at 99 XP (not yet)", computeLevel(99) === 1);
   const withoutQuest = applyActivityCompletion(explorerState, "money-1", true, 10, 100);
   check("applyActivityCompletion leaves lastActivity untouched when no quest is given", getLastActivity(withoutQuest.state) === null);
 
-  const wrongAnswerStillTracks = applyActivityCompletion(explorerState, "money-2", false, 10, 100, new Date(), "money");
-  check("lastActivity updates even on an incorrect answer (resume-state is independent of reward-gating)", getLastActivity(wrongAnswerStillTracks.state)?.activityId === "money-2");
+  const wrongAnswer = applyActivityCompletion(explorerState, "money-2", false, 10, 100, new Date(), "money");
+  check("An incorrect answer does NOT update lastActivity - a wrong attempt must leave stored state exactly unchanged (an established, pre-existing invariant); resuming an unfinished activity is each page's own view-time effect, not this function's job", wrongAnswer.state === explorerState);
+
+  const replayState = applyActivityCompletion(explorerState, "money-1", true, 10, 100, new Date(), "money").state;
+  const replay = applyActivityCompletion(replayState, "money-1", true, 10, 100, new Date(), "money");
+  check("Replaying an already-completed activity also does NOT update lastActivity, for the same reason", replay.state === replayState);
 
   const direct = recordLastActivity(explorerState, "entrepreneur", "eq-stage-3");
   check("recordLastActivity (the standalone action for EQ/LQ's own hooks) sets quest + activityId", getLastActivity(direct)?.quest === "entrepreneur" && getLastActivity(direct)?.activityId === "eq-stage-3");

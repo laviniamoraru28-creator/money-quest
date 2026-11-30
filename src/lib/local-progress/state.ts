@@ -213,16 +213,21 @@ export function applyActivityCompletion(
   now: Date = new Date(),
   quest?: Quest
 ): CompletionResult {
-  // Resume-state updates on every visit, independent of the
-  // award-gating below - re-opening an already-completed activity
-  // should still register as "where the child was last", even though
-  // it earns nothing further.
-  const withLastActivity = quest ? recordLastActivity(state, quest, activityId, now) : state;
-
+  // A wrong answer, or a replay of an already-completed activity,
+  // must leave stored state EXACTLY as it was - a core "no silent
+  // side effects from a non-reward attempt" invariant this codebase
+  // already relied on before this field existed (see
+  // educational-mission.spec.ts's own "answering wrong keeps progress
+  // unchanged" check). Resume-state for an activity that's merely
+  // being VIEWED (not yet correctly completed) is instead the job of
+  // each page's own view-time effect (see e.g.
+  // play/world/[worldId]/lesson/[activityId]/page.tsx) - this
+  // function only ever touches `lastActivity` on a genuine new
+  // completion, below.
   const wasFirstCompletion = !state.completedActivityIds.includes(activityId);
 
   if (!wasCorrect || !wasFirstCompletion) {
-    return { state: withLastActivity, xpAwarded: 0, coinsAwarded: 0, wasFirstCompletion: wasFirstCompletion && !wasCorrect };
+    return { state, xpAwarded: 0, coinsAwarded: 0, wasFirstCompletion: wasFirstCompletion && !wasCorrect };
   }
 
   const completedActivityIds = [...state.completedActivityIds, activityId];
@@ -234,14 +239,15 @@ export function applyActivityCompletion(
     certificateCompletionDates[band] = completionTimestamp(now);
   }
   const withReward = {
-    ...withLastActivity,
+    ...state,
     certificateCompletionDates,
     xpTotal: state.xpTotal + xpReward,
     walletBalanceMinorUnits: state.walletBalanceMinorUnits + coinRewardMinorUnits,
     completedActivityIds,
   };
+  const withLastActivity = quest ? recordLastActivity(withReward, quest, activityId, now) : withReward;
   return {
-    state: coinRewardMinorUnits > 0 ? recordTransaction(withReward, "earn", coinRewardMinorUnits, "wallet.tx.activityReward", now) : withReward,
+    state: coinRewardMinorUnits > 0 ? recordTransaction(withLastActivity, "earn", coinRewardMinorUnits, "wallet.tx.activityReward", now) : withLastActivity,
     xpAwarded: xpReward,
     coinsAwarded: coinRewardMinorUnits,
     wasFirstCompletion: true,
