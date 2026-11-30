@@ -24,12 +24,16 @@ export default function SimulatorPage() {
 
   // Resuming must cover an UNFINISHED activity too, not only a
   // completed one - see the lesson/game pages' identical effect
-  // (including why this is gated on NOT already completed).
+  // (including why this is gated on NOT already completed, and why it
+  // depends on a primitive boolean rather than `state.completedActivityIds`
+  // itself - that array gets a new reference on every unrelated
+  // persist elsewhere in the app).
+  const isAlreadyCompleted = !!state.ageBand && state.completedActivityIds.includes(`simulator-${state.ageBand}`);
   useEffect(() => {
-    if (isLoaded && scenario && state.ageBand && !state.completedActivityIds.includes(`simulator-${state.ageBand}`)) {
+    if (isLoaded && scenario && state.ageBand && !isAlreadyCompleted) {
       recordLastActivity("money", `simulator-${state.ageBand}`);
     }
-  }, [isLoaded, scenario, state.ageBand, state.completedActivityIds, recordLastActivity]);
+  }, [isLoaded, scenario, state.ageBand, isAlreadyCompleted, recordLastActivity]);
 
   if (!isLoaded) return <div className="grid min-h-screen place-items-center bg-fog text-ink/70">{t("common.loading")}</div>;
 

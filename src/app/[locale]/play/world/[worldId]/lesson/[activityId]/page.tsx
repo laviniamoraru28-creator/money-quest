@@ -36,11 +36,20 @@ export default function LessonPage() {
   // reload right after finishing it) must not keep bumping its
   // timestamp - `completeActivity()`'s own write already recorded the
   // correct, stable resume point at the moment it was finished.
+  //
+  // Depends on `isAlreadyCompleted` (a primitive boolean), never on
+  // `state.completedActivityIds` itself - `readFromStorage()`
+  // allocates a brand-new array on every read, so ANY unrelated
+  // persist elsewhere in the app (even a no-op, like a wrong-answer
+  // attempt that intentionally changes nothing) would otherwise give
+  // this array a new reference and wrongly re-fire this effect,
+  // overwriting the activity's resume timestamp on every keystroke.
+  const isAlreadyCompleted = !!requestedStructure && state.completedActivityIds.includes(requestedStructure.id);
   useEffect(() => {
-    if (isLoaded && requestedStructure && !correctId && requestedStructure.worldId === params.worldId && !state.completedActivityIds.includes(requestedStructure.id)) {
+    if (isLoaded && requestedStructure && !correctId && requestedStructure.worldId === params.worldId && !isAlreadyCompleted) {
       recordLastActivity("money", requestedStructure.id);
     }
-  }, [isLoaded, requestedStructure, correctId, params.worldId, state.completedActivityIds, recordLastActivity]);
+  }, [isLoaded, requestedStructure, correctId, params.worldId, isAlreadyCompleted, recordLastActivity]);
 
   if (!isLoaded) return <div className="grid min-h-screen place-items-center bg-fog text-ink/70">{t("common.loading")}</div>;
 

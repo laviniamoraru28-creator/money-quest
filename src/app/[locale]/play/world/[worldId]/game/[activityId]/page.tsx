@@ -40,12 +40,16 @@ export default function GamePage() {
   // should still resume straight back into it (see the lesson page's
   // identical effect for the full rationale, including why this is
   // gated on NOT already completed - a reload of a FINISHED game must
-  // not keep bumping its resume timestamp).
+  // not keep bumping its resume timestamp - and why it depends on a
+  // primitive boolean, `isAlreadyCompleted`, never on
+  // `state.completedActivityIds` itself, which gets a new array
+  // reference on every unrelated persist elsewhere in the app).
+  const isAlreadyCompleted = state.completedActivityIds.includes(params.activityId);
   useEffect(() => {
-    if (isLoaded && config && parsed && !correctId && !(parsed.ageBand !== state.ageBand && !bandHasVariant) && !state.completedActivityIds.includes(params.activityId)) {
+    if (isLoaded && config && parsed && !correctId && !(parsed.ageBand !== state.ageBand && !bandHasVariant) && !isAlreadyCompleted) {
       recordLastActivity("money", params.activityId);
     }
-  }, [isLoaded, config, parsed, correctId, bandHasVariant, state.ageBand, state.completedActivityIds, params.activityId, recordLastActivity]);
+  }, [isLoaded, config, parsed, correctId, bandHasVariant, state.ageBand, isAlreadyCompleted, params.activityId, recordLastActivity]);
 
   if (!isLoaded) return <div className="grid min-h-screen place-items-center bg-fog text-ink/70">{t("common.loading")}</div>;
 
