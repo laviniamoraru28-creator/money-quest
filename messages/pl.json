@@ -1,4 +1,11 @@
 {
+  "stickerSaving": {
+    "goal": "Naklejka z rowerem",
+    "instruction": "Dotknij monety. Włóż dwie monety do banku na naklejkę.",
+    "redeem": "Kup naklejkę",
+    "insufficient": "Zostało za mało. Zacznij od nowa.",
+    "reset": "Zacznij od nowa"
+  },
   "changeTray": {
     "title": "Wydaj resztę.",
     "paid": "Wpłata",

@@ -27,7 +27,7 @@ export function ChangeTray({locale,onComplete}:{locale:Locale;onComplete:()=>voi
   return <section data-change-tray={round} className="space-y-3 rounded-3xl border-2 border-teal bg-cream p-4 text-ink">
     <h2 className="text-xl font-bold">{t("title")}</h2>
     <ReadAloudButton text={t(hint??"title")} uiLocale={REGIONAL_LOCALES[locale]}/>
-    <div className="grid grid-cols-2 gap-2">{(["paid","price"] as const).map((key)=>{
+    <div aria-live="polite" aria-atomic="true" className="grid grid-cols-2 gap-2">{(["paid","price"] as const).map((key)=>{
       const count=key==="paid"?paid:price;
       return <div key={key} className="rounded-xl bg-white p-2 text-center"><span>{key==="paid"?"✋":"🏷"} {t(key)}</span>
         <strong className="block">{amount(count)}</strong><span aria-hidden="true" className="inline-flex flex-wrap gap-1">

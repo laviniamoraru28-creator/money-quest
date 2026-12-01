@@ -1,4 +1,11 @@
 {
+  "stickerSaving": {
+    "goal": "Abțibild cu bicicletă",
+    "instruction": "Atinge o monedă. Pune două monede în cont pentru abțibild.",
+    "redeem": "Cumpără abțibildul",
+    "insufficient": "Au rămas prea puțini bani. Încearcă din nou.",
+    "reset": "Ia-o de la început"
+  },
   "changeTray": {
     "title": "Dă restul.",
     "paid": "Primit",

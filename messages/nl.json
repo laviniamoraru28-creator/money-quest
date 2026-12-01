@@ -1,4 +1,11 @@
 {
+  "stickerSaving": {
+    "goal": "Fietssticker",
+    "instruction": "Tik op een munt. Zet twee munten op de bank voor de sticker.",
+    "redeem": "Koop de sticker",
+    "insufficient": "Er is te weinig over. Begin opnieuw.",
+    "reset": "Opnieuw beginnen"
+  },
   "changeTray": {
     "title": "Geef wisselgeld terug.",
     "paid": "Betaald",

@@ -1,4 +1,11 @@
 {
+  "stickerSaving": {
+    "goal": "Bicycle sticker",
+    "instruction": "Tap a coin. Put two coins in the bank for the sticker.",
+    "redeem": "Buy the sticker",
+    "insufficient": "Too little left. Start again.",
+    "reset": "Start again"
+  },
   "changeTray": {
     "title": "Give the change.",
     "paid": "Paid",

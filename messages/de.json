@@ -1,4 +1,11 @@
 {
+  "stickerSaving": {
+    "goal": "Fahrradaufkleber",
+    "instruction": "Tippe auf eine Münze. Lege zwei Münzen für den Aufkleber auf das Konto.",
+    "redeem": "Aufkleber kaufen",
+    "insufficient": "Zu wenig übrig. Versuche es noch einmal.",
+    "reset": "Neu starten"
+  },
   "changeTray": {
     "title": "Gib Wechselgeld zurück.",
     "paid": "Bezahlt",

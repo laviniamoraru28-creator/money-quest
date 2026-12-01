@@ -1,4 +1,11 @@
 {
+  "stickerSaving": {
+    "goal": "Adesivo con bici",
+    "instruction": "Tocca una moneta. Metti due monete in banca per l’adesivo.",
+    "redeem": "Compra l’adesivo",
+    "insufficient": "Resta troppo poco. Ricomincia.",
+    "reset": "Ricomincia"
+  },
   "changeTray": {
     "title": "Dai il resto.",
     "paid": "Ricevuto",

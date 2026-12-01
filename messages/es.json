@@ -1,4 +1,11 @@
 {
+  "stickerSaving": {
+    "goal": "Pegatina de bicicleta",
+    "instruction": "Toca una moneda. Guarda dos en el banco para la pegatina.",
+    "redeem": "Comprar la pegatina",
+    "insufficient": "Queda muy poco. Vuelve a empezar.",
+    "reset": "Volver a empezar"
+  },
   "changeTray": {
     "title": "Devuelve el cambio.",
     "paid": "Pagado",

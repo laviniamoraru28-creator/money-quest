@@ -1,4 +1,11 @@
 {
+  "stickerSaving": {
+    "goal": "Autocollant vélo",
+    "instruction": "Touche une pièce. Mets deux pièces à la banque pour l’autocollant.",
+    "redeem": "Acheter l’autocollant",
+    "insufficient": "Il reste trop peu. Recommence.",
+    "reset": "Recommencer"
+  },
   "changeTray": {
     "title": "Rends la monnaie.",
     "paid": "Reçu",
