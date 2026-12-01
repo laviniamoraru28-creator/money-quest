@@ -1,4 +1,12 @@
 {
+  "picnic": {
+    "title": "Picknickmand",
+    "instruction": "Pak eten en water in. Tik nog eens om iets terug te leggen.",
+    "left": "Geld over",
+    "budget": "Te duur. Leg iets terug.",
+    "essentials": "Neem eten en water mee voordat je gaat.",
+    "go": "Ga picknicken"
+  },
   "stickerSaving": {
     "goal": "Fietssticker",
     "instruction": "Tik op een munt. Zet twee munten op de bank voor de sticker.",

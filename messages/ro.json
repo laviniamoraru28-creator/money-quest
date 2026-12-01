@@ -1,4 +1,12 @@
 {
+  "picnic": {
+    "title": "Coșul de picnic",
+    "instruction": "Pune mâncare și apă în coș. Atinge din nou ca să scoți un obiect.",
+    "left": "Bani rămași",
+    "budget": "Costă prea mult. Scoate ceva din coș.",
+    "essentials": "Ia mâncare și apă înainte să pleci.",
+    "go": "Pleacă la picnic"
+  },
   "stickerSaving": {
     "goal": "Abțibild cu bicicletă",
     "instruction": "Atinge o monedă. Pune două monede în cont pentru abțibild.",

@@ -1,4 +1,12 @@
 {
+  "picnic": {
+    "title": "Kosz piknikowy",
+    "instruction": "Spakuj jedzenie i wodę. Dotknij ponownie, aby odłożyć rzecz.",
+    "left": "Pozostałe pieniądze",
+    "budget": "Za drogo. Odłóż coś.",
+    "essentials": "Przed wyjściem spakuj jedzenie i wodę.",
+    "go": "Idź na piknik"
+  },
   "stickerSaving": {
     "goal": "Naklejka z rowerem",
     "instruction": "Dotknij monety. Włóż dwie monety do banku na naklejkę.",

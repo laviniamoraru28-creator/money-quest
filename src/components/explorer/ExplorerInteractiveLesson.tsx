@@ -1,6 +1,7 @@
 "use client";
 
 import {SaveForLater} from "./SaveForLater";
+import {PicnicBasket} from "./PicnicBasket";
 import {ChangeTray} from "./ChangeTray";
 import Image from "next/image";
 import {ReadAloudButton} from "@/components/ui/ReadAloudButton";
@@ -69,7 +70,7 @@ export function ExplorerInteractiveLesson({topicId,onComplete}:{
  const scenario=otherTopic?explorerScenario(locale,otherTopic as ExplorerOtherTopic):null;
  if(!(["money_basics","needs_wants","saving",...explorerOtherTopics] as string[]).includes(topicId))return null;
  return <section data-explorer-interactive-lesson className="flex flex-col gap-5">
-   {topicId!=="money_basics" && topicId!=="saving" && <h2 className="text-[1.375rem] font-bold leading-snug sm:text-lg">{t.intro}</h2>}
+   {topicId!=="money_basics" && topicId!=="saving" && topicId!=="needs_wants" && <h2 className="text-[1.375rem] font-bold leading-snug sm:text-lg">{t.intro}</h2>}
    {topicId==="money_basics" && (() => {
      const m = moneyBasicsLessonCopy[locale];
      const items = [
@@ -116,17 +117,7 @@ export function ExplorerInteractiveLesson({topicId,onComplete}:{
        ]}
        nextLabel={t.next} tryAgainMessage={c.retry} successMessage={c.success}
        onComplete={()=>setStage(1)}/>;
-     if (stage === 1) return <ExplorerPictureChoice
-       // budgetPrompt's "5"/"5"/"10" are monetary amounts (a budget and two
-       // prices), not object counts — give them a currency label instead of
-       // bare digits, same pattern as ExplorerMiniShop's instruction text.
-       key="stage-1" prompt={c.budgetPrompt.replace("10",learningAmount(10,locale,currencyCode)).split("5").join(learningAmount(5,locale,currencyCode))}
-       options={[
-         {id:"ball", label:c.ballChoice, symbol:"⚽", explanation:""},
-         {id:"car", label:c.carChoice, symbol:"🚗", explanation:""},
-       ]}
-       correctId="ball" successMessage={c.success} retryMessage={c.retry}
-       nextLabel={c.next} completeOnCorrect onComplete={complete}/>;
+     return <PicnicBasket locale={locale} onComplete={complete}/>;
    })()}
    {topicId==="saving" && (() => {
      if(stage===0) return <ExplorerSavingJar key="jar" nextLabel={t.next} onComplete={()=>setStage(1)}/>;

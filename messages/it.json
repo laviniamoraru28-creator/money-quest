@@ -1,4 +1,12 @@
 {
+  "picnic": {
+    "title": "Cestino da picnic",
+    "instruction": "Metti cibo e acqua. Tocca di nuovo per togliere un oggetto.",
+    "left": "Soldi rimasti",
+    "budget": "Costa troppo. Rimetti qualcosa a posto.",
+    "essentials": "Porta cibo e acqua prima di partire.",
+    "go": "Vai al picnic"
+  },
   "stickerSaving": {
     "goal": "Adesivo con bici",
     "instruction": "Tocca una moneta. Metti due monete in banca per l’adesivo.",

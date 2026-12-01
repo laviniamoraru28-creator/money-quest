@@ -1,4 +1,12 @@
 {
+  "picnic": {
+    "title": "Picknickkorb",
+    "instruction": "Pack Essen und Wasser ein. Tippe erneut, um etwas herauszunehmen.",
+    "left": "Geld übrig",
+    "budget": "Zu teuer. Lege etwas zurück.",
+    "essentials": "Nimm Essen und Wasser mit.",
+    "go": "Zum Picknick gehen"
+  },
   "stickerSaving": {
     "goal": "Fahrradaufkleber",
     "instruction": "Tippe auf eine Münze. Lege zwei Münzen für den Aufkleber auf das Konto.",

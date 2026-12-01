@@ -1,4 +1,12 @@
 {
+  "picnic": {
+    "title": "Cesta de pícnic",
+    "instruction": "Mete comida y agua. Toca de nuevo para sacar algo.",
+    "left": "Dinero restante",
+    "budget": "Cuesta demasiado. Saca algo.",
+    "essentials": "Lleva comida y agua antes de salir.",
+    "go": "Ir de pícnic"
+  },
   "stickerSaving": {
     "goal": "Pegatina de bicicleta",
     "instruction": "Toca una moneda. Guarda dos en el banco para la pegatina.",

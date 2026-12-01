@@ -1,4 +1,12 @@
 {
+  "picnic": {
+    "title": "Picnic basket",
+    "instruction": "Pack food and water. Tap again to put an item back.",
+    "left": "Money left",
+    "budget": "Too expensive. Put something back.",
+    "essentials": "Pack food and water before you go.",
+    "go": "Go on the picnic"
+  },
   "stickerSaving": {
     "goal": "Bicycle sticker",
     "instruction": "Tap a coin. Put two coins in the bank for the sticker.",
