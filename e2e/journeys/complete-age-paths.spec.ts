@@ -149,11 +149,13 @@ async function completeExplorerLesson(page:Page,topicId:string,locale:"en"|"ro"=
  }
 }
 
-for(const band of ['explorer','strategist'] as const)test(`${band}: complete every core lesson and standard game through the controls`,async({page})=>{
+const levelButton = {explorer: /Explorer.*6-8/, builder: /Builder.*9-11/, strategist: /Strategist.*12-14/};
+
+for(const band of ['explorer','builder','strategist'] as const)test(`${band}: complete every core lesson and standard game through the controls`,async({page})=>{
  test.setTimeout(600000);
  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
  await page.goto('/en/play');
- await page.getByRole('button',{name:band==='explorer'?/Explorer.*6-8/:/Strategist.*12-14/}).click();
+ await page.getByRole('button',{name:levelButton[band]}).click();
  const expectedIds:string[]=[];
  for(const lesson of LESSON_STRUCTURES.filter(item=>item.ageBand===band)){
   await test.step(lesson.id,async()=>{
