@@ -1,5 +1,6 @@
 "use client";
 
+import {SaveForLater} from "./SaveForLater";
 import {ChangeTray} from "./ChangeTray";
 import Image from "next/image";
 import {ReadAloudButton} from "@/components/ui/ReadAloudButton";
@@ -19,7 +20,6 @@ import {givingLessonCopy} from "@/content/explorer-giving-lesson";
 import {investingLessonCopy} from "@/content/explorer-investing-lesson";
 import {moneyBasicsLessonCopy} from "@/content/explorer-money-basics-lesson";
 import {needsWantsLessonCopy} from "@/content/explorer-needs-wants-lesson";
-import {savingExtraLessonCopy} from "@/content/explorer-saving-lesson-extra";
 import {isSupportedLocale, type Locale} from "@/i18n/config";
 import {explorerSpeechLang} from "@/lib/explorer/speech-lang";
 import {useLocalProgress} from "@/lib/local-progress/use-local-progress";
@@ -69,7 +69,7 @@ export function ExplorerInteractiveLesson({topicId,onComplete}:{
  const scenario=otherTopic?explorerScenario(locale,otherTopic as ExplorerOtherTopic):null;
  if(!(["money_basics","needs_wants","saving",...explorerOtherTopics] as string[]).includes(topicId))return null;
  return <section data-explorer-interactive-lesson className="flex flex-col gap-5">
-   {topicId!=="money_basics" && <h2 className="text-[1.375rem] font-bold leading-snug sm:text-lg">{t.intro}</h2>}
+   {topicId!=="money_basics" && topicId!=="saving" && <h2 className="text-[1.375rem] font-bold leading-snug sm:text-lg">{t.intro}</h2>}
    {topicId==="money_basics" && (() => {
      const m = moneyBasicsLessonCopy[locale];
      const items = [
@@ -129,24 +129,8 @@ export function ExplorerInteractiveLesson({topicId,onComplete}:{
        nextLabel={c.next} completeOnCorrect onComplete={complete}/>;
    })()}
    {topicId==="saving" && (() => {
-     const c = savingExtraLessonCopy[locale];
-     if (stage === 0) return <ExplorerSavingJar key="stage-0" nextLabel={t.next} onComplete={()=>setStage(1)}/>;
-     if (stage === 1) return <ExplorerPictureChoice
-       key="stage-1" prompt={c.bankPrompt}
-       options={[
-         {id:"bank", label:c.bankChoice, symbol:"🏦", explanation:""},
-         {id:"ground", label:c.groundChoice, symbol:"🍂", explanation:""},
-       ]}
-       correctId="bank" successMessage={c.success} retryMessage={c.retry}
-       nextLabel={c.next} onComplete={()=>setStage(2)}/>;
-     return <ExplorerPictureChoice
-       key="stage-2" prompt={c.choicePrompt}
-       options={[
-         {id:"save", label:c.saveChoice, symbol:"🫙", explanation:""},
-         {id:"spend", label:c.spendChoice, symbol:"🍬", explanation:""},
-       ]}
-       correctId="save" successMessage={c.success} retryMessage={c.retry}
-       nextLabel={c.next} completeOnCorrect onComplete={complete}/>;
+     if(stage===0) return <ExplorerSavingJar key="jar" nextLabel={t.next} onComplete={()=>setStage(1)}/>;
+     return <SaveForLater locale={locale} onComplete={complete}/>;
    })()}
    {topicId==="currencies" && (() => {
      const c = currenciesLessonCopy[locale];

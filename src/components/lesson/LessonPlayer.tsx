@@ -212,7 +212,7 @@ export function LessonPlayer({ activity, backToWorldHref, nextActivityHref, acti
     requestAnimationFrame(() => explorerReward.current?.focus());
           }
 
-  if (isExplorer && activity.topicId==="money_basics") return <div id="mission-decision" data-mission-band="explorer">
+  if (isExplorer && ["money_basics","saving"].includes(activity.topicId)) return <div id="mission-decision" data-mission-band="explorer">
     <h1 className="sr-only">{activity.title}</h1><AdventureAvatar size={56}/>
     <ExplorerInteractiveLesson topicId={activity.topicId} onComplete={completeExplorer}/>
     {rewardPanel}
