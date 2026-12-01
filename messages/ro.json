@@ -1,4 +1,13 @@
 {
+  "safetyPractice": {
+    "store": "Pune banii și cardul la loc sigur.",
+    "cover": "Acoperă codul PIN de joc.",
+    "close": "Închide mesajul care cere datele cardului.",
+    "help": "Arată mesajul unui adult de încredere.",
+    "done": "Datele tale au rămas private.",
+    "offer": "Deschide cadoul",
+    "retry": "Cadoul cere datele cardului. Închide mesajul."
+  },
   "travelPurse": {
     "pack": "Pune moneda locală în bagaj: {currency}.",
     "retry": "Caută moneda: {currency}.",

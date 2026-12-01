@@ -1,4 +1,13 @@
 {
+  "safetyPractice": {
+    "store": "Berg het geld en de kaart op.",
+    "cover": "Bedek de oefenpincode.",
+    "close": "Sluit het bericht dat om kaartgegevens vraagt.",
+    "help": "Laat het zien aan een volwassene die je vertrouwt.",
+    "done": "Je gegevens zijn privé gebleven.",
+    "offer": "Cadeau openen",
+    "retry": "Het cadeau vraagt om kaartgegevens. Sluit het bericht."
+  },
   "travelPurse": {
     "pack": "Stop het lokale geld in de tas: {currency}.",
     "retry": "Zoek de munt: {currency}.",

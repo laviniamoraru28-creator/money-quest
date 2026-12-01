@@ -1,6 +1,7 @@
 "use client";
 
 import {SaveForLater} from "./SaveForLater";
+import {SafetyPractice} from "./SafetyPractice";
 import {TravelPurse} from "./TravelPurse";
 import {PicnicBasket} from "./PicnicBasket";
 import {ChangeTray} from "./ChangeTray";
@@ -15,7 +16,6 @@ import {ExplorerCoinCount} from "@/components/explorer/ExplorerCoinCount";
 import {ExplorerSavingJar} from "@/components/explorer/ExplorerSavingJar";
 import {ExplorerMiniShop} from "@/components/explorer/ExplorerMiniShop";
 import {explorerOtherTopics,explorerScenario,type ExplorerOtherTopic} from "@/content/explorer-other-lessons";
-import {safetyLessonCopy} from "@/content/explorer-safety-lesson";
 import {longtermLessonCopy} from "@/content/explorer-longterm-lesson";
 import {givingLessonCopy} from "@/content/explorer-giving-lesson";
 import {investingLessonCopy} from "@/content/explorer-investing-lesson";
@@ -70,7 +70,7 @@ export function ExplorerInteractiveLesson({topicId,onComplete}:{
  const scenario=otherTopic?explorerScenario(locale,otherTopic as ExplorerOtherTopic):null;
  if(!(["money_basics","needs_wants","saving",...explorerOtherTopics] as string[]).includes(topicId))return null;
  return <section data-explorer-interactive-lesson className="flex flex-col gap-5">
-   {topicId!=="money_basics" && topicId!=="saving" && topicId!=="needs_wants" && topicId!=="currencies" && <h2 className="text-[1.375rem] font-bold leading-snug sm:text-lg">{t.intro}</h2>}
+   {topicId!=="money_basics" && topicId!=="saving" && topicId!=="needs_wants" && topicId!=="currencies" && topicId!=="scams" && <h2 className="text-[1.375rem] font-bold leading-snug sm:text-lg">{t.intro}</h2>}
    {topicId==="money_basics" && (() => {
      const m = moneyBasicsLessonCopy[locale];
      const items = [
@@ -124,27 +124,7 @@ export function ExplorerInteractiveLesson({topicId,onComplete}:{
      return <SaveForLater locale={locale} onComplete={complete}/>;
    })()}
    {topicId==="currencies" && <TravelPurse locale={locale} onComplete={complete}/>}
-   {topicId==="scams" && (() => {
-     const c = safetyLessonCopy[locale];
-     const rounds = [
-       {id:"s0", prompt:c.prompt1, safe:c.safe1, unsafe:c.unsafe1},
-       {id:"s1", prompt:c.prompt2, safe:c.safe2, unsafe:c.unsafe2},
-       {id:"s2", prompt:c.prompt3, safe:c.safe3, unsafe:c.unsafe3},
-       {id:"s3", prompt:c.prompt4, safe:c.safe4, unsafe:c.unsafe4},
-     ];
-     const round = rounds[stage] ?? rounds[rounds.length-1]!;
-     return <ExplorerPictureChoice
-       key={`stage-${stage}`}
-       prompt={round.prompt}
-       options={[
-         {id:"safe", label:round.safe, symbol:"🛡️", explanation:""},
-         {id:"unsafe", label:round.unsafe, symbol:"⚠️", explanation:""},
-       ]}
-       correctId="safe" successMessage={c.success} retryMessage={c.retry}
-       nextLabel={c.next}
-       completeOnCorrect={stage === rounds.length-1}
-       onComplete={stage < rounds.length-1 ? () => setStage(stage+1) : complete}/>;
-   })()}
+   {topicId==="scams" && <SafetyPractice locale={locale} onComplete={complete}/>}
    {topicId==="long_term_thinking" && (() => {
      const c = longtermLessonCopy[locale];
      if (stage === 0) return <ExplorerPictureChoice

@@ -1,4 +1,13 @@
 {
+  "safetyPractice": {
+    "store": "Guarda el dinero y la tarjeta.",
+    "cover": "Cubre el PIN de juguete.",
+    "close": "Cierra el mensaje que pide datos de la tarjeta.",
+    "help": "Muéstraselo a un adulto de confianza.",
+    "done": "Tus datos siguen siendo privados.",
+    "offer": "Abrir el regalo",
+    "retry": "El regalo pide datos de la tarjeta. Cierra el mensaje."
+  },
   "travelPurse": {
     "pack": "Guarda la moneda local: {currency}.",
     "retry": "Busca la moneda: {currency}.",

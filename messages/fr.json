@@ -1,4 +1,13 @@
 {
+  "safetyPractice": {
+    "store": "Range la monnaie et la carte.",
+    "cover": "Cache le code du jeu.",
+    "close": "Ferme le message qui demande les données de la carte.",
+    "help": "Montre-le à un adulte de confiance.",
+    "done": "Tes données sont restées privées.",
+    "offer": "Ouvrir le cadeau",
+    "retry": "Le cadeau demande les données de la carte. Ferme le message."
+  },
   "travelPurse": {
     "pack": "Mets la monnaie locale dans le sac : {currency}.",
     "retry": "Cherche la monnaie : {currency}.",

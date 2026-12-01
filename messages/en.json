@@ -1,4 +1,13 @@
 {
+  "safetyPractice": {
+    "store": "Put the money and card away.",
+    "cover": "Cover the pretend PIN.",
+    "close": "Close the message asking for card details.",
+    "help": "Show a trusted adult.",
+    "done": "Your details stayed private.",
+    "offer": "Open the gift",
+    "retry": "A gift is asking for card details. Close it."
+  },
   "travelPurse": {
     "pack": "Put the local money in your travel bag: {currency}.",
     "retry": "Look for {currency}.",
