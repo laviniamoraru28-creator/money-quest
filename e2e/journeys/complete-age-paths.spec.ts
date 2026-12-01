@@ -12,7 +12,6 @@ import {currenciesLessonCopy} from '../../src/content/explorer-currencies-lesson
 import {safetyLessonCopy} from '../../src/content/explorer-safety-lesson';
 import {longtermLessonCopy} from '../../src/content/explorer-longterm-lesson';
 import {givingLessonCopy} from '../../src/content/explorer-giving-lesson';
-import {digitalMoneyLessonCopy} from '../../src/content/explorer-digital-money-lesson';
 import {investingLessonCopy} from '../../src/content/explorer-investing-lesson';
 import {explorerScenario} from '../../src/content/explorer-other-lessons';
 import {getActivityHref,getWorldCatalog} from '../../src/content/catalog';
@@ -83,6 +82,25 @@ async function completeExplorerLesson(page:Page,topicId:string,locale:"en"|"ro"=
   for(const step of steps)await stage.getByRole('button',{name:step,exact:true}).click();
   if(!final)await stage.getByRole('button',{name:next,exact:true}).click();
  };
+ /** digital_money replaced its picture-choice quiz with CrystalShop, a
+  * practical two-purchase tap-to-pay simulation (see CrystalShop.tsx):
+  * pick a product, choose an instrument, tap the terminal - twice,
+  * since the first purchase only sets up the balance the second one's
+  * price depends on. `data-product`/`data-method`/`data-terminal` are
+  * plain HTML attributes, not translated text, so this driver needs
+  * no locale branching unlike the other topics above. */
+ const completeDigitalMoneyPractice=async(instrument:'card'|'phone'='card')=>{
+  const shop=page.locator('[data-crystal-shop]');
+  await expect(shop).toHaveAttribute('data-crystal-shop','product');
+  await shop.locator('[data-product="2"]').click();
+  await shop.locator(`[data-method="${instrument}"]`).click();
+  await shop.locator('[data-terminal]').click();
+  await expect(shop).toHaveAttribute('data-crystal-shop','product');
+  await shop.locator('[data-product="1"]').click();
+  await shop.locator(`[data-method="${instrument}"]`).click();
+  await shop.locator('[data-terminal]').click();
+  await expect(shop).toHaveAttribute('data-crystal-shop','receipt');
+ };
  switch(topicId){
   case 'money_basics':{
    const c=moneyBasicsLessonCopy[locale];
@@ -137,7 +155,7 @@ async function completeExplorerLesson(page:Page,topicId:string,locale:"en"|"ro"=
    await button(c.cause1).click();await choice(c.sendChoice,true);break;
   }
   case 'digital_money':
-   await choice(digitalMoneyLessonCopy[locale].sameWay,true);break;
+   await completeDigitalMoneyPractice();break;
   case 'investing_basics':{
    const c=investingLessonCopy[locale];
    await sequence([c.seed,c.sprout,c.bud,c.flower]);await choice(c.investingChoice);await choice(c.upOrDown,true);break;
@@ -163,7 +181,12 @@ for(const band of ['explorer','strategist'] as const)test(`${band}: complete eve
     await page.getByRole('radio',{name:messages.curriculum[lesson.id].quiz.correctAnswer,exact:true}).check();
     await page.getByRole('button',{name:messages.lesson.checkMyAnswer,exact:true}).click();
    }
-   await expect(page.getByText(messages.activityGuide.lessonComplete,{exact:true})).toBeVisible();
+   // digital_money's CrystalShop practice is its own self-contained
+   // completion UI (see completeDigitalMoneyPractice above) with no
+   // GuidePanel "lesson complete" text - it shows the reward panel
+   // directly instead, same signal every other topic's reward uses.
+   if(lesson.topicId==='digital_money')await expect(page.getByText(messages.lesson.virtualCoinsLabel,{exact:true})).toBeVisible();
+   else await expect(page.getByText(messages.activityGuide.lessonComplete,{exact:true})).toBeVisible();
    expectedIds.push(lesson.id);
   });
  }

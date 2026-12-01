@@ -94,13 +94,81 @@ test('Romanian Explorer prices and rewards respect a GBP wallet',async({page})=>
   await expect(page.getByRole('main')).not.toContainText(' lei');
 
   await page.goto('/ro/play/world/sky-exchange/lesson/explorer-digital_money-l1');
-  const question=page.locator('[data-explorer-picture-choice]');
-  await question.getByRole('button',{name:'Nu, rămân mai puțini bani',exact:true}).click();
+  // digital_money is now CrystalShop's practical two-purchase tap-to-pay
+  // simulation, not a picture-choice quiz - data-product/data-method/
+  // data-terminal are plain HTML attributes, not translated text, so
+  // this needs no Romanian-specific labels.
+  const shop=page.locator('[data-crystal-shop]');
+  await expect(shop).toHaveAttribute('data-crystal-shop','product');
+  await shop.locator('[data-product="2"]').click();
+  await shop.locator('[data-method="card"]').click();
+  await shop.locator('[data-terminal]').click();
+  await expect(shop).toHaveAttribute('data-crystal-shop','product');
+  await shop.locator('[data-product="1"]').click();
+  await shop.locator('[data-method="card"]').click();
+  await shop.locator('[data-terminal]').click();
+  await expect(shop).toHaveAttribute('data-crystal-shop','receipt');
   const reward=page.getByText('Monede virtuale câștigate',{exact:true}).locator('..');
   await expect(reward).toContainText(/5,00.*(?:GBP|£)/);
   await expect(page.getByRole('main')).not.toContainText(' lei');
   const progress=await page.evaluate(()=>JSON.parse(localStorage.getItem('moneyquest_local_progress_v1')!));
   expect(progress.currencyCode).toBe('GBP');
+});
+
+test('CrystalShop recovers from an unaffordable choice without losing progress or balance',async({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('moneyquest_local_progress_v1',JSON.stringify({ageBand:'explorer'})));
+  await page.goto('/en/play/world/sky-exchange/lesson/explorer-digital_money-l1');
+  const shop=page.locator('[data-crystal-shop]');
+  await shop.locator('[data-product="2"]').click();
+  await shop.locator('[data-method="card"]').click();
+  await shop.locator('[data-terminal]').click();
+  await expect(shop).toHaveAttribute('data-crystal-shop','product');
+  await expect(shop.locator('[data-bank]')).toHaveText('£2');
+  // The second purchase offers one unaffordable option (£3) alongside
+  // the affordable one (£1) - picking the unaffordable one must show a
+  // recovery message, not progress, lose the balance, or get stuck.
+  await shop.locator('[data-product="3"]').click();
+  await expect(shop.getByRole('status')).not.toHaveText('');
+  await expect(shop).toHaveAttribute('data-crystal-shop','product');
+  await expect(shop.locator('[data-bank]')).toHaveText('£2');
+  // The child can still complete the practice with the affordable option.
+  await shop.locator('[data-product="1"]').click();
+  await shop.locator('[data-method="phone"]').click();
+  await shop.locator('[data-terminal]').click();
+  await expect(shop).toHaveAttribute('data-crystal-shop','receipt');
+  await expect(page.locator('#mission-result')).toContainText('Virtual coins earned');
+});
+
+test('CrystalShop reward is idempotent across reload and a full replay',async({page})=>{
+  await page.goto('/en/play/world/sky-exchange/lesson/explorer-digital_money-l1');
+  await page.evaluate(()=>localStorage.setItem('moneyquest_local_progress_v1',JSON.stringify({ageBand:'explorer'})));
+  await page.reload();
+  const complete=async(instrument:'card'|'phone')=>{
+    const shop=page.locator('[data-crystal-shop]');
+    await shop.locator('[data-product="2"]').click();
+    await shop.locator(`[data-method="${instrument}"]`).click();
+    await shop.locator('[data-terminal]').click();
+    await shop.locator('[data-product="1"]').click();
+    await shop.locator(`[data-method="${instrument}"]`).click();
+    await shop.locator('[data-terminal]').click();
+  };
+  await complete('card');
+  await expect(page.locator('#mission-result')).toContainText('Virtual coins earned');
+  const afterFirstComplete=await page.evaluate(()=>JSON.parse(localStorage.getItem('moneyquest_local_progress_v1')!));
+  expect(afterFirstComplete.completedActivityIds).toContain('explorer-digital_money-l1');
+  expect(afterFirstComplete.transactions).toHaveLength(1);
+
+  await page.reload();
+  await expect(page.locator('#mission-result')).toContainText("You've already completed this quest!");
+  // Replaying the whole practice after reload must not re-award - the
+  // panel correctly keeps showing "already completed" (completing an
+  // already-completed activity is a safe no-op, not a second reward
+  // moment), and the wallet/transaction log stay exactly as they were.
+  await complete('phone');
+  await expect(page.locator('#mission-result')).toContainText("You've already completed this quest!");
+  const afterReplay=await page.evaluate(()=>JSON.parse(localStorage.getItem('moneyquest_local_progress_v1')!));
+  expect(afterReplay.walletBalanceMinorUnits).toBe(afterFirstComplete.walletBalanceMinorUnits);
+  expect(afterReplay.transactions).toHaveLength(1);
 });
 
 
