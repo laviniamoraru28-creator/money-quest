@@ -58,6 +58,7 @@ export function ExplorerInteractiveLesson({topicId,onComplete}:{
  const locale=isSupportedLocale(requested)?requested:"en";
  const t=copy[locale];
  const [stage,setStage]=useState(0);
+ const [recipient,setRecipient]=useState<"shelter"|"foodbank">("shelter");
  const [finished,setFinished]=useState(false);
  const [mismatch,setMismatch]=useState(false);
  const [discovered,setDiscovered]=useState<string[]>([]);
@@ -181,25 +182,35 @@ export function ExplorerInteractiveLesson({topicId,onComplete}:{
        ]}
        nextLabel={t.next} tryAgainMessage={c.retry} successMessage={c.remainderMessage}
        onComplete={()=>setStage(1)}/>;
-     if (stage === 1) return <section key="stage-1" className="rounded-3xl border border-teal/20 bg-white p-4 md:p-6">
-       <h3 className="text-xl font-bold">{c.prompt2}</h3>
-       <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-         {[{id:"shelter",label:c.cause1,symbol:"🐾"},{id:"foodbank",label:c.cause2,symbol:"🥫"}].map(option=>
-           <button type="button" key={option.id} onClick={()=>setStage(2)}
-             className="flex min-h-40 flex-col items-center justify-center gap-3 rounded-3xl border-4 border-white bg-gradient-to-b from-white to-soft-blue/10 p-5 text-center shadow-md focus-visible:outline focus-visible:outline-4 focus-visible:outline-teal">
-             <span aria-hidden="true" className="text-6xl">{option.symbol}</span>
-             <span className="break-words text-lg font-extrabold leading-snug text-ink">{option.label}</span>
-           </button>)}
+     const causes = [
+       {id:"shelter", label:c.cause1, symbol:"🐾"},
+       {id:"foodbank", label:c.cause2, symbol:"🥫"},
+     ] as const;
+     if (stage === 1) return <section className="space-y-4 rounded-3xl bg-cream p-4">
+       <ReadAloudButton text={c.prompt2} uiLocale={explorerSpeechLang()}/>
+       <div aria-hidden="true" className="text-center text-4xl">🪙 → ❤️</div>
+       <div className="grid grid-cols-2 gap-4">
+         {causes.map(cause=><button type="button" key={cause.id} aria-label={cause.label}
+           onClick={()=>{setRecipient(cause.id);setStage(2);}}
+           className="min-h-24 rounded-2xl border-2 border-teal bg-white text-5xl">
+           {cause.symbol}
+         </button>)}
        </div>
      </section>;
-     return <ExplorerPictureChoice
-       key="stage-2" prompt={c.prompt3}
-       options={[
-         {id:"send", label:c.sendChoice, symbol:"📲", explanation:""},
-         {id:"close", label:c.closeChoice, symbol:"❌", explanation:""},
-       ]}
-       correctId="send" successMessage={c.success} retryMessage={c.retry}
-       nextLabel={c.next} completeOnCorrect onComplete={complete}/>;
+     const cause = causes.find(option=>option.id===recipient)!;
+     return <section data-gift-recipient={recipient} className="space-y-4 rounded-3xl border-2 border-teal bg-cream p-4 text-center">
+       <ReadAloudButton text={finished ? c.success : c.sendChoice} uiLocale={explorerSpeechLang()}/>
+       <div role="status" aria-atomic="true" className="flex items-center justify-evenly rounded-2xl bg-white p-4 text-4xl">
+         <span aria-hidden="true">📱 {finished ? "✓" : "🪙"}</span>
+         <span aria-hidden="true">→</span>
+         <span aria-hidden="true">{cause.symbol} {finished && "🪙"}</span>
+         <span className="sr-only">{cause.label}. {finished ? c.success : c.sendChoice}</span>
+       </div>
+       <button type="button" disabled={finished} aria-label={c.sendChoice} onClick={complete}
+         className="min-h-14 min-w-24 rounded-2xl bg-teal text-3xl text-white">
+         {finished ? "✓" : "🪙 →"}
+       </button>
+     </section>;
    })()}
    {topicId==="investing_basics" && (() => {
      const c = investingLessonCopy[locale];

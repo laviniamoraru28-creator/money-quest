@@ -152,7 +152,11 @@ async function completeExplorerLesson(page:Page,topicId:string,locale:"en"|"ro"=
   case 'giving':{
    const c=givingLessonCopy[locale];
    await sort([[c.coinLabel,c.giveBox],...[1,2,3,4].map((): [string,string]=>[c.coinLabel,c.keepBox])]);
-   await button(c.cause1).click();await choice(c.sendChoice,true);break;
+   const shelter = locale === 'en';
+   await button(shelter ? c.cause1 : c.cause2).click();
+   const transfer = page.locator('[data-gift-recipient]');
+   await expect(transfer).toHaveAttribute('data-gift-recipient',shelter ? 'shelter' : 'foodbank');
+   await transfer.getByRole('button',{name:c.sendChoice,exact:true}).click();break;
   }
   case 'digital_money':
    await completeDigitalMoneyPractice();break;
