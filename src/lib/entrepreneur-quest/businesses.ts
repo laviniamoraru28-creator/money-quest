@@ -121,6 +121,14 @@ export function createDefaultVisualCustomization(): BusinessVisualCustomization 
  * reason (bounded `localStorage` growth). */
 export const MAX_SALES_HISTORY = 20;
 
+/** Bounded history of recently-applied client action ids, used only to
+ * detect an immediate duplicate submission (a rapid double-tap firing
+ * two calls for what the UI intended as one purchase/sale) - see
+ * `hasRecentAction`/`withRecordedAction` below. 8 is far more than any
+ * legitimate burst of distinct actions between two renders, so it
+ * never mistakes two real, separate purchases for a duplicate. */
+export const MAX_RECENT_ACTION_IDS = 8;
+
 export interface BusinessSale {
   id: string;
   productId: string;
@@ -147,6 +155,9 @@ export interface Business {
   totalReinvestedMinorUnits: number;
   /** Persistent visual identity - see BusinessVisualCustomization. */
   visual: BusinessVisualCustomization;
+  /** Most-recent-first, capped at MAX_RECENT_ACTION_IDS - see
+   * `hasRecentAction`/`withRecordedAction`. */
+  recentActionIds: string[];
 }
 
 export interface BusinessesState {
@@ -192,6 +203,27 @@ export function computeProfitMinorUnits(business: Pick<Business, "totalRevenueMi
   return business.totalRevenueMinorUnits - business.totalExpensesMinorUnits;
 }
 
+/**
+ * True when a business genuinely cannot restock anything right now -
+ * every defined product is both out of stock AND unaffordable at the
+ * child's current real wallet balance - the "zero-wallet deadlock"
+ * EXPLORER-BUSINESS-SCENARIOS.md warns about. This never blocks
+ * LEARNING (certificates/completion never read wallet, business
+ * revenue, or business level - see isCertificateEligible /
+ * isEntrepreneurCurriculumComplete, which only ever read completed
+ * activity/stage/mission ids), only the ability to transact in THIS
+ * business right now. It is a pure read used to decide whether to
+ * show a "try it free" / "earn more first" prompt instead of a dead
+ * buy button - never itself a reward, grant, or balance change, so it
+ * cannot be a reward-farming vector. A business with no products
+ * defined yet isn't "stuck" (there's nothing to restock), so it
+ * reads false - that's the "add a product" step, not this one.
+ */
+export function isBusinessStuck(business: Pick<Business, "products">, walletBalanceMinorUnits: number): boolean {
+  if (business.products.length === 0) return false;
+  return business.products.every((p) => p.stock === 0 && p.materialCostMinorUnits > walletBalanceMinorUnits);
+}
+
 /** Idempotent, like `awardBadge()` elsewhere in this codebase — a
  * repeat call for an already-created category is a harmless no-op
  * (same object back), not a second business or a reset one. */
@@ -208,6 +240,7 @@ export function createBusiness(state: BusinessesState, categoryId: BusinessCateg
     totalExpensesMinorUnits: 0,
     totalReinvestedMinorUnits: 0,
     visual: createDefaultVisualCustomization(),
+    recentActionIds: [],
   };
   return { businesses: { ...state.businesses, [categoryId]: business } };
 }
@@ -342,10 +375,55 @@ export function setShopConfiguration(state: BusinessesState, categoryId: Busines
   return { businesses: { ...state.businesses, [categoryId]: { ...business, visual: { ...business.visual, shopConfiguration } } } };
 }
 
+/**
+ * True if `actionId` was one of the last MAX_RECENT_ACTION_IDS actions
+ * already applied to this business. Callers (the hook layer) pass a
+ * stable client-generated id per distinct purchase/sale attempt (e.g.
+ * one made when a confirm button first renders, reused if that exact
+ * tap is resubmitted) so a rapid double-tap - two separate calls for
+ * what the UI intended as a single action - can be recognised and
+ * no-opped here, at the one place both calls are guaranteed to pass
+ * through, rather than relying on the UI debouncing itself correctly.
+ */
+export function hasRecentAction(business: Business, actionId: string): boolean {
+  return business.recentActionIds.includes(actionId);
+}
+
+function withRecordedAction(business: Business, actionId: string | null | undefined): string[] {
+  if (!actionId) return business.recentActionIds;
+  return [actionId, ...business.recentActionIds].slice(0, MAX_RECENT_ACTION_IDS);
+}
+
+/**
+ * Zero-wallet, zero-persistence previews of what buying/selling a
+ * given quantity would cost or earn - for Work to build a "free
+ * practice" mode on top of (see EXPLORER-BUSINESS-SCENARIOS.md: a
+ * child should be able to try pricing/making/serving a sample without
+ * spending real wallet coins, especially while their wallet is empty
+ * or their business has no stock). These never touch `BusinessesState`
+ * or the wallet at all - they're pure arithmetic over a product, not
+ * even reading `BusinessesState` - so calling them any number of
+ * times, for any child, has no persisted effect whatsoever and cannot
+ * be a reward-farming vector.
+ */
+export function previewMaterialCost(product: Pick<BusinessProduct, "materialCostMinorUnits">, quantity: number): number {
+  return quantity > 0 ? product.materialCostMinorUnits * quantity : 0;
+}
+
+export function previewSaleRevenue(product: Pick<BusinessProduct, "priceMinorUnits">, quantity: number): number {
+  return quantity > 0 ? product.priceMinorUnits * quantity : 0;
+}
+
 export interface BuyMaterialsResult {
   state: BusinessesState;
   success: boolean;
   totalCostMinorUnits: number;
+  /** True only when this call was recognised as a duplicate of an
+   * already-applied `actionId` and was therefore a safe no-op -
+   * `success` is still true (the child's tap "worked", it just wasn't
+   * charged a second time), so the caller can show the same
+   * confirmation it would for a fresh purchase. */
+  duplicate?: boolean;
 }
 
 /**
@@ -357,16 +435,22 @@ export interface BuyMaterialsResult {
  * Mirrors how `applyActivityCompletion`/`contributeToGoal` are pure
  * and composed with the wallet at the call site, never reaching
  * sideways into another module's state directly.
+ *
+ * `actionId` is optional (older callers/tests keep working unchanged)
+ * but when given and already recent for this business, this is a
+ * guaranteed no-op - see `hasRecentAction`'s doc comment.
  */
-export function buyMaterials(state: BusinessesState, categoryId: BusinessCategoryId, productId: string, quantity: number): BuyMaterialsResult {
+export function buyMaterials(state: BusinessesState, categoryId: BusinessCategoryId, productId: string, quantity: number, actionId?: string | null): BuyMaterialsResult {
   const business = state.businesses[categoryId];
   const product = business?.products.find((p) => p.id === productId);
   if (!business || !product || quantity <= 0) return { state, success: false, totalCostMinorUnits: 0 };
+  if (actionId && hasRecentAction(business, actionId)) return { state, success: true, totalCostMinorUnits: 0, duplicate: true };
   const totalCostMinorUnits = product.materialCostMinorUnits * quantity;
   const updatedBusiness: Business = {
     ...business,
     products: business.products.map((p) => (p.id === productId ? { ...p, stock: p.stock + quantity } : p)),
     totalExpensesMinorUnits: business.totalExpensesMinorUnits + totalCostMinorUnits,
+    recentActionIds: withRecordedAction(business, actionId),
   };
   return { state: { businesses: { ...state.businesses, [categoryId]: updatedBusiness } }, success: true, totalCostMinorUnits };
 }
@@ -375,6 +459,8 @@ export interface RecordSaleResult {
   state: BusinessesState;
   success: boolean;
   revenueMinorUnits: number;
+  /** See `BuyMaterialsResult.duplicate`. */
+  duplicate?: boolean;
 }
 
 /**
@@ -387,13 +473,17 @@ export interface RecordSaleResult {
  * sale once a scenario has already decided one happens, the same
  * division of labour as `applyActivityCompletion()` never deciding
  * whether an answer was correct, only recording the outcome.
+ *
+ * `actionId` is optional for the same reason and with the same
+ * no-op-on-repeat behaviour as `buyMaterials` above.
  */
-export function recordSale(state: BusinessesState, categoryId: BusinessCategoryId, productId: string, quantity: number, now: Date = new Date()): RecordSaleResult {
+export function recordSale(state: BusinessesState, categoryId: BusinessCategoryId, productId: string, quantity: number, now: Date = new Date(), actionId?: string | null): RecordSaleResult {
   const business = state.businesses[categoryId];
   const product = business?.products.find((p) => p.id === productId);
   if (!business || !product || quantity <= 0 || quantity > product.stock) {
     return { state, success: false, revenueMinorUnits: 0 };
   }
+  if (actionId && hasRecentAction(business, actionId)) return { state, success: true, revenueMinorUnits: 0, duplicate: true };
   const revenueMinorUnits = product.priceMinorUnits * quantity;
   const sale: BusinessSale = { id: `sale-${now.getTime()}-${Math.round(Math.random() * 1000)}`, productId, quantity, revenueMinorUnits, timestamp: now.toISOString() };
   const updatedBusiness: Business = {
@@ -401,6 +491,7 @@ export function recordSale(state: BusinessesState, categoryId: BusinessCategoryI
     products: business.products.map((p) => (p.id === productId ? { ...p, stock: p.stock - quantity } : p)),
     sales: [sale, ...business.sales].slice(0, MAX_SALES_HISTORY),
     totalRevenueMinorUnits: business.totalRevenueMinorUnits + revenueMinorUnits,
+    recentActionIds: withRecordedAction(business, actionId),
   };
   return { state: { businesses: { ...state.businesses, [categoryId]: updatedBusiness } }, success: true, revenueMinorUnits };
 }
@@ -523,6 +614,14 @@ export function validateBusinessesState(raw: unknown): BusinessesState {
       shopConfiguration,
     };
 
+    // Missing/corrupted on a save from before this field existed - an
+    // empty history is always safe (nothing is remembered as "recent",
+    // so the very next action just can't be mistaken for a duplicate
+    // of one from a previous session).
+    const recentActionIds = Array.isArray(b.recentActionIds)
+      ? b.recentActionIds.filter((id): id is string => typeof id === "string").slice(0, MAX_RECENT_ACTION_IDS)
+      : [];
+
     businesses[categoryId] = {
       id: b.id,
       categoryId,
@@ -534,6 +633,7 @@ export function validateBusinessesState(raw: unknown): BusinessesState {
       totalExpensesMinorUnits: nonNegativeInt(b.totalExpensesMinorUnits),
       totalReinvestedMinorUnits: nonNegativeInt(b.totalReinvestedMinorUnits),
       visual,
+      recentActionIds,
     };
   }
   return { businesses };

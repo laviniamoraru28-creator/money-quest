@@ -21,6 +21,9 @@ import {
   reinvest as reinvestPure,
   computeBusinessLevel,
   computeProfitMinorUnits,
+  isBusinessStuck as isBusinessStuckPure,
+  previewMaterialCost,
+  previewSaleRevenue,
   type BusinessesState,
   type BusinessCategoryId,
 } from "./businesses";
@@ -175,11 +178,20 @@ export function useExplorerBusinesses() {
    * actual wallet FIRST (so an insufficient-funds business purchase
    * can never leave the wallet and the business ledger disagreeing),
    * only applying the business-side stock/expense update if that
-   * spend actually succeeds. */
+   * spend actually succeeds.
+   *
+   * `actionId` is an optional, caller-generated id for this specific
+   * purchase attempt (stable across a retry/resubmission of the exact
+   * same tap, distinct for every separate purchase) - pass it so a
+   * rapid double-tap is recognised as the same action and only
+   * charged once, rather than spending the wallet twice. See
+   * `hasRecentAction` in businesses.ts. Omitting it keeps the old,
+   * non-deduplicated behaviour. */
   const buyMaterials = useCallback(
-    (categoryId: BusinessCategoryId, productId: string, quantity: number) => {
-      const preview = buyMaterialsPure(state, categoryId, productId, quantity);
+    (categoryId: BusinessCategoryId, productId: string, quantity: number, actionId?: string | null) => {
+      const preview = buyMaterialsPure(state, categoryId, productId, quantity, actionId);
       if (!preview.success) return { success: false };
+      if (preview.duplicate) return { success: true, duplicate: true };
       const spend = spendFromWallet(preview.totalCostMinorUnits, "wallet.tx.businessMaterials");
       if (!spend.success) return { success: false };
       persist(preview.state);
@@ -193,11 +205,13 @@ export function useExplorerBusinesses() {
    * first (so the business ledger is the source of truth for how
    * much was actually sold), then credits the exact same amount to
    * the real wallet - same amount, same transaction description
-   * convention as everywhere else in the wallet. */
+   * convention as everywhere else in the wallet. `actionId` is the
+   * same per-attempt dedup id as `buyMaterials` above. */
   const sellProduct = useCallback(
-    (categoryId: BusinessCategoryId, productId: string, quantity: number) => {
-      const result = recordSalePure(state, categoryId, productId, quantity);
+    (categoryId: BusinessCategoryId, productId: string, quantity: number, actionId?: string | null) => {
+      const result = recordSalePure(state, categoryId, productId, quantity, new Date(), actionId);
       if (!result.success) return { success: false };
+      if (result.duplicate) return { success: true, duplicate: true };
       persist(result.state);
       earnToWallet(result.revenueMinorUnits, "wallet.tx.businessSale");
       if (band) recordLastActivity("entrepreneur", `business:${categoryId}`);
@@ -220,6 +234,20 @@ export function useExplorerBusinesses() {
     [state, band, spendFromWallet, recordLastActivity, persist]
   );
 
+  /** Whether `categoryId`'s business cannot restock anything right
+   * now at the child's actual wallet balance - see `isBusinessStuck`
+   * in businesses.ts for exactly what this does and doesn't mean.
+   * Work uses this to decide when to offer free practice / point the
+   * child at other ways to earn, never to change any balance itself. */
+  const isBusinessStuck = useCallback(
+    (categoryId: BusinessCategoryId) => {
+      const business = state.businesses[categoryId];
+      if (!business) return false;
+      return isBusinessStuckPure(business, progress.walletBalanceMinorUnits);
+    },
+    [state, progress.walletBalanceMinorUnits]
+  );
+
   return {
     state,
     isLoaded: isLoaded && progressLoaded,
@@ -237,5 +265,13 @@ export function useExplorerBusinesses() {
     reinvestInBusiness,
     computeBusinessLevel,
     computeProfitMinorUnits,
+    isBusinessStuck,
+    /** Free, zero-persistence economics previews - see
+     * `previewMaterialCost`/`previewSaleRevenue` in businesses.ts for
+     * the "free practice" rationale. Re-exported here (rather than
+     * importing businesses.ts directly in UI code) so Work has one
+     * place to get every business operation, real or preview. */
+    previewMaterialCost,
+    previewSaleRevenue,
   };
 }

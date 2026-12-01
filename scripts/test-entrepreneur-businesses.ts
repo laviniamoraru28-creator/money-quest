@@ -17,9 +17,14 @@ import {
   computeProfitMinorUnits,
   validateBusinessesState,
   getBusinessConstraints,
+  hasRecentAction,
+  isBusinessStuck,
+  previewMaterialCost,
+  previewSaleRevenue,
   BUSINESS_CATEGORIES,
   MAX_SALES_HISTORY,
   MAX_DECORATIONS,
+  MAX_RECENT_ACTION_IDS,
   type BusinessesState,
 } from "../src/lib/entrepreneur-quest/businesses";
 
@@ -169,6 +174,68 @@ check(
   }
   check(`The sales log is capped at MAX_SALES_HISTORY (${MAX_SALES_HISTORY})`, (state.businesses.lemonade?.sales.length ?? 0) === MAX_SALES_HISTORY);
   check("Lifetime revenue keeps growing past the sales-log cap (it is NOT derived from the bounded log)", (state.businesses.lemonade?.totalRevenueMinorUnits ?? 0) > 400);
+}
+
+// --- Duplicate-transaction protection (rapid-tap idempotency) ---
+{
+  let state = createBusiness(createDefaultBusinessesState(), "lemonade", "Lily's Lemonade Stand");
+  state = addProduct(state, "lemonade", "strategist", { name: "Lemonade cup", materialCostMinorUnits: 20, priceMinorUnits: 100 }).state;
+  const productId = state.businesses.lemonade!.products[0]!.id;
+  state = buyMaterials(state, "lemonade", productId, 10).state;
+
+  const firstSale = recordSale(state, "lemonade", productId, 2, new Date(), "tap-1");
+  check("A sale with a fresh actionId succeeds normally", firstSale.success && !firstSale.duplicate && firstSale.revenueMinorUnits === 200);
+  state = firstSale.state;
+  check("hasRecentAction recognises the id right after it's recorded", hasRecentAction(state.businesses.lemonade!, "tap-1"));
+
+  const repeatSale = recordSale(state, "lemonade", productId, 2, new Date(), "tap-1");
+  check("Resubmitting the SAME actionId (a double-tap) is a safe no-op: success true, revenue zero, flagged duplicate", repeatSale.success && repeatSale.duplicate === true && repeatSale.revenueMinorUnits === 0);
+  check("A duplicate-flagged call does not change state at all", repeatSale.state === state);
+
+  const secondRealSale = recordSale(state, "lemonade", productId, 1, new Date(), "tap-2");
+  check("A DIFFERENT actionId is treated as a genuinely new sale, not blocked by the earlier dedup", secondRealSale.success && !secondRealSale.duplicate && secondRealSale.revenueMinorUnits === 100);
+  state = secondRealSale.state;
+
+  const saleWithoutActionId1 = recordSale(state, "lemonade", productId, 1);
+  const saleWithoutActionId2 = recordSale(saleWithoutActionId1.state, "lemonade", productId, 1);
+  check("Omitting actionId entirely keeps the old, non-deduplicated behaviour (both calls apply)", saleWithoutActionId1.success && saleWithoutActionId2.success && !saleWithoutActionId1.duplicate && !saleWithoutActionId2.duplicate);
+
+  let purchaseState = createBusiness(createDefaultBusinessesState(), "bakery", "Buns");
+  purchaseState = addProduct(purchaseState, "bakery", "strategist", { name: "Bun", materialCostMinorUnits: 15, priceMinorUnits: 60 }).state;
+  const bunId = purchaseState.businesses.bakery!.products[0]!.id;
+  const firstBuy = buyMaterials(purchaseState, "bakery", bunId, 5, "buy-1");
+  check("buyMaterials with a fresh actionId succeeds normally", firstBuy.success && !firstBuy.duplicate && firstBuy.totalCostMinorUnits === 75);
+  purchaseState = firstBuy.state;
+  const repeatBuy = buyMaterials(purchaseState, "bakery", bunId, 5, "buy-1");
+  check("Resubmitting the same buyMaterials actionId is a safe no-op (no double charge)", repeatBuy.success && repeatBuy.duplicate === true && repeatBuy.totalCostMinorUnits === 0 && repeatBuy.state === purchaseState);
+
+  let bounded = purchaseState;
+  for (let i = 0; i < MAX_RECENT_ACTION_IDS + 3; i++) bounded = buyMaterials(bounded, "bakery", bunId, 1, `buy-bound-${i}`).state;
+  check(`Recent action ids are bounded at MAX_RECENT_ACTION_IDS (${MAX_RECENT_ACTION_IDS})`, (bounded.businesses.bakery?.recentActionIds.length ?? 0) === MAX_RECENT_ACTION_IDS);
+
+  const migratedActionIds = validateBusinessesState(JSON.parse(JSON.stringify(bounded)));
+  check("recentActionIds round-trips through storage validation unchanged", migratedActionIds.businesses.bakery?.recentActionIds.length === MAX_RECENT_ACTION_IDS);
+  const preFieldSave = validateBusinessesState({
+    businesses: { flowers: { id: "biz-x", name: "Old", createdAt: "2026-01-01T00:00:00.000Z", products: [], sales: [], totalRevenueMinorUnits: 0, totalExpensesMinorUnits: 0, totalReinvestedMinorUnits: 0 } },
+  });
+  check("A business saved before recentActionIds existed gets an empty (safe) history, not dropped or crashed on", Array.isArray(preFieldSave.businesses.flowers?.recentActionIds) && preFieldSave.businesses.flowers?.recentActionIds.length === 0);
+}
+
+// --- Zero-wallet deadlock prevention: free practice previews + stuck detection ---
+{
+  check("previewMaterialCost computes cost without touching any state (pure arithmetic)", previewMaterialCost({ materialCostMinorUnits: 25 }, 4) === 100);
+  check("previewSaleRevenue computes revenue without touching any state (pure arithmetic)", previewSaleRevenue({ priceMinorUnits: 150 }, 3) === 450);
+  check("Preview helpers reject zero/negative quantities instead of returning a negative number", previewMaterialCost({ materialCostMinorUnits: 25 }, 0) === 0 && previewSaleRevenue({ priceMinorUnits: 150 }, -1) === 0);
+
+  let state = createBusiness(createDefaultBusinessesState(), "produce", "Fruit Stand");
+  check("A business with no products defined yet is never reported as 'stuck' (nothing to restock)", !isBusinessStuck(state.businesses.produce!, 0));
+
+  state = addProduct(state, "produce", "strategist", { name: "Apple basket", materialCostMinorUnits: 300, priceMinorUnits: 500 }).state;
+  check("A freshly-defined, unstocked product with an AFFORDABLE wallet balance is not stuck", !isBusinessStuck(state.businesses.produce!, 1000));
+  check("A freshly-defined, unstocked product with an INSUFFICIENT wallet balance IS stuck", isBusinessStuck(state.businesses.produce!, 0));
+
+  const stocked = buyMaterials(state, "produce", state.businesses.produce!.products[0]!.id, 1, "stock-1").state;
+  check("A business with existing stock to sell is never 'stuck', even at zero wallet balance", !isBusinessStuck(stocked.businesses.produce!, 0));
 }
 
 // --- Reinvestment and progression ---
