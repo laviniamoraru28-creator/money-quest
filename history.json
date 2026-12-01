@@ -192,6 +192,25 @@
       "published_at": null,
       "reminder_sent_at": "2026-11-28T02:17:15.175Z",
       "external_link": null
+    },
+    {
+      "run": "2026-12-01-mq-q-005",
+      "topic_id": "MQ-Q-005",
+      "video_id": "MQ-Q-005",
+      "category": "quotation",
+      "series": "shorts",
+      "hook": "Why does that toy feel so urgent right now?",
+      "status": "sent_to_phone",
+      "rendered_at": "2026-12-01T08:57:48+00:00",
+      "duration": 16.92,
+      "video_url": "https://github.com/laviniamoraru28-creator/money-quest/releases/download/tiktok-2026-12-01-mq-q-005/video.mp4",
+      "publish_mode": "buffer-notify",
+      "submitted_at": "2026-12-01T08:57:52+00:00",
+      "buffer_status": "scheduled",
+      "buffer_post_id": "6b0e8c120575db5db313f4e4",
+      "buffer_channel_id": "6afa20c0ece6dfde5fd8b514",
+      "buffer_org_id": "6afa203649dfc7619b889215",
+      "due_at": "2026-12-01T09:17:53+00:00"
     }
   ]
 }
