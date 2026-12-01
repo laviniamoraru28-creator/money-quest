@@ -11,4 +11,4 @@ jobs:
     steps:
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run website-quality.yml --repo laviniamoraru28-creator/money-quest --ref fix/explorer-assistant-length-20261130
+        run: gh workflow run website-quality.yml --repo laviniamoraru28-creator/money-quest --ref privacy/assistant-provider-disclosure
