@@ -108,6 +108,58 @@ class ExtractFindingsJsonTests(unittest.TestCase):
         self.assertEqual(air._extract_findings_json(body), {})
 
 
+class FindExistingIssueTests(unittest.TestCase):
+    """Regression coverage for the real bug this run fixed: three separate
+    "Growth Agents report" issues (#132, #149, #165) accumulated across
+    three runs instead of one being found and updated in place, even
+    though the marker each one carried was well-formed. The previous
+    implementation called the `gh issue list --search` porcelain command;
+    these tests pin the fixed implementation's actual call shape (REST
+    `gh api search/issues`) so a future change can't silently regress back
+    to a path that - in production, repeatedly - failed to find an issue
+    that was genuinely there."""
+
+    def test_calls_rest_search_api_not_porcelain_issue_list(self):
+        with patch.object(air, "_run_gh", return_value='{"items": []}') as run_gh, \
+             patch.dict("os.environ", {"GH_REPO": "owner/repo"}, clear=False):
+            air.find_existing_issue("growth-agents")
+            call_args = run_gh.call_args_list[0].args[0]
+            self.assertEqual(call_args[0], "api")
+            self.assertNotIn("list", call_args)
+            query_field = call_args[call_args.index("--field") + 1]
+            self.assertTrue(query_field.startswith("q="))
+            self.assertIn("owner/repo", query_field)
+            self.assertIn(air._marker("growth-agents"), query_field)
+            self.assertIn("is:open", query_field)
+
+    def test_finds_issue_whose_body_carries_the_marker(self):
+        marker = air._marker("growth-agents")
+        response = json.dumps({"items": [{"number": 165, "body": f"some text\n{marker}\n"}]})
+        with patch.object(air, "_run_gh", return_value=response):
+            number, body = air.find_existing_issue("growth-agents")
+            self.assertEqual(number, 165)
+            self.assertIn(marker, body)
+
+    def test_ignores_a_result_without_the_marker_in_its_body(self):
+        response = json.dumps({"items": [{"number": 1, "body": "unrelated issue, no marker here"}]})
+        with patch.object(air, "_run_gh", return_value=response):
+            number, body = air.find_existing_issue("growth-agents")
+            self.assertIsNone(number)
+            self.assertIsNone(body)
+
+    def test_no_search_results_returns_none(self):
+        with patch.object(air, "_run_gh", return_value='{"items": []}'):
+            number, body = air.find_existing_issue("growth-agents")
+            self.assertIsNone(number)
+            self.assertIsNone(body)
+
+    def test_empty_gh_output_does_not_raise(self):
+        with patch.object(air, "_run_gh", return_value=""):
+            number, body = air.find_existing_issue("growth-agents")
+            self.assertIsNone(number)
+            self.assertIsNone(body)
+
+
 class UpsertSimpleReportTests(unittest.TestCase):
     def test_creates_when_no_existing_issue(self):
         with patch.object(air, "find_existing_issue", return_value=(None, None)), \
