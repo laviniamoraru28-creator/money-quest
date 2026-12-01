@@ -11,6 +11,11 @@ import {
   renameBusiness as renameBusinessPure,
   addProduct as addProductPure,
   setProductPrice as setProductPricePure,
+  setProductDesign as setProductDesignPure,
+  setBusinessColorway as setBusinessColorwayPure,
+  addBusinessDecoration as addBusinessDecorationPure,
+  removeBusinessDecoration as removeBusinessDecorationPure,
+  setShopConfiguration as setShopConfigurationPure,
   buyMaterials as buyMaterialsPure,
   recordSale as recordSalePure,
   reinvest as reinvestPure,
@@ -127,6 +132,45 @@ export function useExplorerBusinesses() {
     [state, persist]
   );
 
+  /** Visual customisation - purely cosmetic, no wallet effect, so
+   * these are plain persisted setters like renameBusiness() above,
+   * not wallet-composed actions like buyMaterials()/sellProduct()
+   * below. */
+  const setProductDesign = useCallback(
+    (categoryId: BusinessCategoryId, productId: string, designId: string | null) => {
+      persist(setProductDesignPure(state, categoryId, productId, designId));
+    },
+    [state, persist]
+  );
+
+  const setBusinessColorway = useCallback(
+    (categoryId: BusinessCategoryId, colorwayId: string | null) => {
+      persist(setBusinessColorwayPure(state, categoryId, colorwayId));
+    },
+    [state, persist]
+  );
+
+  const addBusinessDecoration = useCallback(
+    (categoryId: BusinessCategoryId, decorationId: string) => {
+      persist(addBusinessDecorationPure(state, categoryId, decorationId));
+    },
+    [state, persist]
+  );
+
+  const removeBusinessDecoration = useCallback(
+    (categoryId: BusinessCategoryId, decorationId: string) => {
+      persist(removeBusinessDecorationPure(state, categoryId, decorationId));
+    },
+    [state, persist]
+  );
+
+  const setShopConfiguration = useCallback(
+    (categoryId: BusinessCategoryId, slot: string, optionId: string | null) => {
+      persist(setShopConfigurationPure(state, categoryId, slot, optionId));
+    },
+    [state, persist]
+  );
+
   /** The one real-wallet-touching purchase path: spends from the
    * actual wallet FIRST (so an insufficient-funds business purchase
    * can never leave the wallet and the business ledger disagreeing),
@@ -183,6 +227,11 @@ export function useExplorerBusinesses() {
     renameBusiness,
     addProduct,
     setProductPrice,
+    setProductDesign,
+    setBusinessColorway,
+    addBusinessDecoration,
+    removeBusinessDecoration,
+    setShopConfiguration,
     buyMaterials,
     sellProduct,
     reinvestInBusiness,
