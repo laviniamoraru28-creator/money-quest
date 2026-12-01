@@ -1,3 +1,4 @@
+import {certificateCopy} from "../../src/content/certificate-copy";
 import {cinematicCopy} from "../../src/content/cinematic-copy";
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from '@playwright/test';
@@ -199,6 +200,10 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
  expect(progress.completedActivityIds.slice().sort()).toEqual(expectedIds.slice().sort());
  expect(new Set(progress.completedActivityIds).size).toBe(expectedIds.length);
  expect(progress.xpTotal).toBeGreaterThan(0);
+ await page.goto(`/en/academy-certificate?level=${band}`);
+ const certificate = page.getByRole('main');
+ await expect(certificate.getByText(certificateCopy.en.locked, {exact:true})).toBeVisible();
+ await expect(certificate.getByRole('button', {name:certificateCopy.en.download, exact:true})).toHaveCount(0);
  expect(errors).toEqual([]);
 });
 
