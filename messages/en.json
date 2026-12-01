@@ -1,4 +1,9 @@
 {
+  "travelPurse": {
+    "pack": "Put the local money in your travel bag: {currency}.",
+    "retry": "Look for {currency}.",
+    "go": "Travel: {country}"
+  },
   "picnic": {
     "title": "Picnic basket",
     "instruction": "Pack food and water. Tap again to put an item back.",

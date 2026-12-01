@@ -1,4 +1,9 @@
 {
+  "travelPurse": {
+    "pack": "Stop het lokale geld in de tas: {currency}.",
+    "retry": "Zoek de munt: {currency}.",
+    "go": "Bestemming: {country}"
+  },
   "picnic": {
     "title": "Picknickmand",
     "instruction": "Pak eten en water in. Tik nog eens om iets terug te leggen.",

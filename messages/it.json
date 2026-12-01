@@ -1,4 +1,9 @@
 {
+  "travelPurse": {
+    "pack": "Metti in valigia la valuta locale: {currency}.",
+    "retry": "Cerca la valuta: {currency}.",
+    "go": "Destinazione: {country}"
+  },
   "picnic": {
     "title": "Cestino da picnic",
     "instruction": "Metti cibo e acqua. Tocca di nuovo per togliere un oggetto.",

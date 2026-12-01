@@ -1,4 +1,9 @@
 {
+  "travelPurse": {
+    "pack": "Pune moneda locală în bagaj: {currency}.",
+    "retry": "Caută moneda: {currency}.",
+    "go": "Destinație: {country}"
+  },
   "picnic": {
     "title": "Coșul de picnic",
     "instruction": "Pune mâncare și apă în coș. Atinge din nou ca să scoți un obiect.",

@@ -1,4 +1,9 @@
 {
+  "travelPurse": {
+    "pack": "Packe die Landeswährung ein: {currency}.",
+    "retry": "Suche diese Währung: {currency}.",
+    "go": "Reiseziel: {country}"
+  },
   "picnic": {
     "title": "Picknickkorb",
     "instruction": "Pack Essen und Wasser ein. Tippe erneut, um etwas herauszunehmen.",

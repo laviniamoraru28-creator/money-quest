@@ -1,6 +1,7 @@
 "use client";
 
 import {SaveForLater} from "./SaveForLater";
+import {TravelPurse} from "./TravelPurse";
 import {PicnicBasket} from "./PicnicBasket";
 import {ChangeTray} from "./ChangeTray";
 import Image from "next/image";
@@ -14,7 +15,6 @@ import {ExplorerCoinCount} from "@/components/explorer/ExplorerCoinCount";
 import {ExplorerSavingJar} from "@/components/explorer/ExplorerSavingJar";
 import {ExplorerMiniShop} from "@/components/explorer/ExplorerMiniShop";
 import {explorerOtherTopics,explorerScenario,type ExplorerOtherTopic} from "@/content/explorer-other-lessons";
-import {currenciesLessonCopy} from "@/content/explorer-currencies-lesson";
 import {safetyLessonCopy} from "@/content/explorer-safety-lesson";
 import {longtermLessonCopy} from "@/content/explorer-longterm-lesson";
 import {givingLessonCopy} from "@/content/explorer-giving-lesson";
@@ -70,7 +70,7 @@ export function ExplorerInteractiveLesson({topicId,onComplete}:{
  const scenario=otherTopic?explorerScenario(locale,otherTopic as ExplorerOtherTopic):null;
  if(!(["money_basics","needs_wants","saving",...explorerOtherTopics] as string[]).includes(topicId))return null;
  return <section data-explorer-interactive-lesson className="flex flex-col gap-5">
-   {topicId!=="money_basics" && topicId!=="saving" && topicId!=="needs_wants" && <h2 className="text-[1.375rem] font-bold leading-snug sm:text-lg">{t.intro}</h2>}
+   {topicId!=="money_basics" && topicId!=="saving" && topicId!=="needs_wants" && topicId!=="currencies" && <h2 className="text-[1.375rem] font-bold leading-snug sm:text-lg">{t.intro}</h2>}
    {topicId==="money_basics" && (() => {
      const m = moneyBasicsLessonCopy[locale];
      const items = [
@@ -123,26 +123,7 @@ export function ExplorerInteractiveLesson({topicId,onComplete}:{
      if(stage===0) return <ExplorerSavingJar key="jar" nextLabel={t.next} onComplete={()=>setStage(1)}/>;
      return <SaveForLater locale={locale} onComplete={complete}/>;
    })()}
-   {topicId==="currencies" && (() => {
-     const c = currenciesLessonCopy[locale];
-     if (stage === 0) return <ExplorerPictureChoice
-       key="symbol" prompt={c.prompt3}
-       options={[
-         {id:"pound", symbol:"£", label:c.symbolPoundQuestion, explanation:""},
-         {id:"euro", symbol:"€", label:c.symbolPoundWrong, explanation:""},
-       ]}
-       correctId="pound" successMessage={c.success} retryMessage={c.retry}
-       nextLabel={c.next} onComplete={()=>setStage(1)}/>;
-     return <ExplorerPictureChoice
-       key="stage-1"
-       prompt={c.prompt4tripJapan}
-       options={[
-         {id:"yen", label:c.prompt4yen, symbol:"¥", explanation:""},
-         {id:"pound", label:c.prompt4pound, symbol:"£", explanation:""},
-       ]}
-       correctId="yen" successMessage={c.success} retryMessage={c.retry}
-       nextLabel={c.next} completeOnCorrect onComplete={complete}/>;
-   })()}
+   {topicId==="currencies" && <TravelPurse locale={locale} onComplete={complete}/>}
    {topicId==="scams" && (() => {
      const c = safetyLessonCopy[locale];
      const rounds = [
