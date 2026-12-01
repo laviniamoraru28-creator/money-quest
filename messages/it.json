@@ -1,4 +1,14 @@
 {
+  "changeTray": {
+    "title": "Dai il resto.",
+    "paid": "Ricevuto",
+    "price": "Prezzo",
+    "more": "Aggiungi una moneta.",
+    "less": "Riprendi una moneta.",
+    "add": "Dai {amount}",
+    "remove": "Riprendi {amount}",
+    "check": "Controlla il resto"
+  },
   "crystalShop": {
     "title": "Negozio di cristalli",
     "account": "Conto del gioco",

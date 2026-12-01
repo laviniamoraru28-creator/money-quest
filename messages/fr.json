@@ -1,4 +1,14 @@
 {
+  "changeTray": {
+    "title": "Rends la monnaie.",
+    "paid": "Reçu",
+    "price": "Prix",
+    "more": "Ajoute une pièce.",
+    "less": "Reprends une pièce.",
+    "add": "Donner {amount}",
+    "remove": "Reprendre {amount}",
+    "check": "Vérifier la monnaie"
+  },
   "crystalShop": {
     "title": "Boutique de cristaux",
     "account": "Compte du jeu",

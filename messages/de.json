@@ -1,4 +1,14 @@
 {
+  "changeTray": {
+    "title": "Gib Wechselgeld zurück.",
+    "paid": "Bezahlt",
+    "price": "Preis",
+    "more": "Lege eine Münze dazu.",
+    "less": "Nimm eine Münze zurück.",
+    "add": "{amount} geben",
+    "remove": "{amount} zurücknehmen",
+    "check": "Wechselgeld prüfen"
+  },
   "crystalShop": {
     "title": "Kristallladen",
     "account": "Übungskonto",

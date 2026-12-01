@@ -1,4 +1,14 @@
 {
+  "changeTray": {
+    "title": "Dă restul.",
+    "paid": "Primit",
+    "price": "Preț",
+    "more": "Mai adaugă o monedă.",
+    "less": "Ia o monedă înapoi.",
+    "add": "Dă {amount}",
+    "remove": "Ia înapoi {amount}",
+    "check": "Verifică restul"
+  },
   "crystalShop": {
     "title": "Magazinul de cristale",
     "account": "Cont de exercițiu",

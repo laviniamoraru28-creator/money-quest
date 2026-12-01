@@ -1,4 +1,14 @@
 {
+  "changeTray": {
+    "title": "Devuelve el cambio.",
+    "paid": "Pagado",
+    "price": "Precio",
+    "more": "Añade una moneda.",
+    "less": "Retira una moneda.",
+    "add": "Dar {amount}",
+    "remove": "Retirar {amount}",
+    "check": "Comprobar el cambio"
+  },
   "crystalShop": {
     "title": "Tienda de cristales",
     "account": "Cuenta de práctica",

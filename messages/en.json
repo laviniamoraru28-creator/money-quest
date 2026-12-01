@@ -1,4 +1,14 @@
 {
+  "changeTray": {
+    "title": "Give the change.",
+    "paid": "Paid",
+    "price": "Price",
+    "more": "Add one coin.",
+    "less": "Take one coin back.",
+    "add": "Give {amount}",
+    "remove": "Take back {amount}",
+    "check": "Check the change"
+  },
   "crystalShop": {
     "title": "Crystal shop",
     "account": "Practice account",

@@ -1,4 +1,14 @@
 {
+  "changeTray": {
+    "title": "Geef wisselgeld terug.",
+    "paid": "Betaald",
+    "price": "Prijs",
+    "more": "Leg er een munt bij.",
+    "less": "Neem een munt terug.",
+    "add": "Geef {amount}",
+    "remove": "Neem {amount} terug",
+    "check": "Controleer het wisselgeld"
+  },
   "crystalShop": {
     "title": "Kristalwinkel",
     "account": "Oefenrekening",

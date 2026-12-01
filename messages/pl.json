@@ -1,4 +1,14 @@
 {
+  "changeTray": {
+    "title": "Wydaj resztę.",
+    "paid": "Wpłata",
+    "price": "Cena",
+    "more": "Dodaj monetę.",
+    "less": "Zabierz jedną monetę.",
+    "add": "Daj {amount}",
+    "remove": "Zabierz {amount}",
+    "check": "Sprawdź resztę"
+  },
   "crystalShop": {
     "title": "Sklep z kryształami",
     "account": "Konto do ćwiczeń",

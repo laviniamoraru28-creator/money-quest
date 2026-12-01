@@ -212,6 +212,12 @@ export function LessonPlayer({ activity, backToWorldHref, nextActivityHref, acti
     requestAnimationFrame(() => explorerReward.current?.focus());
           }
 
+  if (isExplorer && activity.topicId==="money_basics") return <div id="mission-decision" data-mission-band="explorer">
+    <h1 className="sr-only">{activity.title}</h1><AdventureAvatar size={56}/>
+    <ExplorerInteractiveLesson topicId={activity.topicId} onComplete={completeExplorer}/>
+    {rewardPanel}
+  </div>;
+
   if (paymentPractice && isSupportedLocale(uiLocale)) return <div id="mission-decision" data-mission-band="explorer">
     <CrystalShop locale={uiLocale} currency={rewardCurrencyCode} onComplete={completeExplorer}/>
     {rewardPanel}

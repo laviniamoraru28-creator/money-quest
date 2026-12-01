@@ -1,5 +1,6 @@
 "use client";
 
+import {ChangeTray} from "./ChangeTray";
 import Image from "next/image";
 import {ReadAloudButton} from "@/components/ui/ReadAloudButton";
 import {useState} from "react";
@@ -57,6 +58,7 @@ export function ExplorerInteractiveLesson({topicId,onComplete}:{
  const t=copy[locale];
  const [stage,setStage]=useState(0);
  const [finished,setFinished]=useState(false);
+ const [mismatch,setMismatch]=useState(false);
  const [discovered,setDiscovered]=useState<string[]>([]);
  const complete=()=>{
    if(finished)return;
@@ -67,7 +69,7 @@ export function ExplorerInteractiveLesson({topicId,onComplete}:{
  const scenario=otherTopic?explorerScenario(locale,otherTopic as ExplorerOtherTopic):null;
  if(!(["money_basics","needs_wants","saving",...explorerOtherTopics] as string[]).includes(topicId))return null;
  return <section data-explorer-interactive-lesson className="flex flex-col gap-5">
-   <h2 className="text-[1.375rem] font-bold leading-snug sm:text-lg">{t.intro}</h2>
+   {topicId!=="money_basics" && <h2 className="text-[1.375rem] font-bold leading-snug sm:text-lg">{t.intro}</h2>}
    {topicId==="money_basics" && (() => {
      const m = moneyBasicsLessonCopy[locale];
      const items = [
@@ -75,36 +77,28 @@ export function ExplorerInteractiveLesson({topicId,onComplete}:{
        {id:"banknote", image:"banknote", label:m.banknote, desc:m.banknoteDesc},
        {id:"card", image:"card", label:m.card, desc:m.cardDesc},
      ] as const;
-     if (stage === 0) return <section key="stage-0" data-explorer-discover className="rounded-3xl border border-teal/20 bg-white p-4 md:p-6">
-       <h3 className="text-[1.25rem] font-bold leading-snug sm:text-lg">{m.discoverPrompt}</h3>
-       <ReadAloudButton text={discovered.length ? items.filter(item=>discovered.includes(item.id)).map(item=>`${item.label}. ${item.desc}`).join(" ") : m.discoverPrompt} uiLocale={explorerSpeechLang()} />
-       <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
-         {items.map(item=>
-           <button type="button" key={item.id}
-             aria-pressed={discovered.includes(item.id)}
-             onClick={()=>{setDiscovered(prev=>prev.includes(item.id)?prev:[...prev,item.id]);}}
-             className="flex min-h-40 flex-col items-center justify-center gap-3 rounded-3xl border-4 border-white bg-gradient-to-b from-white to-soft-blue/10 p-5 text-center shadow-md aria-pressed:border-teal aria-pressed:bg-teal/10 focus-visible:outline focus-visible:outline-4 focus-visible:outline-teal">
-             {item.id === "card" ? <Image src="/images/money-quest/money/card.webp" alt="" width={80} height={80} unoptimized className="h-20 w-20 object-contain" /> : <LearningCash kind={item.id === "coin" ? "coin" : "note"}/>}
-             <span className="break-words text-lg font-extrabold leading-snug text-ink">{item.label}</span>
-             {discovered.includes(item.id) && <span className="text-lg leading-relaxed text-ink">{item.desc}</span>}
-           </button>)}
-       </div>
-       <p role="status" aria-live="polite" className="mt-4 text-lg">{discovered.length===items.length?m.continueLabel:""}</p>
-       {discovered.length===items.length &&
-         <button type="button" onClick={()=>setStage(1)} className="mt-3 min-h-12 rounded-full bg-teal px-7 py-3 font-bold text-white shadow-md">{m.continueLabel}</button>}
+     const target=items[[1,0,2][discovered.length]??0]!;
+     const picture=(id:string)=>id==="card"?<Image src="/images/money-quest/money/card.webp" alt="" width={70} height={70}/>:<LearningCash kind={id==="coin"?"coin":"note"}/>;
+     if(stage===0) return <section data-explorer-discover className="rounded-3xl bg-cream p-4 text-center">
+       <ReadAloudButton text={target.label+". "+target.desc} uiLocale={explorerSpeechLang()}/>
+       <div className="mx-auto my-4 flex min-h-24 w-36 items-center justify-center rounded-xl border-2 border-dashed border-teal bg-white" aria-label={target.label}>{picture(target.id)}</div>
+       <div className="flex flex-wrap justify-center gap-2">{items.map(item=><button type="button" key={item.id} data-match={item.id} aria-label={item.label}
+         className="min-h-20 min-w-20 rounded-xl border-2 border-teal bg-white p-2"
+         onClick={()=>{if(item.id!==target.id){setMismatch(true);return;}setMismatch(false);setDiscovered([...discovered,item.id]);if(discovered.length===2)setStage(1);}}>
+         {picture(item.id)}</button>)}</div><p role="status">{mismatch && <>↻ <span className="sr-only">{m.retry}</span></>}</p>
      </section>;
      if (stage === 1) return <ExplorerCoinCount key="stage-1" target={3} prompt={t.count} coinLabel={t.coin} addLabel={t.add} removeLabel={t.remove}
        checkLabel={t.check} nextLabel={t.next} successMessage={t.success} retryMessage={t.retry}
        onComplete={()=>setStage(2)}/>;
      if (stage === 2) return <ExplorerMiniShop key="stage-2" locale={locale} onComplete={()=>setStage(3)}/>;
-     return <ExplorerPictureChoice
-       key="stage-3" prompt={m.cardPrompt}
-       options={[
-         {id:"bank", label:m.bankAccount, symbol:"🏦", explanation:""},
-         {id:"free", label:m.freeMoney, symbol:"✨", explanation:""},
-       ]}
-       correctId="bank" successMessage={m.success} retryMessage={m.retry}
-       nextLabel={m.next} completeOnCorrect onComplete={complete}/>;
+     if(stage===3) return <ChangeTray locale={locale} onComplete={()=>setStage(4)}/>;
+     return <section data-link-debit className="rounded-3xl bg-cream p-4 text-center">
+       <ReadAloudButton text={m.cardDesc} uiLocale={explorerSpeechLang()}/>
+       <div aria-hidden="true" className="mx-auto w-fit text-3xl">{picture("card")}↓</div>
+       <div className="flex justify-center gap-2"><button type="button" aria-label={m.coin} className="min-h-20 min-w-20 rounded-xl border-2 bg-white" onClick={()=>setMismatch(true)}>{picture("coin")}</button>
+       <button type="button" data-link-account aria-label={m.bankAccount} className="min-h-20 min-w-20 rounded-xl border-2 bg-white px-3 text-2xl" onClick={()=>{setMismatch(false);complete();}}>🏦 {learningAmount(finished?2:3,locale,currencyCode)}</button></div>
+       <p role="status">{finished?"✓":mismatch?"↻":""}<span className="sr-only">{finished?m.success:mismatch?m.retry:""}</span></p>
+     </section>;
    })()}
    {topicId==="needs_wants" && (() => {
      const c = needsWantsLessonCopy[locale];
