@@ -149,13 +149,20 @@ async function completeExplorerLesson(page:Page,topicId:string,locale:"en"|"ro"=
  }
 }
 
-const levelButton = {explorer: /Explorer.*6-8/, builder: /Builder.*9-11/, strategist: /Strategist.*12-14/};
 
 for(const band of ['explorer','builder','strategist'] as const)test(`${band}: complete every core lesson and standard game through the controls`,async({page})=>{
  test.setTimeout(600000);
  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
- await page.goto('/en/play');
- await page.getByRole('button',{name:levelButton[band]}).click();
+ await page.goto('/en');
+ await page.locator(`.mq-age-portal[href*="band=${band}"]`).click();
+ const avatar = page.getByRole('button', {name:'Avatar 2', exact:true});
+ await avatar.click();
+ await expect(avatar).toHaveAttribute('aria-pressed','true');
+ await page.getByRole('button', {name:cinematicCopy.en[1], exact:true}).click();
+ await page.getByRole('button', {name:cinematicCopy.en[2], exact:true}).click();
+ await page.getByRole('button', {name:'Money Quest', exact:true}).click();
+ await page.getByRole('link', {name:cinematicCopy.en[3], exact:true}).click();
+ await expect(page).toHaveURL(/\/en\/play$/);
  const expectedIds:string[]=[];
  for(const lesson of LESSON_STRUCTURES.filter(item=>item.ageBand===band)){
   await test.step(lesson.id,async()=>{
