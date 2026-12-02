@@ -15,20 +15,67 @@ concurrency:
   group: website-quality-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  WEBSITE_AUDIT_PROFILE: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'broad' || 'essential' }}
+  AUDIT_DIR: test-results/audit
+  E2E_BASE_URL: http://localhost:3000
+  MONEYQUEST_CHECKOUT_PAUSED: "true"
+  MONEYQUEST_REVIEW_STORE_PATH: /tmp/moneyquest-ci-reviews.json
+  MONEYQUEST_REVIEW_MODERATION_KEY: moneyquest-e2e-moderation-fixture-only
+  CHROMIUM_SHARD_COUNT: 3
+
 jobs:
+  schedule-gate:
+    name: schedule-gate
+    runs-on: ubuntu-24.04
+    outputs:
+      should_run: ${{ steps.gate.outputs.should_run }}
+    steps:
+      - name: Check monthly schedule window
+        id: gate
+        run: |
+          # The cron below fires every Monday so a missed week can't push the
+          # whole month's audit past its window, but the broad audit (and the
+          # monthly Claude review that reads it) is only wanted once a month,
+          # preferably the first Monday. Non-schedule events (PRs, pushes,
+          # manual dispatch) always proceed; a scheduled run only proceeds
+          # when today falls in the first 7 days of the month — exactly one
+          # Monday per month satisfies that. Other scheduled Mondays end here
+          # cheaply (this check only), still visible in the Actions history
+          # as a quick green run, and every other job below is skipped.
+          if [[ "${{ github.event_name }}" != "schedule" ]]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          day=$(date -u +%-d)
+          if [[ "$day" -le 7 ]]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+            echo "Not the first Monday of the month (day $day) — skipping this scheduled run. The monthly broad audit runs on the next first Monday." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   website:
     name: website-node-24.22.1
+    needs: schedule-gate
+    if: needs.schedule-gate.outputs.should_run == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 80
-    env:
-      NEXT_PUBLIC_SITE_URL: https://moneyquesteducation.com
-      NEXT_TELEMETRY_DISABLED: 1
-      WEBSITE_AUDIT_PROFILE: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'broad' || 'essential' }}
-      AUDIT_DIR: test-results/audit
-      E2E_BASE_URL: http://localhost:3000
-      MONEYQUEST_CHECKOUT_PAUSED: "true"
-      MONEYQUEST_REVIEW_STORE_PATH: /tmp/moneyquest-ci-reviews.json
-      MONEYQUEST_REVIEW_MODERATION_KEY: moneyquest-e2e-moderation-fixture-only
+    timeout-minutes: 60
+    outputs:
+      setup: ${{ steps.setup.outcome }}
+      lint: ${{ steps.lint.outcome }}
+      types: ${{ steps.types.outcome }}
+      unit: ${{ steps.unit.outcome }}
+      certificates: ${{ steps.certificates.outcome }}
+      build: ${{ steps.build.outcome }}
+      package: ${{ steps.package.outcome }}
+      browsers: ${{ steps.browsers.outcome }}
+      browser: ${{ steps.server.outcome }}
+      safari: ${{ steps.safari.outcome }}
+      tablet: ${{ steps.tablet.outcome }}
+      content: ${{ steps.content.outcome }}
+      lighthouse: ${{ steps.lighthouse.outcome }}
+      artwork: ${{ steps.artwork.outcome }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,7 +89,7 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: chromium-webkit-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - name: Make the apt archive cache directory writable for cache restore/save
+      - name: Make the apt archive cache directory writable for cache restore
         # playwright install --with-deps shells out to `sudo apt-get install`,
         # which is what actually times out here - not the browser binary
         # download. On a fresh runner it has to pull ~126MB across 180+ new
@@ -64,34 +111,10 @@ jobs:
           path: .website-audit-baseline.json
           key: website-audit-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: website-audit-v1-
-      - name: Check monthly schedule window
-        id: schedule-gate
-        run: |
-          # The cron below fires every Monday so a missed week can't push the
-          # whole month's audit past its window, but the broad audit (and the
-          # monthly Claude review that reads it) is only wanted once a month,
-          # preferably the first Monday. Non-schedule events (PRs, pushes,
-          # manual dispatch) always proceed; a scheduled run only proceeds
-          # when today falls in the first 7 days of the month — exactly one
-          # Monday per month satisfies that. Other scheduled Mondays end here
-          # cheaply (checkout + this check only), still visible in the Actions
-          # history as a quick green run.
-          mkdir -p "$AUDIT_DIR"
-          if [[ "${{ github.event_name }}" != "schedule" ]]; then
-            echo "should_run=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          day=$(date -u +%-d)
-          if [[ "$day" -le 7 ]]; then
-            echo "should_run=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "should_run=false" >> "$GITHUB_OUTPUT"
-            echo "Not the first Monday of the month (day $day) — skipping this scheduled run. The monthly broad audit runs on the next first Monday." >> "$GITHUB_STEP_SUMMARY"
-          fi
       - name: Install project dependencies
         id: setup
-        if: "steps.schedule-gate.outputs.should_run == 'true'"
         run: |
+          mkdir -p "$AUDIT_DIR"
           python3 -m pip install reportlab==4.4.9 PyMuPDF==1.26.6
           npm ci
       - run: npm run lint
@@ -134,6 +157,17 @@ jobs:
         if: "!cancelled() && steps.build.outcome == 'success'"
         run: npx playwright install --with-deps chromium webkit
         timeout-minutes: 30
+      - name: Make the apt archive cache directory writable for cache save
+        # apt-get re-creates /var/cache/apt/archives/partial/ as root:root as
+        # part of its own locking every time it runs (the Redis step above
+        # and the --with-deps install both call it) — so the chown above,
+        # which only ran once before any apt-get call, is stale by the time
+        # the save step below runs. Without this, tar (running as the
+        # unprivileged runner user) cannot read into partial/, fails with
+        # exit code 2, and the save silently fails every single time — this
+        # is why the cache above has a key but has never once actually hit.
+        if: "!cancelled() && steps.browsers.outcome == 'success'"
+        run: sudo chown -R "$(id -u):$(id -g)" /var/cache/apt/archives
       - uses: actions/cache/save@v4
         # Previously gated on `github.event_name == 'schedule'` - but the
         # only scheduled run this workflow has ever had failed in 18
@@ -162,22 +196,6 @@ jobs:
           done
           cat "$AUDIT_DIR/server.log"
           exit 1
-      - name: Chromium journeys and axe checks
-        id: chromium
-        if: "!cancelled() && steps.server.outcome == 'success'"
-        # The 1110s global-timeout this used to carry was calibrated before
-        # the Explorer comic suite (90 cases) and the lesson assistant tests
-        # landed on main — a push-to-main run timed out with 1125/1172 passed,
-        # 0 failed, just 3 tests short of finishing (run 43925505579). Not a
-        # real regression, just no longer enough headroom for the suite's
-        # current size. 26 minutes gives real margin over the ~19 minutes
-        # that run actually needed; the job's own 55-minute ceiling has
-        # plenty of room left even at this step's worst case.
-        timeout-minutes: 28
-        run: |
-          PLAYWRIGHT_JSON_OUTPUT_FILE="$AUDIT_DIR/chromium.json" npx playwright test \
-            --project=desktop-chrome --project=mobile-chrome --workers=2 --global-timeout=1560000 \
-            --output="$AUDIT_DIR/evidence/chromium" --reporter=line,json
       - name: iPhone and iPad journeys
         id: safari
         if: "!cancelled() && steps.server.outcome == 'success'"
@@ -214,12 +232,160 @@ jobs:
         id: artwork
         if: "!cancelled() && steps.setup.outcome == 'success'"
         run: node --import tsx scripts/test-library-artwork.ts --complete
+      - uses: actions/upload-artifact@v4
+        if: "!cancelled()"
+        with:
+          name: website-audit-partial
+          retention-days: 1
+          path: |
+            test-results/audit/
+            certificate-qa/
+            moneyquest-namecheap-candidate.zip
+
+  chromium-shard:
+    name: chromium-shard-${{ matrix.shard }}
+    needs: schedule-gate
+    if: needs.schedule-gate.outputs.should_run == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.22.1"
+          cache: npm
+      - uses: actions/cache/restore@v4
+        id: browser-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: chromium-webkit-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Make the apt archive cache directory writable for cache restore
+        run: sudo chown -R "$(id -u):$(id -g)" /var/cache/apt/archives
+      - uses: actions/cache/restore@v4
+        id: apt-cache
+        with:
+          path: /var/cache/apt/archives
+          key: apt-playwright-deps-${{ runner.os }}-24.04-${{ hashFiles('package-lock.json') }}
+      - name: Install project dependencies
+        run: |
+          mkdir -p "$AUDIT_DIR"
+          npm ci
+      - run: npm run build
+        timeout-minutes: 12
+      - name: Install Chromium and WebKit
+        id: browsers
+        run: npx playwright install --with-deps chromium webkit
+        timeout-minutes: 30
+      - name: Make the apt archive cache directory writable for cache save
+        if: "!cancelled() && steps.browsers.outcome == 'success'"
+        run: sudo chown -R "$(id -u):$(id -g)" /var/cache/apt/archives
+      - uses: actions/cache/save@v4
+        # Only the first shard saves - all 3 shards would otherwise race to
+        # save the identical cache key every run, which wastes time for no
+        # benefit (the other saves just no-op against an existing key).
+        if: "!cancelled() && matrix.shard == 1 && steps.browsers.outcome == 'success' && steps.browser-cache.outputs.cache-hit != 'true'"
+        with:
+          path: ~/.cache/ms-playwright
+          key: chromium-webkit-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - uses: actions/cache/save@v4
+        if: "!cancelled() && matrix.shard == 1 && steps.browsers.outcome == 'success' && steps.apt-cache.outputs.cache-hit != 'true'"
+        with:
+          path: /var/cache/apt/archives
+          key: apt-playwright-deps-${{ runner.os }}-24.04-${{ hashFiles('package-lock.json') }}
+      - name: Start isolated production build
+        id: server
+        run: |
+          npm run start > server.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -sf "$E2E_BASE_URL/api/health"; then exit 0; fi
+            sleep 1
+          done
+          cat server.log
+          exit 1
+      - name: Chromium journeys and axe checks (shard ${{ matrix.shard }}/${{ env.CHROMIUM_SHARD_COUNT }})
+        id: chromium
+        # Splits the full desktop-chrome + mobile-chrome run (1298 tests as
+        # of PR #175 - see QA-15) across 3 parallel runners instead of
+        # raising the timeout a third time. Each shard's own baseline is
+        # ~6.5 minutes (1298 tests / 3 shards at the same ~66 tests/min
+        # combined throughput this step has always measured at
+        # --workers=2); 18 minutes gives each shard roughly 2.7x margin -
+        # more headroom than the unsharded step ever had even right after
+        # its own prior recalibration - while the real wall-clock cost of
+        # the whole Chromium stage drops from ~20-26 minutes to whatever
+        # the slowest single shard needs.
+        timeout-minutes: 20
+        run: |
+          mkdir -p "$AUDIT_DIR"
+          PLAYWRIGHT_JSON_OUTPUT_FILE="$AUDIT_DIR/chromium-shard-${{ matrix.shard }}.json" npx playwright test \
+            --project=desktop-chrome --project=mobile-chrome --workers=2 \
+            --shard=${{ matrix.shard }}/${{ env.CHROMIUM_SHARD_COUNT }} --global-timeout=1080000 \
+            --output="$AUDIT_DIR/evidence/chromium" --reporter=line,json
+      - uses: actions/upload-artifact@v4
+        if: "!cancelled()"
+        with:
+          name: chromium-shard-${{ matrix.shard }}-report
+          retention-days: 1
+          path: |
+            test-results/audit/chromium-shard-${{ matrix.shard }}.json
+            test-results/audit/evidence/chromium/
+
+  report:
+    name: report
+    needs: [schedule-gate, website, chromium-shard]
+    if: "!cancelled() && needs.schedule-gate.outputs.should_run == 'true'"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.22.1"
+      - uses: actions/cache/restore@v4
+        with:
+          path: .website-audit-baseline.json
+          key: website-audit-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: website-audit-v1-
+      - uses: actions/download-artifact@v4
+        if: "!cancelled() && needs.website.result != 'skipped'"
+        continue-on-error: true
+        with:
+          name: website-audit-partial
+      - uses: actions/download-artifact@v4
+        if: "!cancelled()"
+        continue-on-error: true
+        with:
+          pattern: chromium-shard-*-report
+          path: shards
+          merge-multiple: true
+      - name: Merge the 3 Chromium shard reports into one chromium.json
+        # report.mjs expects exactly one JSON file per group
+        # (chromium/safari/tablet) in the same shape a single unsharded
+        # run always produced - this is the only place sharding is visible
+        # to report.mjs, which otherwise needs no changes at all. A
+        # missing shard report (e.g. that shard's own job failed before it
+        # could write one) must make the merge fail loudly rather than
+        # quietly report a smaller, falsely-green suite.
+        run: |
+          mkdir -p "$AUDIT_DIR/evidence/chromium"
+          node scripts/website-audit/merge-shard-reports.mjs "$AUDIT_DIR/chromium.json" \
+            shards/test-results/audit/chromium-shard-1.json \
+            shards/test-results/audit/chromium-shard-2.json \
+            shards/test-results/audit/chromium-shard-3.json
+          cp -r shards/test-results/audit/evidence/chromium/. "$AUDIT_DIR/evidence/chromium/" 2>/dev/null || true
       - name: Generate owner report
         id: report
-        if: "!cancelled() && steps.schedule-gate.outputs.should_run == 'true'"
         env:
           WEBSITE_AUDIT_STAGES: >-
-            {"setup":"${{ steps.setup.outcome }}","lint":"${{ steps.lint.outcome }}","types":"${{ steps.types.outcome }}","unit":"${{ steps.unit.outcome }}","certificates":"${{ steps.certificates.outcome }}","build":"${{ steps.build.outcome }}","package":"${{ steps.package.outcome }}","browsers":"${{ steps.browsers.outcome }}","browser":"${{ steps.server.outcome }}","chromium":"${{ steps.chromium.outcome }}","safari":"${{ steps.safari.outcome }}","tablet":"${{ steps.tablet.outcome }}","content":"${{ steps.content.outcome }}","lighthouse":"${{ steps.lighthouse.outcome }}","artwork":"${{ steps.artwork.outcome }}"}
+            {"setup":"${{ needs.website.outputs.setup }}","lint":"${{ needs.website.outputs.lint }}","types":"${{ needs.website.outputs.types }}","unit":"${{ needs.website.outputs.unit }}","certificates":"${{ needs.website.outputs.certificates }}","build":"${{ needs.website.outputs.build }}","package":"${{ needs.website.outputs.package }}","browsers":"${{ needs.website.outputs.browsers }}","browser":"${{ needs.website.outputs.browser }}","chromium":"${{ needs.chromium-shard.result }}","safari":"${{ needs.website.outputs.safari }}","tablet":"${{ needs.website.outputs.tablet }}","content":"${{ needs.website.outputs.content }}","lighthouse":"${{ needs.website.outputs.lighthouse }}","artwork":"${{ needs.website.outputs.artwork }}"}
         run: |
           node scripts/website-audit/report.mjs "$AUDIT_DIR" .website-audit-baseline.json
           head -n 15 "$AUDIT_DIR/audit-report.md" >> "$GITHUB_STEP_SUMMARY"
@@ -234,13 +400,13 @@ jobs:
           path: .website-audit-baseline.json
           key: website-audit-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-artifact@v4
-        if: "!cancelled() && steps.schedule-gate.outputs.should_run == 'true'"
+        if: "!cancelled()"
         with:
           name: money-quest-audit
           retention-days: 35
           path: test-results/audit/
       - uses: actions/upload-artifact@v4
-        if: "!cancelled() && steps.schedule-gate.outputs.should_run == 'true'"
+        if: "!cancelled()"
         with:
           name: website-test-evidence-node-24.22.1
           retention-days: 7
