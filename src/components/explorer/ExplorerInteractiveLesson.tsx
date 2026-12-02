@@ -83,7 +83,7 @@ export function ExplorerInteractiveLesson({topicId,onComplete}:{
      const picture=(id:string)=>id==="card"?<Image src="/images/money-quest/money/card.webp" alt="" width={70} height={70}/>:<LearningCash kind={id==="coin"?"coin":"note"}/>;
      if(stage===0) return <section data-explorer-discover className="rounded-3xl bg-cream p-4 text-center">
        <ReadAloudButton text={target.label+". "+target.desc} uiLocale={explorerSpeechLang()}/>
-       <div className="mx-auto my-4 flex min-h-24 w-36 items-center justify-center rounded-xl border-2 border-dashed border-teal bg-white" aria-label={target.label}>{picture(target.id)}</div>
+       <div className="mx-auto my-4 flex min-h-24 w-36 items-center justify-center rounded-xl border-2 border-dashed border-teal bg-white" role="img" aria-label={target.label}>{picture(target.id)}</div>
        <div className="flex flex-wrap justify-center gap-2">{items.map(item=><button type="button" key={item.id} data-match={item.id} aria-label={item.label}
          className="min-h-20 min-w-20 rounded-xl border-2 border-teal bg-white p-2"
          onClick={()=>{if(item.id!==target.id){setMismatch(true);return;}setMismatch(false);setDiscovered([...discovered,item.id]);if(discovered.length===2)setStage(1);}}>
