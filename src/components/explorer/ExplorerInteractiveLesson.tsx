@@ -85,9 +85,9 @@ export function ExplorerInteractiveLesson({topicId,onComplete}:{
        <ReadAloudButton text={target.label+". "+target.desc} uiLocale={explorerSpeechLang()}/>
        <div className="mx-auto my-4 flex min-h-24 w-36 items-center justify-center rounded-xl border-2 border-dashed border-teal bg-white" role="img" aria-label={target.label}>{picture(target.id)}</div>
        <div className="flex flex-wrap justify-center gap-2">{items.map(item=><button type="button" key={item.id} data-match={item.id} aria-label={item.label}
-         className="min-h-20 min-w-20 rounded-xl border-2 border-teal bg-white p-2"
+         className={"min-h-20 min-w-20 rounded-xl border-2 border-teal bg-white p-2" + (mismatch && item.id===target.id ? " outline outline-4 outline-offset-2 outline-teal" : "")}
          onClick={()=>{if(item.id!==target.id){setMismatch(true);return;}setMismatch(false);setDiscovered([...discovered,item.id]);if(discovered.length===2)setStage(1);}}>
-         {picture(item.id)}</button>)}</div><p role="status">{mismatch && <>↻ <span className="sr-only">{m.retry}</span></>}</p>
+         {picture(item.id)}</button>)}</div><p role="status">{mismatch && <><span aria-hidden="true" className="inline-flex items-center gap-2">↻ {picture(target.id)}</span><span className="sr-only">{m.retry} {target.label}</span></>}</p>
      </section>;
      if (stage === 1) return <ExplorerCoinCount key="stage-1" target={3} prompt={t.count} coinLabel={t.coin} addLabel={t.add} removeLabel={t.remove}
        checkLabel={t.check} nextLabel={t.next} successMessage={t.success} retryMessage={t.retry}
