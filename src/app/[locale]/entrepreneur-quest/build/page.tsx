@@ -934,7 +934,7 @@ function PitchHandoffStage({
   const t = useTranslations();
   const locale = useLocale();
   if (visual) {
-    const choices: Record<string, string[]> = {
+    const choices: Record<string, string[]> & { en: string[] } = {
       en: ["Fair price", "Made with care", "Ask customers", "Try a new design"],
       ro: ["Preț corect", "Făcut cu grijă", "Întreb clienții", "Încerc un model nou"],
       es: ["Precio justo", "Hecho con cuidado", "Preguntar a los clientes", "Probar un nuevo diseño"],
