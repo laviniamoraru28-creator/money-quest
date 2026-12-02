@@ -275,6 +275,7 @@ jobs:
       - name: Install project dependencies
         run: |
           mkdir -p "$AUDIT_DIR"
+          python3 -m pip install reportlab==4.4.9 PyMuPDF==1.26.6
           npm ci
       - run: npm run build
         timeout-minutes: 12
