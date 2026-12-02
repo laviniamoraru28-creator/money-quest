@@ -74,7 +74,7 @@ export function ExplorerMiniShop({locale,onComplete}: {locale:Locale;onComplete?
    </div>
    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
      {([{id:"coins",label:t.coins,icon:"🪙"},{id:"banknote",label:t.banknote,icon:"💵"},{id:"card",label:t.card,icon:"💳"}] as const).map(option=>
-       <button key={option.id} type="button" disabled={method!==null} onClick={()=>pay(option.id)}
+       <button key={option.id} data-pay-with={option.id} type="button" disabled={method!==null} onClick={()=>pay(option.id)}
          aria-pressed={method===option.id}
          className="flex min-h-32 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-teal/40 p-4 font-bold aria-pressed:bg-teal/10 disabled:opacity-70">
          <ExplorerPicture symbol={option.icon} />{option.label}
@@ -82,8 +82,8 @@ export function ExplorerMiniShop({locale,onComplete}: {locale:Locale;onComplete?
    </div>
    <p role="status" aria-live="polite" aria-atomic="true" className="mt-4 min-h-12 text-lg">{feedback}</p>
    {method!==null&&<div className="flex flex-wrap gap-3">
-     <button type="button" className="min-h-12 rounded-xl bg-teal px-5 py-3 font-bold text-white" onClick={handleContinue}>{t.continueLabel}</button>
-     <button type="button" className="min-h-12 rounded-xl border-2 border-teal bg-white px-5 py-3 font-bold text-teal-text" onClick={playAgain}>{t.again}</button>
+     <button type="button" className="min-h-12 rounded-xl bg-teal px-5 py-3 font-bold text-white" data-shop-next onClick={handleContinue}><span aria-hidden="true">→ </span>{t.continueLabel}</button>
+     <button type="button" className="min-h-12 rounded-xl border-2 border-teal bg-white px-5 py-3 font-bold text-teal-text" onClick={playAgain}><span aria-hidden="true">↻ </span>{t.again}</button>
    </div>}
  </section>;
 }
