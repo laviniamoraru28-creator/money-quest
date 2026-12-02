@@ -187,12 +187,14 @@ for(const band of ['explorer','strategist'] as const)test(`${band}: complete eve
     await page.getByRole('radio',{name:messages.curriculum[lesson.id].quiz.correctAnswer,exact:true}).check();
     await page.getByRole('button',{name:messages.lesson.checkMyAnswer,exact:true}).click();
    }
-   // digital_money's CrystalShop practice is its own self-contained
-   // completion UI (see completeDigitalMoneyPractice above) with no
-   // GuidePanel "lesson complete" text - it shows the reward panel
-   // directly instead, same signal every other topic's reward uses.
-   if(lesson.topicId==='digital_money')await expect(page.getByText(messages.lesson.virtualCoinsLabel,{exact:true})).toBeVisible();
-   else await expect(page.getByText(messages.activityGuide.lessonComplete,{exact:true})).toBeVisible();
+   if (band === 'explorer') {
+    await expect(page.locator('#mission-result')).toBeVisible();
+    await expect.poll(() => page.evaluate(() =>
+     JSON.parse(localStorage.getItem('moneyquest_local_progress_v1')!).completedActivityIds as string[]
+    )).toContain(lesson.id);
+   } else {
+    await expect(page.getByText(messages.activityGuide.lessonComplete,{exact:true})).toBeVisible();
+   }
    expectedIds.push(lesson.id);
   });
  }
