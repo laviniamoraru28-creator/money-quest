@@ -12,8 +12,9 @@ import {EQ_STAGES} from '../../src/content/entrepreneur-quest/structures';
  * of that), since nothing in the brief asks for anything other than
  * Explorer to drop typed numeric entry. */
 
-async function seedAtStage(page: Page, band: 'explorer'|'builder'|'strategist', stageOrder: number) {
+async function seedAtStage(page: Page, band: 'explorer'|'builder'|'strategist', stageOrder: number, ideaDescription = '') {
  const eq = createDefaultState();
+ eq.business.ideaDescription = ideaDescription;
  eq.completedStageIds = EQ_STAGES.filter(stage => stage.order < stageOrder).map(stage => stage.id);
  if (eq.completedStageIds.includes('make-your-first-sale')) {
   eq.latestSimulatorRun = {
@@ -118,4 +119,21 @@ test('Explorer builds a final pitch from two visual decisions', async ({page}) =
  await expect(page).toHaveURL(/\/entrepreneur-quest\/pitch$/);
  await expect(page.getByText('Made with care', {exact: true})).toBeVisible();
  await expect(page.getByText('Ask customers', {exact: true})).toBeVisible();
+});
+
+test('Explorer selects a saved product idea without typing and resumes at customer selection', async ({page}) => {
+ const idea = 'Painted bookmarks';
+ const productStage = EQ_STAGES.find(stage => stage.id === 'choose-your-product')!;
+ await seedAtStage(page, 'explorer', productStage.order, idea);
+ await page.goto('/en/entrepreneur-quest/build');
+ const next = page.getByRole('button', {name: 'Save and Continue', exact: true});
+ await page.getByRole('button', {name: 'Crafts', exact: true}).click();
+ await expect(next).toBeDisabled();
+ await page.getByRole('button', {name: idea, exact: true}).click();
+ await expect(page.locator('#eq-product-description')).toHaveValue(idea);
+ await next.click();
+ const customerTitle = page.getByRole('heading', {name: "Choose Your Customer", exact: true});
+ await expect(customerTitle).toBeVisible();
+ await page.reload();
+ await expect(customerTitle).toBeVisible();
 });
