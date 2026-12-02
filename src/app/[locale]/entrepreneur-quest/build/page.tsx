@@ -467,6 +467,11 @@ function LogoStage({
   onContinue: () => void;
 }) {
   const t = useTranslations();
+  const [hasDesignedLogo, setHasDesignedLogo] = useState(false);
+  function chooseLogo<K extends keyof BusinessLogo>(field: K, value: BusinessLogo[K]) {
+    onChangeLogo(field, value);
+    setHasDesignedLogo(true);
+  }
   return (
     <div className="mt-sm">
       <div className="flex justify-center">
@@ -479,7 +484,7 @@ function LogoStage({
           <button
             key={shape}
             type="button"
-            onClick={() => onChangeLogo("shape", shape)}
+            onClick={() => chooseLogo("shape", shape)}
             aria-pressed={logo.shape === shape}
             aria-label={t(`entrepreneurQuest.logoShapes.${shape}`)}
             className={["min-h-touch-min-child rounded-sm border-2 px-sm py-2xs text-sm font-medium", logo.shape === shape ? "border-teal bg-teal/5 text-teal-text" : "border-ink/15 text-ink/80"].join(" ")}
@@ -495,7 +500,7 @@ function LogoStage({
           <button
             key={colorKey}
             type="button"
-            onClick={() => onChangeLogo("colorKey", colorKey)}
+            onClick={() => chooseLogo("colorKey", colorKey)}
             aria-pressed={logo.colorKey === colorKey}
             aria-label={colorKey}
             className={[
@@ -513,7 +518,7 @@ function LogoStage({
           <button
             key={symbol}
             type="button"
-            onClick={() => onChangeLogo("symbol", symbol)}
+            onClick={() => chooseLogo("symbol", symbol)}
             aria-pressed={logo.symbol === symbol}
             className={["grid h-touch-min-child w-touch-min-child place-items-center rounded-sm border-2 text-2xl", logo.symbol === symbol ? "border-teal bg-teal/5" : "border-ink/15"].join(" ")}
           >
@@ -535,7 +540,7 @@ function LogoStage({
         className="mt-2xs w-full rounded-sm border border-ink/20 px-xs py-2xs"
       />
 
-      <Button variant="quest-primary" className="mt-sm w-full" onClick={onContinue}>
+      <Button variant="quest-primary" className="mt-sm w-full" disabled={!hasDesignedLogo} onClick={onContinue}>
         {t("entrepreneurQuest.saveAndContinueButton")}
       </Button>
     </div>
