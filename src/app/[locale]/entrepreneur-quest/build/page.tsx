@@ -175,6 +175,7 @@ export default function EntrepreneurQuestBuildPage() {
 
           {stage.id === "choose-your-product" && (
             <ProductStage
+              suggestedIdea={progressState.ageBand === "explorer" ? state.business.ideaDescription : ""}
               category={state.business.productCategory}
               description={state.business.productDescription}
               onChangeCategory={(value) => updateBusinessField("productCategory", value)}
@@ -542,12 +543,14 @@ function LogoStage({
 }
 
 function ProductStage({
+  suggestedIdea,
   category,
   description,
   onChangeCategory,
   onChangeDescription,
   onContinue,
 }: {
+  suggestedIdea: string;
   category: string;
   description: string;
   onChangeCategory: (value: string) => void;
@@ -568,6 +571,16 @@ function ProductStage({
       <label htmlFor="eq-product-description" className="mt-sm block text-sm font-medium">
         {t("entrepreneurQuest.stages.choose-your-product.descriptionLabel")}
       </label>
+      {suggestedIdea.trim() && (
+        <div className="my-xs flex flex-wrap items-center gap-xs">
+          <button type="button" className="min-h-12 rounded-sm border px-sm"
+            aria-pressed={description === suggestedIdea}
+            onClick={() => onChangeDescription(suggestedIdea)}>
+            <span aria-hidden="true">💡 </span>{suggestedIdea}
+          </button>
+          <ReadAloudButton text={suggestedIdea} uiLocale={explorerSpeechLang()} />
+        </div>
+      )}
       <textarea
         id="eq-product-description"
         value={description}
