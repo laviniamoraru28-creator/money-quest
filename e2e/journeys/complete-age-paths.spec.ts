@@ -1,3 +1,4 @@
+import { completeExplorerMoneyBasics } from "../fixtures/explorer-money-basics";
 import {cinematicCopy} from "../../src/content/cinematic-copy";
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from '@playwright/test';
@@ -5,7 +6,6 @@ import {LESSON_STRUCTURES} from '../../src/content/curriculum/structures';
 import {GAME_STRUCTURES} from '../../src/game-engine/structures';
 import {buildGameConfigFromStructure} from '../../src/game-engine/build-config';
 import {getVariant,type GameRound} from '../../src/game-engine/types';
-import {moneyBasicsLessonCopy} from '../../src/content/explorer-money-basics-lesson';
 import {needsWantsLessonCopy} from '../../src/content/explorer-needs-wants-lesson';
 import {savingExtraLessonCopy} from '../../src/content/explorer-saving-lesson-extra';
 import {currenciesLessonCopy} from '../../src/content/explorer-currencies-lesson';
@@ -103,21 +103,7 @@ async function completeExplorerLesson(page:Page,topicId:string,locale:"en"|"ro"=
  };
  switch(topicId){
   case 'money_basics':{
-   const c=moneyBasicsLessonCopy[locale];
-   const pictures=page.locator('[data-explorer-discover]');
-   for(const [label,description] of [[c.coin,c.coinDesc],[c.banknote,c.banknoteDesc],[c.card,c.cardDesc]] as const){
-    await pictures.getByRole('button',{name:label,exact:true}).click();
-    await expect(pictures.getByText(description,{exact:true})).toBeVisible();
-   }
-   await pictures.getByRole('button',{name:next,exact:true}).click();
-   const coins=page.locator('[data-explorer-coin-count]');
-   for(let i=0;i<3;i++)await coins.getByRole('button',{name:locale==='ro'?'Adaugă':'Add',exact:true}).click();
-   await coins.getByRole('button',{name:locale==='ro'?'Verifică':'Check',exact:true}).click();
-   await coins.getByRole('button',{name:next,exact:true}).click();
-   const shop=page.locator('[data-explorer-mini-shop]');
-   await shop.getByRole('button',{name:c.card,exact:true}).click();
-   await shop.getByRole('button',{name:next,exact:true}).click();
-   await choice(c.bankAccount,true);break;
+   await completeExplorerMoneyBasics(page,locale);break;
   }
   case 'needs_wants':{
    const c=needsWantsLessonCopy[locale];
