@@ -12,7 +12,7 @@ const questLabels = {
 } as const;
 
 const levelGuide = {
-  explorer: "Ages 6 to 8. Use tiny sentences with a single idea each. At most 40 words of main text. Use familiar objects and two choices with distinct meaningful picture icons and very short labels. Assume reading ability varies.",
+  explorer: "Ages 6 to 8. Use tiny sentences with a single idea each. Aim for two short sentences and at most 220 characters of main text. Never exceed 340 characters or 40 words. Use familiar objects and two choices with distinct meaningful picture icons and very short labels. Assume reading ability varies.",
   builder: "Ages 9 to 11. Use familiar decisions and simple arithmetic, with a short worked example. At most 80 words of main text. Use two or three choices.",
   strategist: "Ages 12 to 14. Use practical trade-offs, budgeting, business or leadership decisions when relevant. Explain reasoning at an accessible level. At most 105 words of main text. Use three choices when possible.",
 } as const;
