@@ -376,12 +376,20 @@ jobs:
         # could write one) must make the merge fail loudly rather than
         # quietly report a smaller, falsely-green suite.
         run: |
+          # Each chromium-shard-N-report artifact was uploaded from exactly
+          # two paths under test-results/audit/ - actions/upload-artifact
+          # always strips the least-common-ancestor of the paths it's given,
+          # so that shared "test-results/audit/" prefix does not survive
+          # into the artifact (confirmed from this exact step's own job log:
+          # "The least common ancestor is .../test-results/audit. This will
+          # be the root directory of the artifact"). The downloaded files
+          # therefore land directly under shards/, not shards/test-results/audit/.
           mkdir -p "$AUDIT_DIR/evidence/chromium"
           node scripts/website-audit/merge-shard-reports.mjs "$AUDIT_DIR/chromium.json" \
-            shards/test-results/audit/chromium-shard-1.json \
-            shards/test-results/audit/chromium-shard-2.json \
-            shards/test-results/audit/chromium-shard-3.json
-          cp -r shards/test-results/audit/evidence/chromium/. "$AUDIT_DIR/evidence/chromium/" 2>/dev/null || true
+            shards/chromium-shard-1.json \
+            shards/chromium-shard-2.json \
+            shards/chromium-shard-3.json
+          cp -r shards/evidence/chromium/. "$AUDIT_DIR/evidence/chromium/" 2>/dev/null || true
       - name: Generate owner report
         id: report
         env:
