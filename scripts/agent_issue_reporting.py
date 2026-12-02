@@ -25,6 +25,7 @@ Two levels are supported:
     or it stops reproducing for enough consecutive runs to auto-resolve.
 """
 import json
+import os
 import re
 import subprocess
 from datetime import datetime, timezone
@@ -51,12 +52,26 @@ def find_existing_issue(report_key):
     """Returns (issue_number, body) for the open issue carrying this report's
     marker, or (None, None) if none exists yet. Searches open issues only -
     a closed/resolved report issue gets a fresh one on next findings, which
-    is the right behavior (closing means "this was fully addressed")."""
+    is the right behavior (closing means "this was fully addressed").
+
+    Uses `gh api search/issues` (REST), not the `gh issue list --search`
+    porcelain command this previously called: in production, that porcelain
+    path never found growth-agents' own existing issue, even though the
+    marker it searched for was present and well-formed - confirmed by three
+    separate "Growth Agents report" issues (#132, #149, #165) accumulating
+    across three runs instead of one being updated in place, and by the
+    identical REST query reliably finding the right issue when run by hand.
+    Root cause not fully isolated (gh CLI version/GraphQL-vs-REST search
+    behavior differences are the leading candidate), but the REST endpoint
+    is directly verifiable and this project's own GitHub-access convention
+    already prefers REST over porcelain/GraphQL for exactly this kind of
+    reliability reason."""
     marker = _marker(report_key)
-    raw = _run_gh(["issue", "list", "--state", "open", "--search", marker,
-                   "--json", "number,body", "--limit", "5"])
-    candidates = json.loads(raw) if raw else []
-    for candidate in candidates:
+    repo = os.environ.get("GH_REPO", "")
+    query = f"repo:{repo} is:issue is:open {marker}" if repo else f"is:issue is:open {marker}"
+    raw = _run_gh(["api", "-X", "GET", "search/issues", "--field", f"q={query}"])
+    data = json.loads(raw) if raw else {}
+    for candidate in data.get("items", []):
         if marker in (candidate.get("body") or ""):
             return candidate["number"], candidate["body"]
     return None, None
