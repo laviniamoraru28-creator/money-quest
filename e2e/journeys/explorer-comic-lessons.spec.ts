@@ -1,3 +1,4 @@
+import {completeExplorerMoneyBasics} from '../fixtures/explorer-money-basics';
 import {test, expect} from '@playwright/test';
 import {readFileSync, existsSync} from 'node:fs';
 import path from 'node:path';
@@ -202,32 +203,14 @@ for (const [locale, band] of introStillShown) {
 }
 
 for (const locale of ['en', 'ro'] as const) {
-  test(`${locale}/explorer full money_basics journey: comic, then the exact same activities, then reward, with no duplicate screens`, async ({page}) => {
+  test(`${locale}/explorer full money_basics journey: cash matching, shopping, change and reward, with no duplicate screens`, async ({page}) => {
     const lesson = lessonFor('money_basics');
     await page.addInitScript((state) => localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(state)), progress('explorer'));
     await page.goto(`/${locale}/play/world/coin-cove/lesson/${lesson.id}`);
 
-    await expect(page.locator('[data-explorer-comic-lesson="money_basics"]')).toBeVisible();
-    await expect(page.locator('[data-explorer-comic-lesson]')).toHaveCount(1);
-
-    const discover = page.locator('[data-explorer-discover] button[aria-pressed]');
-    await expect(discover).toHaveCount(3);
-    for (let i = 0; i < 3; i++) await discover.nth(i).click();
-    await page.locator('[data-explorer-discover] button:not([aria-pressed]):not([title])').click();
-
-    await expect(page.locator('[data-explorer-coin-count]')).toBeVisible();
-    for (let i = 0; i < 3; i++) await page.locator('[data-explorer-coin-count] button:not([title])').nth(1).click();
-    await page.locator('[data-explorer-coin-count] button').last().click();
-    await page.locator('[data-explorer-coin-count] button').last().click();
-
-    await expect(page.locator('[data-explorer-mini-shop]')).toBeVisible();
-    await page.locator('[data-explorer-mini-shop] button[aria-pressed]').first().click();
-    await page.locator('[data-explorer-mini-shop] button:not([aria-pressed]):not([title])').first().click();
-
-    await expect(page.locator('[data-explorer-picture-choice]')).toBeVisible();
-    // Comic must still be the only one on screen — the activity flow
-    // never remounts or duplicates it.
-    await expect(page.locator('[data-explorer-comic-lesson]')).toHaveCount(1);
+    await expect(page.locator('[data-explorer-comic-lesson]')).toHaveCount(0);
+    await completeExplorerMoneyBasics(page,locale);
+    await expect(page.locator('#mission-result')).toBeVisible();
   });
 }
 
@@ -250,6 +233,14 @@ for (const locale of ['en', 'ro'] as const) {
       const pageToolbarRegion = siteControlsCopy[locale].region;
       const guideRegion = laboratoryCopy[locale].guideLabel;
       await expect(page.locator(`aside[aria-label="${pageToolbarRegion}"]`).getByRole('button', {name: label, exact: true})).toHaveCount(1);
+      const sceneSelector = practicalScenes[topicId];
+      if (sceneSelector) {
+        const scene = page.locator(sceneSelector);
+        await expect(scene).toBeVisible();
+        await expect(page.locator('[data-explorer-comic-lesson]')).toHaveCount(0);
+        await expect(scene.getByRole('button',{name:label,exact:true})).toHaveCount(1);
+        continue;
+      }
       await expect(page.locator(`aside[aria-label="${guideRegion}"]`).getByRole('button', {name: label, exact: true})).toHaveCount(1);
       await expect(page.locator('[data-explorer-comic-lesson]').getByRole('button', {name: label, exact: true})).toHaveCount(1);
       expect(await page.getByRole('button', {name: label, exact: true}).count(), topicId).toBe(4);
