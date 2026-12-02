@@ -142,7 +142,11 @@ async function completeExplorerLesson(page:Page,topicId:string,locale:"en"|"ro"=
    await button(shelter ? c.cause1 : c.cause2).click();
    const transfer = page.locator('[data-gift-recipient]');
    await expect(transfer).toHaveAttribute('data-gift-recipient',shelter ? 'shelter' : 'foodbank');
-   await transfer.getByRole('button',{name:c.sendChoice,exact:true}).click();break;
+   const send = transfer.getByRole('button',{name:c.sendChoice,exact:true});
+   await send.click();
+   await expect(send).toBeDisabled();
+   await expect(transfer.getByRole('status')).toContainText(c.success);
+   break;
   }
   case 'digital_money':
    await completeDigitalMoneyPractice();break;
@@ -246,3 +250,23 @@ for(const locale of ['ro','en'] as const)test(`${locale}: Explorer follows the f
  await page.reload();
  expect(await progress()).toEqual(saved);
 });
+
+for (const locale of ['en','ro'] as const) {
+ test(`Explorer donation in ${locale} preserves the recipient and awards once on replay`, async ({page}) => {
+  const lesson = LESSON_STRUCTURES.find(item => item.ageBand === 'explorer' && item.topicId === 'giving')!;
+  await page.addInitScript(() => {
+   if (!localStorage.getItem('moneyquest_local_progress_v1')) {
+    localStorage.setItem('moneyquest_local_progress_v1',JSON.stringify({ageBand:'explorer'}));
+   }
+  });
+  await page.goto(`/${locale}/play/world/${lesson.worldId}/lesson/${lesson.id}`);
+  const wallet = () => page.evaluate(() => JSON.parse(localStorage.getItem('moneyquest_local_progress_v1')!).walletBalanceMinorUnits ?? 0);
+  const before = await wallet();
+  await completeExplorerLesson(page,'giving',locale);
+  await expect.poll(wallet).toBeGreaterThan(before);
+  const earned = await wallet();
+  await page.reload();
+  await completeExplorerLesson(page,'giving',locale);
+  expect(await wallet()).toBe(earned);
+ });
+}
