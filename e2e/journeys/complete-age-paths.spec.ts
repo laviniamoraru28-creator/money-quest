@@ -7,9 +7,6 @@ import {GAME_STRUCTURES} from '../../src/game-engine/structures';
 import {buildGameConfigFromStructure} from '../../src/game-engine/build-config';
 import {getVariant,type GameRound} from '../../src/game-engine/types';
 import {needsWantsLessonCopy} from '../../src/content/explorer-needs-wants-lesson';
-import {savingExtraLessonCopy} from '../../src/content/explorer-saving-lesson-extra';
-import {currenciesLessonCopy} from '../../src/content/explorer-currencies-lesson';
-import {safetyLessonCopy} from '../../src/content/explorer-safety-lesson';
 import {longtermLessonCopy} from '../../src/content/explorer-longterm-lesson';
 import {givingLessonCopy} from '../../src/content/explorer-giving-lesson';
 import {investingLessonCopy} from '../../src/content/explorer-investing-lesson';
@@ -108,26 +105,41 @@ async function completeExplorerLesson(page:Page,topicId:string,locale:"en"|"ro"=
   case 'needs_wants':{
    const c=needsWantsLessonCopy[locale];
    await sort([[c.food,c.needLabel],[c.water,c.needLabel],[c.toyCar,c.wantLabel],[c.candy,c.wantLabel]]);
-   await choice(c.ballChoice,true);break;
+   await page.locator('[data-pack="food"]').click();
+   await page.locator('[data-pack="water"]').click();
+   await page.locator('[data-picnic-go]').click();break;
   }
   case 'saving':{
-   const c=savingExtraLessonCopy[locale];
    const jar=page.locator('[data-explorer-saving-jar]');
    const coins=jar.locator('button[draggable]');
    const currency = await page.locator('#currency-select').inputValue();
    await expect(coins).toHaveCount(currency === 'RON' ? 11 : 6);
    for(const coin of await coins.all())await coin.click();
    await jar.getByRole('button',{name:next,exact:true}).click();
-   await choice(c.bankChoice);await choice(c.saveChoice,true);break;
+   for (let deposit = 0; deposit < 2; deposit++) {
+    await page.locator('[data-saving-coin]').click();
+    await page.locator('[data-saving-bank]').click();
+   }
+   await page.locator('[data-redeem]').click();break;
   }
   case 'currencies':{
-   const c=currenciesLessonCopy[locale];
-   await choice(c.symbolPoundQuestion);
-   await choice(c.prompt4yen,true);break;
+   for (const code of ['GBP','RON','EUR','USD','CHF','JPY']) {
+    const purse = page.locator(`[data-travel-purse="${code}"]`);
+    await purse.locator(`[data-travel-cash="${code}"]`).click();
+    await purse.locator('[data-travel-place]').click();
+    await purse.locator('[data-travel-go]').click();
+   }
+   break;
   }
   case 'scams':{
-   const c=safetyLessonCopy[locale];
-   for(const [i,answer] of [c.safe1,c.safe2,c.safe3,c.safe4].entries())await choice(answer,i===3);
+   for (const item of ['cash','card']) {
+    await page.locator(`[data-safety-object="${item}"]`).click();
+    await page.locator('[data-safe]').click();
+   }
+   await page.locator('[data-cover]').click();
+   await page.locator('[data-dismiss]').click();
+   await page.locator('[data-ask]').click();
+   await expect(page.locator('[data-safety]')).toHaveAttribute('data-safety','done');
    break;
   }
   case 'long_term_thinking':{
