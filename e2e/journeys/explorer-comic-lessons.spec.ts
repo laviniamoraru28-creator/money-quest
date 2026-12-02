@@ -69,6 +69,7 @@ const practicalScenes: Partial<Record<string,string>> = {
   needs_wants: '[data-explorer-picture-sort]',
   saving: '[data-explorer-saving-jar]',
   currencies: '[data-travel-purse]',
+  giving: '[data-explorer-picture-sort]',
   scams: '[data-safety]',
   digital_money: '[data-crystal-shop]',
 };
