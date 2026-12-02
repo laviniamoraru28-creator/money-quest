@@ -137,3 +137,24 @@ test('Explorer selects a saved product idea without typing and resumes at custom
  await page.reload();
  await expect(customerTitle).toBeVisible();
 });
+
+for (const band of ['explorer', 'builder', 'strategist'] as const) {
+ test(`${band} must choose a logo detail before saving the stage`, async ({page}) => {
+  const stage = EQ_STAGES.find(item => item.id === 'create-your-logo')!;
+  await seedAtStage(page, band, stage.order);
+  await page.goto('/en/entrepreneur-quest/build');
+  const main = page.getByRole('main');
+  const save = main.getByRole('button', {name: 'Save and Continue', exact: true});
+  await expect(save).toBeDisabled();
+  const initialShape = createDefaultState().business.logo.shape;
+  const shape = main.getByRole('button', {name: new RegExp('^' + initialShape + '$', 'i')});
+  await shape.click();
+  await expect(shape).toHaveAttribute('aria-pressed', 'true');
+  await expect(save).toBeEnabled();
+  await save.click();
+  await expect.poll(() => page.evaluate(bandId => {
+   const data = JSON.parse(localStorage.getItem('moneyquest_entrepreneur_quest_v1') ?? '{}');
+   return data.byBand?.[bandId]?.completedStageIds ?? [];
+  }, band)).toContain(stage.id);
+ });
+}
