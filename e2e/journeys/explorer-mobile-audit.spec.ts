@@ -81,9 +81,16 @@ test('Romanian savings jar shows its lid, preserves feedback, and continues on r
   await expect(jar.getByRole('button',{name:'Monedă 50 bani',exact:true})).toHaveCount(1);
   for(const coin of await money.all())if(await coin.isEnabled())await coin.click();
   await expect(jar.getByRole('progressbar')).toHaveAttribute('aria-valuenow','10');
-  await expect(jar.getByText('Bravo! Ai strâns bani pentru bicicletă!',{exact:true})).toBeVisible();
+  await expect(jar.getByRole('status').filter({hasText:'Ai umplut primul borcan pentru bicicletă!'})).toBeVisible();
   await jar.getByRole('button',{name:'Continuă',exact:true}).click();
-  await expect(page.locator('[data-explorer-picture-choice]')).toBeVisible();
+  const plan = page.locator('[data-saving-plan]');
+  await expect(plan.locator('[data-redeem]')).toHaveCount(0);
+  for (let deposit = 0; deposit < 2; deposit++) {
+    await plan.locator('[data-saving-coin]').click();
+    await plan.locator('[data-saving-bank]').click();
+  }
+  await plan.locator('[data-redeem]').click();
+  await expect(page.locator('#mission-result')).toBeVisible();
 });
 
 
