@@ -63,9 +63,18 @@ test('every non-English comic transcript differs from the English transcript', (
   expect(same).toEqual([]);
 });
 
+const practicalScenes: Partial<Record<string,string>> = {
+  money_basics: '[data-explorer-discover]',
+  needs_wants: '[data-explorer-picture-sort]',
+  saving: '[data-explorer-saving-jar]',
+  currencies: '[data-travel-purse]',
+  scams: '[data-safety]',
+  digital_money: '[data-crystal-shop]',
+};
+
 for (const locale of LOCALES) {
   for (const topicId of EXPLORER_COMIC_TOPICS) {
-    test(`${locale}/explorer ${topicId}: shows its own localized comic strip, with activities intact after it`, async ({page}) => {
+    test(`${locale}/explorer ${topicId}: opens the localized activity for this topic`, async ({page}) => {
       const lesson = lessonFor(topicId);
       const messages = messagesByLocale[locale];
       const title = messages.curriculum[lesson.id].title;
@@ -73,6 +82,14 @@ for (const locale of LOCALES) {
       await page.goto(`/${locale}/play/world/${lesson.worldId}/lesson/${lesson.id}`);
 
       const comic = page.locator(`[data-explorer-comic-lesson="${topicId}"]`);
+      const sceneSelector = practicalScenes[topicId];
+      if (sceneSelector) {
+        const scene = page.locator(sceneSelector);
+        await expect(scene).toBeVisible();
+        await expect(scene.getByRole('button').first()).toBeEnabled();
+        await expect(comic).toHaveCount(0);
+        return;
+      }
       await expect(comic).toBeVisible();
       await expect(comic.locator('img')).toHaveAttribute('src', imagePathFor(locale, topicId));
       await expect.poll(() => comic.locator('img').evaluate((n: HTMLImageElement) => n.complete && n.naturalWidth > 0)).toBe(true);
