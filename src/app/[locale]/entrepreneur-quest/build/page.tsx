@@ -307,6 +307,7 @@ export default function EntrepreneurQuestBuildPage() {
 
           {stage.id === "create-your-final-pitch" && (
             <PitchHandoffStage
+              visual={progressState.ageBand === "explorer"}
               whyChooseUs={state.business.whyChooseUs}
               nextStep={state.business.nextStep}
               onChangeWhyChooseUs={(value) => updateBusinessField("whyChooseUs", value)}
@@ -916,12 +917,14 @@ function MissionStage({
 }
 
 function PitchHandoffStage({
+  visual,
   whyChooseUs,
   nextStep,
   onChangeWhyChooseUs,
   onChangeNextStep,
   onFinish,
 }: {
+  visual: boolean;
   whyChooseUs: string;
   nextStep: string;
   onChangeWhyChooseUs: (value: string) => void;
@@ -929,6 +932,46 @@ function PitchHandoffStage({
   onFinish: () => void;
 }) {
   const t = useTranslations();
+  const locale = useLocale();
+  if (visual) {
+    const choices: Record<string, string[]> = {
+      en: ["Fair price", "Made with care", "Ask customers", "Try a new design"],
+      ro: ["Preț corect", "Făcut cu grijă", "Întreb clienții", "Încerc un model nou"],
+      es: ["Precio justo", "Hecho con cuidado", "Preguntar a los clientes", "Probar un nuevo diseño"],
+      fr: ["Prix juste", "Fabriqué avec soin", "Interroger les clients", "Essayer un nouveau modèle"],
+      de: ["Fairer Preis", "Sorgfältig gemacht", "Kunden fragen", "Neues Design testen"],
+      it: ["Prezzo equo", "Fatto con cura", "Chiedere ai clienti", "Provare un nuovo design"],
+      pt: ["Preço justo", "Feito com cuidado", "Perguntar aos clientes", "Testar um novo modelo"],
+      nl: ["Eerlijke prijs", "Met zorg gemaakt", "Klanten vragen", "Nieuw ontwerp testen"],
+      pl: ["Uczciwa cena", "Starannie wykonane", "Zapytam klientów", "Wypróbuję nowy wzór"],
+    };
+    const labels = choices[locale] ?? choices.en;
+    const groups = [
+      {prompt: "whyChooseLabel", labels: labels.slice(0, 2), icons: ["⚖️", "🧵"], value: whyChooseUs, choose: onChangeWhyChooseUs},
+      {prompt: "nextStepLabel", labels: labels.slice(2), icons: ["💬", "🎨"], value: nextStep, choose: onChangeNextStep},
+    ];
+    return (
+      <div className="grid gap-sm">
+        {groups.map(group => {
+          const prompt = t(`entrepreneurQuest.stages.create-your-final-pitch.${group.prompt}`);
+          return <fieldset key={group.prompt}>
+            <legend>{prompt}</legend>
+            <ReadAloudButton text={[prompt, ...group.labels].join(". ")} uiLocale={explorerSpeechLang()} />
+            <div className="flex flex-wrap gap-xs">
+              {group.labels.map((label, index) => <button type="button" key={label}
+                className="min-h-12 rounded-sm border p-xs aria-pressed:border-current aria-pressed:font-bold"
+                aria-pressed={group.value === label} onClick={() => group.choose(label)}>
+                <span aria-hidden="true">{group.icons[index]} {group.value === label ? "✓" : ""}</span> {label}
+              </button>)}
+            </div>
+          </fieldset>;
+        })}
+        <Button variant="quest-primary" disabled={!whyChooseUs.trim() || !nextStep.trim()} onClick={onFinish}>
+          {t("entrepreneurQuest.stages.create-your-final-pitch.viewPitchButton")}
+        </Button>
+      </div>
+    );
+  }
   return (
     <div className="mt-sm">
       <label htmlFor="eq-why-choose" className="text-sm font-medium">
