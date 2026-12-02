@@ -99,3 +99,22 @@ for (const band of ['builder', 'strategist'] as const) test(`${band} keeps the e
  await expect(page.getByRole('spinbutton')).toBeVisible();
  await expect(page.getByRole('button', {name: /Increase/i})).toHaveCount(0);
 });
+
+test('Explorer builds a final pitch from two visual decisions', async ({page}) => {
+ const finalStage = EQ_STAGES.find(stage => stage.id === 'create-your-final-pitch')!;
+ await seedAtStage(page, 'explorer', finalStage.order);
+ await page.goto('/en/entrepreneur-quest/build');
+ const finish = page.getByRole('button', {name: 'View My Business Pitch', exact: true});
+ await expect(finish).toBeDisabled();
+ await expect(page.locator('main textarea')).toHaveCount(0);
+ const reason = page.getByRole('button', {name: 'Made with care', exact: true});
+ await reason.click();
+ await expect(reason).toHaveAttribute('aria-pressed', 'true');
+ await expect(finish).toBeDisabled();
+ await page.getByRole('button', {name: 'Ask customers', exact: true}).click();
+ await expect(finish).toBeEnabled();
+ await finish.click();
+ await expect(page).toHaveURL(/\/entrepreneur-quest\/pitch$/);
+ await expect(page.getByText('Made with care', {exact: true})).toBeVisible();
+ await expect(page.getByText('Ask customers', {exact: true})).toBeVisible();
+});
