@@ -149,7 +149,20 @@ for(const locale of LOCALES) for(const band of ['explorer','builder','strategist
    }
    await expect(page.locator('html')).toHaveAttribute('data-image-size','minimal');
    await expect(page.locator('html')).toHaveAttribute('data-focus-mode','true');
-   if (band === 'explorer' && hasExplorerComic(lesson.topicId)) {
+   const practicalScenes: Record<string,string> = {
+    money_basics:'[data-explorer-discover]', needs_wants:'[data-explorer-picture-sort]',
+    saving:'[data-explorer-saving-jar]', currencies:'[data-travel-purse]',
+    scams:'[data-safety]', digital_money:'[data-crystal-shop]',
+   };
+   if (band === 'explorer' && practicalScenes[lesson.topicId]) {
+    const scene = page.locator(practicalScenes[lesson.topicId]!);
+    await expect(scene).toBeVisible();
+    await expect(scene.getByRole('button').first()).toBeVisible();
+    for (const image of await scene.locator('img:visible').all()) {
+     await expect.poll(() => image.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0)).toBe(true);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+   } else if (band === 'explorer' && hasExplorerComic(lesson.topicId)) {
     // Comic topics: the usual illustration+prose panel is replaced
     // entirely (see explorer-comic-lessons.spec.ts for the full
     // regression coverage) — just confirm it's gone and nothing
