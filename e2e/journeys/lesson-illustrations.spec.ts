@@ -152,6 +152,7 @@ for(const locale of LOCALES) for(const band of ['explorer','builder','strategist
    const practicalScenes: Record<string,string> = {
     money_basics:'[data-explorer-discover]', needs_wants:'[data-explorer-picture-sort]',
     saving:'[data-explorer-saving-jar]', currencies:'[data-travel-purse]',
+    giving:'[data-explorer-picture-sort]',
     scams:'[data-safety]', digital_money:'[data-crystal-shop]',
    };
    if (band === 'explorer' && practicalScenes[lesson.topicId]) {
