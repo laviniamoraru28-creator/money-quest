@@ -110,6 +110,10 @@ test('Explorer builds a final pitch from two visual decisions', async ({page}) =
  await expect(finish).toBeDisabled();
  await page.getByRole('button', {name: 'Ask customers', exact: true}).click();
  await expect(finish).toBeEnabled();
+ await page.reload();
+ await expect(reason).toHaveAttribute('aria-pressed', 'true');
+ await expect(page.getByRole('button', {name: 'Ask customers', exact: true})).toHaveAttribute('aria-pressed', 'true');
+ await expect(finish).toBeEnabled();
  await finish.click();
  await expect(page).toHaveURL(/\/entrepreneur-quest\/pitch$/);
  await expect(page.getByText('Made with care', {exact: true})).toBeVisible();
