@@ -15,9 +15,15 @@ import {EQ_STAGES} from '../../src/content/entrepreneur-quest/structures';
 async function seedAtStage(page: Page, band: 'explorer'|'builder'|'strategist', stageOrder: number) {
  const eq = createDefaultState();
  eq.completedStageIds = EQ_STAGES.filter(stage => stage.order < stageOrder).map(stage => stage.id);
+ if (eq.completedStageIds.includes('make-your-first-sale')) {
+  eq.latestSimulatorRun = {
+   startingMoneyMinorUnits: 5000, materialsMinorUnits: 0, packagingMinorUnits: 0, advertisingMinorUnits: 0, savedAsideMinorUnits: 0,
+   unitsMade: 10, unitsSold: 8, salesMinorUnits: 1600, costsMinorUnits: 800, profitMinorUnits: 800, remainingMoneyMinorUnits: 5800,
+  };
+ }
  await page.addInitScript(([localProgress, eqState]) => {
   localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
-  localStorage.setItem('moneyquest_entrepreneur_quest_v1', JSON.stringify(eqState));
+  if (!localStorage.getItem('moneyquest_entrepreneur_quest_v1')) localStorage.setItem('moneyquest_entrepreneur_quest_v1', JSON.stringify(eqState));
  }, [{...createLocalProgressDefault(), ageBand: band}, {byBand: {[band]: eq}}]);
 }
 
@@ -57,16 +63,7 @@ test('Explorer coin stepper never goes below 1 coin or above the 50-coin cap', a
 });
 
 test('Explorer sees money-in/money-out coin piles for Calculate Your Profit, not a bare subtraction', async ({page}) => {
- const eq = createDefaultState();
- eq.completedStageIds = EQ_STAGES.filter(stage => stage.order < 13).map(stage => stage.id);
- eq.latestSimulatorRun = {
-  startingMoneyMinorUnits: 5000, materialsMinorUnits: 0, packagingMinorUnits: 0, advertisingMinorUnits: 0, savedAsideMinorUnits: 0,
-  unitsMade: 10, unitsSold: 8, salesMinorUnits: 1600, costsMinorUnits: 800, profitMinorUnits: 800, remainingMoneyMinorUnits: 5800,
- };
- await page.addInitScript(([localProgress, eqState]) => {
-  localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
-  localStorage.setItem('moneyquest_entrepreneur_quest_v1', JSON.stringify(eqState));
- }, [{...createLocalProgressDefault(), ageBand: 'explorer'}, {byBand: {explorer: eq}}]);
+ await seedAtStage(page, 'explorer', 13);
  await page.goto('/en/entrepreneur-quest/build');
  await expect(page.getByRole('heading', {name: 'Calculate Your Profit', exact: true})).toBeVisible();
  await expect(page.getByText('Money coming in', {exact: true})).toBeVisible();
