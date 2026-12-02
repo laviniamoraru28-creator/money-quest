@@ -130,11 +130,17 @@ for (const locale of LOCALES) {
   }
 }
 
-test('en/explorer: title, then guide, then comic, then activities — in that order, for every comic topic', async ({page}) => {
+test('en/explorer: practical topics open directly and legacy topics keep their reading order', async ({page}) => {
   await page.addInitScript((state) => localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(state)), progress('explorer'));
   for (const topicId of EXPLORER_COMIC_TOPICS) {
     const lesson = lessonFor(topicId);
     await page.goto(`/en/play/world/${lesson.worldId}/lesson/${lesson.id}`);
+    const scene = practicalScenes[topicId];
+    if (scene) {
+      await expect(page.locator(scene)).toBeVisible();
+      await expect(page.locator('[data-explorer-comic-lesson]')).toHaveCount(0);
+      continue;
+    }
     // Wait for the last element this test checks the position of —
     // otherwise, under load from ten rapid navigations in this one
     // loop, `evaluate` can run before React finishes mounting it,
