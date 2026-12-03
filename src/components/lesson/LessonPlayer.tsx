@@ -247,6 +247,9 @@ export function LessonPlayer({ activity, backToWorldHref, nextActivityHref, acti
           <GuidePanel compact message={phase === "incorrect" ? t("activityGuide.lessonRetry") : phase === "correct" ? t("activityGuide.lessonComplete") : lessonGoal} />
         </>
       )}
+      {isBuilder && hasBuilderComic(activity.topicId) && (
+        <h1 ref={lessonHeading} tabIndex={-1} className="font-display text-xl font-bold">{activity.title}</h1>
+      )}
 
       <nav className="mq-mission-links" aria-label={t("lesson.interactiveActivityLabel")}>
         <a href="#mission-story">{isExplorer?t("lesson.keyIdea"):t("lesson.realLifeScenario")}</a>
