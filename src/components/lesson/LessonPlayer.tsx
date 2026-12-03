@@ -17,6 +17,7 @@ import { ReadAloudButton } from "@/components/ui/ReadAloudButton";
 import { LessonAssistant } from "@/components/lesson/LessonAssistant";
 import { LessonIllustration } from "@/components/lesson/LessonIllustration";
 import { ExplorerComicLesson, hasExplorerComic } from "@/components/lesson/ExplorerComicLesson";
+import { BuilderComicLesson, hasBuilderComic } from "@/components/lesson/BuilderComicLesson";
 import { getWorldById } from "@/content/worlds";
 import { useAccessibilityPrefs } from "@/lib/accessibility/use-accessibility-preferences";
 import { useSound } from "@/lib/audio/use-sound";
@@ -95,6 +96,7 @@ export function LessonPlayer({ activity, backToWorldHref, nextActivityHref, acti
   );
   const { quiz, feedbackMessage } = activity.content;
   const isExplorer = activity.childAgeBand === "explorer";
+  const isBuilder = activity.childAgeBand === "builder";
   const lessonGoal = isExplorer && uiLocale === "ro" && activity.topicId === "money_basics"
     ? romanianExplorerCopy.moneyBasicsLessonGoal
     : t("activityGuide.lessonGoal", {title: activity.title});
@@ -254,6 +256,20 @@ export function LessonPlayer({ activity, backToWorldHref, nextActivityHref, acti
       <div id="mission-story" tabIndex={-1} className="mq-mission-story">
       {explorerComicTopic ? (
         <ExplorerComicLesson topicId={explorerComicTopic} uiLocale={uiLocale} />
+      ) : isBuilder && hasBuilderComic(activity.topicId) ? (
+        <BuilderComicLesson
+          topicId={activity.topicId}
+          title={activity.title}
+          uiLocale={uiLocale}
+          backLabel={t("common.back")}
+          continueLabel={t("entrepreneurQuest.continueButton")}
+          sceneTexts={[
+            activity.content.shortIntroduction,
+            activity.content.keyConcept || activity.content.explanation,
+            activity.content.explanation,
+            activity.content.story,
+          ]}
+        />
       ) : (
       /* The book — a two-page spread on desktop/tablet, stacked into
           a single page on mobile. Left page: an illustration relating
