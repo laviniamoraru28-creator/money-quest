@@ -190,8 +190,7 @@ export function ExplorerInteractiveLesson({topicId,onComplete}:{
    })()}
    {topicId==="investing_basics" && (() => {
      const c = investingLessonCopy[locale];
-     const values = [3, 4, 2];
-     const amount = values[stage];
+     const amount = stage === 0 ? 3 : stage === 1 ? 4 : 2;
      return <section data-investment-practice className="space-y-4 rounded-3xl border-2 border-teal bg-cream p-4 text-center">
        <ReadAloudButton text={stage === 0 ? c.investingChoice : c.upOrDown} uiLocale={explorerSpeechLang()}/>
        <div className="rounded-xl bg-white p-3 text-2xl" aria-label={c.savingChoice}>🫙 · 🪙🪙🪙</div>
