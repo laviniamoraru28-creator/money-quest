@@ -46,3 +46,6 @@ This doc's anti-manipulation policy (no gambling mechanics, gentle streak resets
 ### 10. Family Cloud Sync: realistic free-tier backend choice (Phase 4, FCS-01–06)
 Not yet investigated in this pass (correctly deferred — the brief itself says not to start this before a privacy/cost assessment). Once that assessment begins, it needs: a real evaluation of free-tier limits for whatever backend is proposed, a UK GDPR / children's-privacy review, and the owner's explicit sign-off before any schema work. This is listed here as a placeholder so it isn't lost, not as a decision to make now.
 **Decision**: _not due yet — tracked, not pending_
+
+### 11. Inclusive learning across the existing platform (3 December 2026)
+**Decision: approved.** No separate SEND curriculum. Adopt [Inclusive Learning & Neurodiversity Standard](INCLUSIVE-LEARNING-STANDARD.md), INC-01–12, as a release-plan addendum. Core accessibility and claim verification are release gates; optional enhancements follow the standard's delivery order. Implementation pending; no merge or deployment authorized by this documentation decision.
