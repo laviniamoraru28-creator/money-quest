@@ -52,3 +52,6 @@ Not yet investigated in this pass (correctly deferred — the brief itself says 
 
 ### 12. Seasonal Adventures (3 December 2026)
 **Decision: approved, deferred until current educational release is verified.** See [Seasonal Adventures](SEASONAL-ADVENTURES.md). Reuse existing reward infrastructure; no new release blocker, no implementation now.
+
+### 13. Unified My Learning Hub and Adventure Passport (3 December 2026)
+**Decision: approved for coordinated implementation.** See [Personal Learning Hub](PERSONAL-LEARNING-HUB.md). Preserve current release priorities and deferred Seasonal Adventures; international missions remain proposals.
