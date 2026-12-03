@@ -154,6 +154,7 @@ for(const locale of LOCALES) for(const band of ['explorer','builder','strategist
     saving:'[data-explorer-saving-jar]', currencies:'[data-travel-purse]',
     giving:'[data-explorer-picture-sort]',
     long_term_thinking: '[data-weekly-saving]',
+    investing_basics: '[data-investment-practice]',
     scams:'[data-safety]', digital_money:'[data-crystal-shop]',
    };
    if (band === 'explorer' && practicalScenes[lesson.topicId]) {
