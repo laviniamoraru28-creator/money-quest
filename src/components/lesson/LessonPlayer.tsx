@@ -260,19 +260,45 @@ export function LessonPlayer({ activity, backToWorldHref, nextActivityHref, acti
       {explorerComicTopic ? (
         <ExplorerComicLesson topicId={explorerComicTopic} uiLocale={uiLocale} />
       ) : isBuilder && hasBuilderComic(activity.topicId) ? (
-        <BuilderComicLesson
-          topicId={activity.topicId}
-          title={activity.title}
-          uiLocale={uiLocale}
-          backLabel={t("common.back")}
-          continueLabel={t("entrepreneurQuest.continueButton")}
-          sceneTexts={[
-            activity.content.shortIntroduction,
-            activity.content.keyConcept || activity.content.explanation,
-            activity.content.explanation,
-            activity.content.story,
-          ]}
-        />
+        <>
+          <BuilderComicLesson
+            topicId={activity.topicId}
+            title={activity.title}
+            uiLocale={uiLocale}
+            backLabel={t("common.back")}
+            continueLabel={t("entrepreneurQuest.continueButton")}
+            sceneTexts={[
+              activity.content.shortIntroduction,
+              activity.content.keyConcept || activity.content.explanation,
+              activity.content.explanation,
+              activity.content.story,
+            ]}
+          />
+          {activity.content.parentNote && (
+            <details className="mt-sm rounded-md border border-ink/15 bg-fog/60 p-sm text-sm">
+              <summary className="cursor-pointer font-medium text-ink/70">
+                {t("lesson.forParentsLabel")}
+              </summary>
+              <p className="mt-2xs text-ink/70">{activity.content.parentNote}</p>
+            </details>
+          )}
+          {activity.content.interactiveActivity && (
+            <details className="mt-2xs rounded-md border border-ink/15 bg-fog/60 p-sm text-sm">
+              <summary className="cursor-pointer font-medium text-ink/70">
+                {t("lesson.interactiveActivityLabel")}
+              </summary>
+              <p className="mt-2xs text-ink/70">{activity.content.interactiveActivity}</p>
+            </details>
+          )}
+          {activity.content.commonMisconception && (
+            <details className="mt-2xs rounded-md border border-ink/15 bg-fog/60 p-sm text-sm">
+              <summary className="cursor-pointer font-medium text-ink/70">
+                {t("lesson.commonMisconceptionLabel")}
+              </summary>
+              <p className="mt-2xs text-ink/70">{activity.content.commonMisconception}</p>
+            </details>
+          )}
+        </>
       ) : (
       /* The book — a two-page spread on desktop/tablet, stacked into
           a single page on mobile. Left page: an illustration relating

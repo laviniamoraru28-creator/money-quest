@@ -63,7 +63,7 @@ export function BuilderComicLesson({
     >
       <div
         className="relative aspect-[4/3] w-full bg-fog"
-        data-learning-decoration="essential"
+        data-essential-learning-image
       >
         <Image
           unoptimized
