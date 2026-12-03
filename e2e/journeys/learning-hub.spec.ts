@@ -10,6 +10,7 @@ for (const locale of LOCALES) {
     await page.setViewportSize({width:320,height:812});
     await page.goto(`/${locale}/my-learning-hub`);
     await expect(page.getByRole("heading", {name:learningHubCopy[locale].title,exact:true})).toBeVisible();
+    await expect(page.locator("[data-learning-hub]")).toHaveAttribute("data-hub-destinations","5");
     await expect(page.locator("[data-quest-stamp]")).toHaveCount(4);
     await expect(page.getByRole("navigation", {name:learningHubCopy[locale].title}).getByRole("link")).toHaveCount(5);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
