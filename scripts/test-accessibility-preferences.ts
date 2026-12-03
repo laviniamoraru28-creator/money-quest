@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { DEFAULT_PREFS, validateAccessibilityPrefs } from "../src/lib/accessibility/use-accessibility-preferences";
 
 /**
@@ -61,6 +62,25 @@ import { DEFAULT_PREFS, validateAccessibilityPrefs } from "../src/lib/accessibil
 {
   const result = validateAccessibilityPrefs({ reducedMotion: true, somethingNew: "value", presentation: "calm" });
   assert.deepEqual(Object.keys(result).sort(), Object.keys(DEFAULT_PREFS).sort());
+}
+
+// Inclusive Learning & Neurodiversity Standard (INC-01/04/07): requesting
+// help, repeating instructions, taking a break or changing any
+// accessibility preference must never reset progress, duplicate rewards
+// or affect certificate eligibility. The storage-key separation already
+// makes this true at runtime (accessibility prefs live in their own
+// localStorage key, never touched by progress/wallet/certificate code),
+// but that separation is only as safe as nobody ever adding a shared
+// import between the two sides - this locks the current, correct
+// boundary in place so a future accidental import fails CI immediately
+// rather than silently coupling the two systems.
+{
+  const source = readFileSync(new URL("../src/lib/accessibility/use-accessibility-preferences.ts", import.meta.url), "utf8");
+  const importLines = source.split("\n").filter((line) => /^\s*import\b/.test(line)).join("\n");
+  const forbidden = ["local-progress", "entrepreneur-quest", "leadership-quest", "certificate", "wallet"];
+  for (const name of forbidden) {
+    assert.ok(!importLines.includes(name), `use-accessibility-preferences.ts must never import from "${name}" - accessibility prefs and progress/reward/certificate state must stay fully independent (prose mentioning it, e.g. in a doc comment explaining the storage-key separation, is fine; an actual import is not)`);
+  }
 }
 
 console.log("accessibility-preferences: all assertions passed.");
