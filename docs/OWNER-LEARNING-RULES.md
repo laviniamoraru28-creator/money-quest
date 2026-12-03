@@ -21,3 +21,6 @@ Labs, Agency missions, simulations, projects, games and other non-lesson activit
 ## Acceptance and ownership
 
 ChatGPT educational coordination specifies and audits; Work implements the interactive and cinematic experience; Claude owns shared architecture, safety, persistence and automated testing. Audit existing content before replacement and preserve competency coverage. Check all relevant entry points and nine locales; verify Explorer completion without reading, writing or speaking and Builder lesson/non-lesson separation. These are product requirements, not claims of completed implementation. No release or unrelated feature approval is implied.
+
+## Owner-approved inclusion addendum (3 December 2026)
+[Inclusive Learning & Neurodiversity Standard](INCLUSIVE-LEARNING-STANDARD.md) is mandatory across the existing curriculum and release acceptance. Same activities and outcomes, adaptable presentation; universal Help menu, real preference effects, age-band choice without diagnosis, and public claims backed by evidence. Preserve all Explorer and Builder rules above.
