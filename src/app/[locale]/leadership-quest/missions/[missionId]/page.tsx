@@ -26,6 +26,7 @@ import {
 } from "@/content/leadership-quest/structures";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
+import { AdventureAvatar } from "@/components/AdventureAvatar";
 import { MissionScene } from "@/components/leadership-quest/MissionScene";
 import { MissionMechanic } from "@/game-engine/mechanics/MissionMechanic";
 import { MatchMechanic } from "@/game-engine/mechanics/MatchMechanic";
@@ -133,6 +134,15 @@ export default function LeadershipQuestMissionPage() {
         </Link>
 
         <Card variant="activity" className="mt-sm">
+          {progressState.ageBand === "explorer" && (
+            <div
+              data-leadership-player-avatar
+              aria-hidden="true"
+              className="mb-sm overflow-hidden rounded-xl bg-gradient-to-b from-sky/20 to-white"
+            >
+              <AdventureAvatar animated size={96} />
+            </div>
+          )}
           <MissionScene
             title={title}
             alertText={alertText}

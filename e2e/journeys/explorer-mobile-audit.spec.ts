@@ -242,3 +242,29 @@ test('Explorer offers help before sharing a teammate’s task', async ({page}) =
   await expect(scene.locator('[data-help-step]')).toHaveCount(0);
   await expect(scene.getByRole('status')).toContainText('🙂 📦 · 🧒 📦');
 });
+
+
+test('Explorer Leadership shows the chosen avatar and uses a static scene with Reduced Motion', async ({page}) => {
+  await page.setViewportSize({width:320,height:812});
+  await page.addInitScript(() => {
+    localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify({ageBand:'explorer'}));
+    localStorage.setItem('moneyquest_avatar_v1', '2');
+    localStorage.setItem('moneyquest_accessibility_prefs_v1', JSON.stringify({
+      presentation:'calm',
+      reducedMotion:true,
+      focusMode:false,
+      nightView:false,
+      imageSize:'full',
+      textSize:'normal',
+      highContrast:false,
+    }));
+  });
+  await page.goto('/en/leadership-quest/missions/meet-your-team');
+  const avatar = page.locator('[data-leadership-player-avatar]');
+  await expect(avatar.locator('img')).toHaveAttribute(
+    'src',
+    '/cinematic/avatars/avatar-02/portrait.webp',
+  );
+  await expect(avatar.locator('video')).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
