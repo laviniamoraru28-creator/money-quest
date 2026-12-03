@@ -230,6 +230,32 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
  }
  await page.reload();
  await expect(main.getByRole('heading', {level:1})).toHaveText(enEntrepreneurStages['research-demand'].title);
+ for (const [stage, event] of [
+  ['research-demand', 'market-detective-reflection'],
+  ['test-the-idea', 'test-before-invest'],
+ ] as const) {
+  await test.step(stage, async () => {
+   await expect(main.getByRole('heading', {level:1})).toHaveText(enEntrepreneurStages[stage].title);
+   await expect(save).toHaveCount(0);
+   const choices = englishMessages.entrepreneurQuest.decisionEvents[event].choices;
+   const choice = Object.values(choices)[0]!;
+   await main.getByRole('button', {name:choice.label, exact:true}).click();
+   await expect(main.getByText(choice.consequence, {exact:true})).toBeVisible();
+   await save.click();
+  });
+ }
+ await expect(main.getByRole('heading', {level:1})).toHaveText(enEntrepreneurStages['name-your-business'].title);
+ if (band === 'explorer') {
+  await main.getByRole('button', {name:'Paper Stars', exact:true}).click();
+ } else {
+  await page.locator('#eq-field-name-your-business').fill('Paper Stars');
+ }
+ await save.click();
+ await expect(save).toBeDisabled();
+ await main.getByRole('button', {name:'Circle', exact:true}).click();
+ await save.click();
+ await page.reload();
+ await expect(main.getByRole('heading', {level:1})).toHaveText(enEntrepreneurStages['choose-your-product'].title);
  expect(errors).toEqual([]);
 });
 
