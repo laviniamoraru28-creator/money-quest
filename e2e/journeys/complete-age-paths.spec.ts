@@ -1,3 +1,5 @@
+import englishMessages from '../../messages/en.json';
+const enEntrepreneurStages = englishMessages.entrepreneurQuest.stages;
 import {certificateCopy} from "../../src/content/certificate-copy";
 import {cinematicCopy} from "../../src/content/cinematic-copy";
 import {readFileSync} from 'node:fs';
@@ -204,6 +206,30 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
  const certificate = page.getByRole('main');
  await expect(certificate.getByText(certificateCopy.en.locked, {exact:true})).toBeVisible();
  await expect(certificate.getByRole('button', {name:certificateCopy.en.download, exact:true})).toHaveCount(0);
+ await page.goto('/en/entrepreneur-quest/build');
+ const main = page.getByRole('main');
+ const save = main.getByRole('button', {name:'Save and Continue', exact:true});
+ for (const [stage, choice, input] of [
+  ['find-a-problem', 'Lost page', 'Readers lose their place in a book.'],
+  ['create-an-idea', 'Bookmarks', 'Make reusable bookmarks.'],
+ ] as const) {
+  await test.step(stage, async () => {
+   await expect(save).toBeDisabled();
+   if (band === 'explorer') {
+    await expect(main.getByRole('textbox')).toHaveCount(0);
+    await main.getByRole('button', {name:choice, exact:true}).click();
+   } else {
+    await page.locator(`#eq-field-${stage}`).fill(input);
+   }
+   await save.click();
+   await expect.poll(() => page.evaluate(bandId => {
+    const saved = JSON.parse(localStorage.getItem('moneyquest_entrepreneur_quest_v1') ?? '{}');
+    return saved.byBand?.[bandId]?.completedStageIds ?? [];
+   }, band)).toContain(stage);
+  });
+ }
+ await page.reload();
+ await expect(main.getByRole('heading', {level:1})).toHaveText(enEntrepreneurStages['research-demand'].title);
  expect(errors).toEqual([]);
 });
 
