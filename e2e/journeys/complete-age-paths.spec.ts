@@ -256,6 +256,40 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
  await save.click();
  await page.reload();
  await expect(main.getByRole('heading', {level:1})).toHaveText(enEntrepreneurStages['choose-your-product'].title);
+ const businessCopy = englishMessages.entrepreneurQuest;
+ await main.getByRole('button', {name:'Crafts', exact:true}).click();
+ if (band === 'explorer') {
+  await main.getByRole('button', {name:'Bookmarks', exact:true}).click();
+ } else {
+  await main.locator('#eq-product-description').fill('Paper bookmarks');
+ }
+ await save.click();
+ await main.getByRole('button', {name:businessCopy.customerCategories.kids, exact:true}).click();
+ await save.click();
+ for (const [stage, amount] of [['understand-costs','1'], ['set-your-price','3']] as const) {
+  await expect(main.getByRole('heading', {level:1})).toHaveText(enEntrepreneurStages[stage].title);
+  if (band === 'explorer') await main.getByRole('button', {name:/Increase/i}).click();
+  else await main.getByRole('spinbutton').fill(amount);
+  await save.click();
+ }
+ await main.getByRole('button', {name:businessCopy.marketingApproaches.poster, exact:true}).click();
+ await main.getByRole('button', {name:businessCopy.continueButton, exact:true}).click();
+ const marketingChoice = Object.values(businessCopy.decisionEvents['product-unclear'].choices)[0]!;
+ await main.getByRole('button', {name:marketingChoice.label, exact:true}).click();
+ await expect(main.getByText(marketingChoice.consequence, {exact:true})).toBeVisible();
+ await save.click();
+ await main.getByRole('link', {name:enEntrepreneurStages['make-your-first-sale'].ctaButton, exact:true}).click();
+ for (const [category, amount] of [['Materials',20],['Packaging',5],['Advertising',10],['Money kept aside',15]] as const) {
+  const increase = main.getByRole('button', {name:`Increase ${category}`, exact:true});
+  for (let coin = 0; coin < amount; coin++) await increase.click();
+ }
+ await main.getByRole('button', {name:'See What Happens', exact:true}).click();
+ await expect.poll(() => page.evaluate(bandId => {
+  const state = JSON.parse(localStorage.getItem('moneyquest_entrepreneur_quest_v1') ?? '{}');
+  return state.byBand?.[bandId]?.latestSimulatorRun?.unitsSold ?? 0;
+ }, band)).toBeGreaterThan(0);
+ await page.goto('/en/entrepreneur-quest/build');
+ await expect(main.getByRole('heading', {level:1})).toHaveText(enEntrepreneurStages['calculate-your-profit'].title);
  expect(errors).toEqual([]);
 });
 
