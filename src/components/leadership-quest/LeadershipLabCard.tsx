@@ -35,6 +35,7 @@ export function LeadershipLabCard({
   const [isOpen, setIsOpen] = useState(false);
 
   const [credits, setCredits] = useState<string[]>(() => isCompleted ? ["art", "plant"] : []);
+  const [offeredHelp, setOfferedHelp] = useState(false);
   const [retry, setRetry] = useState(false);
   const contributors = [{id:"art", avatar:"👩🏽‍🎨", work:"🎨"}, {id:"plant", avatar:"👨🏻‍🌾", work:"🌱"}];
   const target = contributors.find(person => !credits.includes(person.id));
@@ -88,7 +89,22 @@ export function LeadershipLabCard({
               </button>)}
             </div>
             <div role="status">{retry ? "↻" : credits.length === contributors.length ? "✓" : ""}</div>
-          </section> : <MissionMechanic
+          </section> : isExplorer && scenarioId === "lab-tired-teammate" ? (
+            <section data-team-help className="space-y-3 rounded-xl bg-white p-4 text-center">
+              <ReadAloudButton text={round.situation} uiLocale={uiLocale}/>
+              <div role="status" className="text-3xl">
+                {isCompleted ? "🙂 📦 · 🧒 📦" : offeredHelp ? "😮‍💨 📦📦 · 👍" : "😮‍💨 📦📦 · 🧒"}
+              </div>
+              {!isCompleted && (
+                <button type="button" data-help-step={offeredHelp ? "share" : "offer"}
+                  aria-label={t(`leadershipQuest.lab.lab-tired-teammate.choices.${offeredHelp ? "take-something-off-their-plate" : "check-in-again-later"}.label`)}
+                  className="min-h-20 min-w-24 rounded-xl border-2 border-teal text-3xl"
+                  onClick={() => offeredHelp ? onAnswer("take-something-off-their-plate") : setOfferedHelp(true)}>
+                  {offeredHelp ? "📦 → 🧒" : "🧒 🤲 ?"}
+                </button>
+              )}
+            </section>
+          ) : <MissionMechanic
             round={round}
             currencyCode={currencyCode}
             uiLocale={uiLocale}
