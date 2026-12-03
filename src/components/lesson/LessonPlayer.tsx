@@ -12,6 +12,7 @@ import { AdventureAvatar } from "@/components/AdventureAvatar";
 import { GuidePanel } from "@/components/GuidePanel";
 import { MoneyExamples } from "@/components/MoneyExamples";
 import { explorerOtherTopics } from "@/content/explorer-other-lessons";
+import {CrystalShop} from "@/components/explorer/CrystalShop";
 import { ExplorerInteractiveLesson } from "@/components/explorer/ExplorerInteractiveLesson";
 import { ReadAloudButton } from "@/components/ui/ReadAloudButton";
 import { LessonAssistant } from "@/components/lesson/LessonAssistant";
@@ -104,7 +105,8 @@ export function LessonPlayer({ activity, backToWorldHref, nextActivityHref, acti
   // illustration+prose panel for the topics that have one, in every
   // launch locale now that each one has its own localized image —
   // see ExplorerComicLesson's own doc comment.
-  const explorerComicTopic = isExplorer && hasExplorerComic(activity.topicId) ? activity.topicId : null;
+  const paymentPractice = isExplorer && activity.topicId === "digital_money";
+  const explorerComicTopic = !paymentPractice && isExplorer && hasExplorerComic(activity.topicId) ? activity.topicId : null;
   const world = getWorldById(activity.worldId);
   const worldThemeColor = world?.themeColor ?? "#0F7A6B";
   // Display order only — handleCheckAnswer below always compares the
@@ -161,10 +163,10 @@ export function LessonPlayer({ activity, backToWorldHref, nextActivityHref, acti
           )}
         </div>
       )}
-      {award && (award.xp > 0 || award.coins > 0) && activity.content.rewardMessage && (
+      {award && (award.xp > 0 || award.coins > 0) && !paymentPractice && activity.content.rewardMessage && (
         <p className="mt-2xs text-sm italic text-ink/70">{activity.content.rewardMessage}</p>
       )}
-      {activity.content.challenge && !focusMode && (
+      {activity.content.challenge && !paymentPractice && !focusMode && (
         <div className="mt-sm rounded-md border border-coral/30 bg-coral/10 p-sm">
           <p className="text-xs font-bold uppercase tracking-wide text-ink/70">{t("lesson.tryThisAtHome")}</p>
           <p className="mt-3xs text-sm text-ink/80">{activity.content.challenge}</p>
@@ -196,6 +198,32 @@ export function LessonPlayer({ activity, backToWorldHref, nextActivityHref, acti
       )}
     </div>
   );
+
+  function completeExplorer() {
+    stopSpeech();
+    if (activity.isCompleted || phase === "correct") {
+      explorerReward.current?.focus();
+      return;
+    }
+    const result = onComplete(activity.id, true, activity.xpReward, activity.coinRewardMinorUnits);
+    setAward({xp:result.xpAwarded,coins:result.coinsAwarded});
+    setPhase("correct");
+    playCorrect();
+    requestAnimationFrame(() => explorerReward.current?.focus());
+          }
+
+  if (isExplorer && ["money_basics","saving","needs_wants","currencies","scams","giving","long_term_thinking","investing_basics","junior_isa"].includes(activity.topicId)) return <div id="mission-decision" data-mission-band="explorer">
+    <h1 className="sr-only">{activity.title}</h1><AdventureAvatar size={56}/>
+    <ExplorerInteractiveLesson topicId={activity.topicId} onComplete={completeExplorer}/>
+    {rewardPanel}
+    {isSupportedLocale(uiLocale) && <LessonAssistant lessonId={activity.id} locale={uiLocale} />}
+  </div>;
+
+  if (paymentPractice && isSupportedLocale(uiLocale)) return <div id="mission-decision" data-mission-band="explorer">
+    <CrystalShop locale={uiLocale} currency={rewardCurrencyCode} onComplete={completeExplorer}/>
+    {rewardPanel}
+    {isSupportedLocale(uiLocale) && <LessonAssistant lessonId={activity.id} locale={uiLocale} />}
+  </div>;
 
   return (
     <div className="flex flex-col gap-md" data-mission-band={activity.childAgeBand}>
@@ -252,7 +280,9 @@ export function LessonPlayer({ activity, backToWorldHref, nextActivityHref, acti
         {(phase==="correct" || activity.isCompleted) && <a href="#mission-result">{t("play.levelComplete")}</a>}
       </nav>
       <div id="mission-story" tabIndex={-1} className="mq-mission-story">
-      {explorerComicTopic ? (
+      {paymentPractice ? (
+        <h1 ref={lessonHeading} tabIndex={-1} className="font-display text-xl font-bold">{activity.title}</h1>
+      ) : explorerComicTopic ? (
         <ExplorerComicLesson topicId={explorerComicTopic} uiLocale={uiLocale} />
       ) : (
       /* The book — a two-page spread on desktop/tablet, stacked into
@@ -363,18 +393,7 @@ export function LessonPlayer({ activity, backToWorldHref, nextActivityHref, acti
 
       {hasInteractiveExplorerLesson ? (
         <Card id="mission-decision" tabIndex={-1} variant="activity" className="min-w-0 border-2 border-coral/30 p-3 sm:p-lg">
-          <ExplorerInteractiveLesson topicId={activity.topicId} onComplete={() => {
-            stopSpeech();
-            if (activity.isCompleted || phase === "correct") {
-              explorerReward.current?.focus();
-              return;
-            }
-            const result = onComplete(activity.id, true, activity.xpReward, activity.coinRewardMinorUnits);
-            setAward({xp:result.xpAwarded,coins:result.coinsAwarded});
-            setPhase("correct");
-            playCorrect();
-            requestAnimationFrame(() => explorerReward.current?.focus());
-          }}/>
+          <ExplorerInteractiveLesson topicId={activity.topicId} onComplete={completeExplorer}/>
           {/* Only for locales where the standalone "examples" section
               still exists — removed for English Explorer along with
               the pre-first-lesson money-forms intro it used to link

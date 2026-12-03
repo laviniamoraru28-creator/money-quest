@@ -1,3 +1,4 @@
+import { completeExplorerMoneyBasics } from "../fixtures/explorer-money-basics";
 import {completedBusiness} from "../fixtures/completed-quests";
 import {requiredAiLessons} from "../../src/lib/certificates/three-quest-eligibility";
 import {LQ_MISSIONS} from "../../src/content/leadership-quest/structures";
@@ -94,15 +95,7 @@ for (const band of CERTIFICATE_BANDS) {
     await page.goto(`/en/play/world/${lesson.worldId}/lesson/${lesson.id}`);
     await expect(page.getByRole("button", {name: certificateCopy.en.download, exact: true})).toHaveCount(0);
     if (band === "explorer") {
-      const button = (name: string) => page.getByRole("button", {name, exact: true});
-      for (const label of ["Coin", "Banknote", "Debit card"]) await button(label).click();
-      await button("Continue").click();
-      await button("Add").click(); await button("Add").click(); await button("Add").click();
-      await button("Check").click();
-      await button("Continue").click();
-      await button("Debit card").click();
-      await button("Continue").click();
-      await button("Your bank account").click();
+   await completeExplorerMoneyBasics(page);
     } else {
       await page.getByRole("radio", {name: messages.curriculum[lesson.id].quiz.correctAnswer, exact: true}).check();
       await page.getByRole("button", {name: "Check my answer", exact: true}).click();

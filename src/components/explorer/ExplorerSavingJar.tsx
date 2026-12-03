@@ -10,15 +10,15 @@ import {ReadAloudButton} from "@/components/ui/ReadAloudButton";
 import {explorerSpeechLang} from "@/lib/explorer/speech-lang";
 
 const rows:Record<Locale,[string,string,string,string,string,string,string,string]>={
- en:["Save for a bicycle","Put coins and banknotes into the jar.","Saved","Goal","Coin","Banknote","Great! You saved enough for your bicycle!","Start again"],
- ro:["Economisește pentru o bicicletă","Pune monede și bancnote în borcan.","Ai strâns","Obiectiv","Monedă","Bancnotă","Bravo! Ai strâns bani pentru bicicletă!","Începe din nou"],
- es:["Ahorra para una bicicleta","Pon monedas y billetes en el tarro.","Ahorrado","Meta","Moneda","Billete","¡Bien! ¡Ahorraste para la bicicleta!","Empezar de nuevo"],
+ en:["Save for a bicycle","Put coins and banknotes into the jar.","Saved","Goal","Coin","Banknote","Your first bicycle savings jar is full!","Start again"],
+ ro:["Economisește pentru o bicicletă","Pune monede și bancnote în borcan.","Ai strâns","Obiectiv","Monedă","Bancnotă","Ai umplut primul borcan pentru bicicletă!","Începe din nou"],
+ es:["Ahorra para una bicicleta","Pon monedas y billetes en el tarro.","Ahorrado","Meta","Moneda","Billete","¡Has llenado tu primer tarro para la bicicleta!","Empezar de nuevo"],
  fr:["Économise pour un vélo","Mets des pièces et des billets dans le bocal.","Économisé","Objectif","Pièce","Billet","Bravo ! Tu as économisé pour ton vélo !","Recommencer"],
- de:["Spare für ein Fahrrad","Lege Münzen und Geldscheine ins Glas.","Gespart","Ziel","Münze","Geldschein","Super! Du hast für dein Fahrrad gespart!","Neu starten"],
- it:["Risparmia per una bicicletta","Metti monete e banconote nel barattolo.","Risparmiato","Obiettivo","Moneta","Banconota","Bravo! Hai risparmiato per la bici!","Ricomincia"],
- pt:["Poupa para uma bicicleta","Põe moedas e notas no frasco.","Poupado","Objetivo","Moeda","Nota","Boa! Poupaste para a bicicleta!","Recomeçar"],
- nl:["Spaar voor een fiets","Doe munten en bankbiljetten in de pot.","Gespaard","Doel","Munt","Bankbiljet","Goed gedaan! Je hebt voor je fiets gespaard!","Opnieuw"],
- pl:["Oszczędzaj na rower","Włóż monety i banknoty do słoika.","Oszczędzono","Cel","Moneta","Banknot","Brawo! Udało ci się zaoszczędzić na rower!","Od nowa"]
+ de:["Spare für ein Fahrrad","Lege Münzen und Geldscheine ins Glas.","Gespart","Ziel","Münze","Geldschein","Dein erstes Sparglas für das Fahrrad ist voll!","Neu starten"],
+ it:["Risparmia per una bicicletta","Metti monete e banconote nel barattolo.","Risparmiato","Obiettivo","Moneta","Banconota","Il primo barattolo per la bici è pieno!","Ricomincia"],
+ pt:["Poupa para uma bicicleta","Põe moedas e notas no frasco.","Poupado","Objetivo","Moeda","Nota","O teu primeiro frasco para a bicicleta está cheio!","Recomeçar"],
+ nl:["Spaar voor een fiets","Doe munten en bankbiljetten in de pot.","Gespaard","Doel","Munt","Bankbiljet","Je eerste spaarpot voor de fiets is vol!","Opnieuw"],
+ pl:["Oszczędzaj na rower","Włóż monety i banknoty do słoika.","Oszczędzono","Cel","Moneta","Banknot","Twój pierwszy słoik oszczędności na rower jest pełny!","Od nowa"]
 };
 function amount(value:number, locale:Locale, code:string): string {
  if(code!=="RON" || locale!=="ro" || Number.isInteger(value)) return learningAmount(value,locale,code);

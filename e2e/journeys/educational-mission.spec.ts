@@ -1,3 +1,4 @@
+import { completeExplorerMoneyBasics } from "../fixtures/explorer-money-basics";
 import {expect,test} from "@playwright/test";
 import {readFileSync} from "node:fs";
 
@@ -16,17 +17,13 @@ for(const band of ["explorer","builder","strategist"] as const){
   const id=`${band}-money_basics-l1`;
   await page.locator(`main a[href$="/${id}"]`).click();
   const action=page.locator("#mission-decision");
-  await page.locator('a[href="#mission-decision"]').click();
+  if (band !== "explorer") await page.locator('a[href="#mission-decision"]').click();
   await expect(action).toBeInViewport();
   await info.attach("mission",{body:await page.screenshot({path:info.outputPath("mission.png")}),contentType:"image/png"});
   const progress=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("moneyquest_local_progress_v1")!));
   const before=await progress();
   if(band==="explorer"){
-   for(const name of ["Coin","Banknote","Debit card"])await button(name).click();
-   await button("Continue").click();
-   for(let i=0;i<3;i++)await button("Add").click();
-   await button("Check").click();await button("Continue").click();await button("Debit card").click();await button("Continue").click();
-   await button("Your bank account").click();
+   await completeExplorerMoneyBasics(page);
   }else{
    const quiz=messages.curriculum[id].quiz;
    const wrong=quiz.options.find((value:string)=>value!==quiz.correctAnswer);

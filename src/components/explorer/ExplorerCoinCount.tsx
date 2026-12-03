@@ -54,9 +54,13 @@ export function ExplorerCoinCount({
 
   return (
     <section data-explorer-coin-count className="rounded-3xl border border-teal/20 bg-white p-4 md:p-6">
-      <h2 className="break-words text-[1.25rem] font-bold leading-snug sm:text-lg">{prompt}</h2>
+      <h2 className="sr-only">{prompt}</h2>
       <ReadAloudButton text={feedback || prompt} uiLocale={explorerSpeechLang()} />
-      <div aria-label={coinLabel} className="flex min-h-28 flex-wrap items-center justify-center gap-3 rounded-2xl bg-cream p-4">
+      <div aria-hidden="true" className="my-3 flex items-center justify-center gap-2">
+        {Array.from({length:target}, (_, index) => <LearningCash key={index} kind="coin" size={40}/>)}
+        <span className="text-2xl">↓</span>
+      </div>
+      <div role="group" aria-label={coinLabel} className="flex min-h-28 flex-wrap items-center justify-center gap-3 rounded-2xl bg-cream p-4">
         {Array.from({ length: count }, (_, index) => (
           <span key={index} role="img" aria-label={coinLabel}>
             <LearningCash kind="coin" size={64}/>
@@ -69,17 +73,17 @@ export function ExplorerCoinCount({
           className="min-h-16 rounded-2xl border-2 border-teal min-w-0 break-words px-2 py-3 text-md font-bold disabled:opacity-40">
           <span aria-hidden="true">− </span>{removeLabel}
         </button>
-        <button type="button" onClick={() => adjust(count + 1)} disabled={count === 5 || done}
+        <button data-count-add type="button" onClick={() => adjust(count + 1)} disabled={count === 5 || done}
           className="min-h-16 rounded-2xl border-2 border-teal min-w-0 break-words px-2 py-3 text-md font-bold disabled:opacity-40">
           <span aria-hidden="true">+ </span>{addLabel}
         </button>
       </div>
-      <button type="button" onClick={check} disabled={done}
+      <button data-count-check type="button" onClick={check} disabled={done}
         className="mt-4 min-h-14 w-full rounded-xl bg-teal px-5 py-3 font-bold text-white disabled:opacity-60">
-        {checkLabel}
+        <span aria-hidden="true">✓ </span>{checkLabel}
       </button>
       <p role="status" aria-live="polite" className="mt-4 min-h-12 text-lg">{feedback}</p>
-      {done && onComplete && <button type="button" onClick={onComplete} className="mt-3 min-h-12 w-full rounded-full bg-teal px-4 py-3 text-base font-bold text-white">{nextLabel}</button>}
+      {done && onComplete && <button data-count-next type="button" onClick={onComplete} className="mt-3 min-h-12 w-full rounded-full bg-teal px-4 py-3 text-base font-bold text-white">{nextLabel}</button>}
     </section>
   );
 }

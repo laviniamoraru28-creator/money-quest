@@ -1,3 +1,4 @@
+import { completeExplorerMoneyBasics } from "../fixtures/explorer-money-basics";
 import {cinematicCopy} from "../../src/content/cinematic-copy";
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from '@playwright/test';
@@ -5,16 +6,8 @@ import {LESSON_STRUCTURES} from '../../src/content/curriculum/structures';
 import {GAME_STRUCTURES} from '../../src/game-engine/structures';
 import {buildGameConfigFromStructure} from '../../src/game-engine/build-config';
 import {getVariant,type GameRound} from '../../src/game-engine/types';
-import {moneyBasicsLessonCopy} from '../../src/content/explorer-money-basics-lesson';
 import {needsWantsLessonCopy} from '../../src/content/explorer-needs-wants-lesson';
-import {savingExtraLessonCopy} from '../../src/content/explorer-saving-lesson-extra';
-import {currenciesLessonCopy} from '../../src/content/explorer-currencies-lesson';
-import {safetyLessonCopy} from '../../src/content/explorer-safety-lesson';
-import {longtermLessonCopy} from '../../src/content/explorer-longterm-lesson';
 import {givingLessonCopy} from '../../src/content/explorer-giving-lesson';
-import {digitalMoneyLessonCopy} from '../../src/content/explorer-digital-money-lesson';
-import {investingLessonCopy} from '../../src/content/explorer-investing-lesson';
-import {explorerScenario} from '../../src/content/explorer-other-lessons';
 import {getActivityHref,getWorldCatalog} from '../../src/content/catalog';
 import {WORLDS} from '../../src/content/worlds';
 import {nextActivityCopy,romanianExplorerCopy} from '../../src/i18n/explorer-copy';
@@ -65,11 +58,6 @@ async function solveRound(page:Page,round:GameRound,copy=messages){
 async function completeExplorerLesson(page:Page,topicId:string,locale:"en"|"ro"="en"){
  const next=locale==='ro'?'Continuă':'Continue';
  const button=(name:string)=>page.getByRole('button',{name,exact:true});
- const choice=async (name:string,final=false)=>{
-  const stage=page.locator('[data-explorer-picture-choice]');
-  await stage.getByRole('button',{name,exact:true}).click();
-  if(!final)await stage.getByRole('button',{name:next,exact:true}).click();
- };
  const sort=async (pairs:[string,string][])=>{
   const stage=page.locator('[data-explorer-picture-sort]');
   for(const [item,destination] of pairs){
@@ -78,72 +66,107 @@ async function completeExplorerLesson(page:Page,topicId:string,locale:"en"|"ro"=
   }
   await stage.getByRole('button',{name:next,exact:true}).click();
  };
- const sequence=async (steps:string[],final=false)=>{
-  const stage=page.locator('[data-explorer-sequence]');
-  for(const step of steps)await stage.getByRole('button',{name:step,exact:true}).click();
-  if(!final)await stage.getByRole('button',{name:next,exact:true}).click();
+ /** digital_money replaced its picture-choice quiz with CrystalShop, a
+  * practical two-purchase tap-to-pay simulation (see CrystalShop.tsx):
+  * pick a product, choose an instrument, tap the terminal - twice,
+  * since the first purchase only sets up the balance the second one's
+  * price depends on. `data-product`/`data-method`/`data-terminal` are
+  * plain HTML attributes, not translated text, so this driver needs
+  * no locale branching unlike the other topics above. */
+ const completeDigitalMoneyPractice=async(instrument:'card'|'phone'='card')=>{
+  const shop=page.locator('[data-crystal-shop]');
+  await expect(shop).toHaveAttribute('data-crystal-shop','product');
+  await shop.locator('[data-product="2"]').click();
+  await shop.locator(`[data-method="${instrument}"]`).click();
+  await shop.locator('[data-terminal]').click();
+  await expect(shop).toHaveAttribute('data-crystal-shop','product');
+  await shop.locator('[data-product="1"]').click();
+  await shop.locator(`[data-method="${instrument}"]`).click();
+  await shop.locator('[data-terminal]').click();
+  await expect(shop).toHaveAttribute('data-crystal-shop','receipt');
  };
  switch(topicId){
   case 'money_basics':{
-   const c=moneyBasicsLessonCopy[locale];
-   const pictures=page.locator('[data-explorer-discover]');
-   for(const [label,description] of [[c.coin,c.coinDesc],[c.banknote,c.banknoteDesc],[c.card,c.cardDesc]] as const){
-    await pictures.getByRole('button',{name:label,exact:true}).click();
-    await expect(pictures.getByText(description,{exact:true})).toBeVisible();
-   }
-   await pictures.getByRole('button',{name:next,exact:true}).click();
-   const coins=page.locator('[data-explorer-coin-count]');
-   for(let i=0;i<3;i++)await coins.getByRole('button',{name:locale==='ro'?'Adaugă':'Add',exact:true}).click();
-   await coins.getByRole('button',{name:locale==='ro'?'Verifică':'Check',exact:true}).click();
-   await coins.getByRole('button',{name:next,exact:true}).click();
-   const shop=page.locator('[data-explorer-mini-shop]');
-   await shop.getByRole('button',{name:c.card,exact:true}).click();
-   await shop.getByRole('button',{name:next,exact:true}).click();
-   await choice(c.bankAccount,true);break;
+   await completeExplorerMoneyBasics(page,locale);break;
   }
   case 'needs_wants':{
    const c=needsWantsLessonCopy[locale];
    await sort([[c.food,c.needLabel],[c.water,c.needLabel],[c.toyCar,c.wantLabel],[c.candy,c.wantLabel]]);
-   await choice(c.ballChoice,true);break;
+   await page.locator('[data-pack="food"]').click();
+   await page.locator('[data-pack="water"]').click();
+   await page.locator('[data-picnic-go]').click();break;
   }
   case 'saving':{
-   const c=savingExtraLessonCopy[locale];
    const jar=page.locator('[data-explorer-saving-jar]');
    const coins=jar.locator('button[draggable]');
    const currency = await page.locator('#currency-select').inputValue();
    await expect(coins).toHaveCount(currency === 'RON' ? 11 : 6);
    for(const coin of await coins.all())await coin.click();
    await jar.getByRole('button',{name:next,exact:true}).click();
-   await choice(c.bankChoice);await choice(c.saveChoice,true);break;
+   for (let deposit = 0; deposit < 2; deposit++) {
+    await page.locator('[data-saving-coin]').click();
+    await page.locator('[data-saving-bank]').click();
+   }
+   await page.locator('[data-redeem]').click();break;
   }
   case 'currencies':{
-   const c=currenciesLessonCopy[locale];
-   await choice(c.symbolPoundQuestion);
-   await choice(c.prompt4yen,true);break;
+   for (const code of ['GBP','RON','EUR','USD','CHF','JPY']) {
+    const purse = page.locator(`[data-travel-purse="${code}"]`);
+    await purse.locator(`[data-travel-cash="${code}"]`).click();
+    await purse.locator('[data-travel-place]').click();
+    await purse.locator('[data-travel-go]').click();
+   }
+   break;
   }
   case 'scams':{
-   const c=safetyLessonCopy[locale];
-   for(const [i,answer] of [c.safe1,c.safe2,c.safe3,c.safe4].entries())await choice(answer,i===3);
+   for (const item of ['cash','card']) {
+    await page.locator(`[data-safety-object="${item}"]`).click();
+    await page.locator('[data-safe]').click();
+   }
+   await page.locator('[data-cover]').click();
+   await page.locator('[data-dismiss]').click();
+   await page.locator('[data-ask]').click();
+   await expect(page.locator('[data-safety]')).toHaveAttribute('data-safety','done');
    break;
   }
   case 'long_term_thinking':{
-   const c=longtermLessonCopy[locale];
-   await choice(c.goalBike);await sequence([c.week1,c.week2,c.week3,c.week4]);
-   await choice(c.jarChoice);await sequence([c.planGoal,c.planSave,c.planCheck,c.planReach],true);break;
+   const plan = page.locator('[data-weekly-saving]');
+   for (let week = 0; week < 4; week++) {
+    await expect(plan.locator('[data-week-goal]')).toHaveCount(0);
+    await plan.locator('[data-week-deposit]').click();
+    await expect(plan.getByRole('status')).toContainText(`${week+1}/4`);
+   }
+   await plan.locator('[data-week-goal]').click();
+   break;
   }
   case 'giving':{
    const c=givingLessonCopy[locale];
    await sort([[c.coinLabel,c.giveBox],...[1,2,3,4].map((): [string,string]=>[c.coinLabel,c.keepBox])]);
-   await button(c.cause1).click();await choice(c.sendChoice,true);break;
+   const shelter = locale === 'en';
+   await button(shelter ? c.cause1 : c.cause2).click();
+   const transfer = page.locator('[data-gift-recipient]');
+   await expect(transfer).toHaveAttribute('data-gift-recipient',shelter ? 'shelter' : 'foodbank');
+   const send = transfer.getByRole('button',{name:c.sendChoice,exact:true});
+   await send.click();
+   await expect(send).toBeDisabled();
+   await expect(transfer.getByRole('status')).toContainText(c.success);
+   break;
   }
   case 'digital_money':
-   await choice(digitalMoneyLessonCopy[locale].sameWay,true);break;
+   await completeDigitalMoneyPractice();break;
   case 'investing_basics':{
-   const c=investingLessonCopy[locale];
-   await sequence([c.seed,c.sprout,c.bud,c.flower]);await choice(c.investingChoice);await choice(c.upOrDown,true);break;
+   const scene = page.locator('[data-investment-practice]');
+   for (const value of [3,4,2]) {
+    await expect(scene.locator('[data-practice-value]')).toHaveAttribute('data-practice-value',String(value));
+    await scene.locator('[data-investment-next]').click();
+   }
+   break;
   }
   case 'junior_isa':
-   await choice(explorerScenario(locale,'junior_isa').correct,true);break;
+   await expect(page.locator('[data-family-deposit]')).toHaveCount(0);
+   await page.locator('[data-invite-adult]').click();
+   await page.locator('[data-family-deposit]').click();
+   break;
   default:
    throw new Error(`No Explorer completion dispatcher for topic ${topicId}`);
  }
@@ -163,7 +186,14 @@ for(const band of ['explorer','strategist'] as const)test(`${band}: complete eve
     await page.getByRole('radio',{name:messages.curriculum[lesson.id].quiz.correctAnswer,exact:true}).check();
     await page.getByRole('button',{name:messages.lesson.checkMyAnswer,exact:true}).click();
    }
-   await expect(page.getByText(messages.activityGuide.lessonComplete,{exact:true})).toBeVisible();
+   if (band === 'explorer') {
+    await expect(page.locator('#mission-result')).toBeVisible();
+    await expect.poll(() => page.evaluate(() =>
+     JSON.parse(localStorage.getItem('moneyquest_local_progress_v1')!).completedActivityIds as string[]
+    )).toContain(lesson.id);
+   } else {
+    await expect(page.getByText(messages.activityGuide.lessonComplete,{exact:true})).toBeVisible();
+   }
    expectedIds.push(lesson.id);
   });
  }
@@ -233,3 +263,23 @@ for(const locale of ['ro','en'] as const)test(`${locale}: Explorer follows the f
  await page.reload();
  expect(await progress()).toEqual(saved);
 });
+
+for (const locale of ['en','ro'] as const) {
+ test(`Explorer donation in ${locale} preserves the recipient and awards once on replay`, async ({page}) => {
+  const lesson = LESSON_STRUCTURES.find(item => item.ageBand === 'explorer' && item.topicId === 'giving')!;
+  await page.addInitScript(() => {
+   if (!localStorage.getItem('moneyquest_local_progress_v1')) {
+    localStorage.setItem('moneyquest_local_progress_v1',JSON.stringify({ageBand:'explorer'}));
+   }
+  });
+  await page.goto(`/${locale}/play/world/${lesson.worldId}/lesson/${lesson.id}`);
+  const wallet = () => page.evaluate(() => JSON.parse(localStorage.getItem('moneyquest_local_progress_v1')!).walletBalanceMinorUnits ?? 0);
+  const before = await wallet();
+  await completeExplorerLesson(page,'giving',locale);
+  await expect.poll(wallet).toBeGreaterThan(before);
+  const earned = await wallet();
+  await page.reload();
+  await completeExplorerLesson(page,'giving',locale);
+  expect(await wallet()).toBe(earned);
+ });
+}

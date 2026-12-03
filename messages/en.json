@@ -1,4 +1,66 @@
 {
+  "safetyPractice": {
+    "store": "Put the money and card away.",
+    "cover": "Cover the pretend PIN.",
+    "close": "Close the message asking for card details.",
+    "help": "Show a trusted adult.",
+    "done": "Your details stayed private.",
+    "offer": "Open the gift",
+    "retry": "A gift is asking for card details. Close it."
+  },
+  "travelPurse": {
+    "pack": "Put the local money in your travel bag: {currency}.",
+    "retry": "Look for {currency}.",
+    "go": "Travel: {country}"
+  },
+  "picnic": {
+    "title": "Picnic basket",
+    "instruction": "Pack food and water. Tap again to put an item back.",
+    "left": "Money left",
+    "budget": "Too expensive. Put something back.",
+    "essentials": "Pack food and water before you go.",
+    "go": "Go on the picnic"
+  },
+  "stickerSaving": {
+    "goal": "Bicycle sticker",
+    "instruction": "Tap a coin. Put two coins in the bank for the sticker.",
+    "redeem": "Buy the sticker",
+    "insufficient": "Too little left. Start again.",
+    "reset": "Start again"
+  },
+  "changeTray": {
+    "title": "Give the change.",
+    "paid": "Paid",
+    "price": "Price",
+    "more": "Add one coin.",
+    "less": "Take one coin back.",
+    "add": "Give {amount}",
+    "remove": "Take back {amount}",
+    "check": "Check the change"
+  },
+  "crystalShop": {
+    "title": "Crystal shop",
+    "account": "Practice account",
+    "product": "Pick the two crystals.",
+    "budget": "Choose what you can afford.",
+    "instrument": "Tap a card or phone.",
+    "terminal": "Tap the reader to pay.",
+    "receipt": "Three crystals are yours!",
+    "retry": "Three costs too much. Try the small pack.",
+    "card": "Card",
+    "phone": "Phone",
+    "item": "Crystals: {count}. Price: {price}"
+  },
+  "explorerPaymentLab": {
+    "terminal": "Tap the card to pay from the pretend account.",
+    "terminalSuccess": "The card sends the payment instruction.",
+    "terminalHint": "That is cash. Find the card.",
+    "balance": "You paid by phone. Where can you see how much money is left?",
+    "balanceSuccess": "The account balance shows the money left.",
+    "balanceHint": "That tool sends the payment. Look for the balance.",
+    "next": "Next",
+    "again": "Play again"
+  },
   "seo": {
     "defaultTitle": "Money Quest Education - Learn about money by playing",
     "defaultDescription": "How Money Quest Education handles learning, accessibility, privacy and optional adult purchases."

@@ -18,15 +18,14 @@ export default function LeadershipLabPage() {
   const uiLocale = useLocale();
   const t = useTranslations();
   const { state: progressState, isLoaded: progressLoaded, awardBadge } = useLocalProgress();
-  const { state, isLoaded, recordChoice, completeLabScenario } = useLeadershipQuest();
+  const { state, isLoaded, completeLabScenario } = useLeadershipQuest();
 
   if (!isLoaded || !progressLoaded) {
     return <div className="grid min-h-screen place-items-center bg-fog text-ink/70">{t("common.loading")}</div>;
   }
 
   function handleAnswer(scenarioId: string, choiceKey: string) {
-    recordChoice(scenarioId, choiceKey);
-    completeLabScenario(scenarioId);
+    completeLabScenario(scenarioId, choiceKey);
     const tag = LQ_EFFECTS[scenarioId]?.[choiceKey]?.archetypeTag as LQArchetypeId | undefined;
     if (tag === "the-listener") awardBadge(LQ_BADGE_IDS.goodListener);
     if (tag === "the-problem-solver") awardBadge(LQ_BADGE_IDS.problemSolver);

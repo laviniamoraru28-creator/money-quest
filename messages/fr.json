@@ -1,4 +1,66 @@
 {
+  "safetyPractice": {
+    "store": "Range la monnaie et la carte.",
+    "cover": "Cache le code du jeu.",
+    "close": "Ferme le message qui demande les données de la carte.",
+    "help": "Montre-le à un adulte de confiance.",
+    "done": "Tes données sont restées privées.",
+    "offer": "Ouvrir le cadeau",
+    "retry": "Le cadeau demande les données de la carte. Ferme le message."
+  },
+  "travelPurse": {
+    "pack": "Mets la monnaie locale dans le sac : {currency}.",
+    "retry": "Cherche la monnaie : {currency}.",
+    "go": "Destination : {country}"
+  },
+  "picnic": {
+    "title": "Panier de pique-nique",
+    "instruction": "Prends à manger et à boire. Touche encore pour retirer un objet.",
+    "left": "Argent restant",
+    "budget": "Trop cher. Retire un objet.",
+    "essentials": "Prends de la nourriture et de l’eau avant de partir.",
+    "go": "Partir en pique-nique"
+  },
+  "stickerSaving": {
+    "goal": "Autocollant vélo",
+    "instruction": "Touche une pièce. Mets deux pièces à la banque pour l’autocollant.",
+    "redeem": "Acheter l’autocollant",
+    "insufficient": "Il reste trop peu. Recommence.",
+    "reset": "Recommencer"
+  },
+  "changeTray": {
+    "title": "Rends la monnaie.",
+    "paid": "Reçu",
+    "price": "Prix",
+    "more": "Ajoute une pièce.",
+    "less": "Reprends une pièce.",
+    "add": "Donner {amount}",
+    "remove": "Reprendre {amount}",
+    "check": "Vérifier la monnaie"
+  },
+  "crystalShop": {
+    "title": "Boutique de cristaux",
+    "account": "Compte du jeu",
+    "product": "Choisis les deux cristaux.",
+    "budget": "Choisis ce que tu peux payer.",
+    "instrument": "Touche la carte ou le téléphone.",
+    "terminal": "Touche le terminal pour payer.",
+    "receipt": "Tu as trois cristaux !",
+    "retry": "Trois coûtent trop cher. Essaie le petit lot.",
+    "card": "Carte",
+    "phone": "Téléphone",
+    "item": "Cristaux : {count}. Prix : {price}"
+  },
+  "explorerPaymentLab": {
+    "terminal": "Touche la carte pour payer depuis le compte du jeu.",
+    "terminalSuccess": "La carte envoie l’ordre de paiement.",
+    "terminalHint": "Ce sont des espèces. Cherche la carte.",
+    "balance": "Tu as payé avec le téléphone. Où vois-tu combien il reste ?",
+    "balanceSuccess": "Le solde du compte indique combien il reste.",
+    "balanceHint": "Cet objet envoie le paiement. Cherche le solde.",
+    "next": "Continuer",
+    "again": "Rejouer"
+  },
   "seo": {
     "defaultTitle": "Money Quest Education - Comprendre l’argent par le jeu",
     "defaultDescription": "Comment Money Quest Education gère l’apprentissage, l’accessibilité, la confidentialité et les achats facultatifs des adultes."

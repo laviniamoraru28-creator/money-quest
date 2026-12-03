@@ -20,7 +20,7 @@ What visual, audio, print and content assets exist today, confirmed by direct in
 
 ## Printable worksheets
 
-**21 distinct worksheets per language** (`public/worksheets/<locale>/01-what-is-money.pdf` through `21-...`, confirmed by directory listing), covering: what money is, where money comes from, saving concepts (3 worksheets), exchange rates, scams (3 worksheets), giving, digital money (2 worksheets), investing/growing money (2 worksheets), Junior ISAs (2 worksheets), needs vs. wants (3 worksheets). Present for all 9 locales plus a separate `answer-key` directory. **This is 21, not the 60 the brief states** — see `PRODUCT-DECISIONS.md` item 5 for the reconciliation this needs before treating "60" as a real target.
+**21 distinct worksheets per language** (`public/worksheets/<locale>/01-what-is-money.pdf` through `21-...`, confirmed by directory listing), covering: what money is, where money comes from, saving concepts (3 worksheets), exchange rates, scams (3 worksheets), giving, digital money (2 worksheets), investing/growing money (2 worksheets), Junior ISAs (2 worksheets), needs vs. wants (3 worksheets). Present for all 9 locales plus a separate `answer-key` directory. The 60 original workbook pages are catalogued separately below.
 
 ## Agency missions (12 — exactly matches the 4 Quests × 3 bands design)
 
@@ -34,6 +34,18 @@ What visual, audio, print and content assets exist today, confirmed by direct in
 
 27 combinations (3 bands × 9 languages) — the PDF generator (`src/lib/certificates/pdf.ts`) and the dynamic per-line, per-language font-fitting logic (`fitLines()`) are confirmed working with a regression test covering a known edge case (Dutch). The certificate design itself is confirmed free of "Academy" branding in the rendered PDF and in `messages/en.json`'s certificate strings — the branding leak found this pass (MIS-07) was in a different component's on-page text, not the certificate artifact itself.
 
-## What this inventory does NOT cover
+## Reference activity audit, 30 November
 
-Family Cloud Sync assets (none exist — see `IMPLEMENTATION-TRACKER.md` FCS rows), Teacher/School Hub assets (none exist), a bottom-navigation design (none exists today — see NAV-02/04/05), and the Magical Feedback System's celebration/golden-star visuals (none exist — see FBK-01). These are net-new asset needs for Work to scope, not omissions from this inventory.
+The [media index](visual-media-index.csv) records 379 public image, audio, film and PDF paths and their Git blob IDs at main commit 8862ac57. It establishes file identity, not visual approval. The cinematic directory contains 12 avatar files, 8 Quest files, 11 reward files and 32 world files. Compare the cinematic trees of PRs 130, 134 and 157 before commissioning artwork.
+
+Reward sources include `public/cinematic/rewards/star-animation.mp4` and `golden-particles.mp4`, each with its own WebP still. Use these as candidates for the reward background and milestone celebration. A separate blue or purple retry film has not been identified. The owner’s hero archive, hero film and poster also appear in the project files.
+
+The 21 numbered public worksheets form a separate collection from the three original English workbooks. The originals manifest in `content/printables/academy-originals.json` records 20 pages per age band, 60 in total, with individual hashes. Page counts do not verify checkout or translation readiness.
+
+## Implementation order and ownership
+
+1. Work owns `work/explorer-reference-20261130`. Pilot the Explorer digital-money lesson using existing artwork, local currency formatting, narration and the existing lesson completion callback. Check retries, keyboard input, narrow screens, and a single completion award before extending the pattern.
+2. Extend Explorer by objective. Reuse the cash activities, build offline robot simulations, then local team decisions. Start the business interface when Claude’s persistent-business contract ships.
+3. Use PR 157’s per-path findings for separate Builder decision stories and Strategist simulations. Preserve the differentiated Money Quest paths.
+4. Integrate responsive navigation, rewards and Welcome Back against released wallet, event and resume interfaces. Claude owns shared state, migrations, cloud, security and automated testing. His separate wallet branch is `feature/wallet-transactions-resume-state-2026-11-30`.
+5. Consolidate adult resources, then validate the three full journeys and certificate downloads. Free play follows stable core pathways. Keep human review and measured browser evidence attached to each stage.
