@@ -7,7 +7,6 @@ import {GAME_STRUCTURES} from '../../src/game-engine/structures';
 import {buildGameConfigFromStructure} from '../../src/game-engine/build-config';
 import {getVariant,type GameRound} from '../../src/game-engine/types';
 import {needsWantsLessonCopy} from '../../src/content/explorer-needs-wants-lesson';
-import {longtermLessonCopy} from '../../src/content/explorer-longterm-lesson';
 import {givingLessonCopy} from '../../src/content/explorer-giving-lesson';
 import {investingLessonCopy} from '../../src/content/explorer-investing-lesson';
 import {explorerScenario} from '../../src/content/explorer-other-lessons';
@@ -143,9 +142,14 @@ async function completeExplorerLesson(page:Page,topicId:string,locale:"en"|"ro"=
    break;
   }
   case 'long_term_thinking':{
-   const c=longtermLessonCopy[locale];
-   await choice(c.goalBike);await sequence([c.week1,c.week2,c.week3,c.week4]);
-   await choice(c.jarChoice);await sequence([c.planGoal,c.planSave,c.planCheck,c.planReach],true);break;
+   const plan = page.locator('[data-weekly-saving]');
+   for (let week = 0; week < 4; week++) {
+    await expect(plan.locator('[data-week-goal]')).toHaveCount(0);
+    await plan.locator('[data-week-deposit]').click();
+    await expect(plan.getByRole('status')).toContainText(`${week+1}/4`);
+   }
+   await plan.locator('[data-week-goal]').click();
+   break;
   }
   case 'giving':{
    const c=givingLessonCopy[locale];
