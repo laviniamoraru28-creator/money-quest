@@ -139,17 +139,16 @@ test('en/explorer: title, then guide, then comic, then activities — in that or
 });
 
 for (const locale of ['en', 'ro'] as const) {
-  for (const band of ['builder', 'strategist'] as const) {
-    test(`${locale}/${band} money_basics: no comic, lesson presentation fully unchanged`, async ({page}) => {
-      const lesson = LESSON_STRUCTURES.find((l) => l.ageBand === band && l.topicId === 'money_basics')!;
-      const messages = messagesByLocale[locale];
-      await page.addInitScript((state) => localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(state)), progress(band));
-      await page.goto(`/${locale}/play/world/${lesson.worldId}/lesson/${lesson.id}`);
-      await expect(page.locator('[data-lesson-illustration="money_basics"]')).toBeVisible();
-      await expect(page.locator('[data-explorer-comic-lesson]')).toHaveCount(0);
-      await expect(page.locator('[data-lesson-section="lesson"] h1')).toHaveText(messages.curriculum[lesson.id].title);
-    });
-  }
+  test(`${locale}/strategist money_basics: Explorer and Builder comics do not leak into Strategist`, async ({page}) => {
+    const lesson = LESSON_STRUCTURES.find((l) => l.ageBand === 'strategist' && l.topicId === 'money_basics')!;
+    const messages = messagesByLocale[locale];
+    await page.addInitScript((state) => localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(state)), progress('strategist'));
+    await page.goto(`/${locale}/play/world/${lesson.worldId}/lesson/${lesson.id}`);
+    await expect(page.locator('[data-lesson-illustration="money_basics"]')).toBeVisible();
+    await expect(page.locator('[data-explorer-comic-lesson]')).toHaveCount(0);
+    await expect(page.locator('[data-builder-comic-lesson]')).toHaveCount(0);
+    await expect(page.locator('[data-lesson-section="lesson"] h1')).toHaveText(messages.curriculum[lesson.id].title);
+  });
 }
 
 test('en/explorer money_basics: no leftover "Back to forms of money" button once the intro it pointed to is removed', async ({page}) => {
