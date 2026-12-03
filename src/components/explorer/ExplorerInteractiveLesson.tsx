@@ -198,7 +198,7 @@ export function ExplorerInteractiveLesson({topicId,onComplete}:{
        <div role="status" className="rounded-xl bg-white p-3 text-2xl">
          <span className="sr-only">{c.investingChoice}</span>
          <span aria-hidden="true">{["🌰","🌱","🌿"][stage]} · </span>
-         <span data-practice-value={amount}>{stage === 1 ? "↑ " : stage === 2 ? "↓ " : ""}{amount} 🪙</span>
+         <span data-practice-value={amount}>{stage === 1 ? "↑ " : stage === 2 ? "↓ " : ""}<span className="sr-only">{amount}</span><span aria-hidden="true">{"🪙".repeat(amount)}</span></span>
        </div>
        <button type="button" data-investment-next disabled={finished} aria-label={c.next}
          className="min-h-20 min-w-24 rounded-xl border-2 border-teal bg-white text-3xl"
