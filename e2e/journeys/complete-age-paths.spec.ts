@@ -347,6 +347,12 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
     await expect(main.getByText(choice.consequence, {exact:true})).toBeVisible();
     await advance.click();
    }
+   if (band === 'strategist' && id === 'first-challenge') {
+    const choice = leadership.uhOh['uh-oh-printer'].choices[0]!;
+    await main.getByRole('button', {name:choice.label, exact:true}).click();
+    await expect(main.getByText(choice.consequence, {exact:true})).toBeVisible();
+    await advance.click();
+   }
    await main.getByRole('button', {name:leadership.finishMissionButton, exact:true}).click();
    await main.getByRole('link', {name:leadership.continueToNextMissionButton, exact:true}).click();
   });
