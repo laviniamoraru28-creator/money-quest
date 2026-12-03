@@ -125,6 +125,7 @@ export default function EntrepreneurQuestBuildPage() {
 
           {reflectField && (
             <ReflectTextStage
+              isExplorer={progressState.ageBand === "explorer"}
               stageId={stage.id}
               value={state.business[reflectField] as string}
               onChange={(value) => updateBusinessField(reflectField, value)}
@@ -405,6 +406,7 @@ function DataCard({ label, value }: { label: string; value: string }) {
 }
 
 function ReflectTextStage({
+  isExplorer,
   stageId,
   value,
   onChange,
@@ -416,8 +418,105 @@ function ReflectTextStage({
   onChange: (value: string) => void;
   onContinue: () => void;
   showSafetyHint?: boolean;
+  isExplorer: boolean;
 }) {
   const t = useTranslations();
+  const locale = useLocale();
+  if (isExplorer) {
+    const labels: Record<string, string[]> = {
+  "en": [
+    "Lost page",
+    "Thirsty players",
+    "Bookmarks",
+    "Water stand",
+    "Paper Stars",
+    "Blue Drop"
+  ],
+  "ro": [
+    "Pagina pierdută",
+    "Jucători însetați",
+    "Semne de carte",
+    "Stand cu apă",
+    "Stele de hârtie",
+    "Picătura albastră"
+  ],
+  "fr": [
+    "Page perdue",
+    "Joueurs assoiffés",
+    "Marque-pages",
+    "Stand d’eau",
+    "Étoiles de papier",
+    "Goutte bleue"
+  ],
+  "es": [
+    "Página perdida",
+    "Jugadores con sed",
+    "Marcapáginas",
+    "Puesto de agua",
+    "Estrellas de papel",
+    "Gota azul"
+  ],
+  "it": [
+    "Pagina persa",
+    "Giocatori assetati",
+    "Segnalibri",
+    "Chiosco dell’acqua",
+    "Stelle di carta",
+    "Goccia blu"
+  ],
+  "de": [
+    "Seite verloren",
+    "Durstige Spieler",
+    "Lesezeichen",
+    "Wasserstand",
+    "Papiersterne",
+    "Blauer Tropfen"
+  ],
+  "pt": [
+    "Página perdida",
+    "Jogadores com sede",
+    "Marcadores de livros",
+    "Banca de água",
+    "Estrelas de papel",
+    "Gota azul"
+  ],
+  "nl": [
+    "Pagina kwijt",
+    "Dorstige spelers",
+    "Bladwijzers",
+    "Waterkraam",
+    "Papieren sterren",
+    "Blauwe druppel"
+  ],
+  "pl": [
+    "Zgubiona strona",
+    "Spragnieni gracze",
+    "Zakładki do książek",
+    "Stoisko z wodą",
+    "Papierowe gwiazdy",
+    "Niebieska kropla"
+  ]
+};
+    const start = stageId === "find-a-problem" ? 0 : stageId === "create-an-idea" ? 2 : 4;
+    const options = (labels[locale] ?? labels.en).slice(start, start + 2);
+    const icons = ["📖", "🥵", "🔖", "🚰", "🌟", "💧"];
+    const prompt = t(`entrepreneurQuest.stages.${stageId}.fieldLabel`);
+    return <fieldset className="mt-sm">
+      <legend>{prompt}</legend>
+      <ReadAloudButton text={[prompt, ...options].join(". ")} uiLocale={explorerSpeechLang()} />
+      <div className="flex flex-wrap gap-xs">
+        {options.map((option, index) => <button key={option} type="button"
+          className="min-h-12 rounded-sm border p-xs aria-pressed:font-bold"
+          aria-pressed={value === option} onClick={() => onChange(option)}>
+          <span aria-hidden="true">{icons[start + index]} {value === option ? "✓" : ""}</span> {option}
+        </button>)}
+      </div>
+      {value && !options.includes(value) && <p>{value}</p>}
+      <Button variant="quest-primary" disabled={!value.trim()} onClick={onContinue}>
+        {t("entrepreneurQuest.saveAndContinueButton")}
+      </Button>
+    </fieldset>;
+  }
   const isBusinessName = stageId === "name-your-business";
   return (
     <div className="mt-sm">
