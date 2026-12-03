@@ -34,7 +34,7 @@ export function LeadershipLabCard({
   const t = useTranslations();
   const [isOpen, setIsOpen] = useState(false);
 
-  const [credits, setCredits] = useState<string[]>([]);
+  const [credits, setCredits] = useState<string[]>(() => isCompleted ? ["art", "plant"] : []);
   const [retry, setRetry] = useState(false);
   const contributors = [{id:"art", avatar:"👩🏽‍🎨", work:"🎨"}, {id:"plant", avatar:"👨🏻‍🌾", work:"🌱"}];
   const target = contributors.find(person => !credits.includes(person.id));
@@ -74,7 +74,7 @@ export function LeadershipLabCard({
             <ReadAloudButton text={round.situation} uiLocale={uiLocale}/>
             <div aria-hidden="true" className="text-3xl">{target ? target.work + " → ⭐ → ?" : "🎨 ⭐ · 🌱 ⭐"}</div>
             <div className="grid grid-cols-2 gap-3">
-              {contributors.map(person => <button type="button" key={person.id}
+              {contributors.map(person => <button type="button" key={person.id} data-contributor={person.id}
                 disabled={credits.includes(person.id)}
                 className="min-h-20 rounded-xl border-2 border-teal text-3xl"
                 onClick={()=>{
