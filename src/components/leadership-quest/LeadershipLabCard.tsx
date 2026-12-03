@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { MissionMechanic } from "@/game-engine/mechanics/MissionMechanic";
+import { ReadAloudButton } from "@/components/ui/ReadAloudButton";
 import type { MissionRound } from "@/game-engine/types";
 
 /**
@@ -32,6 +33,12 @@ export function LeadershipLabCard({
 }) {
   const t = useTranslations();
   const [isOpen, setIsOpen] = useState(false);
+
+  const [credits, setCredits] = useState<string[]>([]);
+  const [retry, setRetry] = useState(false);
+  const contributors = [{id:"art", avatar:"👩🏽‍🎨", work:"🎨"}, {id:"plant", avatar:"👨🏻‍🌾", work:"🌱"}];
+  const target = contributors.find(person => !credits.includes(person.id));
+  const practiceCredit = isExplorer && scenarioId === "lab-credit-for-idea";
 
   const round: MissionRound = {
     id: scenarioId,
@@ -63,7 +70,25 @@ export function LeadershipLabCard({
 
       {isOpen && (
         <div className="mt-sm">
-          <MissionMechanic
+          {practiceCredit ? <section data-credit-practice className="space-y-3 rounded-xl bg-white p-4 text-center">
+            <ReadAloudButton text={round.situation} uiLocale={uiLocale}/>
+            <div aria-hidden="true" className="text-3xl">{target ? target.work + " → ⭐ → ?" : "🎨 ⭐ · 🌱 ⭐"}</div>
+            <div className="grid grid-cols-2 gap-3">
+              {contributors.map(person => <button type="button" key={person.id}
+                disabled={credits.includes(person.id)}
+                className="min-h-20 rounded-xl border-2 border-teal text-3xl"
+                onClick={()=>{
+                  if (person.id !== target?.id) { setRetry(true); return; }
+                  setRetry(false);
+                  const next = [...credits, person.id];
+                  setCredits(next);
+                  if (next.length === contributors.length) onAnswer("point-out-whose-idea-it-was");
+                }}>
+                {person.avatar} {person.work} {credits.includes(person.id) ? "⭐" : ""}
+              </button>)}
+            </div>
+            <div role="status">{retry ? "↻" : credits.length === contributors.length ? "✓" : ""}</div>
+          </section> : <MissionMechanic
             round={round}
             currencyCode={currencyCode}
             uiLocale={uiLocale}
@@ -73,7 +98,7 @@ export function LeadershipLabCard({
               if (choiceKey) onAnswer(choiceKey);
             }}
             isResolved={isCompleted}
-          />
+          />}
         </div>
       )}
     </div>
