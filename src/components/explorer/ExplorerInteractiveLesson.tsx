@@ -9,12 +9,11 @@ import Image from "next/image";
 import {ReadAloudButton} from "@/components/ui/ReadAloudButton";
 import {useState} from "react";
 import {useLocale} from "next-intl";
-import {ExplorerPictureChoice} from "@/components/explorer/ExplorerPictureChoice";
 import {ExplorerPictureSort} from "@/components/explorer/ExplorerPictureSort";
 import {ExplorerCoinCount} from "@/components/explorer/ExplorerCoinCount";
 import {ExplorerSavingJar} from "@/components/explorer/ExplorerSavingJar";
 import {ExplorerMiniShop} from "@/components/explorer/ExplorerMiniShop";
-import {explorerOtherTopics,explorerScenario,type ExplorerOtherTopic} from "@/content/explorer-other-lessons";
+import {explorerScenario} from "@/content/explorer-other-lessons";
 import {longtermLessonCopy} from "@/content/explorer-longterm-lesson";
 import {givingLessonCopy} from "@/content/explorer-giving-lesson";
 import {investingLessonCopy} from "@/content/explorer-investing-lesson";
@@ -29,7 +28,6 @@ import {learningAmount} from "@/lib/currency/learning-currency";
 /** Topics with their own dedicated multi-activity flow below, instead of
  * the single generic two-option scenario question every other topic in
  * explorerOtherTopics still falls back to. */
-const DEDICATED_OTHER_TOPICS = ["currencies", "scams", "long_term_thinking", "giving", "digital_money", "investing_basics"] as const;
 
 type Copy = {intro:string;listen:string;next:string;success:string;retry:string;coin:string;add:string;remove:string;check:string;count:string;needs:string;food:string;toy:string;save:string;jar:string;spend:string;done:string};
 const fields=(["intro","listen","next","success","retry","coin","add","remove","check","count","needs","food","toy","save","jar","spend","done"] as const);
@@ -66,8 +64,7 @@ export function ExplorerInteractiveLesson({topicId,onComplete}:{
    setFinished(true);
    onComplete();
  };
- const otherTopic=explorerOtherTopics.find(topic=>topic===topicId);
- const scenario=otherTopic?explorerScenario(locale,otherTopic as ExplorerOtherTopic):null;
+ const juniorGuide = topicId === "junior_isa" ? explorerScenario(locale,"junior_isa") : null;
  if(!(["money_basics","needs_wants","saving",...explorerOtherTopics] as string[]).includes(topicId))return null;
  return <section data-explorer-interactive-lesson className="flex flex-col gap-5">
    {topicId!=="money_basics" && topicId!=="saving" && topicId!=="needs_wants" && topicId!=="currencies" && topicId!=="scams" && <h2 className="text-[1.375rem] font-bold leading-snug sm:text-lg">{t.intro}</h2>}
@@ -206,10 +203,17 @@ export function ExplorerInteractiveLesson({topicId,onComplete}:{
        </button>
      </section>;
    })()}
-   {scenario && otherTopic && !(DEDICATED_OTHER_TOPICS as readonly string[]).includes(otherTopic) && <ExplorerPictureChoice prompt={scenario.prompt}
-     options={[{id:"yes",label:scenario.correct,symbol:scenario.correctSymbol,explanation:""},{id:"no",label:scenario.wrong,symbol:scenario.wrongSymbol,explanation:""}]}
-     correctId="yes" successMessage={t.success} retryMessage={t.retry}
-     nextLabel={t.next} completeOnCorrect onComplete={complete}/>}
+   {juniorGuide && <section data-guided-saving className="space-y-4 rounded-3xl border-2 border-teal bg-cream p-4 text-center">
+     <ReadAloudButton text={stage===0 ? juniorGuide.prompt : juniorGuide.correct} uiLocale={explorerSpeechLang()}/>
+     <div aria-hidden="true" className="text-3xl">🧒 → 🧑‍🤝‍🧑 → 🏦</div>
+     {stage===0 ? <button type="button" data-invite-adult aria-label={juniorGuide.correct}
+       className="min-h-20 min-w-24 rounded-xl border-2 border-teal bg-white text-3xl" onClick={()=>setStage(1)}>🧑‍🤝‍🧑 ＋</button> :
+       <div className="space-y-3"><div role="status">{juniorGuide.correct} ✓</div>
+         <button type="button" data-family-deposit disabled={finished} aria-label={longtermLessonCopy[locale].planSave}
+           className="min-h-20 min-w-24 rounded-xl border-2 border-teal bg-white text-3xl"
+           onClick={complete}>{finished ? "🏦 🪙 ✓" : "🪙 → 🏦"}</button>
+       </div>}
+   </section>}
    {finished&&<p role="status" className="rounded-xl bg-teal/10 p-4 text-xl font-bold">{t.done}</p>}
  </section>;
 }
