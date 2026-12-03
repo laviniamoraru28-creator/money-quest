@@ -128,42 +128,19 @@ export function ExplorerInteractiveLesson({topicId,onComplete}:{
    {topicId==="scams" && <SafetyPractice locale={locale} onComplete={complete}/>}
    {topicId==="long_term_thinking" && (() => {
      const c = longtermLessonCopy[locale];
-     if (stage === 0) return <ExplorerPictureChoice
-       key="stage-0" prompt={c.prompt1}
-       options={[
-         {id:"save", label:c.goalBike, symbol:"🚲", explanation:""},
-         {id:"spend", label:c.goalSpendNow, symbol:"🍬", explanation:""},
-       ]}
-       correctId="save" successMessage={c.success} retryMessage={c.retry}
-       nextLabel={c.next} onComplete={()=>setStage(1)}/>;
-     if (stage === 1) return <ExplorerSequence
-       key="stage-1" prompt={c.prompt2}
-       steps={[
-         {id:"w1", symbol:"1️⃣", label:c.week1, order:0},
-         {id:"w2", symbol:"2️⃣", label:c.week2, order:1},
-         {id:"w3", symbol:"3️⃣", label:c.week3, order:2},
-         {id:"w4", symbol:"4️⃣", label:c.week4, order:3},
-       ]}
-       nextLabel={t.next} tryAgainMessage={c.retry} successMessage={c.success}
-       onComplete={()=>setStage(2)}/>;
-     if (stage === 2) return <ExplorerPictureChoice
-       key="stage-2" prompt={c.prompt3}
-       options={[
-         {id:"jar", label:c.jarChoice, symbol:"🫙", explanation:""},
-         {id:"pocket", label:c.pocketChoice, symbol:"👖", explanation:""},
-       ]}
-       correctId="jar" successMessage={c.success} retryMessage={c.retry}
-       nextLabel={c.next} onComplete={()=>setStage(3)}/>;
-     return <ExplorerSequence
-       key="stage-3" prompt={c.prompt4}
-       steps={[
-         {id:"p1", symbol:"🎯", label:c.planGoal, order:0},
-         {id:"p2", symbol:"💰", label:c.planSave, order:1},
-         {id:"p3", symbol:"📊", label:c.planCheck, order:2},
-         {id:"p4", symbol:"🏆", label:c.planReach, order:3},
-       ]}
-       nextLabel={t.next} tryAgainMessage={c.retry} successMessage={c.success}
-       completeOnCorrect onComplete={complete}/>;
+     const weeks = [c.week1, c.week2, c.week3, c.week4];
+     return <section data-weekly-saving className="space-y-4 rounded-3xl border-2 border-teal bg-cream p-4 text-center">
+       <ReadAloudButton text={stage < 4 ? weeks[stage] + ". " + c.planSave : c.planReach} uiLocale={explorerSpeechLang()}/>
+       <div aria-hidden="true" className="text-3xl">📅 → 🪙 → 🫙 → 🚲</div>
+       <div role="status" className="text-2xl">{weeks[Math.min(stage,3)]} · 🫙 {stage}/4</div>
+       <div aria-hidden="true" className="text-3xl">{"🪙".repeat(stage)}{"◯".repeat(4-stage)}</div>
+       {stage < 4 ? <button type="button" data-week-deposit aria-label={c.planSave}
+         className="min-h-20 rounded-xl border-2 border-teal bg-white px-5 text-3xl"
+         onClick={()=>setStage(stage+1)}>🪙 → 🫙</button> :
+         <button type="button" data-week-goal disabled={finished} aria-label={c.planReach}
+           className="min-h-20 rounded-xl border-2 border-teal bg-white px-5 text-3xl"
+           onClick={complete}>{finished ? "🚲 ✓" : "🫙 → 🚲"}</button>}
+     </section>;
    })()}
    {topicId==="giving" && (() => {
      const c = givingLessonCopy[locale];
