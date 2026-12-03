@@ -6,6 +6,18 @@ import { MissionMechanic } from "@/game-engine/mechanics/MissionMechanic";
 import { ReadAloudButton } from "@/components/ui/ReadAloudButton";
 import type { MissionRound } from "@/game-engine/types";
 
+const teamHelpCopy: Record<string, readonly [string, string, string, string]> = {
+  en: ["Offer help", "Yes, please. Take one box.", "Take one box", "One box each."],
+  ro: ["Oferă ajutor", "Da, te rog. Ia o cutie.", "Ia o cutie", "Fiecare are o cutie."],
+  es: ["Ofrece ayuda", "Sí, por favor. Toma una caja.", "Toma una caja", "Una caja para cada uno."],
+  fr: ["Propose ton aide", "Oui, merci. Prends une boîte.", "Prends une boîte", "Une boîte chacun."],
+  de: ["Biete Hilfe an", "Ja, bitte. Nimm eine Kiste.", "Nimm eine Kiste", "Jeder hat eine Kiste."],
+  it: ["Offri aiuto", "Sì, grazie. Prendi una scatola.", "Prendi una scatola", "Una scatola a testa."],
+  pt: ["Oferece ajuda", "Sim, por favor. Pega numa caixa.", "Pega numa caixa", "Uma caixa para cada um."],
+  nl: ["Bied hulp aan", "Ja, graag. Pak één doos.", "Pak één doos", "Ieder heeft één doos."],
+  pl: ["Zaproponuj pomoc", "Tak, proszę. Weź jedno pudełko.", "Weź jedno pudełko", "Każde z was ma jedno pudełko."],
+};
+
 /**
  * One Leadership Lab scenario (brief section 11) — a short, standalone
  * practice prompt, collapsed by default so the list stays scannable.
@@ -40,6 +52,9 @@ export function LeadershipLabCard({
   const contributors = [{id:"art", avatar:"👩🏽‍🎨", work:"🎨"}, {id:"plant", avatar:"👨🏻‍🌾", work:"🌱"}];
   const target = contributors.find(person => !credits.includes(person.id));
   const practiceCredit = isExplorer && scenarioId === "lab-credit-for-idea";
+
+  const help = teamHelpCopy[uiLocale.split("-")[0] || "en"] ?? teamHelpCopy.en!;
+  const helpMessage = isCompleted ? help[3] : offeredHelp ? help[1] : help[0];
 
   const round: MissionRound = {
     id: scenarioId,
@@ -91,13 +106,14 @@ export function LeadershipLabCard({
             <div role="status">{retry ? "↻" : credits.length === contributors.length ? "✓" : ""}</div>
           </section> : isExplorer && scenarioId === "lab-tired-teammate" ? (
             <section data-team-help className="space-y-3 rounded-xl bg-white p-4 text-center">
-              <ReadAloudButton text={round.situation} uiLocale={uiLocale}/>
+              <ReadAloudButton text={helpMessage} uiLocale={uiLocale}/>
               <div role="status" className="text-3xl">
-                {isCompleted ? "🙂 📦 · 🧒 📦" : offeredHelp ? "😮‍💨 📦📦 · 👍" : "😮‍💨 📦📦 · 🧒"}
+                <span aria-hidden="true">{isCompleted ? "🙂 📦 · 🧒 📦" : offeredHelp ? "😮‍💨 📦📦 · 👍" : "😮‍💨 📦📦 · 🧒"}</span>
+                <span className="sr-only">{helpMessage}</span>
               </div>
               {!isCompleted && (
                 <button type="button" data-help-step={offeredHelp ? "share" : "offer"}
-                  aria-label={t(`leadershipQuest.lab.lab-tired-teammate.choices.${offeredHelp ? "take-something-off-their-plate" : "check-in-again-later"}.label`)}
+                  aria-label={offeredHelp ? help[2] : help[0]}
                   className="min-h-20 min-w-24 rounded-xl border-2 border-teal text-3xl"
                   onClick={() => offeredHelp ? onAnswer("take-something-off-their-plate") : setOfferedHelp(true)}>
                   {offeredHelp ? "📦 → 🧒" : "🧒 🤲 ?"}
