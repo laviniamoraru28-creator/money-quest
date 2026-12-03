@@ -325,6 +325,33 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
  await page.goto(`/en/academy-certificate?level=${band}`);
  await expect(main.getByText(certificateCopy.en.locked, {exact:true})).toBeVisible();
  await expect(main.getByRole('button', {name:certificateCopy.en.download, exact:true})).toHaveCount(0);
+
+ const leadership = englishMessages.leadershipQuest;
+ await page.goto('/en/leadership-quest');
+ await main.locator('a[href$="/missions/meet-your-team"]').click();
+ for (const [id, assignments] of [
+  ['meet-your-team', [['come-up-with-ideas','nadia'],['fix-something-broken','oren'],['talk-to-a-visitor','priya'],['keep-track-of-the-plan','theo']]],
+  ['first-challenge', [['design-the-poster','nadia'],['build-the-display','oren'],['explain-it-to-visitors','priya'],['make-the-plan','theo']]],
+ ] as const) {
+  await test.step(id, async () => {
+   const tasks: Record<string,string> = leadership.missions[id].tasks;
+   for (const [task, character] of assignments) {
+    await main.getByRole('group', {name:englishMessages.game.matchThese, exact:true}).getByRole('button', {name:tasks[task]!, exact:true}).click();
+    await main.getByRole('group', {name:englishMessages.game.withThese, exact:true}).getByRole('button', {name:leadership.characters[character].name, exact:true}).click();
+   }
+   const advance = main.getByRole('button', {name:leadership.continueButton, exact:true});
+   await advance.click();
+   if (id === 'meet-your-team') {
+    const choice = leadership.missions[id].events['meet-your-team-reflection'].choices[0]!;
+    await main.getByRole('button', {name:choice.label, exact:true}).click();
+    await expect(main.getByText(choice.consequence, {exact:true})).toBeVisible();
+    await advance.click();
+   }
+   await main.getByRole('button', {name:leadership.finishMissionButton, exact:true}).click();
+   await main.getByRole('link', {name:leadership.continueToNextMissionButton, exact:true}).click();
+  });
+ }
+ await expect(page).toHaveURL(/everyone-has-an-idea$/);
  expect(errors).toEqual([]);
 });
 
