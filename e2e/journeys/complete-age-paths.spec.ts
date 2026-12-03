@@ -8,7 +8,6 @@ import {buildGameConfigFromStructure} from '../../src/game-engine/build-config';
 import {getVariant,type GameRound} from '../../src/game-engine/types';
 import {needsWantsLessonCopy} from '../../src/content/explorer-needs-wants-lesson';
 import {givingLessonCopy} from '../../src/content/explorer-giving-lesson';
-import {investingLessonCopy} from '../../src/content/explorer-investing-lesson';
 import {explorerScenario} from '../../src/content/explorer-other-lessons';
 import {getActivityHref,getWorldCatalog} from '../../src/content/catalog';
 import {WORLDS} from '../../src/content/worlds';
@@ -72,11 +71,6 @@ async function completeExplorerLesson(page:Page,topicId:string,locale:"en"|"ro"=
    await stage.getByRole('button',{name:new RegExp('^'+destination+' [0-9]+$')}).click();
   }
   await stage.getByRole('button',{name:next,exact:true}).click();
- };
- const sequence=async (steps:string[],final=false)=>{
-  const stage=page.locator('[data-explorer-sequence]');
-  for(const step of steps)await stage.getByRole('button',{name:step,exact:true}).click();
-  if(!final)await stage.getByRole('button',{name:next,exact:true}).click();
  };
  /** digital_money replaced its picture-choice quiz with CrystalShop, a
   * practical two-purchase tap-to-pay simulation (see CrystalShop.tsx):
@@ -167,8 +161,12 @@ async function completeExplorerLesson(page:Page,topicId:string,locale:"en"|"ro"=
   case 'digital_money':
    await completeDigitalMoneyPractice();break;
   case 'investing_basics':{
-   const c=investingLessonCopy[locale];
-   await sequence([c.seed,c.sprout,c.bud,c.flower]);await choice(c.investingChoice);await choice(c.upOrDown,true);break;
+   const scene = page.locator('[data-investment-practice]');
+   for (const value of [3,4,2]) {
+    await expect(scene.locator('[data-practice-value]')).toHaveAttribute('data-practice-value',String(value));
+    await scene.locator('[data-investment-next]').click();
+   }
+   break;
   }
   case 'junior_isa':
    await choice(explorerScenario(locale,'junior_isa').correct,true);break;
