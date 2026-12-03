@@ -11,7 +11,6 @@ import {useState} from "react";
 import {useLocale} from "next-intl";
 import {ExplorerPictureChoice} from "@/components/explorer/ExplorerPictureChoice";
 import {ExplorerPictureSort} from "@/components/explorer/ExplorerPictureSort";
-import {ExplorerSequence} from "@/components/explorer/ExplorerSequence";
 import {ExplorerCoinCount} from "@/components/explorer/ExplorerCoinCount";
 import {ExplorerSavingJar} from "@/components/explorer/ExplorerSavingJar";
 import {ExplorerMiniShop} from "@/components/explorer/ExplorerMiniShop";
@@ -191,32 +190,22 @@ export function ExplorerInteractiveLesson({topicId,onComplete}:{
    })()}
    {topicId==="investing_basics" && (() => {
      const c = investingLessonCopy[locale];
-     if (stage === 0) return <ExplorerSequence
-       key="stage-0" prompt={c.prompt1}
-       steps={[
-         {id:"seed", symbol:"seed", label:c.seed, order:0},
-         {id:"sprout", symbol:"sprout", label:c.sprout, order:1},
-         {id:"bud", symbol:"bud", label:c.bud, order:2},
-         {id:"flower", symbol:"flower", label:c.flower, order:3},
-       ]}
-       nextLabel={t.next} tryAgainMessage={c.retry} successMessage={c.success}
-       onComplete={()=>setStage(1)}/>;
-     if (stage === 1) return <ExplorerPictureChoice
-       key="stage-1" prompt={c.prompt2}
-       options={[
-         {id:"investing", label:c.investingChoice, symbol:"📈", explanation:""},
-         {id:"saving", label:c.savingChoice, symbol:"🫙", explanation:""},
-       ]}
-       correctId="investing" successMessage={c.success} retryMessage={c.retry}
-       nextLabel={c.next} onComplete={()=>setStage(2)}/>;
-     return <ExplorerPictureChoice
-       key="stage-2" prompt={c.prompt3}
-       options={[
-         {id:"updown", label:c.upOrDown, symbol:"📉", explanation:""},
-         {id:"alwaysup", label:c.alwaysUp, symbol:"📈", explanation:""},
-       ]}
-       correctId="updown" successMessage={c.success} retryMessage={c.retry}
-       nextLabel={c.next} completeOnCorrect onComplete={complete}/>;
+     const values = [3, 4, 2];
+     const amount = values[stage];
+     return <section data-investment-practice className="space-y-4 rounded-3xl border-2 border-teal bg-cream p-4 text-center">
+       <ReadAloudButton text={stage === 0 ? c.investingChoice : c.upOrDown} uiLocale={explorerSpeechLang()}/>
+       <div className="rounded-xl bg-white p-3 text-2xl" aria-label={c.savingChoice}>🫙 · 🪙🪙🪙</div>
+       <div role="status" className="rounded-xl bg-white p-3 text-2xl">
+         <span className="sr-only">{c.investingChoice}</span>
+         <span aria-hidden="true">{["🌰","🌱","🌿"][stage]} · </span>
+         <span data-practice-value={amount}>{stage === 1 ? "↑ " : stage === 2 ? "↓ " : ""}{amount} 🪙</span>
+       </div>
+       <button type="button" data-investment-next disabled={finished} aria-label={c.next}
+         className="min-h-20 min-w-24 rounded-xl border-2 border-teal bg-white text-3xl"
+         onClick={()=>{if(stage < 2)setStage(stage+1);else complete();}}>
+         {stage < 2 ? "📅 →" : "✓"}
+       </button>
+     </section>;
    })()}
    {scenario && otherTopic && !(DEDICATED_OTHER_TOPICS as readonly string[]).includes(otherTopic) && <ExplorerPictureChoice prompt={scenario.prompt}
      options={[{id:"yes",label:scenario.correct,symbol:scenario.correctSymbol,explanation:""},{id:"no",label:scenario.wrong,symbol:scenario.wrongSymbol,explanation:""}]}
