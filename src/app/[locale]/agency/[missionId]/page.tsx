@@ -1,5 +1,6 @@
 "use client";
 
+import {useLayoutEffect} from "react";
 import {agencyHubPaths} from "@/components/AgencyMissionLink";
 import { useParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -38,6 +39,11 @@ export default function AgencyMissionPage() {
   const { state, choices, isLoaded, decide, requestRecovery, restart } = useAgencyMission(
     def ?? getMission("money-explorer-week-one")!
   );
+
+  const missionTitle = def ? t(`agency.missions.${def.id}.title`) : "Money Quest Education";
+  useLayoutEffect(() => {
+    document.title = missionTitle;
+  }, [missionTitle]);
 
   if (!progressLoaded || !isLoaded) {
     return <div className="grid min-h-screen place-items-center bg-fog text-ink/70">{t("common.loading")}</div>;
