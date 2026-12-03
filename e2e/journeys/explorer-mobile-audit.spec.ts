@@ -195,3 +195,29 @@ test('Romanian Explorer shows countable investment gains and losses at 320px', a
   }
   await expect(page.locator('#mission-result')).toBeVisible();
 });
+
+test('Explorer Leadership credit requires both contributors and restores the finished scene', async ({page}) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('moneyquest_local_progress_v1')) {
+      localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify({ageBand:'explorer'}));
+    }
+  });
+  await page.goto('/ro/leadership-quest/lab');
+  const opener = page.getByRole('button', {name:/A Cui a Fost Ideea/i});
+  await opener.click();
+  const scene = page.locator('[data-credit-practice]');
+  const artist = scene.locator('[data-contributor="art"]');
+  const gardener = scene.locator('[data-contributor="plant"]');
+  await gardener.click();
+  await expect(scene.getByRole('status')).toHaveText('↻');
+  await artist.press('Enter');
+  await expect(artist).toBeDisabled();
+  await expect(gardener).toBeEnabled();
+  await gardener.press('Enter');
+  await expect(scene.getByRole('status')).toHaveText('✓');
+  await page.reload();
+  await opener.click();
+  await expect(artist).toBeDisabled();
+  await expect(gardener).toBeDisabled();
+  await expect(scene.getByRole('status')).toHaveText('✓');
+});
