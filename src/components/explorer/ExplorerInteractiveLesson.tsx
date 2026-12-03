@@ -13,7 +13,7 @@ import {ExplorerPictureSort} from "@/components/explorer/ExplorerPictureSort";
 import {ExplorerCoinCount} from "@/components/explorer/ExplorerCoinCount";
 import {ExplorerSavingJar} from "@/components/explorer/ExplorerSavingJar";
 import {ExplorerMiniShop} from "@/components/explorer/ExplorerMiniShop";
-import {explorerScenario} from "@/content/explorer-other-lessons";
+import {explorerOtherTopics, explorerScenario} from "@/content/explorer-other-lessons";
 import {longtermLessonCopy} from "@/content/explorer-longterm-lesson";
 import {givingLessonCopy} from "@/content/explorer-giving-lesson";
 import {investingLessonCopy} from "@/content/explorer-investing-lesson";
