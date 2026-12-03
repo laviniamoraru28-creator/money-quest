@@ -49,3 +49,6 @@ Not yet investigated in this pass (correctly deferred — the brief itself says 
 
 ### 11. Inclusive learning across the existing platform (3 December 2026)
 **Decision: approved.** No separate SEND curriculum. Adopt [Inclusive Learning & Neurodiversity Standard](INCLUSIVE-LEARNING-STANDARD.md), INC-01–12, as a release-plan addendum. Core accessibility and claim verification are release gates; optional enhancements follow the standard's delivery order. Implementation pending; no merge or deployment authorized by this documentation decision.
+
+### 12. Seasonal Adventures (3 December 2026)
+**Decision: approved, deferred until current educational release is verified.** See [Seasonal Adventures](SEASONAL-ADVENTURES.md). Reuse existing reward infrastructure; no new release blocker, no implementation now.
