@@ -50,7 +50,9 @@ export function BuilderComicLesson({
   const { reducedMotion } = useAccessibilityPrefs();
   const [sceneIndex, setSceneIndex] = useState(0);
 
-  const frame = (index: number, expanded = false) => (
+  const frame = (index: number, expanded = false) => {
+    const sceneText = sceneTexts[index] ?? "";
+    return (
     <figure
       key={index}
       data-builder-comic-scene={index + 1}
@@ -76,13 +78,14 @@ export function BuilderComicLesson({
       <figcaption className="border-t border-gold/20 bg-cream p-sm">
         <div className="flex items-start justify-between gap-sm">
           <p className="text-base font-medium leading-relaxed text-ink">
-            {sceneTexts[index]}
+            {sceneText}
           </p>
-          <ReadAloudButton text={sceneTexts[index]} uiLocale={uiLocale} />
+          <ReadAloudButton text={sceneText} uiLocale={uiLocale} />
         </div>
       </figcaption>
     </figure>
-  );
+    );
+  };
 
   return (
     <section
