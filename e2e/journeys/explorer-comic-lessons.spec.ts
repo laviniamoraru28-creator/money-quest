@@ -70,6 +70,7 @@ const practicalScenes: Partial<Record<string,string>> = {
   saving: '[data-explorer-saving-jar]',
   currencies: '[data-travel-purse]',
   giving: '[data-explorer-picture-sort]',
+    long_term_thinking: '[data-weekly-saving]',
   scams: '[data-safety]',
   digital_money: '[data-crystal-shop]',
 };
