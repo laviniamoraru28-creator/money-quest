@@ -200,17 +200,39 @@
       "category": "quotation",
       "series": "shorts",
       "hook": "Why does that toy feel so urgent right now?",
-      "status": "sent_to_phone",
+      "status": "reminder_sent",
       "rendered_at": "2026-12-01T08:57:48+00:00",
       "duration": 16.92,
       "video_url": "https://github.com/laviniamoraru28-creator/money-quest/releases/download/tiktok-2026-12-01-mq-q-005/video.mp4",
       "publish_mode": "buffer-notify",
       "submitted_at": "2026-12-01T08:57:52+00:00",
-      "buffer_status": "scheduled",
+      "buffer_status": "sent",
       "buffer_post_id": "6b0e8c120575db5db313f4e4",
       "buffer_channel_id": "6afa20c0ece6dfde5fd8b514",
       "buffer_org_id": "6afa203649dfc7619b889215",
-      "due_at": "2026-12-01T09:17:53+00:00"
+      "due_at": "2026-12-01T09:17:53+00:00",
+      "published_at": null,
+      "reminder_sent_at": "2026-12-01T09:18:00.888Z",
+      "external_link": null
+    },
+    {
+      "run": "2026-12-03-mq-a-002",
+      "topic_id": "MQ-A-002",
+      "video_id": "MQ-A-002",
+      "category": "activity",
+      "series": "shorts",
+      "hook": "One jar changes how children save.",
+      "status": "sent_to_phone",
+      "rendered_at": "2026-12-03T20:11:09+00:00",
+      "duration": 15.72,
+      "video_url": "https://github.com/laviniamoraru28-creator/money-quest/releases/download/tiktok-2026-12-03-mq-a-002/video.mp4",
+      "publish_mode": "buffer-notify",
+      "submitted_at": "2026-12-03T20:11:15+00:00",
+      "buffer_status": "scheduled",
+      "buffer_post_id": "6b11cce4ec832d74e30f8701",
+      "buffer_channel_id": "6afa20c0ece6dfde5fd8b514",
+      "buffer_org_id": "6afa203649dfc7619b889215",
+      "due_at": "2026-12-03T20:31:16+00:00"
     }
   ]
 }
