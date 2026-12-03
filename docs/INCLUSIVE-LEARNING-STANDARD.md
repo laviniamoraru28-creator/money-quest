@@ -27,3 +27,19 @@ Explain verified accommodations on Inclusive Learning and adult hubs, with hones
 
 ## Evidence and coordination
 Baseline source: main docs/IMPLEMENTATION-TRACKER.md (EXP-07, PER-01, RWD-01, QA-11, ADU-01–03); existing preference controls are not proof of route-wide behavior. Audit actual code and browser before changes. Work owns UI and interaction; Claude owns shared preference contracts and regression coverage; educational coordinator owns claim-to-evidence review; Dot tracks combined candidate. Update canonical tracker on integration, not a competing implementation. References: WCAG 2.2 https://www.w3.org/TR/WCAG22/ ; W3C cognitive accessibility https://www.w3.org/TR/coga-usable/ ; CAST UDL https://udlguidelines.cast.org/. No merge/deployment authorization implied.
+
+## INC-10 claim-to-evidence register (3 December 2026)
+Maintain this section as the single educational claim register; Dot links to it rather than duplicating it. Rows below are claim categories to audit, not verified quotations from production. Work supplies exact localized copy, route and candidate SHA; educational coordinator checks scope and meaning. All rows remain open until browser evidence is attached.
+
+| Claim category | Required evidence / first acceptance sample | Status |
+|---|---|---|
+| Practical learning without mandatory literacy or speech | INC-08: fresh Explorer profile, muted, decorative images hidden, complete a cash checkout and digital checkout with visual instructions, tap and keyboard alternatives; then demonstrate one existing EQ business creation, LQ collaborative task and AI experiment with no text input or speech. Record activity IDs, route, SHA, locale, screenshots/video, completion and reward persistence. Extend to every mandatory and supplementary activity, all locales | Open; branch CI alone insufficient |
+| Personalised presentation | Toggle decorative images, focus, motion, contrast and size independently and together; essential objects remain usable, no clipped labels, state persists across routes | Open; PR #179 code audit and regression in progress |
+| Audio and visual alternatives | Silence, voice only, voice/effects and ambience controls tested on actual narration, rewards, video and navigation; muted path still understandable | Open; INC-05 contract/UI pending |
+| Help, pause and self-paced learning | Open Help, demonstrate each action, pause and resume mid-task without state loss; no compulsory literacy or timer | Open |
+| AAC-compatible participation | Demonstrate symbol/tap responses and alternatives to speech in existing activities; do not imply compatibility with every external AAC device | Open |
+| Offline availability | Test exact advertised downloadable/offline resources without network; distinguish downloadable materials from whole-site offline operation | Open |
+| Inclusive learning for diverse learners | Link verified accommodations on homepage and adult hubs; distinguish design intent from real-user validation; no blanket suitability or clinical claims | Open |
+| Choice of level and equal outcomes | Older learner may choose Explorer; compare completion, rewards and certificate eligibility with settings on/off, preserve prerequisites | Open |
+
+Evidence record per claim: exact text and locale, URL, candidate SHA, activity ID, setting/device, expected/actual, evidence URL, reviewer, disposition (verified / qualify / remove / pending). No unsupported claim may ship. Existing source for Money activity IDs: EXPLORER-MONEY-ACTIVITY-REGISTER.md; existing supplementary audit: EXPLORER-LABS-AGENCY-AUDIT.md. Claude's coordination reply: https://github.com/laviniamoraru28-creator/money-quest/pull/163#issuecomment-7377645778 (reported run pending; not independent browser verification).
