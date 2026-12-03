@@ -221,3 +221,24 @@ test('Explorer Leadership credit requires both contributors and restores the fin
   await expect(gardener).toBeDisabled();
   await expect(scene.getByRole('status')).toHaveText('✓');
 });
+
+test('Explorer offers help before sharing a teammate’s task', async ({page}) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('moneyquest_local_progress_v1')) {
+      localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify({ageBand:'explorer'}));
+    }
+  });
+  await page.goto('/en/leadership-quest/lab');
+  const open = page.getByRole('button', {name:/A Tired Teammate/i});
+  await open.click();
+  const scene = page.locator('[data-team-help]');
+  await expect(scene.locator('[data-help-step="share"]')).toHaveCount(0);
+  await scene.locator('[data-help-step="offer"]').press('Enter');
+  await expect(scene.getByRole('status')).toContainText('👍');
+  await scene.locator('[data-help-step="share"]').click();
+  await expect(scene.getByRole('status')).toContainText('🙂 📦 · 🧒 📦');
+  await page.reload();
+  await open.click();
+  await expect(scene.locator('[data-help-step]')).toHaveCount(0);
+  await expect(scene.getByRole('status')).toContainText('🙂 📦 · 🧒 📦');
+});
