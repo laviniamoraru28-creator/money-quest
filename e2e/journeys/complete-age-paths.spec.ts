@@ -8,7 +8,6 @@ import {buildGameConfigFromStructure} from '../../src/game-engine/build-config';
 import {getVariant,type GameRound} from '../../src/game-engine/types';
 import {needsWantsLessonCopy} from '../../src/content/explorer-needs-wants-lesson';
 import {givingLessonCopy} from '../../src/content/explorer-giving-lesson';
-import {explorerScenario} from '../../src/content/explorer-other-lessons';
 import {getActivityHref,getWorldCatalog} from '../../src/content/catalog';
 import {WORLDS} from '../../src/content/worlds';
 import {nextActivityCopy,romanianExplorerCopy} from '../../src/i18n/explorer-copy';
@@ -59,11 +58,6 @@ async function solveRound(page:Page,round:GameRound,copy=messages){
 async function completeExplorerLesson(page:Page,topicId:string,locale:"en"|"ro"="en"){
  const next=locale==='ro'?'Continuă':'Continue';
  const button=(name:string)=>page.getByRole('button',{name,exact:true});
- const choice=async (name:string,final=false)=>{
-  const stage=page.locator('[data-explorer-picture-choice]');
-  await stage.getByRole('button',{name,exact:true}).click();
-  if(!final)await stage.getByRole('button',{name:next,exact:true}).click();
- };
  const sort=async (pairs:[string,string][])=>{
   const stage=page.locator('[data-explorer-picture-sort]');
   for(const [item,destination] of pairs){
@@ -169,7 +163,10 @@ async function completeExplorerLesson(page:Page,topicId:string,locale:"en"|"ro"=
    break;
   }
   case 'junior_isa':
-   await choice(explorerScenario(locale,'junior_isa').correct,true);break;
+   await expect(page.locator('[data-family-deposit]')).toHaveCount(0);
+   await page.locator('[data-invite-adult]').click();
+   await page.locator('[data-family-deposit]').click();
+   break;
   default:
    throw new Error(`No Explorer completion dispatcher for topic ${topicId}`);
  }
