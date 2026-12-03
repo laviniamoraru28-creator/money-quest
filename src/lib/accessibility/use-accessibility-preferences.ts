@@ -12,7 +12,7 @@ import { useCallback, useEffect, useState } from "react";
  */
 const PREFS_STORAGE_KEY = "moneyquest_accessibility_prefs_v1";
 
-interface AccessibilityPrefs {
+export interface AccessibilityPrefs {
   presentation: "cinematic" | "balanced" | "calm";
   reducedMotion: boolean;
   focusMode: boolean;
@@ -22,23 +22,35 @@ interface AccessibilityPrefs {
   highContrast: boolean;
 }
 
-const DEFAULT_PREFS: AccessibilityPrefs = { presentation: "balanced", reducedMotion: false, focusMode: false, nightView: false, imageSize: "full", textSize: "normal", highContrast: false };
+export const DEFAULT_PREFS: AccessibilityPrefs = { presentation: "balanced", reducedMotion: false, focusMode: false, nightView: false, imageSize: "full", textSize: "normal", highContrast: false };
+
+/**
+ * Pure validation, deliberately separate from the localStorage I/O
+ * around it (same split as local-progress/state.ts and businesses.ts)
+ * so it's directly unit-testable without a browser - every field is
+ * independently clamped to a known-safe value, never trusting a raw
+ * parsed blob (an older app version's shape, a hand-edited value, or
+ * storage corruption) to already match this type.
+ */
+export function validateAccessibilityPrefs(parsed: unknown): AccessibilityPrefs {
+  const value = (parsed ?? {}) as Record<string, unknown>;
+  return {
+    presentation: ["cinematic", "calm"].includes(value.presentation as string) ? (value.presentation as AccessibilityPrefs["presentation"]) : "balanced",
+    reducedMotion: Boolean(value.reducedMotion),
+    focusMode: Boolean(value.focusMode),
+    nightView: Boolean(value.nightView),
+    imageSize: ["full", "small", "minimal"].includes(value.imageSize as string) ? (value.imageSize as AccessibilityPrefs["imageSize"]) : "full",
+    textSize: ["normal", "large", "extra"].includes(value.textSize as string) ? (value.textSize as AccessibilityPrefs["textSize"]) : "normal",
+    highContrast: Boolean(value.highContrast),
+  };
+}
 
 function readPrefsFromStorage(): AccessibilityPrefs {
   if (typeof window === "undefined") return DEFAULT_PREFS;
   try {
     const raw = window.localStorage.getItem(PREFS_STORAGE_KEY);
     if (!raw) return DEFAULT_PREFS;
-    const parsed = JSON.parse(raw);
-    return {
-      presentation: ["cinematic","calm"].includes(parsed.presentation) ? parsed.presentation : "balanced",
-      reducedMotion: Boolean(parsed.reducedMotion),
-      focusMode: Boolean(parsed.focusMode),
-      nightView: Boolean(parsed.nightView),
-      imageSize: ["full","small","minimal"].includes(parsed.imageSize) ? parsed.imageSize : "full",
-      textSize: ["normal","large","extra"].includes(parsed.textSize) ? parsed.textSize : "normal",
-      highContrast: Boolean(parsed.highContrast),
-    };
+    return validateAccessibilityPrefs(JSON.parse(raw));
   } catch {
     return DEFAULT_PREFS;
   }
