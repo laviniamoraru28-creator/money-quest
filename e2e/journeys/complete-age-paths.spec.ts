@@ -290,6 +290,41 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
  }, band)).toBeGreaterThan(0);
  await page.goto('/en/entrepreneur-quest/build');
  await expect(main.getByRole('heading', {level:1})).toHaveText(enEntrepreneurStages['calculate-your-profit'].title);
+ await save.click();
+ for (const [stage, events] of [
+  ['handle-competition', ['competitor-lower-price']],
+  ['handle-a-customer-problem', ['materials-cost-increase', 'too-expensive-feedback']],
+  ['make-a-business-decision', ['more-orders-than-expected', 'teammate-wants-change']],
+  ['grow-your-business', ['fewer-sales-than-expected']],
+ ] as const) {
+  await expect(main.getByRole('heading', {level:1})).toHaveText(enEntrepreneurStages[stage].title);
+  for (const [index, event] of events.entries()) {
+   const choice = Object.values(businessCopy.decisionEvents[event].choices)[0]!;
+   await main.getByRole('button', {name:choice.label, exact:true}).click();
+   await expect(main.getByText(choice.consequence, {exact:true})).toBeVisible();
+   const advance = index === events.length - 1 ? save : main.getByRole('button', {name:businessCopy.continueButton, exact:true});
+   await advance.click();
+  }
+ }
+ const finish = main.getByRole('button', {name:enEntrepreneurStages['create-your-final-pitch'].viewPitchButton, exact:true});
+ await expect(finish).toBeDisabled();
+ if (band === 'explorer') {
+  await main.getByRole('button', {name:'Made with care', exact:true}).click();
+  await main.getByRole('button', {name:'Ask customers', exact:true}).click();
+ } else {
+  await main.locator('#eq-why-choose').fill('Reusable bookmarks made from card.');
+  await main.locator('#eq-next-step').fill('Ask readers which designs they prefer.');
+ }
+ await finish.click();
+ await expect(page).toHaveURL(/\/entrepreneur-quest\/pitch$/);
+ await page.reload();
+ await expect(main.getByText('Paper Stars', {exact:true}).first()).toBeVisible();
+ const business = await page.evaluate(bandId => JSON.parse(localStorage.getItem('moneyquest_entrepreneur_quest_v1')!).byBand[bandId], band);
+ expect(new Set(business.completedStageIds).size).toBe(18);
+ expect(business.pitchCompleted).toBe(true);
+ await page.goto(`/en/academy-certificate?level=${band}`);
+ await expect(main.getByText(certificateCopy.en.locked, {exact:true})).toBeVisible();
+ await expect(main.getByRole('button', {name:certificateCopy.en.download, exact:true})).toHaveCount(0);
  expect(errors).toEqual([]);
 });
 
