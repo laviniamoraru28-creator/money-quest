@@ -20,6 +20,11 @@ for (const mission of Object.values(AGENCY_MISSIONS)) {
     await page.getByRole("link",{name:text.title,exact:true}).click();
     const main = page.getByRole("main");
     await expect(main.getByRole("heading",{name:text.title})).toBeVisible();
+    async function checkAccessibility() {
+      const scan = await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze();
+      expect(scan.violations).toEqual([]);
+    }
+    await checkAccessibility();
     let state = startMission(mission);
     for (let step = 0; step < 20 && state.status !== "completed"; step++) {
       await expect(main.getByText(nodes[state.currentNodeId]!.prompt,{exact:true})).toBeVisible();
@@ -40,10 +45,10 @@ for (const mission of Object.values(AGENCY_MISSIONS)) {
     await main.getByRole("button",{name:messages.agency.restartButton}).click();
     await main.getByRole("button",{name:messages.agency.askForHelpButton}).click();
     await expect(main.getByText(messages.agency.recoveryBadge,{exact:true})).toBeVisible();
+    await checkAccessibility();
     const recovery = mission.nodes[mission.recoveryNodeId!]!.choices[0]!;
     await main.getByRole("button",{name:labels[recovery.id],exact:true}).press("Enter");
     await expect(main.getByRole("heading",{name:messages.agency.statusCompletedHeading})).toBeVisible();
-    const scan = await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze();
-    expect(scan.violations).toEqual([]);
+    await checkAccessibility();
   });
 }
