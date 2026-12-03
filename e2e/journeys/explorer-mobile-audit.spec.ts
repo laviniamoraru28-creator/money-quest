@@ -181,16 +181,17 @@ test('Romanian Explorer shows one discount scenario and one lab forward action',
   await expect(page.getByRole('button',{name:/^(Înainte|Următorul)$/})).toHaveCount(1);
 });
 
-test('Romanian Explorer plant answers are scrambled and stay in place after a wrong answer',async({page})=>{
+test('Romanian Explorer shows countable investment gains and losses at 320px', async ({page}) => {
+  await page.setViewportSize({width:320,height:812});
   await page.addInitScript(()=>localStorage.setItem('moneyquest_local_progress_v1',JSON.stringify({ageBand:'explorer'})));
   await page.goto('/ro/play/world/sky-exchange/lesson/explorer-investing_basics-l1');
-  const stage=page.locator('[data-explorer-sequence]');
-  const cards=stage.locator('button[draggable]');
-  await expect(cards).toHaveCount(4);
-  await expect.poll(()=>cards.evaluateAll(nodes=>nodes.map(node=>node.getAttribute('aria-label')))).not.toEqual(['Sămânță','Lăstar','Mugur','Floare']);
-  await expect(cards.locator('svg')).toHaveCount(4);
-  const order=await cards.allTextContents();
-  await stage.getByRole('button',{name:'Mugur',exact:true}).click();
-  await expect(cards).toHaveText(order);
-  await expect(stage.getByRole('status')).toHaveText('Mai încearcă');
+  const scene = page.locator('[data-investment-practice]');
+  const value = scene.locator('[data-practice-value]');
+  for (const amount of [3,4,2]) {
+    await expect(value.locator('[aria-hidden="true"]')).toHaveText('🪙'.repeat(amount));
+    await expect(value.locator('.sr-only')).toHaveText(String(amount));
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await scene.locator('[data-investment-next]').press('Enter');
+  }
+  await expect(page.locator('#mission-result')).toBeVisible();
 });
