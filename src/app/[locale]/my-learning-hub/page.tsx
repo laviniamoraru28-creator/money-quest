@@ -64,14 +64,14 @@ export default function MyLearningHubPage() {
           <span aria-hidden="true">🗺️</span>{copy.backToMap}
         </Link>
 
-        <section className="mt-sm grid items-center gap-sm rounded-3xl bg-gradient-to-br from-[#14263e] to-[#284a67] p-md text-white shadow-floating sm:grid-cols-[180px_1fr]">
+        <section className="mt-sm grid min-w-0 items-center gap-sm rounded-3xl bg-gradient-to-br from-[#14263e] to-[#284a67] p-md text-white shadow-floating sm:grid-cols-[180px_1fr]">
           <div className="overflow-hidden rounded-2xl bg-white/10" data-hub-avatar>
             <AdventureAvatar animated size={144} />
           </div>
-          <div>
+          <div className="min-w-0">
             <p className="text-sm uppercase tracking-wide opacity-80">{band}</p>
-            <h1 className="font-display text-3xl font-bold">{copy.title}</h1>
-            <p className="mt-2xs max-w-xl">{copy.intro}</p>
+            <h1 className="min-w-0 font-display text-3xl font-bold [overflow-wrap:anywhere]">{copy.title}</h1>
+            <p className="mt-2xs min-w-0 max-w-xl [overflow-wrap:anywhere]">{copy.intro}</p>
             {band === "explorer" && <ReadAloudButton text={copy.intro} uiLocale={locale} />}
             <div className="mt-sm flex flex-wrap gap-2xs">
               <span className="rounded-full bg-white/15 px-sm py-2xs">⭐ {summary.level}</span>
