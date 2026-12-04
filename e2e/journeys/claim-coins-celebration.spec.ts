@@ -41,6 +41,7 @@ for (const locale of LOCALES) {
 
     const dialog = page.locator('dialog[open][aria-labelledby="mq-world-celebration-heading"]');
     await expect(dialog).toBeVisible();
+    await expect(dialog.locator("[data-claim-coins]")).toHaveCount(1);
     await expect(dialog.getByRole("button", { name: claimCopy[locale], exact: true })).toBeVisible();
     await expect(dialog.getByRole("button", { name: /Skip|Sari peste|Omitir|Passer|Überspringen|Salta|Saltar|Overslaan|Pomiń/, exact: true })).toBeVisible();
 
