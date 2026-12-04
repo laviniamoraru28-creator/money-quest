@@ -16,7 +16,13 @@ import {AdventureAvatar} from "../AdventureAvatar";
 
 type Progress = {ageBand?: AgeBand | null; completedActivityIds?: string[]};
 import {milestones, milestoneIndex, questBadges, type QuestKey} from "@/content/quest-milestones";
-type Celebration = {title:string; quest?:QuestKey; sequence:number};
+type CoinClaim = {amount:number; currency:string};
+type Celebration = {title:string; quest?:QuestKey; sequence:number; coin?:CoinClaim};
+const claimCoins: Record<Locale,string> = {
+ en: "Claim your coins", ro: "Revendică monedele", es: "Reclama tus monedas",
+ fr: "Récupère tes pièces", de: "Münzen einsammeln", it: "Ritira le monete",
+ pt: "Recolhe as moedas", nl: "Verzamel je munten", pl: "Odbierz monety",
+};
 
 export function WorldCompletionCelebration() {
  const t = useTranslations(),locale=useLocale() as Locale;
@@ -26,15 +32,25 @@ export function WorldCompletionCelebration() {
  const previous = useRef<Progress | null>(null);
  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
  const sequence = useRef(0);
+ const pendingCoin = useRef<{claim:CoinClaim;receivedAt:number} | null>(null);
  useEffect(() => {
   try {
    const stored = window.localStorage.getItem("moneyquest_local_progress_v1");
    previous.current = stored ? JSON.parse(stored) as Progress : {completedActivityIds: []};
   } catch {previous.current = {completedActivityIds: []};}
   const show=(title:string,quest?:QuestKey)=>{
-   setCelebration({title,quest,sequence:++sequence.current});
+   const recent = pendingCoin.current && Date.now() - pendingCoin.current.receivedAt < 2500
+    ? pendingCoin.current.claim : undefined;
+   setCelebration({title,quest,sequence:++sequence.current,coin:quest ? recent : undefined});
    if(timer.current)clearTimeout(timer.current);
    if (!quest) timer.current=setTimeout(()=>setCelebration(null),6500);
+  };
+  const onCoin=(event:Event)=>{
+   const detail=(event as CustomEvent<{amount?:number;currency?:string}>).detail;
+   if(!detail||!Number.isSafeInteger(detail.amount)||(detail.amount??0)<=0||typeof detail.currency!=="string"||!/^[A-Z]{3}$/.test(detail.currency))return;
+   const claim={amount:detail.amount as number,currency:detail.currency};
+   pendingCoin.current={claim,receivedAt:Date.now()};
+   setCelebration(current=>current?.quest?{...current,coin:claim}:current);
   };
   const onQuest=(event:Event)=>{
    const key=(event as CustomEvent<string>).detail;
@@ -62,7 +78,8 @@ export function WorldCompletionCelebration() {
   };
   window.addEventListener("moneyquest-progress", onProgress);
   window.addEventListener("moneyquest-quest-complete",onQuest);
-  return () => {window.removeEventListener("moneyquest-quest-complete",onQuest);window.removeEventListener("moneyquest-progress", onProgress);if (timer.current) clearTimeout(timer.current);};
+  window.addEventListener("moneyquest-coin-award",onCoin);
+  return () => {window.removeEventListener("moneyquest-coin-award",onCoin);window.removeEventListener("moneyquest-quest-complete",onQuest);window.removeEventListener("moneyquest-progress", onProgress);if (timer.current) clearTimeout(timer.current);};
  }, [t]);
  useEffect(()=>{
   const element=dialog.current;
@@ -83,7 +100,9 @@ export function WorldCompletionCelebration() {
    <h2 id="mq-world-celebration-heading" className="text-2xl font-bold">{celebration.title}</h2>
    <p className="mt-3 text-lg">{celebration.quest ? milestones[locale][milestoneIndex[celebration.quest]] : t("play.worldSequenceComplete")}</p>
    {nextQuest && <Link href={nextQuest.href} onClick={() => setCelebration(null)} className="mx-auto mt-6 flex min-h-12 w-fit items-center rounded-xl bg-teal px-6 font-bold text-white">{milestones[locale][0]} · {nextQuest.title} →</Link>}
-   <button type="button" autoFocus onClick={() => {if (timer.current) clearTimeout(timer.current);setCelebration(null);}}
+   {celebration.coin && <button type="button" autoFocus data-claim-coins onClick={() => {const claim=celebration.coin;if(timer.current)clearTimeout(timer.current);setCelebration(null);setTimeout(()=>window.dispatchEvent(new CustomEvent("moneyquest-coin-award",{detail:{...claim,replay:true}})),0);}}
+    className="mt-6 min-h-12 rounded-xl bg-gold px-8 py-3 font-bold text-ink focus-visible:outline focus-visible:outline-4 focus-visible:outline-white">{claimCoins[locale]}</button>}
+   <button type="button" autoFocus={!celebration.coin} onClick={() => {if (timer.current) clearTimeout(timer.current);setCelebration(null);}}
     className="mt-6 min-h-12 rounded-xl bg-teal px-8 py-3 font-bold text-white focus-visible:outline focus-visible:outline-4 focus-visible:outline-gold">
     {skipScene[locale]}
    </button>
