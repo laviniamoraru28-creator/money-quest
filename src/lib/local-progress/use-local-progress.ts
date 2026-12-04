@@ -116,6 +116,11 @@ function writeToStorage(state: LocalProgressState): void {
   }
 }
 
+function dispatchWalletMove(kind: "earn" | "spend", amount: number, currency: string): void {
+  if (typeof window === "undefined" || !Number.isSafeInteger(amount) || amount <= 0) return;
+  window.dispatchEvent(new CustomEvent("moneyquest-wallet-move", { detail: { kind, amount, currency } }));
+}
+
 export function resetLocalProgress(): LocalProgressState {
   const fresh = createDefaultState();
   if (typeof window !== "undefined") {
@@ -204,8 +209,10 @@ export function useLocalProgress() {
 
   const contributeToGoal = useCallback(
     (goalId: string, amountMinorUnits: number) => {
-      const result = contributeToGoalPure(readFromStorage(), goalId, amountMinorUnits);
+      const before = readFromStorage();
+      const result = contributeToGoalPure(before, goalId, amountMinorUnits);
       persist(result.state);
+      if (result.success) dispatchWalletMove("spend", amountMinorUnits, before.currencyCode);
       return result;
     },
     [persist]
@@ -213,8 +220,10 @@ export function useLocalProgress() {
 
   const withdrawFromGoal = useCallback(
     (goalId: string, amountMinorUnits: number) => {
-      const result = withdrawFromGoalPure(readFromStorage(), goalId, amountMinorUnits);
+      const before = readFromStorage();
+      const result = withdrawFromGoalPure(before, goalId, amountMinorUnits);
       persist(result.state);
+      if (result.success) dispatchWalletMove("earn", amountMinorUnits, before.currencyCode);
       return result;
     },
     [persist]
@@ -256,15 +265,20 @@ export function useLocalProgress() {
    * second balance. */
   const earnToWallet = useCallback(
     (amountMinorUnits: number, descriptionKey: string) => {
-      persist(earnToWalletPure(readFromStorage(), amountMinorUnits, descriptionKey));
+      const before = readFromStorage();
+      const next = earnToWalletPure(before, amountMinorUnits, descriptionKey);
+      persist(next);
+      if (next !== before) dispatchWalletMove("earn", amountMinorUnits, before.currencyCode);
     },
     [persist]
   );
 
   const spendFromWallet = useCallback(
     (amountMinorUnits: number, descriptionKey: string) => {
-      const result = spendFromWalletPure(readFromStorage(), amountMinorUnits, descriptionKey);
+      const before = readFromStorage();
+      const result = spendFromWalletPure(before, amountMinorUnits, descriptionKey);
       persist(result.state);
+      if (result.success) dispatchWalletMove("spend", amountMinorUnits, before.currencyCode);
       return result;
     },
     [persist]
