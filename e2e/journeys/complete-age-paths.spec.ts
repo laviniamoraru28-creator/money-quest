@@ -476,6 +476,46 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
  await expect(celebration).toBeHidden();
  await main.locator('a[href$="/leadership-quest/profile"]').click();
  await expect(page).toHaveURL(/leadership-quest\/profile$/);
+ await page.goto('/en/ai-quest');
+ const ai = JSON.parse(readFileSync('src/content/ai-quest/lessons.json','utf8')).en;
+ const lab = businessCopy.aiLab;
+ const aiButton = (name:string) => main.getByRole('button',{name,exact:true});
+ for (let step = 0; step < 5; step++) {
+  await expect(main.getByRole('heading',{name:ai.titles[step],exact:true})).toBeVisible();
+  await expect(aiButton(certificateCopy.en.download)).toHaveCount(0);
+  const proceed = aiButton(businessCopy.continueButton);
+  await expect(proceed).toHaveCount(0);
+  if (step === 0) {
+   if (band !== 'explorer') {
+    const example = lab.askAi.questions[band === 'builder' ? 'brainstorm-ideas' : 'compare-options'];
+    await aiButton(example.question).click();
+    await expect(main.getByText(example.answer,{exact:true})).toBeVisible();
+   }
+   await aiButton(ai.suggestIdeas).click();
+  } else if (step === 1) {
+   await aiButton(band === 'explorer' ? ai.clearPrompt : lab.promptQuality.options.better).click();
+  } else if (step === 2 && band !== 'explorer') {
+   await main.getByRole('spinbutton',{name:ai.yourTotal}).fill(band === 'builder' ? '18' : '60');
+   await aiButton(englishMessages.lesson.checkMyAnswer).click();
+  } else if (step === 2) {
+   await aiButton('3').click();
+  } else if (step === 3) {
+   await aiButton(band === 'explorer' ? '4' : lab.wrongAnswer.choices['check-the-data-first'].label).click();
+  } else {
+   await aiButton(lab.privacy.quizOptions['product-name']).click();
+  }
+  await proceed.click();
+ }
+ await main.getByRole('link',{name:certificateCopy.en.view,exact:true}).click();
+ await expect(page).toHaveURL(new RegExp('academy-certificate\\?level=' + band + '$'));
+ const pendingDownload = page.waitForEvent('download');
+ await aiButton(certificateCopy.en.download).click();
+ const pdf = await pendingDownload;
+ expect(await pdf.failure()).toBeNull();
+ expect(pdf.suggestedFilename()).toMatch(/\.pdf$/i);
+ const pdfBytes = readFileSync((await pdf.path())!);
+ expect(pdfBytes.subarray(0,5).toString()).toBe('%PDF-');
+ expect(pdfBytes.toString('latin1').trimEnd()).toMatch(/%%EOF$/);
  expect(errors).toEqual([]);
 });
 
