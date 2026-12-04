@@ -67,6 +67,7 @@ test("Reduced Motion keeps the wallet change visible without a flying coin", asy
   const movement = page.locator('[data-coin-movement="spend"]');
   await expect(movement).toBeVisible();
   await expect(movement.locator("[data-wallet-move-label]")).toContainText("Spent");
+  await expect(movement.locator("[data-wallet-move-label]")).toContainText("£0.75");
   await expect(movement.locator("[data-coin-flight]")).toHaveCount(0);
   await expect(movement).toHaveAttribute("data-reduced-motion", "true");
 });
