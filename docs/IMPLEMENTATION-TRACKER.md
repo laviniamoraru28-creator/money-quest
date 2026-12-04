@@ -64,10 +64,10 @@
 | ID | Status | Owner | Evidence | Remaining |
 |---|---|---|---|---|
 | NAV-01 | DONE | Claude | `NavMenu.tsx` is the single hamburger drawer, mounted once in root layout; duplicated in-page top-nav controls already removed (commit `4cc48a7`) | — |
-| NAV-02 | NOT_STARTED | Work (UI) | No persistent bottom-nav component exists anywhere in the codebase today (confirmed: no `fixed bottom-0`/`sticky bottom-0`/"BottomNav" match) | See NAV-04/05 — this is net-new UI, not a redesign of an existing bar |
+| NAV-02 | PARTIAL | Work (UI implemented; browser verification running) | `AdventureHud.tsx` now keeps age selection in the persistent child HUD and uses an intentional five-column grid rather than unpredictable wrapping. `e2e/journeys/adventure-hud-responsive.spec.ts` covers all nine locales at 320, 360, 390 and 430 px. | Record the green browser run before marking DONE. |
 | NAV-03 | DONE | Claude | Single global `state.ageBand`, live-reactive via `moneyquest-progress` event, shared across all routes | — |
-| NAV-04 | NOT_STARTED | Work (UI) | No bottom bar exists to have a clipping bug — the brief's wording implies "redesign a broken existing bar," which isn't the current reality | Build it correctly the first time rather than "redesign" |
-| NAV-05 | NOT_STARTED | Work (UI) | Same — no bottom nav exists to show these yet | Depends on NAV-02 |
+| NAV-04 | PARTIAL | Work (UI implemented; browser verification running) | Mobile HUD uses two deliberate rows of five controls, localized short labels, minimum 48 px targets, safe-area padding and measured spacer height. The browser journey asserts every control stays inside the viewport with no horizontal scroll. | Record the green browser run before marking DONE. |
+| NAV-05 | PARTIAL | Work (UI implemented; browser verification running) | Child HUD now exposes Home, Quest, level, map, Learning Hub, persistent formatted wallet balance, trophies, currency and contextual Back/Next. Adult links are excluded and tested. | Record the green browser run before marking DONE. |
 | NAV-06 | PARTIAL | Work (UI) | Homepage footer links "For Parents" + Privacy + Contact; no Teacher Hub link anywhere (none exists — see ADU-02) | Add link once ADU-02 exists |
 
 ## Personalisation
