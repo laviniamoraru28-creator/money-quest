@@ -502,6 +502,11 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
   } else if (step === 3) {
    await aiButton(band === 'explorer' ? '4' : lab.wrongAnswer.choices['check-the-data-first'].label).click();
   } else {
+   const privateOption = band === 'explorer' ? 'real-address' : 'customer-phone-number';
+   await aiButton(lab.privacy.quizOptions[privateOption]).click();
+   await expect(main.getByText(ai.privacy,{exact:false})).toBeVisible();
+   await expect(proceed).toHaveCount(0);
+   await expect(aiButton(certificateCopy.en.download)).toHaveCount(0);
    await aiButton(lab.privacy.quizOptions['product-name']).click();
   }
   await proceed.click();
