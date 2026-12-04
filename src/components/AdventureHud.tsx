@@ -26,6 +26,8 @@ const paths = [
   "/ai-quest",
 ];
 const names = ["MQ", "EQ", "LQ", "AI"];
+const mobileMapLabel: Record<Locale, string> = { en: "Map", ro: "Hartă", es: "Mapa", fr: "Carte", de: "Karte", it: "Mappa", pt: "Mapa", nl: "Kaart", pl: "Mapa" };
+const ageRange: Record<AgeBand, string> = { explorer: "6–8", builder: "9–11", strategist: "12–14" };
 export function AdventureHud() {
   const path = usePathname(),
     router = useRouter(),
@@ -104,9 +106,9 @@ export function AdventureHud() {
         ref={navRef}
         data-adventure-hud
         aria-label={cinematicCopy[locale][2]}
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-[#d8bd88] bg-[#14263e]/95 px-1 pt-1 pb-[calc(env(safe-area-inset-bottom)+0.25rem)] text-white backdrop-blur"
+        className="fixed inset-x-0 bottom-0 z-30 box-border w-screen max-w-[100vw] overflow-x-clip border-t border-[#d8bd88] bg-[#14263e]/95 px-1 pt-1 pb-[calc(env(safe-area-inset-bottom)+0.25rem)] text-white backdrop-blur"
       >
-        <div className="mx-auto grid w-full max-w-4xl grid-cols-5 gap-1 sm:grid-cols-10">
+        <div className="mx-auto grid w-full max-w-full grid-cols-5 gap-1 sm:max-w-4xl sm:grid-cols-10">
           <Link data-hud-control aria-label={t("nav.home")} href="/" className={controlClass}>
             <span aria-hidden="true" className="text-lg leading-none">⌂</span>
             <span className="text-[10px] leading-none [overflow-wrap:anywhere]">{t("nav.home")}</span>
@@ -130,11 +132,11 @@ export function AdventureHud() {
               if (path !== paths[index]) router.push(paths[index]!);
             }}
           >
-            {LEVEL_OPTIONS.map((opt) => <option value={opt.ageBand} key={opt.ageBand}>{t(opt.rangeKey)}</option>)}
+            {LEVEL_OPTIONS.map((opt) => <option value={opt.ageBand} key={opt.ageBand}>{ageRange[opt.ageBand]}</option>)}
           </select>
           <Link data-hud-control href="/play" aria-label={t("play.yourWorldMap")} className={controlClass}>
             <span aria-hidden="true" className="text-lg leading-none">🗺️</span>
-            <span className="text-[10px] leading-none [overflow-wrap:anywhere]">{cinematicCopy[locale][2]}</span>
+            <span className="text-[10px] leading-none [overflow-wrap:anywhere]">{mobileMapLabel[locale]}</span>
           </Link>
           <Link data-hud-control href="/my-learning-hub" aria-label={hubCopy.title} className={controlClass}>
             <span aria-hidden="true" className="text-lg leading-none">🧭</span>
