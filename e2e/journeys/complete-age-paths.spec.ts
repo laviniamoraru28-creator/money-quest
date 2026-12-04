@@ -434,6 +434,44 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
   await main.getByRole('link',{name:leadership.continueToNextMissionButton,exact:true}).click();
   await expect(page).toHaveURL(/pressure-test$/);
  });
+ const advanceLeadership = main.getByRole('button',{name:leadership.continueButton,exact:true});
+ const finishLeadership = main.getByRole('button',{name:leadership.finishMissionButton,exact:true});
+ const pressure = leadership.missions['pressure-test'];
+ for (const [problem,bucket,allBands] of [
+  ['a-teammate-is-stuck-and-blocked','deal-with-first',true],
+  ['the-customer-is-waiting-for-an-answer','deal-with-first',false],
+  ['one-teammate-seems-upset','deal-with-next',true],
+  ['a-small-typo-in-the-document','can-wait',true],
+  ['an-idea-for-a-later-improvement','can-wait',false],
+ ] as const) {
+  if (band === 'explorer' && !allBands) continue;
+  await main.getByRole('group',{name:englishMessages.game.itemsToSort,exact:true}).getByRole('button',{name:pressure.problems[problem],exact:true}).click();
+  await main.getByRole('button',{name:pressure.buckets[bucket],exact:true}).click();
+ }
+ await main.getByRole('button',{name:englishMessages.game.checkMySorting,exact:true}).click();
+ await advanceLeadership.click();
+ const reflection = pressure.events['pressure-test-reflection'].choices[0]!;
+ await main.getByRole('button',{name:reflection.label,exact:true}).click();
+ await expect(main.getByText(reflection.consequence,{exact:true})).toBeVisible();
+ await advanceLeadership.click();
+ await finishLeadership.click();
+ await main.getByRole('link',{name:leadership.continueToNextMissionButton,exact:true}).click();
+ await expect(page).toHaveURL(/final-challenge$/);
+ const finalMission = leadership.missions['final-challenge'];
+ for (const [task,character] of [['come-up-with-the-idea','nadia'],['build-the-thing','oren'],['present-it-to-people','priya'],['keep-everyone-on-track','theo']] as const) {
+  await main.getByRole('group',{name:englishMessages.game.matchThese,exact:true}).getByRole('button',{name:finalMission.tasks[task],exact:true}).click();
+  await main.getByRole('group',{name:englishMessages.game.withThese,exact:true}).getByRole('button',{name:leadership.characters[character].name,exact:true}).click();
+ }
+ await advanceLeadership.click();
+ for (const key of ['final-challenge-choice-1','final-challenge-choice-2'] as const) {
+  const choice = finalMission.events[key].choices[0]!;
+  await main.getByRole('button',{name:choice.label,exact:true}).click();
+  await expect(main.getByText(choice.consequence,{exact:true})).toBeVisible();
+  await advanceLeadership.click();
+ }
+ await finishLeadership.click();
+ await main.locator('a[href$="/leadership-quest/profile"]').click();
+ await expect(page).toHaveURL(/leadership-quest\/profile$/);
  expect(errors).toEqual([]);
 });
 
