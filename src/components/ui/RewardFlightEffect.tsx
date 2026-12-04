@@ -29,7 +29,7 @@ export function RewardFlightEffect() {
   const sequence = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const locale = useLocale();
-  const labels = rewardLabels[locale] ?? rewardLabels.en;
+  const labels = rewardLabels[locale] ?? rewardLabels.en!;
   const { reducedMotion } = useAccessibilityPrefs();
 
   useEffect(() => {
