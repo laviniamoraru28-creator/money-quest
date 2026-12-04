@@ -59,7 +59,7 @@ export default function MyLearningHubPage() {
 
   return (
     <div className="min-h-screen bg-fog px-sm py-lg" data-learning-hub data-hub-band={band} data-hub-destinations="5">
-      <main id="main-content" tabIndex={-1} className="mx-auto max-w-[960px]">
+      <main id="main-content" tabIndex={-1} className="mx-auto min-w-0 max-w-[960px] [overflow-wrap:anywhere]">
         <Link href="/play" className="inline-flex min-h-touch-min-child items-center gap-2xs rounded-xl border-2 border-teal px-sm py-2xs font-semibold text-teal-text">
           <span aria-hidden="true">🗺️</span>{copy.backToMap}
         </Link>
