@@ -12,6 +12,7 @@ import { ACTIVE_LOCALES, getTextDirection, isSupportedLocale, type Locale } from
 import { getSiteUrl, DEFAULT_OG_IMAGE } from "@/lib/seo/site-url";
 import {CoinRewardEffect} from "@/components/ui/CoinRewardEffect";
 import {WorldCompletionCelebration} from "@/components/ui/WorldCompletionCelebration";
+import {RewardFlightEffect} from "@/components/ui/RewardFlightEffect";
 import {PageReadAloud} from "@/components/ui/PageReadAloud";
 import "../globals.css";
 import "@/styles/cinematic-universe.css";
@@ -180,6 +181,7 @@ export default async function LocaleLayout({
           {children}
           <AdventureHud/>
           <CoinRewardEffect/>
+          <RewardFlightEffect/>
           <WorldCompletionCelebration/>
         </NextIntlClientProvider>
       </body>
