@@ -1,7 +1,7 @@
 import englishMessages from '../../messages/en.json';
 const enEntrepreneurStages = englishMessages.entrepreneurQuest.stages;
 import {certificateCopy} from "../../src/content/certificate-copy";
-import {cinematicCopy} from "../../src/content/cinematic-copy";
+import {cinematicCopy,skipScene} from "../../src/content/cinematic-copy";
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from '@playwright/test';
 import {LESSON_STRUCTURES} from '../../src/content/curriculum/structures';
@@ -470,6 +470,10 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
   await advanceLeadership.click();
  }
  await finishLeadership.click();
+ const celebration = page.locator('dialog[open][aria-labelledby="mq-world-celebration-heading"]');
+ await expect(celebration).toBeVisible();
+ await celebration.getByRole('button',{name:skipScene.en,exact:true}).click();
+ await expect(celebration).toBeHidden();
  await main.locator('a[href$="/leadership-quest/profile"]').click();
  await expect(page).toHaveURL(/leadership-quest\/profile$/);
  expect(errors).toEqual([]);
