@@ -206,3 +206,23 @@ html[data-high-contrast="true"]:not([data-night-view="true"]) { filter: contrast
   animation: none !important;
   transform: translate(-50%, -50%);
 }
+
+
+/* Wallet movement uses the real persistent HUD target. Earned coins travel
+   toward it; successful spending reverses the same path. */
+@keyframes mq-wallet-coin-earn {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.55); }
+  20% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--wallet-x)), calc(-50% + var(--wallet-y))) scale(.55); }
+}
+@keyframes mq-wallet-coin-spend {
+  0% { opacity: 0; transform: translate(calc(-50% + var(--wallet-x)), calc(-50% + var(--wallet-y))) scale(.55); }
+  20% { opacity: 1; transform: translate(calc(-50% + var(--wallet-x) * .82), calc(-50% + var(--wallet-y) * .82)) scale(1.05); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(.55); }
+}
+.mq-wallet-coin-earn { animation: mq-wallet-coin-earn 1.35s ease-in-out both; }
+.mq-wallet-coin-spend { animation: mq-wallet-coin-spend 1.35s ease-in-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .mq-wallet-coin { display: none !important; }
+}
+[data-reduced-motion="true"] .mq-wallet-coin { display: none !important; }
