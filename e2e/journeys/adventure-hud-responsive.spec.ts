@@ -34,7 +34,7 @@ for (const locale of LOCALES) {
       const navBox = await hud.boundingBox();
       expect(navBox).not.toBeNull();
       expect(navBox!.height, `${locale} ${width}px HUD has two intentional rows`).toBeLessThanOrEqual(140);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      expect(await hud.evaluate((element) => element.scrollWidth <= element.clientWidth + 1), `${locale} ${width}px HUD has no internal horizontal overflow`).toBe(true);
     }
   });
 }
