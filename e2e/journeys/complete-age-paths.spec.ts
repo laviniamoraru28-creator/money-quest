@@ -506,6 +506,9 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
   }
   await proceed.click();
  }
+ await expect(celebration).toBeVisible();
+ await celebration.getByRole('button',{name:skipScene.en,exact:true}).click();
+ await expect(celebration).toBeHidden();
  await main.getByRole('link',{name:certificateCopy.en.view,exact:true}).click();
  await expect(page).toHaveURL(new RegExp('academy-certificate\\?level=' + band + '$'));
  const pendingDownload = page.waitForEvent('download');
