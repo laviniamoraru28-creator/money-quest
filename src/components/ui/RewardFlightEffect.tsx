@@ -9,6 +9,10 @@ type RewardFlight =
   | { kind: "star"; amount: number; key: number; x: number; y: number }
   | { kind: "badge"; badgeId: string; key: number; x: number; y: number };
 
+type PendingReward =
+  | Omit<Extract<RewardFlight, { kind: "star" }>, "key">
+  | Omit<Extract<RewardFlight, { kind: "badge" }>, "key">;
+
 type FlightStyle = CSSProperties & {
   "--reward-x": string;
   "--reward-y": string;
@@ -33,7 +37,7 @@ export function RewardFlightEffect() {
   const { reducedMotion } = useAccessibilityPrefs();
 
   useEffect(() => {
-    const show = (next: Omit<RewardFlight, "key">) => {
+    const show = (next: PendingReward) => {
       sequence.current += 1;
       setReward({ ...next, key: sequence.current } as RewardFlight);
       if (timer.current) clearTimeout(timer.current);
