@@ -367,51 +367,7 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
  ] as const;
  for (const [id, event] of decisions) {
   await test.step(id, async () => {
-   await expect(page).toHaveURL(new RegExp('/missions/' + id + '
- expect(errors).toEqual([]);
-});
-
-for(const locale of ['ro','en'] as const)test(`${locale}: Explorer follows the full mobile learning route in order`,async({page},info)=>{
- test.skip(info.project.name!=='mobile-chrome','runs one Android-sized browser per language');
- test.setTimeout(600_000);
- const copy=JSON.parse(readFileSync(`messages/${locale}.json`,'utf8'));
- const progress=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('moneyquest_local_progress_v1')!));
- const itinerary=WORLDS.flatMap(world=>getWorldCatalog(world.id,'explorer',key=>key));
- await page.goto(`/${locale}`);
- await page.getByRole('link',{name:new RegExp(locale==='ro'?romanianExplorerCopy.play.earlyLearner:copy.play.earlyLearner)}).click();
- await page.getByRole("button",{name:"Avatar 1",exact:true}).click();
- await page.getByRole("button",{name:cinematicCopy[locale][1],exact:true}).click();
- await page.getByRole("button",{name:cinematicCopy[locale][2],exact:true}).click();
- await page.getByRole("button",{name:"Money Quest",exact:true}).click();
- await page.getByRole("link",{name:cinematicCopy[locale][3],exact:true}).click();
- await page.getByRole('link',{name:/Coin Cove/}).click();
- await page.locator(`main a[href$="${itinerary[0]!.id}"]`).click();
- const expected:string[]=[];
- for(const entry of itinerary){
-  await test.step(entry.id,async()=>{
-   await expect(page).toHaveURL(new RegExp(getActivityHref(entry.worldId,entry)+'$'));
-   if(entry.activityType==='lesson')await completeExplorerLesson(page,entry.topicId,locale);
-   else {
-    const key=entry.id.slice('game-explorer-'.length);
-    const structure=GAME_STRUCTURES.find(game=>game.key===key)!;
-    const variant=getVariant(buildGameConfigFromStructure(structure,copy.games[key]),'explorer','standard')!;
-    for(const [index,round] of variant.rounds.entries()){
-     await expect(page.getByText(round.prompt,{exact:true})).toBeVisible();
-     await solveRound(page,round,copy);
-     if(index<variant.rounds.length-1)await page.getByRole('button',{name:copy.game.nextRound,exact:true}).click();
-    }
-   }
-   expected.push(entry.id);
-   await expect.poll(async()=> (await progress()).completedActivityIds).toEqual(expected);
-   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-   if(entry!==itinerary.at(-1))await page.getByRole('button',{name:nextActivityCopy[locale],exact:true}).click();
-  });
- }
- const saved=await progress();
- await page.reload();
- expect(await progress()).toEqual(saved);
-});
-));
+   await expect(page).toHaveURL(new RegExp('/missions/' + id + '$'));
    if (id === 'missing-task' && band !== 'explorer') {
     const reveal = main.getByRole('button', {name:businessCopy.problemFlow.tapToReveal, exact:true});
     await expect(reveal).toHaveCount(3);
