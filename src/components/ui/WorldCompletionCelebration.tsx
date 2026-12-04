@@ -87,7 +87,7 @@ export function WorldCompletionCelebration() {
   element.showModal();
   return ()=>element.close();
  },[celebration]);
- if (!celebration) return null;
+ if (!celebration) return <div data-world-celebration-listener className="hidden"/>;
  const nextQuest = celebration.quest && celebration.quest !== "ai"
    ? cinematicQuests[cinematicQuests.findIndex(quest => quest.key === celebration.quest) + 1]
    : undefined;
