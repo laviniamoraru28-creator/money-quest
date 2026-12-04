@@ -72,6 +72,7 @@ export function RewardFlightEffect() {
       <div
         key={reward.key}
         data-reward-flight={reward.kind}
+        data-reward-id={reward.kind === "badge" ? reward.badgeId : undefined}
         data-reduced-motion={reducedMotion ? "true" : "false"}
         data-reward-target-found={reward.kind === "badge" && (reward.x !== 0 || reward.y !== -96) ? "true" : "false"}
         className="mq-reward-flight absolute left-1/2 top-1/2 grid min-h-16 min-w-16 place-items-center rounded-full border-2 border-gold bg-white/95 p-3 text-center text-teal-text shadow-floating"
