@@ -389,6 +389,31 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
   });
  }
  await expect(page).toHaveURL(/team-conflict$/);
+ for (const [id, signs, event] of [
+  ['team-conflict', [leadership.spotItems.teamConflict['you-never-listen-to-me'], leadership.spotItems.teamConflict['youre-doing-this-on-purpose']], leadership.missions['team-conflict'].events['team-conflict-choice']],
+  ['motivation-problem', [leadership.spotItems.motivationProblem['unclear-goal'], leadership.spotItems.motivationProblem['feeling-ignored']], leadership.missions['motivation-problem'].events['motivation-problem-choice']],
+ ] as const) {
+  await test.step(id, async () => {
+   await expect(page).toHaveURL(new RegExp('/missions/' + id + '$'));
+   for (const sign of signs) await main.getByRole('button', {name:sign, exact:true}).click();
+   await main.getByRole('button', {name:englishMessages.game.checkWhatIFound, exact:true}).click();
+   const advance = main.getByRole('button', {name:leadership.continueButton, exact:true});
+   await advance.click();
+   const choice = event.choices[0]!;
+   await main.getByRole('button', {name:choice.label, exact:true}).click();
+   await expect(main.getByText(choice.consequence, {exact:true})).toBeVisible();
+   await advance.click();
+   if (band === 'strategist' && id === 'team-conflict') {
+    const surprise = leadership.uhOh['uh-oh-misunderstood-instructions'].choices[0]!;
+    await main.getByRole('button', {name:surprise.label, exact:true}).click();
+    await expect(main.getByText(surprise.consequence, {exact:true})).toBeVisible();
+    await advance.click();
+   }
+   await main.getByRole('button', {name:leadership.finishMissionButton, exact:true}).click();
+   await main.getByRole('link', {name:leadership.continueToNextMissionButton, exact:true}).click();
+  });
+ }
+ await expect(page).toHaveURL(/the-deadline$/);
  expect(errors).toEqual([]);
 });
 
