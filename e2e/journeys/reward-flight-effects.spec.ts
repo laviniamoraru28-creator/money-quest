@@ -15,6 +15,7 @@ test("star and trophy events create non-blocking feedback and target the collect
     localStorage.setItem("moneyquest_local_progress_v1", JSON.stringify(state));
   }, progress);
   await page.goto("/en/play");
+  await expect(page.locator("[data-reward-flight-listener]")).toBeAttached();
 
   await page.evaluate(() => {
     window.dispatchEvent(new CustomEvent("moneyquest-star-award", { detail: { amount: 25 } }));
@@ -47,6 +48,7 @@ test("Reduced Motion keeps reward confirmation static", async ({ page }) => {
     }));
   }, progress);
   await page.goto("/en/play");
+  await expect(page.locator("[data-reward-flight-listener]")).toBeAttached();
   await page.evaluate(() => {
     window.dispatchEvent(new CustomEvent("moneyquest-badge-award", { detail: { badgeId: "lq-problem-solver" } }));
   });
