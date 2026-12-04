@@ -414,6 +414,26 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
   });
  }
  await expect(page).toHaveURL(/the-deadline$/);
+ await test.step('the-deadline', async () => {
+  const mission = leadership.missions['the-deadline'];
+  for (const [key, clicks] of [['finish-the-main-feature',4],['fix-the-known-problem',3],['polish-the-design',1],['write-the-instructions',1],['extra-nice-to-have',1]] as const) {
+   const name = englishMessages.a11y.increaseCategory.replace('{category}', mission.tasks[key]);
+   for (let i = 0; i < clicks; i++) await main.getByRole('button',{name,exact:true}).click();
+  }
+  await main.getByRole('button',{name:englishMessages.game.checkMyPlan,exact:true}).click();
+  const advance = main.getByRole('button',{name:leadership.continueButton,exact:true});
+  await advance.click();
+  const choices = [mission.events['the-deadline-choice'].choices[0]!];
+  if (band === 'strategist') choices.push(leadership.uhOh['uh-oh-idea-stops-working'].choices[0]!);
+  for (const choice of choices) {
+   await main.getByRole('button',{name:choice.label,exact:true}).click();
+   await expect(main.getByText(choice.consequence,{exact:true})).toBeVisible();
+   await advance.click();
+  }
+  await main.getByRole('button',{name:leadership.finishMissionButton,exact:true}).click();
+  await main.getByRole('link',{name:leadership.continueToNextMissionButton,exact:true}).click();
+  await expect(page).toHaveURL(/pressure-test$/);
+ });
  expect(errors).toEqual([]);
 });
 
