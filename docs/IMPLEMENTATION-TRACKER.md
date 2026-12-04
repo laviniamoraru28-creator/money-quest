@@ -91,7 +91,7 @@ Owner-approved `docs/PERSONAL-LEARNING-HUB.md`, 3 December 2026: "Work owns UI; 
 
 | ID | Status | Owner | Evidence | Remaining |
 |---|---|---|---|---|
-| RWD-01 | PARTIAL | Work (UI) | Coin animation exists (`CoinRewardEffect.tsx`, triggered by `moneyquest-coin-award`, respects reduced motion); no "spend" animation moving coins *out* | Spend-direction animation not found |
+| RWD-01 | DONE | Work (UI) | `CoinRewardEffect.tsx` now targets the persistent HUD wallet. Activity rewards and successful generic earnings travel toward it; successful savings contributions, Explorer business purchases and reinvestments reverse the same path from the wallet. Events dispatch only after the underlying state transition succeeds. Reduced Motion keeps a static localized confirmation. Real-control browser evidence: [run 47348304737](https://github.com/laviniamoraru28-creator/money-quest/actions/runs/47348304737), all jobs green | — |
 | RWD-02 | DONE | Work (UI) + Claude (event) | `RewardFlightEffect.tsx` consumes the existing idempotent `moneyquest-star-award` event, shows the earned amount without blocking input, localises the live-region announcement, and becomes static under OS or in-app Reduced Motion. Browser evidence: [run 47335731085](https://github.com/laviniamoraru28-creator/money-quest/actions/runs/47335731085), all jobs green | — |
 | RWD-03 | DONE | Work (UI) + Claude (event) | `RewardFlightEffect.tsx` consumes `moneyquest-badge-award`, preserves the earned badge id, and flies the trophy toward the persistent `data-rewards-trigger` collection control. It is input-transparent, screen-reader announced, and static under Reduced Motion. Browser evidence: [run 47335731085](https://github.com/laviniamoraru28-creator/money-quest/actions/runs/47335731085), all jobs green | — |
 | RWD-04 | CONFLICTING | Work (content) | "Personal Best" and "Creative Thinker": **zero hits anywhere in the repo** — don't currently exist despite "preserve" implying they do. "Problem Solver" exists as two *separate* quest-specific badge IDs (`eq-problem-solver`, `lq-problem-solver`), not one unified achievement | Needs a product decision: were Personal Best/Creative Thinker removed at some point, or never built? See PRODUCT-DECISIONS.md |
@@ -101,7 +101,7 @@ Owner-approved `docs/PERSONAL-LEARNING-HUB.md`, 3 December 2026: "Work owns UI; 
 
 | ID | Status | Owner | Evidence | Remaining |
 |---|---|---|---|---|
-| FBK-01 | PARTIAL | Work (UI) | `CoinRewardEffect`, `RewardFlightEffect` and `WorldCompletionCelebration` now provide coin, star, trophy and world-completion feedback. Star/trophy effects are non-blocking, accessible and Reduced-Motion-safe, verified by [run 47335731085](https://github.com/laviniamoraru28-creator/money-quest/actions/runs/47335731085) | Remaining: inverse spend-direction coin animation and a consistent claim-coins handoff where the approved full-screen reward flow requires it |
+| FBK-01 | PARTIAL | Work (UI) | `CoinRewardEffect`, `RewardFlightEffect` and `WorldCompletionCelebration` now provide bidirectional wallet coins, stars, trophies and world-completion feedback. Effects are non-blocking, accessible and Reduced-Motion-safe. Star/trophy evidence: [run 47335731085](https://github.com/laviniamoraru28-creator/money-quest/actions/runs/47335731085). Bidirectional wallet evidence: [run 47348304737](https://github.com/laviniamoraru28-creator/money-quest/actions/runs/47348304737) | Remaining: a consistent claim-coins handoff where the approved full-screen reward flow requires it |
 
 ## Adult ecosystem
 
