@@ -16,6 +16,8 @@ import { RewardsPanel } from "./RewardsPanel";
 import { type AgeBand } from "@/types/database.types";
 import { cinematicCopy } from "@/content/cinematic-copy";
 import { type Locale } from "@/i18n/config";
+import { formatCurrency } from "@/lib/currency/format";
+import { learningHubCopy } from "@/content/learning-hub-copy";
 
 const paths = [
   "/play",
@@ -94,75 +96,80 @@ export function AdventureHud() {
         : aiDone ? paths.find((_, i) => [!isCertificateEligible(state.completedActivityIds, band), !isEntrepreneurCurriculumComplete(eq.state), !LQ_MISSIONS.every(mission => lq.state.completedMissionIds.includes(mission.id))][i]) ?? "/play" : "/ai-quest#ai-mission";
     }
   }
+  const hubCopy = learningHubCopy[locale];
+  const controlClass = "grid h-14 min-w-0 place-items-center rounded-lg border border-white/15 bg-[#243448] px-1 text-center text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-gold";
   return (
-    <div ref={spacerRef} className="h-28 sm:h-16" data-hud-band={band}>
-      <nav ref={navRef}
+    <div ref={spacerRef} className="h-32 sm:h-16" data-hud-band={band}>
+      <nav
+        ref={navRef}
+        data-adventure-hud
         aria-label={cinematicCopy[locale][2]}
-        className="fixed inset-x-0 bottom-0 z-30 flex flex-wrap items-center justify-center gap-1 border-t border-[#d8bd88] bg-[#14263e]/95 px-1 pb-[env(safe-area-inset-bottom)] text-sm text-white backdrop-blur"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-[#d8bd88] bg-[#14263e]/95 px-1 pt-1 pb-[calc(env(safe-area-inset-bottom)+0.25rem)] text-white backdrop-blur"
       >
-        <Link
-          aria-label={t("nav.home")}
-          href="/"
-          className="grid h-11 w-11 place-items-center"
-        >
-          ⌂
-        </Link>
-        <select
-          aria-label={cinematicCopy[locale][2]}
-          className="h-11 rounded bg-[#243448]"
-          value={paths[index]}
-          onChange={(e) => router.push(e.target.value)}
-        >
-          {paths.map((href, i) => (
-            <option key={href} value={href}>
-              {names[i]}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label={t("play.chooseYourLevel")}
-          value={band}
-          className="h-11 w-16 rounded bg-[#243448]"
-          onChange={(e) => {
-            setAgeBand(e.target.value as AgeBand);
-            if (path !== paths[index]) router.push(paths[index]!);
-          }}
-        >
-          {LEVEL_OPTIONS.map((opt) => (
-            <option value={opt.ageBand} key={opt.ageBand}>
-              {t(opt.rangeKey)}
-            </option>
-          ))}
-        </select>
-        <RewardsPanel />
-        <Link href="/play" aria-label={t("play.yourWorldMap")} className="grid h-11 w-11 place-items-center"><span aria-hidden="true">🗺️</span></Link>
-        <select
-          id="currency-select"
-          aria-label={t("play.currency")}
-          className="h-11 w-14 rounded bg-[#243448]"
-          value={state.currencyCode}
-          onChange={(e) => setCurrencyCode(e.target.value)}
-        >
-          {CURRENCIES.map((c) => (
-            <option value={c.code} key={c.code}>
-              {c.code}
-            </option>
-          ))}
-        </select>
-        <Link
-          aria-label={t("common.back")}
-          className="grid h-11 w-11 place-items-center"
-          href={back}
-        >
-          ←
-        </Link>
-        <Link
-          aria-label={t("play.nextActivity")}
-          className="grid h-11 w-11 place-items-center"
-          href={next}
-        >
-          →
-        </Link>
+        <div className="mx-auto grid w-full max-w-4xl grid-cols-5 gap-1 sm:grid-cols-10">
+          <Link data-hud-control aria-label={t("nav.home")} href="/" className={controlClass}>
+            <span aria-hidden="true" className="text-lg leading-none">⌂</span>
+            <span className="text-[10px] leading-none [overflow-wrap:anywhere]">{t("nav.home")}</span>
+          </Link>
+          <select
+            data-hud-control
+            aria-label={cinematicCopy[locale][2]}
+            className="h-14 min-w-0 rounded-lg border border-white/15 bg-[#243448] px-1 text-center text-xs text-white"
+            value={paths[index]}
+            onChange={(e) => router.push(e.target.value)}
+          >
+            {paths.map((href, i) => <option key={href} value={href}>{names[i]}</option>)}
+          </select>
+          <select
+            data-hud-control
+            aria-label={t("play.chooseYourLevel")}
+            value={band}
+            className="h-14 min-w-0 rounded-lg border border-white/15 bg-[#243448] px-1 text-center text-[11px] text-white"
+            onChange={(e) => {
+              setAgeBand(e.target.value as AgeBand);
+              if (path !== paths[index]) router.push(paths[index]!);
+            }}
+          >
+            {LEVEL_OPTIONS.map((opt) => <option value={opt.ageBand} key={opt.ageBand}>{t(opt.rangeKey)}</option>)}
+          </select>
+          <Link data-hud-control href="/play" aria-label={t("play.yourWorldMap")} className={controlClass}>
+            <span aria-hidden="true" className="text-lg leading-none">🗺️</span>
+            <span className="text-[10px] leading-none [overflow-wrap:anywhere]">{cinematicCopy[locale][2]}</span>
+          </Link>
+          <Link data-hud-control href="/my-learning-hub" aria-label={hubCopy.title} className={controlClass}>
+            <span aria-hidden="true" className="text-lg leading-none">🧭</span>
+            <span className="text-[10px] leading-none [overflow-wrap:anywhere]">{hubCopy.shortTitle}</span>
+          </Link>
+          <div
+            data-hud-control
+            data-hud-wallet={state.walletBalanceMinorUnits}
+            role="status"
+            aria-label={`${hubCopy.wallet}: ${formatCurrency(state.walletBalanceMinorUnits, state.currencyCode, locale)}`}
+            className={controlClass}
+          >
+            <span aria-hidden="true" className="text-lg leading-none">🪙</span>
+            <span className="max-w-full text-[10px] leading-none [overflow-wrap:anywhere]">{formatCurrency(state.walletBalanceMinorUnits, state.currencyCode, locale)}</span>
+          </div>
+          <RewardsPanel buttonClassName={controlClass + " w-full text-xl"} />
+          <select
+            data-hud-control
+            id="currency-select"
+            aria-label={t("play.currency")}
+            className="h-14 min-w-0 rounded-lg border border-white/15 bg-[#243448] px-1 text-center text-[11px] text-white"
+            value={state.currencyCode}
+            onChange={(e) => setCurrencyCode(e.target.value)}
+          >
+            {CURRENCIES.map((currency) => <option value={currency.code} key={currency.code}>{currency.code}</option>)}
+          </select>
+          <Link data-hud-control aria-label={t("common.back")} className={controlClass} href={back}>
+            <span aria-hidden="true" className="text-lg leading-none">←</span>
+            <span className="text-[10px] leading-none [overflow-wrap:anywhere]">{t("common.back")}</span>
+          </Link>
+          <Link data-hud-control aria-label={t("play.nextActivity")} className={controlClass} href={next}>
+            <span aria-hidden="true" className="text-lg leading-none">→</span>
+            <span className="text-[10px] leading-none [overflow-wrap:anywhere]">{t("play.nextActivity")}</span>
+          </Link>
+        </div>
       </nav>
     </div>
   );
