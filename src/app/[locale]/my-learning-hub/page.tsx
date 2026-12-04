@@ -90,8 +90,8 @@ export default function MyLearningHubPage() {
             ["wallet","💰",copy.wallet],["passport","🧭",copy.passport],["achievements","🏆",copy.achievements],
             ["skills","🌱",copy.skills],["certificates","📜",copy.certificates],
           ].map(([id,icon,label]) => (
-            <a key={id} href={`#${id}`} className="grid min-h-28 place-items-center rounded-2xl border-2 border-teal/30 bg-white p-sm text-center font-semibold shadow-resting focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-teal">
-              <span aria-hidden="true" className="text-4xl">{icon}</span><span>{label}</span>
+            <a key={id} href={`#${id}`} className="grid min-h-28 min-w-0 place-items-center rounded-2xl border-2 border-teal/30 bg-white p-sm text-center font-semibold shadow-resting focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-teal">
+              <span aria-hidden="true" className="text-4xl">{icon}</span><span className="min-w-0 [overflow-wrap:anywhere]">{label}</span>
             </a>
           ))}
         </nav>
@@ -118,9 +118,9 @@ export default function MyLearningHubPage() {
           <div className="mt-sm grid grid-cols-2 gap-sm sm:grid-cols-4">
             {summary.questStamps.map(stamp => (
               <Link key={stamp.quest} href={questHref[stamp.quest]} data-quest-stamp={stamp.quest} data-stamp-status={stamp.status}
-                className="grid min-h-36 place-items-center rounded-2xl border-2 border-gold/60 bg-[#fff9e8] p-sm text-center focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-teal">
+                className="grid min-h-36 min-w-0 place-items-center rounded-2xl border-2 border-gold/60 bg-[#fff9e8] p-sm text-center focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-teal">
                 <span aria-hidden="true" className="text-5xl">{questIcon[stamp.quest]}</span>
-                <strong>{copy.quests[stamp.quest]}</strong>
+                <strong className="min-w-0 [overflow-wrap:anywhere]">{copy.quests[stamp.quest]}</strong>
                 <span className="text-sm text-ink/70">{copy.status[stamp.status]}</span>
               </Link>
             ))}
