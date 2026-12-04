@@ -101,7 +101,7 @@ Owner-approved `docs/PERSONAL-LEARNING-HUB.md`, 3 December 2026: "Work owns UI; 
 
 | ID | Status | Owner | Evidence | Remaining |
 |---|---|---|---|---|
-| FBK-01 | PARTIAL | Work (UI) | `CoinRewardEffect`, `RewardFlightEffect` and `WorldCompletionCelebration` now provide bidirectional wallet coins, stars, trophies and world-completion feedback. Effects are non-blocking, accessible and Reduced-Motion-safe. Star/trophy evidence: [run 47335731085](https://github.com/laviniamoraru28-creator/money-quest/actions/runs/47335731085). Bidirectional wallet evidence: [run 47348304737](https://github.com/laviniamoraru28-creator/money-quest/actions/runs/47348304737) | Remaining: a consistent claim-coins handoff where the approved full-screen reward flow requires it |
+| FBK-01 | DONE | Work (UI) | `CoinRewardEffect`, `RewardFlightEffect` and `WorldCompletionCelebration` provide bidirectional wallet coins, stars, trophies, world-completion feedback and a localized full-screen claim-coins handoff. Claiming replays only the visual event after the dialog closes and never mutates the saved wallet, so reward idempotency remains intact. All nine locales preserve a Skip alternative. Reduced Motion, screen-reader announcements and pointer-transparent overlays are covered. Evidence: [star/trophy run 47335731085](https://github.com/laviniamoraru28-creator/money-quest/actions/runs/47335731085), [wallet run 47348304737](https://github.com/laviniamoraru28-creator/money-quest/actions/runs/47348304737), [claim run 47350864517](https://github.com/laviniamoraru28-creator/money-quest/actions/runs/47350864517) | — |
 
 ## Adult ecosystem
 
