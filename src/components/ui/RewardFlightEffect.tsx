@@ -62,7 +62,7 @@ export function RewardFlightEffect() {
     };
   }, [reducedMotion]);
 
-  if (!reward) return null;
+  if (!reward) return <div data-reward-flight-listener className="hidden" />;
   const announcement = reward.kind === "star"
     ? `${labels[0]}: +${reward.amount}`
     : `${labels[1]}: ${labels[7]}`;
