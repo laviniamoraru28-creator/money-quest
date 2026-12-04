@@ -71,6 +71,7 @@ export function WelcomeBackPrompt() {
     <dialog
       ref={dialog}
       data-resume-prompt
+      data-resume-band={band}
       onCancel={close}
       aria-labelledby="resume-prompt-heading"
       className="m-auto w-[min(92vw,28rem)] rounded-3xl border-4 border-gold bg-cream p-md text-center text-ink shadow-floating backdrop:bg-ink/75"
