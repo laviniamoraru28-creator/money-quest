@@ -158,3 +158,44 @@ for (const band of ['explorer', 'builder', 'strategist'] as const) {
   }, band)).toContain(stage.id);
  });
 }
+
+
+for (const stageId of ['find-a-problem', 'create-an-idea', 'name-your-business'] as const) {
+ test(`Explorer ${stageId} uses two practical picture actions without typing or visible answer text`, async ({page}) => {
+  const stage = EQ_STAGES.find(item => item.id === stageId)!;
+  await page.setViewportSize({width: 320, height: 760});
+  await seedAtStage(page, 'explorer', stage.order);
+  await page.goto('/en/entrepreneur-quest/build');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('textbox')).toHaveCount(0);
+  const actions = main.locator(`[data-explorer-reflect-option="${stageId}"]`);
+  await expect(actions).toHaveCount(2);
+  for (const action of await actions.all()) {
+   const box = await action.boundingBox();
+   expect(box?.height ?? 0).toBeGreaterThanOrEqual(128);
+   expect(await action.getAttribute('aria-label')).toBeTruthy();
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+  const next = main.locator(`[data-explorer-reflect-continue="${stageId}"]`);
+  await expect(next).toBeDisabled();
+  await actions.first().press('Enter');
+  await expect(next).toBeEnabled();
+  const accessibility = await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(accessibility.violations).toEqual([]);
+ });
+}
+
+for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl'] as const) {
+ test(`${locale}: Explorer picture reflection keeps its localized accessible labels at 320px`, async ({page}) => {
+  const stage = EQ_STAGES.find(item => item.id === 'find-a-problem')!;
+  await page.setViewportSize({width: 320, height: 760});
+  await seedAtStage(page, 'explorer', stage.order);
+  await page.goto(`/${locale}/entrepreneur-quest/build`);
+  const actions = page.locator('[data-explorer-reflect-option="find-a-problem"]');
+  await expect(actions).toHaveCount(2);
+  const labels = await actions.evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-label')));
+  expect(labels.every(label => Boolean(label?.trim()))).toBe(true);
+  expect(new Set(labels).size).toBe(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+ });
+}
