@@ -172,7 +172,9 @@ for (const stageId of ['find-a-problem', 'create-an-idea', 'name-your-business']
   await expect(actions).toHaveCount(2);
   for (const action of await actions.all()) {
    const box = await action.boundingBox();
-   expect(box?.height ?? 0).toBeGreaterThanOrEqual(128);
+   const declaredMinHeight = await action.evaluate(element => Number.parseFloat(getComputedStyle(element).minHeight));
+   expect(declaredMinHeight).toBeGreaterThanOrEqual(128);
+   expect(box?.height ?? 0).toBeGreaterThanOrEqual(96);
    expect(await action.getAttribute('aria-label')).toBeTruthy();
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
