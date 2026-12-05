@@ -147,6 +147,7 @@ export default function AgencyMissionPage() {
 
           {state.status !== "completed" ? (
             <section className="mt-md rounded-3xl border-4 border-gold bg-cream p-sm text-center" aria-label={nodePrompt}>
+              {state.status === "recovering" && <span className="sr-only">{t("agency.recoveryBadge")}</span>}
               <div className="flex items-center justify-center gap-sm">
                 <span aria-hidden="true" className="text-7xl">{state.status === "recovering" ? "😟" : "🙂"}</span>
                 <ReadAloudButton text={nodePrompt} uiLocale={uiLocale} />
