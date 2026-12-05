@@ -23,15 +23,15 @@ test('keyboard-only play through the clean path reaches a real completion', asyn
  const saveChoice = page.getByRole('button', {name: 'Save your coins today'});
  await saveChoice.focus();
  await page.keyboard.press('Enter');
- await expect(page.getByText('A school trip costs 10 coins.')).toBeVisible();
+ await expect(page.getByRole('region', {name: 'A school trip costs 10 coins.'})).toBeVisible();
  await expect(page.getByText('25', {exact: true})).toBeVisible(); // saving cost nothing
 
  await page.getByRole('button', {name: 'Skip the trip this time'}).focus();
  await page.keyboard.press('Enter');
  await expect(page.getByRole('heading', {name: 'Week complete!'})).toBeVisible();
  await expect(page.getByText('25', {exact: true})).toBeVisible();
- await expect(page.getByText('Great saving!')).toBeVisible();
- await expect(page.getByText('You skipped the trip and kept your coins.')).toBeVisible();
+ await expect(page.getByRole('listitem', {name: 'Great saving!'})).toBeVisible();
+ await expect(page.getByRole('listitem', {name: 'You skipped the trip and kept your coins.'})).toBeVisible();
  // Never framed as a judgment of the child, only of the strategy.
  await expect(page.getByText(/irresponsible|failed|unsuccessful/i)).toHaveCount(0);
 });
@@ -47,38 +47,38 @@ test('overspending into an unexpected expense redirects to a non-punitive recove
  await page.getByRole('button', {name: /Buy a fun treat/}).click(); // 25 -> 5
  await page.getByRole('button', {name: /Pay for the trip/}).click(); // 5 -> -5, breaches the floor
 
- await expect(page.getByText("Let's sort this out together")).toBeVisible();
+ await expect(page.getByRole('region', {name: "Let's sort this out together"})).toBeVisible();
  await expect(page.getByText('-5', {exact: true})).toBeVisible(); // shown honestly, not hidden
  // Asking for help is never punished, and is the only option offered
  // here - the standalone "I need help" link only shows away from the
  // recovery node itself.
- await expect(page.getByText('I need help')).toHaveCount(0);
+ await expect(page.getByRole('button', {name: 'I need help'})).toHaveCount(0);
 
  await page.getByRole('button', {name: /Ask a grown-up for a top-up/}).click();
  await expect(page.getByRole('heading', {name: 'Week complete!'})).toBeVisible();
  await expect(page.getByText('5', {exact: true})).toBeVisible(); // -5 + 10 top-up
- await expect(page.getByText('Asking for help is a smart money move, not a mistake.')).toBeVisible();
+ await expect(page.getByRole('listitem', {name: 'Asking for help is a smart money move, not a mistake.'})).toBeVisible();
 });
 
 test('progress persists across a reload, and restarting always returns to the full starting balance', async ({page}) => {
  await page.goto('/en/agency/money-explorer-week-one');
  await page.getByRole('button', {name: 'Save your coins today'}).click();
- await expect(page.getByText('A school trip costs 10 coins.')).toBeVisible();
+ await expect(page.getByRole('region', {name: 'A school trip costs 10 coins.'})).toBeVisible();
 
  await page.reload();
- await expect(page.getByText('A school trip costs 10 coins.')).toBeVisible(); // did not reset to Monday
+ await expect(page.getByRole('region', {name: 'A school trip costs 10 coins.'})).toBeVisible(); // did not reset to Monday
 
  await page.getByRole('button', {name: 'Skip the trip this time'}).click();
  await expect(page.getByRole('button', {name: 'Start the week again'})).toBeVisible();
  await page.getByRole('button', {name: 'Start the week again'}).click();
- await expect(page.getByText("It's Monday!")).toBeVisible();
+ await expect(page.getByRole('region', {name: "It's Monday!"})).toBeVisible();
  await expect(page.getByText('25', {exact: true})).toBeVisible();
 });
 
 test('the explicit "ask for help" action is available before anything goes wrong, and costs nothing', async ({page}) => {
  await page.goto('/en/agency/money-explorer-week-one');
- await page.getByText('I need help').click();
- await expect(page.getByText("Let's sort this out together")).toBeVisible();
+ await page.getByRole('button', {name: 'I need help'}).click();
+ await expect(page.getByRole('region', {name: "Let's sort this out together"})).toBeVisible();
  await expect(page.getByText('25', {exact: true})).toBeVisible(); // unchanged
 });
 
