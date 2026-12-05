@@ -82,17 +82,17 @@ export default function ExplorerLeadershipProjectsPage() {
           <span className="ml-2xs">{t("leadershipQuest.hubTitle")}</span>
         </Link>
 
-        <div className="mt-sm flex items-center gap-sm">
+        <div className="mt-sm flex min-w-0 items-center gap-sm">
           <AdventureAvatar animated size={96} />
-          <div>
-            <h1 className="font-display text-3xl font-bold text-ink">{copy.title}</h1>
+          <div className="min-w-0 flex-1">
+            <h1 className="break-words font-display text-3xl font-bold text-ink">{copy.title}</h1>
             <ReadAloudButton text={copy.title} uiLocale={locale} />
           </div>
         </div>
 
         <section aria-labelledby="project-picker-heading" className="mt-md">
           <h2 id="project-picker-heading" className="text-xl font-bold">{copy.chooseProject}</h2>
-          <div className="mt-sm grid gap-sm sm:grid-cols-3">
+          <div className="mt-sm grid min-w-0 grid-cols-1 gap-sm sm:grid-cols-3">
             {PROJECT_IDS.map((projectId) => {
               const started = Boolean(state.projects[projectId]);
               const active = activeId === projectId;
@@ -107,12 +107,12 @@ export default function ExplorerLeadershipProjectsPage() {
                     if (started) switchToProject(projectId);
                   }}
                   className={[
-                    "min-h-36 rounded-3xl border-4 bg-white p-sm text-center shadow-resting focus-visible:outline focus-visible:outline-4 focus-visible:outline-gold",
+                    "min-h-36 min-w-0 w-full rounded-3xl border-4 bg-white p-sm text-center shadow-resting focus-visible:outline focus-visible:outline-4 focus-visible:outline-gold",
                     active || selectedProjectId === projectId ? "border-teal" : "border-ink/15",
                   ].join(" ")}
                 >
                   <span aria-hidden="true" className="block text-6xl">{PROJECT_ICONS[projectId]}</span>
-                  <span className="mt-2xs block text-lg font-bold">{copy.projects[projectId]}</span>
+                  <span className="mt-2xs block break-words text-lg font-bold">{copy.projects[projectId]}</span>
                   {started && <span className="mt-2xs block text-sm text-teal-text">✓ {copy.open}</span>}
                 </button>
               );
@@ -124,7 +124,7 @@ export default function ExplorerLeadershipProjectsPage() {
           <section aria-labelledby="role-picker-heading" className="mt-md rounded-3xl border-2 border-teal/20 bg-cream p-md">
             <h2 id="role-picker-heading" className="text-xl font-bold">{copy.chooseRole}</h2>
             <ReadAloudButton text={copy.chooseRole} uiLocale={locale} />
-            <div className="mt-sm grid grid-cols-2 gap-sm sm:grid-cols-4">
+            <div className="mt-sm grid min-w-0 grid-cols-[repeat(2,minmax(0,1fr))] gap-sm sm:grid-cols-4">
               {PROJECT_ROLES.map((role) => (
                 <button
                   key={role.id}
@@ -133,12 +133,12 @@ export default function ExplorerLeadershipProjectsPage() {
                   aria-pressed={selectedRoleId === role.id}
                   onClick={() => setSelectedRoleId(role.id)}
                   className={[
-                    "min-h-32 rounded-2xl border-4 bg-white p-sm text-center focus-visible:outline focus-visible:outline-4 focus-visible:outline-gold",
+                    "min-h-32 min-w-0 w-full rounded-2xl border-4 bg-white p-sm text-center focus-visible:outline focus-visible:outline-4 focus-visible:outline-gold",
                     selectedRoleId === role.id ? "border-teal" : "border-ink/15",
                   ].join(" ")}
                 >
                   <span aria-hidden="true" className="block text-5xl">{ROLE_ICONS[role.id]}</span>
-                  <span className="mt-2xs block font-bold">{t(role.labelKey)}</span>
+                  <span className="mt-2xs block break-words font-bold">{t(role.labelKey)}</span>
                 </button>
               ))}
             </div>
@@ -160,18 +160,18 @@ export default function ExplorerLeadershipProjectsPage() {
               {copy.projects[activeProject.id as ProjectId]}
             </h2>
 
-            <div className="mt-sm grid grid-cols-2 gap-sm sm:grid-cols-4">
+            <div className="mt-sm grid min-w-0 grid-cols-[repeat(2,minmax(0,1fr))] gap-sm sm:grid-cols-4">
               {PROJECT_ROLES.map((role) => {
                 const assignment = activeProject.roles[role.id];
                 const isChild = assignment?.holder === "child";
                 const teamState = activeProject.teammates[role.id];
                 return (
-                  <div key={role.id} data-team-role={role.id} className="rounded-2xl border-2 border-ink/10 bg-white p-sm text-center">
+                  <div key={role.id} data-team-role={role.id} className="min-w-0 rounded-2xl border-2 border-ink/10 bg-white p-sm text-center">
                     <span aria-hidden="true" className="block text-4xl">
                       {isChild ? "🧒" : teamState?.difficultyId && !teamState.assistanceGiven ? "😟" : teamState?.assistanceGiven ? "🙂" : "😊"}
                     </span>
                     <span className="mt-2xs block font-bold">{isChild ? "★" : assignment?.teammateName}</span>
-                    <span className="block text-sm text-ink/70">{ROLE_ICONS[role.id]} {t(role.labelKey)}</span>
+                    <span className="block break-words text-sm text-ink/70">{ROLE_ICONS[role.id]} {t(role.labelKey)}</span>
                   </div>
                 );
               })}
