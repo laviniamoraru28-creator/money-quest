@@ -13,3 +13,20 @@ International travel missions remain a future proposal, not current implementati
 ## Delivery and evidence
 Main IMPLEMENTATION-TRACKER.md reports PER-01 data layer done/UI pending, WAL-01–05 and WAL-08 infrastructure done, RWD-01–03 animation UI partial, ADU-01 dashboard partial. These are tracker claims, not fresh browser verification. Reuse current hooks, band-scoped last activity, completion IDs, wallet and badge events. Audit current Work branches before coding. Deliver existing hub and passport as coordinated incremental UI work after educational pathways are stable; do not block current release on new passport scope. Seasonal world remains post-release per SEASONAL-ADVENTURES.md; omit unavailable destination or label clearly as future, never dead link. Exact visual layout and stamp catalogue are implementation proposals.
 Verify fresh/legacy/partial profiles, reload, band switching, actual completion vs visit, duplicate reward prevention, missing historical timestamps, all nine locales, 320px and larger, silent/keyboard/reduced motion, existing certificate gates and portfolio evidence. No new child accounts or data transmission. No merge/deploy authorization.
+
+
+## Passport evidence calibration (5 December 2026; coordinator proposal)
+Source review: [competency matrix](COMPETENCY-MATRIX.md), [Money register](EXPLORER-MONEY-ACTIVITY-REGISTER.md), [business scenarios](EXPLORER-BUSINESS-SCENARIOS.md), [Leadership projects](EXPLORER-LEADERSHIP-PROJECTS.md), [AI experiments](EXPLORER-AI-VISUAL-EXPERIMENTS.md), and main AI route blob 4c09d246d4f5004e71646d0d0a3da7abde88befd. Design references MQ-E/EQ-E/AI-E are not persisted IDs. Only AI mission IDs below have a current source-level completion mapping; none has browser-verified competency evidence.
+
+| Proposed stamp | Existing design anchor | Practised evidence | Demonstrated evidence in changed context |
+|---|---|---|---|
+| Saving | MQ-E-09/10/25 | Allocate tokens to a pictured goal | Adapt deposits to a different goal and budget |
+| Digital payment | MQ-E-17/18/19 | Complete simulated payment and inspect balance | Select affordable item after balance changes; recover from declined attempt |
+| First business | EQ-E-01–05; make-your-first-sale | Match order and complete fictional sale | Serve different order with limited stock and affordable supplies |
+| Collaboration | Leadership persistent projects | Allocate role and share resource | Respond to changed teammate need and revise shared plan |
+| Digital safety | AI-E-05; ai-quest-explorer-lesson-5 | Keep fictional private card out of outgoing tray | Repeat with different private information and seek help when uncertain |
+| AI verification | AI-E-03/04; ai-quest-explorer-lesson-3 and -4 | Compare scripted estimate with actual objects | Verify a different example, including a correct AI answer |
+
+Main AI route uses step completion IDs and aggregate completion. These establish recorded completion, not whether a child independently transferred learning. Existing written option selection is insufficient evidence of the proposed Explorer practical actions. Work must supply candidate route, actual ID, observable action and changed-context result; Claude must confirm evidence provenance and migration. Until then, all six competency stamps remain unverified proposals, not earned mastery. Money, EQ and LQ runtime ID bindings remain open. Do not create additional storage keys or certificate gates merely to implement this table.
+
+Acceptance cases: (1) legacy completed ID with no action evidence: show historical completion only; (2) guided attempt: practised only if action evidence exists; (3) changed-context success with AAC, visual help or retry: eligible for demonstrated evidence without penalty; (4) repeated replay: no duplicate stamp or fabricated date; (5) band switch: preserve chapter isolation; (6) missing evidence: show neutral unavailable state, not failure. Adult report must distinguish observed action from inference. These are proposed test cases, not executed tests. Independent educational and browser review remains open; no new release scope.
