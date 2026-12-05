@@ -1,0 +1,33 @@
+# Explorer AI Quest: offline visual experiments
+2 December 2026. Proposed educational specifications; not implementation or new owner-approved requirements.
+
+## Source audit
+Read PR #163 (open, head 8a2daeede5f3eb46e3e685fa668a675b7e8b2498), OWNER-LEARNING-RULES.md (blob 6c1a4dc9f0e3377d8a526ff40bee055d917e14e7), Money activity register and individual specifications. Read main src/app/[locale]/ai-quest/page.tsx (blob 4c09d246d4f5004e71646d0d0a3da7abde88befd). Challenge builds five missions: human control, clear poster prompt, count coins against an incorrect estimate, compare apples against an incorrect estimate, privacy. MissionCard renders written prompts, option labels and feedback; audio is supplementary, not a silent visual alternative. EXP-06 in tracker identifies format gap. The tracker mentions patterns and instructions; the actual route is stronger evidence of the five current objectives. Do not assume a separate pattern lesson already exists. AgencyMissionLink is an additional entry point requiring its own audit.
+
+## Mandatory common contract
+Reuse existing five mission positions and assets where suitable. No live AI, network calls, camera, microphone, personal information, mandatory reading, typing or speech. Simulated outputs are scripted examples, not evidence of a real model. Demonstrate one action visually; optional short localized audio; equivalent silent path; large tap-select/place controls, keyboard and reduced-motion alternatives. No timer or penalty. Show consequence, undo, retry and a changed example. No picture-choice quiz as sole interaction. Use existing cinematic style with uncluttered scenes. Design references below are not new storage IDs.
+
+## Five individual specifications
+### AI-E-01 Human decides
+Existing mission 1: suggestIdeas versus decideForAll. Scene: avatar prepares a picnic poster. Robot offers two illustrated layouts; child moves elements, accepts or rejects suggestions and places the final poster on stand. Robot waits for child confirmation. If child delegates, show the robot's suggestion as a preview and allow editing before publishing. Transfer: choose or modify a different suggested layout. Evidence: child exercises final control; no single aesthetic answer. Robot does not represent a conscious person.
+
+### AI-E-02 Clear instructions
+Existing mission 2: clearPrompt versus vaguePrompt. Scene: poster workshop with picture tokens for subject, colour and placement. Child assembles instruction strip by tapping tokens; simulated robot renders corresponding preset scene. Incomplete instruction yields multiple plausible previews rather than a punitive wrong answer. Child adds missing detail and reruns; transfer uses a different subject and placement. Evidence: output matches the pictured goal after refinement. Explain through visual demonstration that clearer instructions help but do not guarantee accuracy.
+
+### AI-E-03 Check an estimate
+Existing mission 3: three coins, AI estimate four. Child moves coins individually into a counting tray; each slot fills once. Compare tray to robot's four-dot estimate and replace estimate with three-dot tile. If miscounted, highlight unmatched slots and allow recount. Transfer: five coins, estimate four. Evidence: verify actual quantity before accepting output. Numbers optional alongside dots; no arithmetic typing. No earned wallet movement.
+
+### AI-E-04 Check against evidence
+Existing mission 4: four apples, AI estimate three. Avoid duplicating the counting mechanic: child matches each item in a pictured delivery basket to a robot-generated inventory strip, finds unmatched apple and adds missing icon. Second scene uses a correct robot inventory; child confirms only after matching. Evidence: distinguish correct and incorrect outputs by checking evidence, not automatically rejecting AI. No real photos or uploads.
+
+### AI-E-05 Protect private information
+Existing mission 5: product name versus real address. Scene: pretend shop poster assistant with fictional product picture and private address card represented by home/lock icons. Child places public product picture into outgoing tray and private card into locked drawer. Attempt to send private card triggers visual stop before any transfer and demonstrates safe recovery. Transfer: fictional phone card and public flower picture. Evidence: keep private data out of simulated message and seek trusted adult when unsure. Never request actual address or phone; no external submission.
+
+## Optional extension candidates, not additional mandatory missions
+Classification: sort illustrated objects into trays, change examples, observe a preset classifier fail on a novel object and correct its label. Recommendations: choose interests using fictional avatar tokens, see suggested items change, reset preferences. Synthetic images: compare a known original drawing with a scripted altered version and check source with trusted adult; avoid claiming visual clues alone reliably detect fakes. Audit existing Labs/Agency before adding any extension. These address modernization gaps without automatically expanding certificate requirements.
+
+## Progress and acceptance
+Current route uses ai-quest-explorer-lesson-1 through -5 and ai-quest-explorer; preserve those completion IDs and existing completed progress. Current code records unfinished mission via recordLastActivity and credits aggregate on last mission; Claude should verify all five prerequisite IDs before aggregate completion and regression-test existing state, replay and reload. Work should connect demonstrated actions to existing completion callback, not a Next-only gate. Do not alter certificate rules in this documentation PR. Test fresh and partially completed profiles, silent mode, keyboard, tap-only, reduced motion, mobile 320px and all nine locales (EN RO ES FR DE IT PT NL PL); verify no child data or AI requests, no duplicate rewards, no bypass. Browser acceptance pending Work implementation. Educational review should record observed actions, not speed or reading ability.
+
+## Remaining educational coordination
+Money individual specs saved; five business and Leadership scenario alignment documented but detailed scenario coverage still to review. Next: inventory Labs, Agency and extras across entry points; map Builder lesson comics versus interactive non-lessons and Strategist depth; 12-path competency matrix; standards and adult hubs; independent educational audit. EXP-08/09 remain release blockers until verified remediation. Work owns interactive implementation; Claude owns persistence/safety/tests. No merge or deployment authorized here.

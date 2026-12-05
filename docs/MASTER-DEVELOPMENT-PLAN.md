@@ -26,17 +26,17 @@
 
 ## Explorer (6–8)
 
-- **EXP-01**: Replace traditional lessons and comics across all four Quests with practical visual activities.
+- **EXP-01**: Replace traditional lessons and comics with practical visual activities across all four Quests, Labs, Agency missions, mini-games, simulations, challenges and every other Explorer educational experience.
 - **EXP-02**: Use interaction principles inspired by Lucas & Friends, without copying protected assets or code.
 - **EXP-03**: Money Quest: approximately 50% cash / 50% digital-money activities.
 - **EXP-04**: Entrepreneur Quest: five persistent, customisable virtual businesses.
 - **EXP-05**: Leadership Quest: collaborative projects, animated avatars, roles, emotions, conflict resolution.
 - **EXP-06**: AI Quest: visual simulations, classification, patterns, instructions, training and correcting mistakes.
-- **EXP-07**: Minimal text, clear audio instructions, large interactive objects, accessible alternatives.
+- **EXP-07**: Written educational text only when strictly necessary, using very few words; no mandatory reading, writing, typing or speaking. Provide short audio and visual demonstrations, large interactive objects and accessible alternatives including tap instead of drag.
 
 ## Builder (9–11)
 
-- **BLD-01**: Selectively adapt existing Explorer comics into age-appropriate interactive stories, with branching decisions, visible consequences, practical activities and projects. Never transfer comics unchanged.
+- **BLD-01**: All Builder lessons use age-appropriate cinematic animated comics; adapt existing assets where suitable, never transfer comics unchanged. Non-lesson activities remain interactive practical experiences, with meaningful decisions and visible consequences.
 
 ## Strategist (12–14)
 
@@ -126,6 +126,9 @@
 - **AST-04**: Never enable for children before all mandatory privacy/safety requirements are satisfied.
 
 ## Automated quality assurance
+
+Apply the owner-approved [Educational Quality and Continuous Evolution standards](OWNER-LEARNING-RULES.md#owner-approved-educational-quality-and-continuous-evolution-4-december-2026) and [Inclusive Learning Standard](INCLUSIVE-LEARNING-STANDARD.md) to existing QA requirements. Inventory activity IDs across all 12 pathways and nine locales, including extras; record objective, scenario, evidence, reviewer, gap and status. Distinguish completion from demonstrated competency and automated checks from observed learning. Critical safety, accessibility and correctness failures cannot be offset by aggregate scores. Use the existing review process and fictional simulations; no new agent, child data collection or live AI dependency. Weekly horizon scan, monthly gap triage, quarterly audit and annual strategy review; material scope, cost or privacy changes require owner review.
+
 
 - **QA-01**: All 12 Quest/age pathways.
 - **QA-02**: All nine languages.
