@@ -12,7 +12,7 @@ import { isSupportedLocale, type Locale } from "@/i18n/config";
 import { useAccessibilityPrefs } from "@/lib/accessibility/use-accessibility-preferences";
 import { useLocalProgress } from "@/lib/local-progress/use-local-progress";
 
-const CHILD_ROUTES = ["/", "/play", "/entrepreneur-quest", "/leadership-quest", "/ai-quest", "/my-learning-hub"];
+const RETURN_ROUTES = ["/", "/my-learning-hub"];
 
 export function WelcomeBackPrompt() {
   const rawLocale = useLocale();
@@ -22,7 +22,6 @@ export function WelcomeBackPrompt() {
   const path = usePathname();
   const progress = useLocalProgress();
   const { reducedMotion } = useAccessibilityPrefs();
-  const dialog = useRef<HTMLDialogElement>(null);
   const checkedInitialState = useRef(false);
   const [open, setOpen] = useState(false);
 
@@ -31,8 +30,8 @@ export function WelcomeBackPrompt() {
     checkedInitialState.current = true;
     const last = progress.lastActivity;
     const band = progress.state.ageBand;
-    const onChildRoute = CHILD_ROUTES.some(route => route === "/" ? path === "/" : path === route || path.startsWith(route + "/"));
-    if (!last || !band || !onChildRoute) return;
+    const onReturnRoute = RETURN_ROUTES.some(route => route === "/" ? path === "/" : path === route || path.startsWith(route + "/"));
+    if (!last || !band || !onReturnRoute) return;
     const sessionKey = `moneyquest_resume_prompt_v1:${band}`;
     try {
       if (window.sessionStorage.getItem(sessionKey)) return;
@@ -42,15 +41,6 @@ export function WelcomeBackPrompt() {
     }
     setOpen(true);
   }, [path, progress.isLoaded, progress.lastActivity, progress.state.ageBand]);
-
-  useEffect(() => {
-    const element = dialog.current;
-    if (!element || !open) return;
-    if (!element.open) element.showModal();
-    return () => {
-      if (element.open) element.close();
-    };
-  }, [open]);
 
   if (!open || !progress.lastActivity || !progress.state.ageBand) {
     return <div data-resume-prompt-listener className="hidden" />;
@@ -68,13 +58,13 @@ export function WelcomeBackPrompt() {
   const close = () => setOpen(false);
 
   return (
-    <dialog
-      ref={dialog}
+    <aside
+      role="dialog"
+      aria-modal="false"
       data-resume-prompt
       data-resume-band={band}
-      onCancel={close}
       aria-labelledby="resume-prompt-heading"
-      className="m-auto w-[min(92vw,28rem)] rounded-3xl border-4 border-gold bg-cream p-md text-center text-ink shadow-floating backdrop:bg-ink/75"
+      className="fixed bottom-24 right-3 z-40 w-[min(calc(100vw-1.5rem),28rem)] rounded-3xl border-4 border-gold bg-cream p-md text-center text-ink shadow-floating sm:bottom-6 sm:right-6"
     >
       <AdventureAvatar animated={!reducedMotion} size={112} />
       <h2 id="resume-prompt-heading" className="mt-sm font-display text-2xl font-bold">{copy.title}</h2>
@@ -91,13 +81,12 @@ export function WelcomeBackPrompt() {
         </Link>
         <button
           type="button"
-          autoFocus
           onClick={close}
           className="min-h-14 rounded-xl border-2 border-teal px-md py-sm text-lg font-bold text-teal-text focus-visible:outline focus-visible:outline-4 focus-visible:outline-gold"
         >
           {copy.dismissLabel}
         </button>
       </div>
-    </dialog>
+    </aside>
   );
 }
