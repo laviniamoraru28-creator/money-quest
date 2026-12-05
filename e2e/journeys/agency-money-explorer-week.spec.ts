@@ -47,7 +47,7 @@ test('overspending into an unexpected expense redirects to a non-punitive recove
  await page.getByRole('button', {name: /Buy a fun treat/}).click(); // 25 -> 5
  await page.getByRole('button', {name: /Pay for the trip/}).click(); // 5 -> -5, breaches the floor
 
- await expect(page.getByRole('region', {name: "Let's sort this out together"})).toBeVisible();
+ await expect(page.getByRole('region', {name: /Let's sort this out together/})).toBeVisible();
  await expect(page.getByText('-5', {exact: true})).toBeVisible(); // shown honestly, not hidden
  // Asking for help is never punished, and is the only option offered
  // here - the standalone "I need help" link only shows away from the
@@ -78,7 +78,7 @@ test('progress persists across a reload, and restarting always returns to the fu
 test('the explicit "ask for help" action is available before anything goes wrong, and costs nothing', async ({page}) => {
  await page.goto('/en/agency/money-explorer-week-one');
  await page.getByRole('button', {name: 'I need help'}).click();
- await expect(page.getByRole('region', {name: "Let's sort this out together"})).toBeVisible();
+ await expect(page.getByRole('region', {name: /Let's sort this out together/})).toBeVisible();
  await expect(page.getByText('25', {exact: true})).toBeVisible(); // unchanged
 });
 
