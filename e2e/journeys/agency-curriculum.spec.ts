@@ -11,6 +11,7 @@ for (const mission of Object.values(AGENCY_MISSIONS)) {
     const text = messages.agency.missions[mission.id as keyof typeof messages.agency.missions];
     const labels: Record<string,string> = text.choices;
     const nodes: Record<string,{prompt:string}> = text.nodes;
+    if (mission.band === "explorer") await page.setViewportSize({width:320,height:720});
     await page.addInitScript(state => {
       if (!localStorage.getItem("moneyquest_local_progress_v1")) {
         localStorage.setItem("moneyquest_local_progress_v1", JSON.stringify(state));
@@ -20,21 +21,40 @@ for (const mission of Object.values(AGENCY_MISSIONS)) {
     await page.getByRole("link",{name:text.title,exact:true}).click();
     const main = page.getByRole("main");
     await expect(main.getByRole("heading",{name:text.title})).toBeVisible();
+    if (mission.band === "explorer") {
+      await expect(main.getByRole("textbox")).toHaveCount(0);
+      await expect(main.locator("[data-explorer-agency-choice]")).toHaveCount(
+        availableChoices(mission,startMission(mission)).length
+      );
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+      const firstAction = main.locator("[data-explorer-agency-choice]").first();
+      const box = await firstAction.boundingBox();
+      expect(box?.height ?? 0).toBeGreaterThanOrEqual(128);
+      await expect(firstAction.locator("span").first()).not.toHaveText("");
+    }
     async function checkAccessibility() {
       const scan = await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze();
       expect(scan.violations).toEqual([]);
     }
     await checkAccessibility();
+    async function expectCurrentNode(currentNodeId:string) {
+      const prompt = nodes[currentNodeId]!.prompt;
+      if (mission.band === "explorer") {
+        await expect(main.getByRole("region",{name:prompt,exact:true})).toBeVisible();
+      } else {
+        await expect(main.getByText(prompt,{exact:true})).toBeVisible();
+      }
+    }
     let state = startMission(mission);
     for (let step = 0; step < 20 && state.status !== "completed"; step++) {
-      await expect(main.getByText(nodes[state.currentNodeId]!.prompt,{exact:true})).toBeVisible();
+      await expectCurrentNode(state.currentNodeId);
       const choice = availableChoices(mission,state).find(option =>
         option.affordable && decide(mission,state,option.id).status !== "recovering");
       expect(choice).toBeDefined();
       await main.getByRole("button",{name:labels[choice!.id],exact:true}).press("Enter");
       state = decide(mission,state,choice!.id);
       if (step === 0) {
-        await expect(main.getByText(nodes[state.currentNodeId]!.prompt,{exact:true})).toBeVisible();
+        await expectCurrentNode(state.currentNodeId);
         await page.reload();
       }
     }
