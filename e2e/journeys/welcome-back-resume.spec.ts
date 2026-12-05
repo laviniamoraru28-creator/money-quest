@@ -40,7 +40,7 @@ for (const locale of LOCALES) {
 test("Money Quest resumes the exact saved activity", async ({ page }) => {
   await page.addInitScript((state) => {
     localStorage.setItem("moneyquest_local_progress_v1", JSON.stringify(state));
-  }, progress("money", "lesson-explorer-money_basics-l1"));
+  }, progress("money", "explorer-money_basics-l1"));
   await page.goto("/en");
   const dialog = page.locator('[role="dialog"][data-resume-prompt]');
   const resume = dialog.getByRole("link", { name: resumeCopy.en.continueLabel, exact: true });
