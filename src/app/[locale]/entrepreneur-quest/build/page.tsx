@@ -439,19 +439,29 @@ function ReflectTextStage({
     const icons = ["📖", "🥵", "🔖", "🚰", "🌟", "💧"];
     const prompt = t(`entrepreneurQuest.stages.${stageId}.fieldLabel`);
     return <fieldset className="mt-sm">
-      <legend>{prompt}</legend>
+      <legend className="sr-only">{prompt}</legend>
       <ReadAloudButton text={[prompt, ...options].join(". ")} uiLocale={explorerSpeechLang()} />
-      <div className="flex flex-wrap gap-xs">
+      <div className="mt-sm grid min-w-0 grid-cols-[repeat(2,minmax(0,1fr))] gap-sm">
         {options.map((option, index) => <button key={option} type="button"
-          className="min-h-12 rounded-sm border p-xs aria-pressed:font-bold"
+          data-explorer-reflect-option={stageId}
+          className="min-h-32 min-w-0 rounded-3xl border-4 border-teal/30 bg-white p-sm text-center shadow-resting focus-visible:outline focus-visible:outline-4 focus-visible:outline-gold aria-pressed:border-teal aria-pressed:bg-teal/5"
+          aria-label={option}
           aria-pressed={value === option} onClick={() => onChange(option)}>
-          <span aria-hidden="true">{icons[start + index]} {value === option ? "✓" : ""}</span> {option}
+          <span aria-hidden="true" className="block text-6xl">{icons[start + index]}</span>
+          {value === option && <span aria-hidden="true" className="mt-2xs block text-3xl text-success-text">✓</span>}
         </button>)}
       </div>
-      {value && !options.includes(value) && <p>{value}</p>}
-      <Button variant="quest-primary" disabled={!value.trim()} onClick={onContinue}>
-        {t("entrepreneurQuest.saveAndContinueButton")}
-      </Button>
+      {value && !options.includes(value) && <p className="sr-only">{value}</p>}
+      <button
+        type="button"
+        data-explorer-reflect-continue={stageId}
+        aria-label={t("entrepreneurQuest.saveAndContinueButton")}
+        disabled={!value.trim()}
+        onClick={onContinue}
+        className="mt-sm min-h-16 w-full rounded-2xl bg-teal px-md py-sm text-3xl font-bold text-white shadow-resting focus-visible:outline focus-visible:outline-4 focus-visible:outline-gold disabled:opacity-40"
+      >
+        <span aria-hidden="true">▶</span>
+      </button>
     </fieldset>;
   }
   const isBusinessName = stageId === "name-your-business";
