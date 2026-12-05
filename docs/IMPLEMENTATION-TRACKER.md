@@ -5,6 +5,8 @@
 **Status values**: `DONE` (implemented and verified — evidence required), `PARTIAL` (some real progress; "Remaining" column says exactly what's left), `NOT_STARTED`, `CONFLICTING` (two implementations/decisions disagree), `WITHDRAWN` (requirement dropped by the owner).
 **Baseline this tracker was audited against**: `main` @ `634293eff851cff2178ebe291866ba4162178668`, 30 November 2026. Every row below reflects a real read of the current code or a live check, not an assumption — re-verify before trusting a row that's more than a few weeks old.
 
+**Educational acceptance alignment (5 December 2026):** The historical implementation evidence below remains dated to its stated baseline; this documentation pass does not certify current code. The latest owner rules and Master Plan govern acceptance. See `OWNER-LEARNING-RULES.md`, `INCLUSIVE-LEARNING-STANDARD.md`, `COMPETENCY-MATRIX.md` and `EXPLORER-MONEY-ACTIVITY-REGISTER.md`. Adventure Passport competency mapping remains proposed until stable activity IDs and changed-context evidence are verified; no new certificate conditions. Work supplies candidate browser evidence, Claude supplies state/regression evidence, educational coordination independently reviews it. Existing INC-10 claim register remains authoritative. No implementation status promoted by this pass.
+
 ## Educational structure
 
 | ID | Status | Owner | Evidence | Remaining |
@@ -20,19 +22,19 @@
 
 | ID | Status | Owner | Evidence | Remaining |
 |---|---|---|---|---|
-| EXP-01 | PARTIAL | Work (content) | Money Quest: DONE, all 10/10 topics have a real interactive component. EQ: 2/18 stages + 1 visual. LQ: 6/12 missions get lighter-touch reduction (still dialogue-based). AI Quest: 2/5 missions get a real fork, still quiz-format not visual-simulation. | Majority of EQ/LQ/AI Quest content still text/typed-input or quiz-format for Explorer |
-| EXP-02 | NOT_STARTED | Work (product) | No reference anywhere | Needs Work's/owner's own interpretation of specific interaction principles before any build starts — see PRODUCT-DECISIONS.md |
+| EXP-01 | PARTIAL | Work (content) | Money Quest: DONE, all 10/10 topics have a real interactive component. EQ: 2/18 stages + 1 visual. LQ: 6/12 missions get lighter-touch reduction (still dialogue-based). AI Quest: 2/5 missions get a real fork, still quiz-format not visual-simulation. | Audit all four quests plus Labs, Agency, mini-games, simulations, challenges and extras against OWNER-LEARNING-RULES.md; practical interaction, no compulsory literacy or speech. Require activity IDs and candidate browser evidence; baseline topic coverage is not acceptance. |
+| EXP-02 | NOT_STARTED | Work (product) | No reference anywhere | Owner interaction rules now documented in OWNER-LEARNING-RULES.md and EXPLORER-MONEY-ACTIVITY-REGISTER.md. Verify actual varied mechanics, audio/visual alternatives, tap alternatives and retry across every Explorer entry point. |
 | EXP-03 | PARTIAL | Work (content) | Only `digital_money` topic is explicitly digital by name; no cash/digital classification field exists in the content schema | Needs a schema field + a real audit of each topic's split, not just a content read |
 | EXP-04 | NOT_STARTED | Claude (schema) + Work (content) | `EntrepreneurQuestState.business` is a singleton object, not an array — confirmed by reading `src/lib/entrepreneur-quest/state.ts` | Real architecture change — see `TECHNICAL-CONTRACTS.md` §7 |
-| EXP-05 | PARTIAL | Work (content) | Roles/emotions/conflict-resolution: DONE (team-conflict, motivation-problem missions). Animated avatars: component exists (`AdventureAvatar`'s `animated` prop) but never used in LQ. "Collaborative" (real multi-child): NOT_STARTED, no multiplayer infra anywhere | Wire `AdventureAvatar animated` into LQ; "collaborative" needs a product decision (no child-account, local-first product) — see PRODUCT-DECISIONS.md |
+| EXP-05 | PARTIAL | Work (content) | Roles/emotions/conflict-resolution: DONE (team-conflict, motivation-problem missions). Animated avatars: component exists (`AdventureAvatar`'s `animated` prop) but never used in LQ. "Collaborative" (real multi-child): NOT_STARTED, no multiplayer infra anywhere | Approved collaboration means animated virtual teammates and persistent projects, not multiplayer. Verify roles, emotions, shared resources, conflict, consequences and resume in browser; recheck current implementation before changing status. |
 | EXP-06 | PARTIAL | Work (content) | Concept coverage (patterns, instructions, mistake-correction) exists across the 5 Challenge missions, delivered as quiz/MC, not visual simulation | Format gap, not topic gap |
-| EXP-07 | DONE (baseline) | Claude | `isExplorer`-driven larger text/read-aloud through game-engine mechanics, `touch-min` tokens, site-wide Read Aloud across 9 languages — confirmed working | Baseline exists; just needs applying to whatever new content EXP-01/04/05/06 add |
+| EXP-07 | DONE (baseline) | Claude | `isExplorer`-driven larger text/read-aloud through game-engine mechanics, `touch-min` tokens, site-wide Read Aloud across 9 languages — confirmed working | Baseline accessibility only. Verify muted visual instruction, no compulsory reading/writing/typing/speech, reduced motion and alternative input for every activity; see INC-08 in INCLUSIVE-LEARNING-STANDARD.md. |
 
 ## Builder
 
 | ID | Status | Owner | Evidence | Remaining |
 |---|---|---|---|---|
-| BLD-01 | NOT_STARTED | Work (content) | No comic-to-interactive-story adaptation pipeline exists; Builder currently gets identical content to Strategist, not an adapted comic | No starting implementation to build from — net-new |
+| BLD-01 | NOT_STARTED | Work (content) | No comic-to-interactive-story adaptation pipeline exists; Builder currently gets identical content to Strategist, not an adapted comic | All Builder lessons must be cinematic animated comics; Labs, Agency, projects, simulations and games stay interactive. Audit lesson inventory across four quests, nine locales and mobile; verify animation alternatives and separate practical transfer. |
 
 ## Strategist
 
@@ -126,7 +128,7 @@
 |---|---|---|---|---|
 | AGT-01 | DONE (naming variance) | Claude | All 9 named roles exist in `governance/agent-registry.json`'s 39-entry roster by exact or clear functional match; "SEO and Growth" maps to a 4-agent cluster rather than one role; **no agent named exactly "Quality Assurance"** (functionally covered by `quality-improvement.yml`/`website-quality.yml`) | Decide whether a dedicated "Quality Assurance" role name is needed or the functional coverage is sufficient — PRODUCT-DECISIONS.md |
 | AGT-02 | DONE | Claude | `scripts/specialist_agents.py` confirmed to run real regex/file-existence checks against actual source, not canned findings | — |
-| AGT-03 | PARTIAL | Claude | Age differentiation has a real audit (PR #157); accessibility has `docs/accessibility-audit.md` + axe CI; real-world-relevance/educational-feedback/localisation exist only as scattered informal doc coverage | Needs one integrated standard doc — see `EDUCATIONAL-STANDARDS.md` |
+| AGT-03 | PARTIAL | Claude | Age differentiation has a real audit (PR #157); accessibility has `docs/accessibility-audit.md` + axe CI; real-world-relevance/educational-feedback/localisation exist only as scattered informal doc coverage | Apply approved 4 December quality and continuous evolution standards in OWNER-LEARNING-RULES.md using existing agents. Record objective, activity ID, candidate SHA, observable action, transfer, access, reward integrity and reviewer; weekly scan/monthly triage/quarterly audit/annual review. No new agent or certificate gate. |
 | AGT-04 | DONE | Claude | Zero paid-API calls anywhere in the specialist/agent fleet (confirmed: only 2 scripts make any HTTP call at all, both to `api.github.com`) | — |
 | AGT-05 | DONE (policy) | Claude | Standing policy in `docs/agent-coordination.md`, followed in practice throughout this session | — |
 | AGT-06 | DONE | Claude | PR #133 merged and untouched since (`merged_at` == `updated_at`) | — |
@@ -144,7 +146,7 @@
 
 | ID | Status | Owner | Evidence | Remaining |
 |---|---|---|---|---|
-| QA-01 | PARTIAL | Claude | `entrepreneur-quest-age-bands.spec.ts`/`leadership-quest-age-bands.spec.ts` exist but only assert Explorer-vs-the-rest, never Builder≠Strategist (confirmed in PR #157) | Extend once STG-02 ships |
+| QA-01 | PARTIAL | Claude | `entrepreneur-quest-age-bands.spec.ts`/`leadership-quest-age-bands.spec.ts` exist but only assert Explorer-vs-the-rest, never Builder≠Strategist (confirmed in PR #157) | Verify 12 quest/band pathways across nine locales, including extras; distinguish source review, automated checks and independent browser evidence. Use COMPETENCY-MATRIX.md and existing activity registers; completion is not mastery. |
 | QA-02 | DONE | Claude | `multilingual_curriculum_coverage.py` + per-locale CI checks | — |
 | QA-03 | PARTIAL | Claude | Defensive migration pattern exists and works (`readFromStorage()`, `band-scoped-storage.ts`) but no dedicated regression test suite asserting old-shape blobs migrate correctly was found in this pass | Worth a dedicated migration-fixture test |
 | QA-04 | NOT_STARTED | Claude | Depends on WAL-03's transaction history existing first | Ships with WAL-03 |
