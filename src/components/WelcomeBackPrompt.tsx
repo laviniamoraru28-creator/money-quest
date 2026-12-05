@@ -64,7 +64,7 @@ export function WelcomeBackPrompt() {
       data-resume-prompt
       data-resume-band={band}
       aria-labelledby="resume-prompt-heading"
-      className="fixed bottom-24 right-3 z-40 w-[min(calc(100vw-1.5rem),28rem)] rounded-3xl border-4 border-gold bg-cream p-md text-center text-ink shadow-floating sm:bottom-6 sm:right-6"
+      className="mx-auto my-md w-[min(calc(100vw-1.5rem),28rem)] rounded-3xl border-4 border-gold bg-cream p-md text-center text-ink shadow-floating"
     >
       <AdventureAvatar animated={!reducedMotion} size={112} />
       <h2 id="resume-prompt-heading" className="mt-sm font-display text-2xl font-bold">{copy.title}</h2>
