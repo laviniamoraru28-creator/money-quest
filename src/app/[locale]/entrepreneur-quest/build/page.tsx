@@ -444,7 +444,7 @@ function ReflectTextStage({
       <div className="mt-sm grid min-w-0 grid-cols-[repeat(2,minmax(0,1fr))] gap-sm">
         {options.map((option, index) => <button key={option} type="button"
           data-explorer-reflect-option={stageId}
-          className="min-h-32 min-w-0 rounded-3xl border-4 border-teal/30 bg-white p-sm text-center shadow-resting focus-visible:outline focus-visible:outline-4 focus-visible:outline-gold aria-pressed:border-teal aria-pressed:bg-teal/5"
+          className="min-h-[128px] min-w-0 rounded-3xl border-4 border-teal/30 bg-white p-sm text-center shadow-resting focus-visible:outline focus-visible:outline-4 focus-visible:outline-gold aria-pressed:border-teal aria-pressed:bg-teal/5"
           aria-label={option}
           aria-pressed={value === option} onClick={() => onChange(option)}>
           <span aria-hidden="true" className="block text-6xl">{icons[start + index]}</span>
