@@ -307,17 +307,18 @@ function MissionEventBody({
         right: t(`leadershipQuest.characters.${p.characterId}.name`),
       })),
     };
-    return withRetry(
+    return withRetry(<>
+      {isExplorer && <div className="mb-xs flex justify-center"><ReadAloudButton text={round.pairs.flatMap(pair => [pair.left, pair.right]).join(". ")} uiLocale={explorerSpeechLang()} /></div>}
       <MatchMechanic key={attempt}
-        round={round}
-        currencyCode={currencyCode}
-        uiLocale={uiLocale}
-        usesCurrency={false}
-        isExplorer={isExplorer}
-        onAnswer={handleGradedAnswer}
-        isResolved={isResolved}
-      />
-    );
+          round={round}
+          currencyCode={currencyCode}
+          uiLocale={uiLocale}
+          usesCurrency={false}
+          isExplorer={isExplorer}
+          onAnswer={handleGradedAnswer}
+          isResolved={isResolved}
+        />
+    </>);
   }
 
   if (kind === "spot") {
@@ -339,17 +340,18 @@ function MissionEventBody({
       scenario: t(scenarioKey),
       items: itemIds.map((item) => ({ id: item.id, text: t(`${itemTextNamespace}.${item.id}`), isSuspicious: item.isSuspicious })),
     };
-    return withRetry(
+    return withRetry(<>
+      {isExplorer && <div className="mb-xs flex justify-center"><ReadAloudButton text={[round.scenario, ...round.items.map(item => item.text)].join(". ")} uiLocale={explorerSpeechLang()} /></div>}
       <SpotMechanic key={attempt}
-        round={round}
-        currencyCode={currencyCode}
-        uiLocale={uiLocale}
-        usesCurrency={false}
-        isExplorer={isExplorer}
-        onAnswer={handleGradedAnswer}
-        isResolved={isResolved}
-      />
-    );
+          round={round}
+          currencyCode={currencyCode}
+          uiLocale={uiLocale}
+          usesCurrency={false}
+          isExplorer={isExplorer}
+          onAnswer={handleGradedAnswer}
+          isResolved={isResolved}
+        />
+    </>);
   }
 
   if (kind === "allocate") {
@@ -363,17 +365,18 @@ function MissionEventBody({
       categories: LQ_DEADLINE_CATEGORIES.map((c) => ({ key: c.key, label: t(`leadershipQuest.missions.the-deadline.tasks.${c.key}`) })),
       targets: LQ_DEADLINE_CATEGORIES.map((c) => ({ categoryKey: c.key, targetMinorUnits: c.targetMinutes, toleranceMinorUnits: c.toleranceMinutes })),
     };
-    return withRetry(
+    return withRetry(<>
+      {isExplorer && <div className="mb-xs flex justify-center"><ReadAloudButton text={round.categories.map(category => category.label).join(". ")} uiLocale={explorerSpeechLang()} /></div>}
       <AllocateMechanic key={attempt}
-        round={round}
-        currencyCode={currencyCode}
-        uiLocale={uiLocale}
-        usesCurrency={false}
-        isExplorer={isExplorer}
-        onAnswer={handleGradedAnswer}
-        isResolved={isResolved}
-      />
-    );
+          round={round}
+          currencyCode={currencyCode}
+          uiLocale={uiLocale}
+          usesCurrency={false}
+          isExplorer={isExplorer}
+          onAnswer={handleGradedAnswer}
+          isResolved={isResolved}
+        />
+    </>);
   }
 
   if (kind === "sort") {
@@ -391,17 +394,18 @@ function MissionEventBody({
       buckets: LQ_PRESSURE_TEST_BUCKET_KEYS.map((key) => ({ key, label: t(`leadershipQuest.missions.pressure-test.buckets.${key}`) })),
       items: sortItems.map((item) => ({ id: item.id, label: t(`leadershipQuest.missions.pressure-test.problems.${item.id}`), correctBucketKey: item.correctBucketKey })),
     };
-    return withRetry(
+    return withRetry(<>
+      {isExplorer && <div className="mb-xs flex justify-center"><ReadAloudButton text={[...round.items.map(item => item.label), ...round.buckets.map(bucket => bucket.label)].join(". ")} uiLocale={explorerSpeechLang()} /></div>}
       <SortMechanic key={attempt}
-        round={round}
-        currencyCode={currencyCode}
-        uiLocale={uiLocale}
-        usesCurrency={false}
-        isExplorer={isExplorer}
-        onAnswer={handleGradedAnswer}
-        isResolved={isResolved}
-      />
-    );
+          round={round}
+          currencyCode={currencyCode}
+          uiLocale={uiLocale}
+          usesCurrency={false}
+          isExplorer={isExplorer}
+          onAnswer={handleGradedAnswer}
+          isResolved={isResolved}
+        />
+    </>);
   }
 
   // "mission" kind — a real branching decision, or the missing-task
