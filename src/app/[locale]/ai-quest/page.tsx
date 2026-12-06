@@ -34,30 +34,24 @@ function ExplorerAiExperiment({ title, mission, number, onComplete }: {
   const [selectedPrivateItem, setSelectedPrivateItem] = useState<number | null>(null);
   const [privacyPlaced, setPrivacyPlaced] = useState<number[]>([]);
   const selectionTarget = number === 2 || number === 3 ? 3 : number === 4 ? 4 : 0;
-
-  useEffect(() => {
-    if (selectionTarget > 0 && picked.length === selectionTarget && !ready) {
-      setReady(true);
-      setRetry(false);
-    }
-  }, [picked.length, ready, selectionTarget]);
+  const isReady = ready || (selectionTarget > 0 && picked.length === selectionTarget);
 
   const finish = () => {
     setReady(true);
     setRetry(false);
   };
   const choose = (index: number) => {
-    if (ready) return;
+    if (isReady) return;
     if (index === mission.options.findIndex(option => option.correct)) finish();
     else setRetry(true);
   };
   const toggle = (index: number) => {
-    if (ready) return;
+    if (isReady) return;
     setPicked(current => current.includes(index) ? current.filter(item => item !== index) : [...current, index]);
     setRetry(false);
   };
   const placePrivateItem = (destination: number) => {
-    if (selectedPrivateItem === null || ready) return;
+    if (selectedPrivateItem === null || isReady) return;
     if (selectedPrivateItem !== destination) {
       setRetry(true);
       return;
@@ -78,7 +72,7 @@ function ExplorerAiExperiment({ title, mission, number, onComplete }: {
       {number === 1 && (
         <div className="grid grid-cols-2 gap-4" data-ai-helper-choice>
           {mission.options.map((option, index) => (
-            <button key={option.label} type="button" aria-label={option.label} aria-pressed={ready && !!option.correct}
+            <button key={option.label} type="button" aria-label={option.label} aria-pressed={isReady && !!option.correct}
               onClick={() => choose(index)} className="min-h-32 rounded-3xl border-4 border-teal/30 bg-cream text-6xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-teal">
               <span aria-hidden="true">{option.icon}</span>
             </button>
@@ -156,10 +150,10 @@ function ExplorerAiExperiment({ title, mission, number, onComplete }: {
       )}
 
       <p role="status" aria-live="polite" className="min-h-12 rounded-2xl bg-white/80 p-3 text-center text-3xl font-bold">
-        {ready ? <><span aria-hidden="true">✓</span><span className="sr-only">{mission.hint}</span></> :
+        {isReady ? <><span aria-hidden="true">✓</span><span className="sr-only">{mission.hint}</span></> :
           retry ? <><span aria-hidden="true">↻</span><span className="sr-only">{t("common.tryAgain")}</span></> : null}
       </p>
-      {ready && <Button className="w-full" onClick={onComplete}>{t("entrepreneurQuest.continueButton")}</Button>}
+      {isReady && <Button className="w-full" onClick={onComplete}>{t("entrepreneurQuest.continueButton")}</Button>}
     </Card>
   );
 }
