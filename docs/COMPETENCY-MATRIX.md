@@ -119,3 +119,27 @@ AI route generates exact step IDs from ai-quest-${band}-lesson-${index+1}, with 
 Source finding: AI baseline renders written prompts and option labels; Explorer icons and read-aloud do not establish silent independent access. Builder and Strategist share much of the same logic; extra options and arithmetic alone do not establish differentiation. All proposed changes remain offline scripted simulations unless separately approved.
 
 Verification status: 18 EQ stage anchors, 12 LQ mission anchors and 15 generated AI step IDs checked against pinned source. Combined with 30 MQ lesson IDs, all twelve paths now have source anchors; this is not an exhaustive inventory of extras, route-level completion keys or nine-locale browser evidence. Work should supply actual candidate routes and observed actions; Claude should verify persisted IDs and certificate contracts; educational coordinator must independently assess the candidate. No merge or deployment.
+
+## Supplementary source anchors: EQ challenges and LQ Lab (6 December 2026)
+
+Same pinned main baseline and registry links as above. The following 13 IDs are present in EQ_CHALLENGE_IDS and LQ_LAB_SCENARIO_IDS. Proposed transfer tasks below supplement existing projects; they are not new mandatory activities, completion keys or certificate gates. Audit candidate routes before replacing anything.
+
+| Source ID | Explorer practical action | Builder transfer | Strategist transfer |
+|---|---|---|---|
+| five-pound-challenge | Allocate five pretend units to materials | Compare two feasible baskets | Preserve reserve under uncertain demand |
+| pricing-challenge | Move price tokens and see cost covered | Compare two margins | Test price sensitivity assumptions |
+| customer-challenge | Match product to visible customer need | Compare two remedies | Balance returns, rights and cost |
+| marketing-challenge | Assemble truthful picture advert within token budget | Compare two channels | Compare uncertain conversion and costs |
+| bad-review-challenge | Inspect damaged item and offer repair or replacement | Respond to specific feedback | Evaluate recurring complaints and corrective action |
+| lab-rejected-idea | Try alternative layout and show result | Compare reasons for rejection | Revisit decision with new evidence |
+| lab-quiet-teammate | Offer choice of pointing, action or pause | Invite contribution without pressure | Design equitable participation |
+| lab-hide-or-tell | Show broken object to trusted helper and repair | Explain safe disclosure | Evaluate accountability and safety |
+| lab-doesnt-agree | Try two arrangements with teammate | Negotiate shared constraints | Resolve conflicting priorities |
+| lab-credit-for-idea | Match contribution to avatar | Acknowledge shared work | Resolve disputed attribution using evidence |
+| lab-tired-teammate | Offer rest or help and respect refusal | Redistribute tasks with consent | Replan deadline without coercion |
+| lab-new-member | Offer accessible role choices | Adapt team onboarding | Evaluate inclusion barriers |
+| lab-mixed-feedback | Match feedback to object and try repair | Separate useful feedback from preference | Compare evidence and revise selectively |
+
+Source also confirms EQ_AI_LAB_QA_IDS: brainstorm-ideas, customer-research-questions, marketing-ideas, analyse-feedback, compare-options. These are scripted lookup anchors, not verified standalone completion IDs. Explorer proposal: choose visual goal, inspect two simulated outputs, match evidence and revise; Builder compare prompt constraints; Strategist evaluate assumptions, provenance and privacy. No live AI dependency. The AI Quest route itself contains a workshop for older bands and imports AgencyMissionLink; neither fact proves supplementary route coverage.
+
+Acceptance evidence for each row: exact candidate SHA, route and actual completion key if any, changed-context action, visible consequence, retry, silent/non-reading Explorer path, tap alternative, keyboard and mobile check, locale and screenshot or test artifact. Verify that optional practice does not overwrite persistent project state or award duplicate rewards. Remaining inventory: Money labs/games, Agency all 12 missions, EQ simulator and other AI Lab interactions, LQ triggered events, other extras and actual candidate route mapping. Source review only; browser and locale verification remain open.
