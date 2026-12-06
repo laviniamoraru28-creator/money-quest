@@ -76,11 +76,11 @@ export function ExplorerLeadershipDecision({
   }
 
   return (
-    <section data-explorer-leadership-decision={eventId} aria-label={situation}>
-      <div className="rounded-3xl bg-gradient-to-b from-teal/10 to-cream p-sm text-center">
-        <div aria-hidden="true" className="text-6xl motion-safe:animate-pulse">{config.scene}</div>
-        <div aria-hidden="true" className="mt-xs flex justify-center gap-sm text-4xl">
-          <span>💡</span><span>🔧</span><span>🎤</span><span>📋</span>
+    <section data-explorer-leadership-decision={eventId} aria-label={situation} className="min-w-0">
+      <div className="min-w-0 overflow-hidden rounded-3xl bg-gradient-to-b from-teal/10 to-cream p-xs text-center">
+        <div aria-hidden="true" className="text-5xl motion-safe:animate-pulse">{config.scene}</div>
+        <div aria-hidden="true" className="mt-xs grid min-w-0 grid-cols-4 gap-2xs text-3xl">
+          <span className="min-w-0">💡</span><span className="min-w-0">🔧</span><span className="min-w-0">🎤</span><span className="min-w-0">📋</span>
         </div>
       </div>
 
@@ -88,7 +88,7 @@ export function ExplorerLeadershipDecision({
         <ReadAloudButton text={[situation, ...availableChoices.map(choice => choice.label)].join(". ")} uiLocale={explorerSpeechLang()} />
       </div>
 
-      <div className="mt-sm grid grid-cols-2 gap-sm">
+      <div className="mt-sm grid min-w-0 grid-cols-[repeat(2,minmax(0,1fr))] gap-xs">
         {availableChoices.map(choice => {
           const isSelected = selectedKey === choice.key;
           return (
@@ -100,9 +100,9 @@ export function ExplorerLeadershipDecision({
               aria-pressed={isSelected}
               disabled={Boolean(selectedKey)}
               onClick={() => choose(choice)}
-              className="min-h-32 rounded-3xl border-4 border-teal/25 bg-white p-sm text-center shadow-resting focus-visible:outline focus-visible:outline-4 focus-visible:outline-gold aria-pressed:border-teal aria-pressed:bg-teal/5 disabled:opacity-100"
+              className="min-h-28 min-w-0 rounded-3xl border-4 border-teal/25 bg-white p-xs text-center shadow-resting focus-visible:outline focus-visible:outline-4 focus-visible:outline-gold aria-pressed:border-teal aria-pressed:bg-teal/5 disabled:opacity-100"
             >
-              <span aria-hidden="true" className="block text-6xl">{config.actionIcons[choice.key] ?? "🤝"}</span>
+              <span aria-hidden="true" className="block text-5xl">{config.actionIcons[choice.key] ?? "🤝"}</span>
               {isSelected && <span aria-hidden="true" className="mt-2xs block text-3xl text-success-text">✓</span>}
               <span className="answer-label sr-only">{choice.label}</span>
             </button>
