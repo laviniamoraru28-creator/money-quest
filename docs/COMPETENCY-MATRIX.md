@@ -42,3 +42,22 @@ For each of 12 paths record candidate SHA, route and existing completion IDs, le
 
 ## Remaining documentation
 Detailed Builder lesson scripts and asset mapping, Strategist individual scenario specifications, adult hub resources and UK curriculum mapping, independent educational review. Explorer scenario specifications already exist but need current implementation mapping and browser evidence. This matrix is a design baseline, not a completion report.
+
+## Source-verified Money lesson anchors (6 December 2026)
+
+Source: [lesson registry at main snapshot](https://github.com/laviniamoraru28-creator/money-quest/blob/8862ac57dbcb464e17779ea5fc5eab5867b26ffb/src/content/curriculum/structures.ts). Parsed 30 distinct lesson IDs, ten per band. These are existing lesson registry IDs, not proof of activity completion or certificate eligibility. MQ-E numbers below refer to proposed specifications in EXPLORER-MONEY-ACTIVITY-REGISTER.md; the mapping is a coordination proposal, not new IDs or gates.
+
+| Topic | Explorer registry ID | Builder registry ID | Strategist registry ID | Proposed MQ-E coverage |
+|---|---|---|---|---|
+| money_basics | `explorer-money_basics-l1` | `builder-money_basics-l1` | `strategist-money_basics-l1` | 01–05 |
+| needs_wants | `explorer-needs_wants-l1` | `builder-needs_wants-l1` | `strategist-needs_wants-l1` | 06–08 |
+| saving | `explorer-saving-l1` | `builder-saving-l1` | `strategist-saving-l1` | 09–10, 25 |
+| currencies | `explorer-currencies-l1` | `builder-currencies-l1` | `strategist-currencies-l1` | 11–12 |
+| scams | `explorer-scams-l1` | `builder-scams-l1` | `strategist-scams-l1` | 23–24 |
+| long_term_thinking | `explorer-long_term_thinking-l1` | `builder-long_term_thinking-l1` | `strategist-long_term_thinking-l1` | 13, 29–30 |
+| giving | `explorer-giving-l1` | `builder-giving-l1` | `strategist-giving-l1` | 14–15 |
+| digital_money | `explorer-digital_money-l1` | `builder-digital_money-l1` | `strategist-digital_money-l1` | 16–22 |
+| investing_basics | `explorer-investing_basics-l1` | `builder-investing_basics-l1` | `strategist-investing_basics-l1` | 26–27 |
+| junior_isa | `explorer-junior_isa-l1` | `builder-junior_isa-l1` | `strategist-junior_isa-l1` | 28 |
+
+Acceptance evidence still needed: Work must provide actual activity IDs and routes, candidate SHA, observed action and consequence, changed-context transfer, accessibility and replay persistence. Do not infer mastery from registry membership. For digital money, distinguish payment authorization from settlement and exercise balance from reward wallet. For scams, demonstrate stopping and independent verification rather than identifying a suspicious-looking person. For giving, accept a feasible decision not to donate. For Junior ISA, separate jurisdiction from language. EQ/LQ/AI identifiers and route-wide browser evidence remain open; reuse their existing scenario registers before adding rows. No implementation or release changes.
