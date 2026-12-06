@@ -100,7 +100,9 @@ test("a new family's certificate requires AI Quest and a retry cannot grant a se
    await expect(button).toHaveAttribute("aria-pressed","true");
  }
  await completeStep(3);
- for(const button of await page.locator("[data-ai-error-check] button").all()){
+ const apples = page.locator("[data-ai-error-check] button");
+ await expect(apples).toHaveCount(4);
+ for(const button of await apples.all()){
    await button.click();
    await expect(button).toHaveAttribute("aria-pressed","true");
  }
