@@ -199,3 +199,40 @@ Proposed Explorer: allocate tokens to pictured trays, assemble products, observe
 Evidence requested from Work: all twelve exact Agency routes, normal and recovery branches, return to correct Quest, resume/restart and band isolation; for Explorer test muted with decorative imagery hidden and no reading/speech/typing. For EQ simulator capture candidate SHA, zero/positive/negative profit, no sales, full allocation, replay and persistent state across reload. Claude verifies existing resource floors, state transitions and reward contracts. Educational coordinator independently reviews observable transfer; no live AI or real money.
 
 Inventory now 114 source IDs (102 previous + 12 Agency); simulator is a route, not an additional ID. Remaining: Money games/labs, EQ decision-event inventory, candidate browser/locale evidence and final adult-resource cross-check. Proposed mappings only; no application changes or release authorization.
+
+## Entrepreneur decision-event inventory (6 December 2026)
+
+Source: [EQ structures at pinned main](https://github.com/laviniamoraru28-creator/money-quest/blob/8862ac57dbcb464e17779ea5fc5eab5867b26ffb/src/content/entrepreneur-quest/structures.ts), EQ_DECISION_EVENT_IDS and EQ_DECISION_EFFECTS. All 26 registry entries enumerated below; nine are referenced directly by EQ_STAGES. These are event keys, not independent completion gates. Proposed adaptations reuse the five persistent Explorer businesses and existing event IDs.
+
+| Event | Explorer practical action | Builder transfer | Strategist transfer |
+|---|---|---|---|
+| market-detective-reflection | Match interested avatars to actual buyers | Compare interest and purchases | Evaluate demand sample bias |
+| test-before-invest | Build one sample before using remaining materials | Compare pilot and full batch costs | Define evidence threshold before investment |
+| product-unclear | Add a picture to a product display and observe customer understanding | Test two descriptions | Compare comprehension and conversion evidence |
+| competitor-lower-price | Compare two stalls with price and cost tokens | Compare margin and demand | Test price elasticity assumptions |
+| materials-cost-increase | Swap material trays and inspect quality and cost | Recalculate margin | Compare supplier risk and price response |
+| too-expensive-feedback | Offer smaller product or keep original | Compare affordability and margin | Segment demand without stereotyping |
+| more-orders-than-expected | Fill orders only with available stock; offer waiting | Plan capacity | Compare backlog, quality and cash constraints |
+| teammate-wants-change | Try teammate's design with consent | Compare prototypes | Negotiate decision criteria |
+| fewer-sales-than-expected | Observe customers and rearrange display | Test one change | Compare alternative explanations |
+| pricing-experiment-reflection | Move price tokens and count buyers | Compare revenue and profit | Test sensitivity to uncertain demand |
+| choose-a-supplier | Match safe materials to product and budget | Compare cost and reliability | Evaluate quality, ethics and disruption risk |
+| stock-management-scenario | Count remaining stock and replenish only needed items | Compare reorder quantities | Model holding cost and stockout risk |
+| cash-flow-decision | Move available coins separately from promised payment | Reconcile cash and profit | Forecast liquidity under delayed payment |
+| not-enough-customers | Match stall to visible customer needs | Compare promotion and product fit | Diagnose demand with evidence |
+| costs-increased | Replace cost tokens and inspect remaining funds | Compare price and cost responses | Evaluate scenario margins |
+| negative-review | Inspect faulty item and offer remedy | Compare fair remedies | Analyse repeated complaints |
+| sales-falling | Compare two shop layouts and observe customers | Test one hypothesis | Separate seasonality from trend |
+| rising-costs-eating-profit | Compare incoming and outgoing tokens | Calculate revised margin | Stress-test costs and demand |
+| profit-but-no-cash | Separate unpaid invoice from spendable coins | Reconcile timing differences | Plan working capital |
+| too-much-stock | Count unsold items and adjust next batch | Compare storage and discount options | Evaluate inventory write-down risk |
+| ai-wrong-answer | Compare simulated AI suggestion to visible stock and correct it | Check supplied facts | Audit provenance and uncertainty |
+| business-pivot | Reuse materials to build a different product | Compare pilot results | Evaluate switching costs |
+| grow-or-stay-small | Choose a batch size within available tools | Compare capacity and workload | Evaluate growth versus resilience |
+| misleading-ad | Match advert to actual product features | Rewrite misleading claim | Evaluate evidence and consumer impact |
+| hiding-a-problem | Show damaged product and offer repair | Compare disclosure and remedy | Evaluate accountability and safety |
+| cheap-questionable-supplier | Reject unsafe material and choose safe alternative | Compare verified supplier evidence | Treat safety and legality as constraints |
+
+Source findings: the first two event effect maps are empty by design; they record reflection rather than financial effects. The next seven stage events have fixed effects. For example lower-price adds two sales, cheaper materials adds one sale and 0.2 reputation, and saying no to a teammate reduces reputation by 0.1. These are scripted outcomes, not universal business or social rules. Propose showing the assumptions, actual cost/price trade-offs, quality checks and respectful refusal alternatives. Do not equate disagreement with poor leadership. For Explorer replace text-dependent choices with object actions, visual consequences and optional audio; Builder events remain interactive, not comics. No new certificate gates.
+
+Work evidence: candidate route and event ID, initial state, each reachable choice, visible consequence, retry/reload and persistent business isolation; verify muted non-reading Explorer path with tap alternative. Claude evidence: distinguish practice from persistent effects, check replay/idempotency and cash/revenue/cost consistency. This source registry audit does not establish that all events are reachable or implemented per band. The 26 event keys are tracked separately from the previous 114 activity/mission anchors to avoid inflating completion counts. Money games/labs source paths remain unresolved (404 on guessed routes); locate through actual repository references before mapping. Adult-resource cross-check and independent browser acceptance remain open.
