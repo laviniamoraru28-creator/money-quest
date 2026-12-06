@@ -95,9 +95,15 @@ test("a new family's certificate requires AI Quest and a retry cannot grant a se
  await completeStep(1);
  for(const button of await page.locator("[data-ai-prompt-builder] button").all().then(items=>items.slice(0,3)))await button.click();
  await completeStep(2);
- for(const button of await page.locator("[data-ai-coin-check] button").all())await button.click();
+ for(const button of await page.locator("[data-ai-coin-check] button").all()){
+   await button.click();
+   await expect(button).toHaveAttribute("aria-pressed","true");
+ }
  await completeStep(3);
- for(const button of await page.locator("[data-ai-error-check] button").all())await button.click();
+ for(const button of await page.locator("[data-ai-error-check] button").all()){
+   await button.click();
+   await expect(button).toHaveAttribute("aria-pressed","true");
+ }
  await completeStep(4);
  const privacy=page.locator("[data-ai-privacy-sort]");
  await privacy.locator('[data-ai-privacy-item="1"]').click();
