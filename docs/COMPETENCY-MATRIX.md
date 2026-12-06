@@ -61,3 +61,61 @@ Source: [lesson registry at main snapshot](https://github.com/laviniamoraru28-cr
 | junior_isa | `explorer-junior_isa-l1` | `builder-junior_isa-l1` | `strategist-junior_isa-l1` | 28 |
 
 Acceptance evidence still needed: Work must provide actual activity IDs and routes, candidate SHA, observed action and consequence, changed-context transfer, accessibility and replay persistence. Do not infer mastery from registry membership. For digital money, distinguish payment authorization from settlement and exercise balance from reward wallet. For scams, demonstrate stopping and independent verification rather than identifying a suspicious-looking person. For giving, accept a feasible decision not to donate. For Junior ISA, separate jurisdiction from language. EQ/LQ/AI identifiers and route-wide browser evidence remain open; reuse their existing scenario registers before adding rows. No implementation or release changes.
+
+## Source-verified EQ, LQ and AI anchors (6 December 2026)
+
+Pinned baseline: main commit 8862ac57dbcb464e17779ea5fc5eab5867b26ffb. Sources: [EQ registry](https://github.com/laviniamoraru28-creator/money-quest/blob/8862ac57dbcb464e17779ea5fc5eab5867b26ffb/src/content/entrepreneur-quest/structures.ts), [LQ registry](https://github.com/laviniamoraru28-creator/money-quest/blob/8862ac57dbcb464e17779ea5fc5eab5867b26ffb/src/content/leadership-quest/structures.ts), [AI route](https://github.com/laviniamoraru28-creator/money-quest/blob/8862ac57dbcb464e17779ea5fc5eab5867b26ffb/src/app/%5Blocale%5D/ai-quest/page.tsx). EQ and LQ IDs below are shared registry anchors, not proof of band-specific completion keys. Proposed evidence mappings reuse existing scenario specifications; no new gates.
+
+| EQ stage ID | Explorer action | Builder transfer | Strategist transfer |
+|---|---|---|---|
+| find-a-problem | Match need to object | Observe customer need | Compare competing needs |
+| create-an-idea | Assemble product | Compare prototypes | Test feasibility |
+| research-demand | Sort picture votes | Count sample preferences | Identify sampling bias |
+| test-the-idea | Try one sample | Revise after feedback | Compare experiment costs |
+| name-your-business | Select visual identity | Choose meaningful name | Evaluate clarity and rights |
+| create-your-logo | Assemble logo | Test legibility | Compare accessibility and brand fit |
+| choose-your-product | Select feasible materials | Compare unit resources | Evaluate supply constraints |
+| choose-your-customer | Match product to need | Compare customer needs | Evaluate segment evidence |
+| understand-costs | Move cost tokens | Calculate unit cost | Separate fixed and variable costs |
+| set-your-price | Select affordable price | Compare margins | Model uncertain demand |
+| create-your-marketing | Match truthful picture | Create accurate listing | Evaluate claims and ethics |
+| make-your-first-sale | Serve simulated customer | Reconcile stock and payment | Reconcile fees and cash |
+| calculate-your-profit | Compare incoming/outgoing tokens | Subtract costs | Distinguish profit and cash flow |
+| handle-competition | Compare two stalls | Compare price and quality | Evaluate sustainable response |
+| handle-a-customer-problem | Repair or offer alternative | Compare feasible remedies | Account for returns and cost |
+| make-a-business-decision | Allocate stock | Plan capacity | Compare constrained strategies |
+| grow-your-business | Restock within budget | Test small expansion | Compare risk and reserves |
+| create-your-final-pitch | Assemble visual display | Present evidence optionally | Justify assumptions and uncertainty |
+
+Apply Explorer actions within the five approved persistent businesses, not five copies of a written curriculum. Baseline reflect-text stages (1, 2, 5) and numeric stages (9, 10, 13) require practical alternatives; do not claim the existing UI meets Explorer rules.
+
+| LQ mission ID | Explorer action | Builder transfer | Strategist transfer |
+|---|---|---|---|
+| meet-your-team | Match preferred roles | Negotiate roles | Balance skills and consent |
+| first-challenge | Assign shared tasks | Check workload | Manage dependencies |
+| everyone-has-an-idea | Try two layouts | Compare perspectives | Evaluate competing constraints |
+| missing-task | Find missing supply | Ask before blaming | Diagnose dependency failure |
+| big-mistake | Repair safely | Give constructive feedback | Prioritise risk and accountability |
+| angry-customer | Offer help or alternative | Resolve respectfully | Negotiate boundaries |
+| better-idea | Test new layout | Compare trade-offs | Revise with evidence |
+| team-conflict | Share tool by turns | Negotiate agreement | Resolve competing interests |
+| motivation-problem | Offer break or help | Adapt workload | Balance wellbeing and deadlines |
+| the-deadline | Allocate time tokens | Prioritise essentials | Model schedule uncertainty |
+| pressure-test | Sequence safe actions | Explain priorities | Reassess new evidence |
+| final-challenge | Complete shared project | Review contributions | Evaluate community impact |
+
+LQ source includes fixed character matches and shared effects; proposed evidence must allow role preference, refusal of help and reasonable alternatives. Do not grade emotions or speed as leadership competence.
+
+AI route generates exact step IDs from ai-quest-${band}-lesson-${index+1}, with aggregate ai-quest-${band}. All five positions per band are required by the route; no new eligibility rules proposed.
+
+| Explorer ID | Builder ID | Strategist ID | Existing objective / proposed differentiated evidence |
+|---|---|---|---|
+| ai-quest-explorer-lesson-1 | ai-quest-builder-lesson-1 | ai-quest-strategist-lesson-1 | Human control: select and edit suggestion / compare outputs / delegate with accountability |
+| ai-quest-explorer-lesson-2 | ai-quest-builder-lesson-2 | ai-quest-strategist-lesson-2 | Clear instructions: assemble visual prompt / revise constraint / compare multi-constraint prompts |
+| ai-quest-explorer-lesson-3 | ai-quest-builder-lesson-3 | ai-quest-strategist-lesson-3 | Check quantity: manipulate coins / reconcile budget / verify multi-cost calculation |
+| ai-quest-explorer-lesson-4 | ai-quest-builder-lesson-4 | ai-quest-strategist-lesson-4 | Check evidence: match apples / inspect supplied data / compare conflicting evidence |
+| ai-quest-explorer-lesson-5 | ai-quest-builder-lesson-5 | ai-quest-strategist-lesson-5 | Privacy: sort fictional safe/private cards / redact identifiers / evaluate data minimisation |
+
+Source finding: AI baseline renders written prompts and option labels; Explorer icons and read-aloud do not establish silent independent access. Builder and Strategist share much of the same logic; extra options and arithmetic alone do not establish differentiation. All proposed changes remain offline scripted simulations unless separately approved.
+
+Verification status: 18 EQ stage anchors, 12 LQ mission anchors and 15 generated AI step IDs checked against pinned source. Combined with 30 MQ lesson IDs, all twelve paths now have source anchors; this is not an exhaustive inventory of extras, route-level completion keys or nine-locale browser evidence. Work should supply actual candidate routes and observed actions; Claude should verify persisted IDs and certificate contracts; educational coordinator must independently assess the candidate. No merge or deployment.
