@@ -100,12 +100,12 @@ test("a new family's certificate requires AI Quest and a retry cannot grant a se
  for(const button of await page.locator("[data-ai-error-check] button").all())await button.click();
  await completeStep(4);
  const privacy=page.locator("[data-ai-privacy-sort]");
- await privacy.getByRole("button",{name:"Your home address",exact:true}).click();
- await privacy.getByRole("button",{name:"The name of your product",exact:true}).last().click();
+ await privacy.locator('[data-ai-privacy-item="1"]').click();
+ await privacy.locator('[data-ai-privacy-destination="0"]').click();
  await expect(page.getByRole("status").filter({hasText:"Try again"})).toBeVisible();
- await privacy.getByRole("button",{name:"Your home address",exact:true}).last().click();
- await privacy.getByRole("button",{name:"The name of your product",exact:true}).first().click();
- await privacy.getByRole("button",{name:"The name of your product",exact:true}).last().click();
+ await privacy.locator('[data-ai-privacy-destination="1"]').click();
+ await privacy.locator('[data-ai-privacy-item="0"]').click();
+ await privacy.locator('[data-ai-privacy-destination="0"]').click();
  await page.getByRole("button",{name:"Continue",exact:true}).click();
  const celebration=page.getByRole("dialog",{name:"AI Quest"});
  await expect(celebration.getByText("You completed your AI challenge.")).toBeVisible();
