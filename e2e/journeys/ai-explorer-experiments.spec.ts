@@ -7,7 +7,9 @@ for (const locale of LOCALES) {
   test(`${locale}: Explorer completes five practical offline AI experiments`, async ({page}) => {
     const messages = JSON.parse(readFileSync(`messages/${locale}.json`, "utf8"));
     await page.addInitScript(state => {
-      localStorage.setItem("moneyquest_local_progress_v1", JSON.stringify(state));
+      if (!localStorage.getItem("moneyquest_local_progress_v1")) {
+        localStorage.setItem("moneyquest_local_progress_v1", JSON.stringify(state));
+      }
       localStorage.setItem("moneyquest_accessibility_prefs_v1", JSON.stringify({reducedMotion:true}));
     }, {...createDefaultState(), ageBand:"explorer"});
     await page.setViewportSize({width:320,height:760});
