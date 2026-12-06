@@ -486,25 +486,37 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
   await expect(aiButton(certificateCopy.en.download)).toHaveCount(0);
   const proceed = aiButton(businessCopy.continueButton);
   await expect(proceed).toHaveCount(0);
-  if (step === 0) {
-   if (band !== 'explorer') {
-    const example = lab.askAi.questions[band === 'builder' ? 'brainstorm-ideas' : 'compare-options'];
-    await aiButton(example.question).click();
-    await expect(main.getByText(example.answer,{exact:true})).toBeVisible();
-   }
+  if (band === 'explorer' && step === 0) {
+   await main.locator('[data-ai-helper-choice] button').first().click();
+  } else if (band === 'explorer' && step === 1) {
+   for (const button of await main.locator('[data-ai-prompt-builder] button').all().then(items=>items.slice(0,3))) await button.click();
+  } else if (band === 'explorer' && step === 2) {
+   for (const button of await main.locator('[data-ai-coin-check] button').all()) await button.click();
+  } else if (band === 'explorer' && step === 3) {
+   for (const button of await main.locator('[data-ai-error-check] button').all()) await button.click();
+  } else if (band === 'explorer') {
+   const privacy=main.locator('[data-ai-privacy-sort]');
+   await privacy.getByRole('button',{name:lab.privacy.quizOptions['real-address'],exact:true}).click();
+   await privacy.getByRole('button',{name:lab.privacy.quizOptions['product-name'],exact:true}).last().click();
+   await expect(proceed).toHaveCount(0);
+   await expect(aiButton(certificateCopy.en.download)).toHaveCount(0);
+   await privacy.getByRole('button',{name:lab.privacy.quizOptions['real-address'],exact:true}).last().click();
+   await privacy.getByRole('button',{name:lab.privacy.quizOptions['product-name'],exact:true}).first().click();
+   await privacy.getByRole('button',{name:lab.privacy.quizOptions['product-name'],exact:true}).last().click();
+  } else if (step === 0) {
+   const example = lab.askAi.questions[band === 'builder' ? 'brainstorm-ideas' : 'compare-options'];
+   await aiButton(example.question).click();
+   await expect(main.getByText(example.answer,{exact:true})).toBeVisible();
    await aiButton(ai.suggestIdeas).click();
   } else if (step === 1) {
-   await aiButton(band === 'explorer' ? ai.clearPrompt : lab.promptQuality.options.better).click();
-  } else if (step === 2 && band !== 'explorer') {
+   await aiButton(lab.promptQuality.options.better).click();
+  } else if (step === 2) {
    await main.getByRole('spinbutton',{name:ai.yourTotal}).fill(band === 'builder' ? '18' : '60');
    await aiButton(englishMessages.lesson.checkMyAnswer).click();
-  } else if (step === 2) {
-   await aiButton('3').click();
   } else if (step === 3) {
-   await aiButton(band === 'explorer' ? '4' : lab.wrongAnswer.choices['check-the-data-first'].label).click();
+   await aiButton(lab.wrongAnswer.choices['check-the-data-first'].label).click();
   } else {
-   const privateOption = band === 'explorer' ? 'real-address' : 'customer-phone-number';
-   await aiButton(lab.privacy.quizOptions[privateOption]).click();
+   await aiButton(lab.privacy.quizOptions['customer-phone-number']).click();
    await expect(main.getByText(ai.privacy,{exact:false})).toBeVisible();
    await expect(proceed).toHaveCount(0);
    await expect(aiButton(certificateCopy.en.download)).toHaveCount(0);
