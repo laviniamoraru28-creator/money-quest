@@ -35,6 +35,7 @@ import { SortMechanic } from "@/game-engine/mechanics/SortMechanic";
 import type { MissionRound, MatchRound, SpotRound, AllocateRound, SortRound } from "@/game-engine/types";
 import { ReadAloudButton } from "@/components/ui/ReadAloudButton";
 import { explorerSpeechLang } from "@/lib/explorer/speech-lang";
+import { ExplorerLeadershipDecision } from "@/components/leadership-quest/ExplorerLeadershipDecision";
 
 type LQRoundKind = "match" | "spot" | "allocate" | "sort" | "mission";
 
@@ -111,6 +112,7 @@ export default function LeadershipQuestMissionPage() {
   // band-scoped-storage.ts), so a Builder mission simply completes
   // without this detour rather than skipping or faking one.
   const isStrategist = progressState.ageBand === "strategist";
+  const isExplorer = progressState.ageBand === "explorer";
   const uhOhForThisMission = LQ_UH_OH_EVENTS.find((e) => e.triggerAfterMissionId === mission.id);
   const showUhOh = allEventsAnswered && isStrategist && Boolean(uhOhForThisMission) && !state.uhOhEventsSeenIds.includes(uhOhForThisMission!.id);
   const uhOhAnswered = uhOhForThisMission ? state.leadershipChoices[uhOhForThisMission.id] !== undefined : false;
@@ -135,8 +137,8 @@ export default function LeadershipQuestMissionPage() {
         <Card variant="activity" className="mt-sm">
           <MissionScene
             title={title}
-            alertText={alertText}
-            dialogueLines={dialogueLines?.map((line) => ({ characterId: line.character as LQCharacterId, text: line.text }))}
+            alertText={isExplorer ? undefined : alertText}
+            dialogueLines={isExplorer ? undefined : dialogueLines?.map((line) => ({ characterId: line.character as LQCharacterId, text: line.text }))}
           >
             {!allEventsAnswered && currentEventId && (
               <MissionEventBody
@@ -147,8 +149,9 @@ export default function LeadershipQuestMissionPage() {
                 setRevealedClueIds={setRevealedClueIds}
                 currencyCode={progressState.currencyCode}
                 uiLocale={uiLocale}
-                isExplorer={progressState.ageBand === "explorer"}
+                isExplorer={isExplorer}
                 isResolved={state.leadershipChoices[currentEventId] !== undefined}
+                resolvedChoiceKey={state.leadershipChoices[currentEventId]}
                 dominantTag={deriveDominantTag(state.reflectionHistory)}
                 onEffect={handleEventEffect}
               />
@@ -156,12 +159,12 @@ export default function LeadershipQuestMissionPage() {
 
             {!allEventsAnswered && currentEventId && state.leadershipChoices[currentEventId] !== undefined && (
               <>
-                {roundKindForEvent(currentEventId) !== "mission" && (
+                {!isExplorer && roundKindForEvent(currentEventId) !== "mission" && (
                   <p className="mt-sm rounded-md border border-teal/30 bg-teal/5 p-sm text-sm text-ink/80">
                     {t(`leadershipQuest.missions.${mission.id}.outro`)}
                   </p>
                 )}
-                {mission.id === "meet-your-team" && currentEventId === "meet-your-team-match" && (
+                {!isExplorer && mission.id === "meet-your-team" && currentEventId === "meet-your-team-match" && (
                   <div className="mt-sm grid gap-2xs sm:grid-cols-2">
                     {LQ_CHARACTER_IDS.map((characterId) => (
                       <div key={characterId} className="rounded-md border border-ink/10 bg-white p-sm">
@@ -176,7 +179,7 @@ export default function LeadershipQuestMissionPage() {
                   </div>
                 )}
                 <Button variant="quest-primary" className="mt-sm w-full" onClick={() => setEventStepIndex((i) => i + 1)}>
-                  {t("leadershipQuest.continueButton")}
+                  {isExplorer ? <><span aria-hidden="true" className="text-2xl">▶</span><span className="sr-only">{t("leadershipQuest.continueButton")}</span></> : t("leadershipQuest.continueButton")}
                 </Button>
               </>
             )}
@@ -244,6 +247,7 @@ function MissionEventBody({
   uiLocale,
   isExplorer,
   isResolved,
+  resolvedChoiceKey,
   dominantTag,
   onEffect,
 }: {
@@ -255,6 +259,7 @@ function MissionEventBody({
   uiLocale: string;
   isExplorer: boolean;
   isResolved: boolean;
+  resolvedChoiceKey?: string;
   dominantTag: LQArchetypeId | null;
   onEffect: (eventId: string, choiceKey: string) => void;
 }) {
@@ -274,6 +279,20 @@ function MissionEventBody({
   </>;
   if (!mission) return null;
   const kind = roundKindForEvent(eventId);
+
+  if (kind === "mission" && isExplorer) {
+    const allChoices = t.raw(`leadershipQuest.missions.${mission.id}.events.${eventId}.choices`) as MissionRound["choices"];
+    const situation = eventId === "final-challenge-choice-1"
+      ? t(`leadershipQuest.missions.final-challenge.events.final-challenge-choice-1.situationByTag.${dominantTag ?? "none"}`)
+      : t(`leadershipQuest.missions.${mission.id}.events.${eventId}.situation`);
+    return <ExplorerLeadershipDecision
+      eventId={eventId}
+      situation={situation}
+      choices={allChoices}
+      resolvedChoiceKey={resolvedChoiceKey}
+      onChoose={(choiceKey) => onEffect(eventId, choiceKey)}
+    />;
+  }
 
   if (kind === "match" && mission.matchPairs) {
     const round: MatchRound = {
@@ -388,12 +407,9 @@ function MissionEventBody({
   // "mission" kind — a real branching decision, or the missing-task
   // investigate-then-decide flow, or the final-challenge choice whose
   // framing text depends on the child's dominant archetype so far.
-  // Explorer sees only the first 2 of the existing choices (a simple,
-  // mechanical reduction - not hand-curated per event) rather than all
-  // 3-4: fewer simultaneous options to read and weigh, same existing
-  // wording and consequences, never a new/invented choice.
+  // Older bands retain the full text-supported branching decision.
   const allChoices = t.raw(`leadershipQuest.missions.${mission.id}.events.${eventId}.choices`) as MissionRound["choices"];
-  const choices = isExplorer ? allChoices.slice(0, 2) : allChoices;
+  const choices = allChoices;
   let situation: string;
   if (eventId === "final-challenge-choice-1") {
     situation = t(`leadershipQuest.missions.final-challenge.events.final-challenge-choice-1.situationByTag.${dominantTag ?? "none"}`);
