@@ -107,7 +107,7 @@ export default function ExplorerBusinessesPage() {
     <main id="main-content" tabIndex={-1} className="mx-auto max-w-[760px] pb-lg">
       <div className="flex items-center justify-between gap-xs">
         <Link href="/entrepreneur-quest" aria-label={t("entrepreneurQuest.backToHub")} className="grid h-touch-min-child w-touch-min-child place-items-center rounded-full border-2 border-teal text-2xl text-teal-text">←</Link>
-        <div className="rounded-full bg-gold/20 px-sm py-2xs text-lg font-bold" aria-label={`${completedCount} / 5`}>{completedCount}/5</div>
+        <div role="status" className="rounded-full bg-gold/20 px-sm py-2xs text-lg font-bold" aria-label={`${completedCount} / 5`}>{completedCount}/5</div>
       </div>
       <h1 className="mt-sm text-center font-display text-2xl font-bold">{copy.title}</h1>
       <div className="mt-xs flex justify-center"><ReadAloudButton text={`${copy.title}. ${copy.choose}`} uiLocale={explorerSpeechLang()} /></div>
