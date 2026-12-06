@@ -143,3 +143,28 @@ Same pinned main baseline and registry links as above. The following 13 IDs are 
 Source also confirms EQ_AI_LAB_QA_IDS: brainstorm-ideas, customer-research-questions, marketing-ideas, analyse-feedback, compare-options. These are scripted lookup anchors, not verified standalone completion IDs. Explorer proposal: choose visual goal, inspect two simulated outputs, match evidence and revise; Builder compare prompt constraints; Strategist evaluate assumptions, provenance and privacy. No live AI dependency. The AI Quest route itself contains a workshop for older bands and imports AgencyMissionLink; neither fact proves supplementary route coverage.
 
 Acceptance evidence for each row: exact candidate SHA, route and actual completion key if any, changed-context action, visible consequence, retry, silent/non-reading Explorer path, tap alternative, keyboard and mobile check, locale and screenshot or test artifact. Verify that optional practice does not overwrite persistent project state or award duplicate rewards. Remaining inventory: Money labs/games, Agency all 12 missions, EQ simulator and other AI Lab interactions, LQ triggered events, other extras and actual candidate route mapping. Source review only; browser and locale verification remain open.
+
+## Supplementary source anchors: triggered Leadership events and optional real-world EQ missions (6 December 2026)
+
+Pinned baseline 8862ac57dbcb464e17779ea5fc5eab5867b26ffb: [LQ structures](https://github.com/laviniamoraru28-creator/money-quest/blob/8862ac57dbcb464e17779ea5fc5eab5867b26ffb/src/content/leadership-quest/structures.ts) (LQ_UH_OH_EVENTS), [EQ structures](https://github.com/laviniamoraru28-creator/money-quest/blob/8862ac57dbcb464e17779ea5fc5eab5867b26ffb/src/content/entrepreneur-quest/structures.ts) (EQ_REAL_WORLD_MISSION_IDS). Nine additional source anchors. Proposed educational mappings, not new approved requirements or completion keys.
+
+| Existing event / trigger | Explorer action and consequence | Builder transfer | Strategist transfer |
+|---|---|---|---|
+| uh-oh-printer / first-challenge | Assemble alternative sign; team can continue | Compare repair and substitute | Replan dependencies and costs |
+| uh-oh-teammate-absent / big-mistake | Move unfinished task to willing avatar or defer; show workload | Negotiate redistribution | Compare scope reduction and deadline change |
+| uh-oh-customer-changed-mind / better-idea | Swap product pieces to match new request; show remaining materials | Confirm request and feasible remedy | Evaluate change cost and agreement |
+| uh-oh-misunderstood-instructions / team-conflict | Demonstrate sequence with objects; teammate repeats it | Check mutual understanding | Diagnose communication failure and redesign handoff |
+| uh-oh-idea-stops-working / the-deadline | Test alternative construction; see whether it works | Compare two repairs | Reassess feasibility and safety under time pressure |
+
+For each triggered event test first entry, reload before response, retry and revisit after completion. Preserve existing one-time trigger semantics; practice replay must not duplicate rewards or overwrite the persistent project. No forced speech, reading, typing, timed response or emotional conformity. Show consequences and allow recovery; do not require one preferred social response when alternatives are feasible.
+
+| Existing optional mission | Explorer practical alternative | Builder transfer | Strategist transfer |
+|---|---|---|---|
+| find-a-problem-at-home | Match a fictional broken or inconvenient object to a helpful tool | Compare two household needs | Evaluate feasibility and affected users |
+| notice-what-people-buy | Sort pretend shopping baskets by need | Compare anonymous fictional demand samples | Identify sample bias and uncertainty |
+| improve-a-product-you-use | Assemble a safer or easier-to-use prototype | Test two designs against a criterion | Compare accessibility, cost and durability |
+| ask-someone-what-they-would-change | Choose a virtual customer's picture feedback and revise object | Compare two fictional feedback examples | Prioritise conflicting feedback with evidence |
+
+The EQ registry explicitly describes these missions as optional local done checkboxes. A checkbox is self-report, not demonstrated competence. Preserve optional status and offer a simulated alternative without contacting strangers, collecting personal information, photographing home or requiring adult availability. Do not add certificate gates. For adult-led offline variants, accept observation or accessible demonstration without uploading evidence.
+
+Remaining: Money games/labs, Agency registry, EQ simulator and decision-event inventory, actual candidate route and browser evidence. These nine anchors increase the documented source inventory from 93 to 102, not the number of implemented activities. Work owns UI implementation; Claude owns persistence and regression checks. No merge/deploy authorization.
