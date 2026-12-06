@@ -33,6 +33,14 @@ function ExplorerAiExperiment({ title, mission, number, onComplete }: {
   const [retry, setRetry] = useState(false);
   const [selectedPrivateItem, setSelectedPrivateItem] = useState<number | null>(null);
   const [privacyPlaced, setPrivacyPlaced] = useState<number[]>([]);
+  const selectionTarget = number === 2 || number === 3 ? 3 : number === 4 ? 4 : 0;
+
+  useEffect(() => {
+    if (selectionTarget > 0 && picked.length === selectionTarget && !ready) {
+      setReady(true);
+      setRetry(false);
+    }
+  }, [picked.length, ready, selectionTarget]);
 
   const finish = () => {
     setReady(true);
@@ -43,12 +51,10 @@ function ExplorerAiExperiment({ title, mission, number, onComplete }: {
     if (index === mission.options.findIndex(option => option.correct)) finish();
     else setRetry(true);
   };
-  const toggle = (index: number, target: number) => {
+  const toggle = (index: number) => {
     if (ready) return;
-    const next = picked.includes(index) ? picked.filter(item => item !== index) : [...picked, index];
-    setPicked(next);
+    setPicked(current => current.includes(index) ? current.filter(item => item !== index) : [...current, index]);
     setRetry(false);
-    if (next.length === target) finish();
   };
   const placePrivateItem = (destination: number) => {
     if (selectedPrivateItem === null || ready) return;
@@ -84,7 +90,7 @@ function ExplorerAiExperiment({ title, mission, number, onComplete }: {
         <div className="grid grid-cols-2 gap-4" data-ai-prompt-builder>
           {["🎨","💧","☀️","❔"].map((symbol, index) => (
             <button key={symbol} type="button" aria-label={index < 3 ? mission.options[0]!.label : mission.options[1]!.label}
-              aria-pressed={picked.includes(index)} onClick={() => index < 3 ? toggle(index, 3) : setRetry(true)}
+              aria-pressed={picked.includes(index)} onClick={() => index < 3 ? toggle(index) : setRetry(true)}
               className="min-h-28 rounded-3xl border-4 border-soft-blue bg-white text-5xl aria-pressed:border-teal aria-pressed:bg-teal/10 focus-visible:outline focus-visible:outline-4 focus-visible:outline-teal">
               <span aria-hidden="true">{symbol}</span>
             </button>
@@ -97,7 +103,7 @@ function ExplorerAiExperiment({ title, mission, number, onComplete }: {
           <div className="grid grid-cols-3 gap-3">
             {[0,1,2].map(index => (
               <button key={index} type="button" aria-label={mission.hint} aria-pressed={picked.includes(index)}
-                onClick={() => toggle(index, 3)}
+                onClick={() => toggle(index)}
                 className="min-h-28 rounded-full border-4 border-gold bg-gold/10 text-5xl aria-pressed:bg-gold/40 focus-visible:outline focus-visible:outline-4 focus-visible:outline-teal">
                 <span aria-hidden="true">🪙</span>
               </button>
@@ -114,7 +120,7 @@ function ExplorerAiExperiment({ title, mission, number, onComplete }: {
           <div className="grid grid-cols-4 gap-2">
             {[0,1,2,3].map(index => (
               <button key={index} type="button" aria-label={mission.prompt} aria-pressed={picked.includes(index)}
-                onClick={() => toggle(index, 4)}
+                onClick={() => toggle(index)}
                 className="min-h-24 rounded-3xl border-4 border-coral/30 bg-white text-5xl aria-pressed:border-teal aria-pressed:bg-teal/10 focus-visible:outline focus-visible:outline-4 focus-visible:outline-teal">
                 <span aria-hidden="true">🍎</span>
               </button>
@@ -130,7 +136,7 @@ function ExplorerAiExperiment({ title, mission, number, onComplete }: {
         <div data-ai-privacy-sort>
           <div className="grid grid-cols-2 gap-4">
             {mission.options.map((option, index) => !privacyPlaced.includes(index) && (
-              <button key={option.label} type="button" aria-label={option.label} aria-pressed={selectedPrivateItem === index}
+              <button key={option.label} type="button" data-ai-privacy-item={index} aria-label={option.label} aria-pressed={selectedPrivateItem === index}
                 onClick={() => { setSelectedPrivateItem(index); setRetry(false); }}
                 className="min-h-28 rounded-3xl border-4 border-soft-blue bg-white text-5xl aria-pressed:border-teal aria-pressed:bg-teal/10 focus-visible:outline focus-visible:outline-4 focus-visible:outline-teal">
                 <span aria-hidden="true">{option.icon}</span>
@@ -139,7 +145,7 @@ function ExplorerAiExperiment({ title, mission, number, onComplete }: {
           </div>
           <div className="mt-4 grid grid-cols-2 gap-4">
             {[0,1].map(destination => (
-              <button key={destination} type="button" aria-label={mission.options[destination]!.label}
+              <button key={destination} type="button" data-ai-privacy-destination={destination} aria-label={mission.options[destination]!.label}
                 onClick={() => placePrivateItem(destination)}
                 className="min-h-28 rounded-3xl border-4 border-teal/30 bg-cream text-5xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-teal">
                 <span aria-hidden="true">{destination === 0 ? "✅" : "🛑"}</span>
