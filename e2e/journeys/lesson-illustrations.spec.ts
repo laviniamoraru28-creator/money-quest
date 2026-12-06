@@ -181,7 +181,6 @@ for(const locale of LOCALES) for(const band of ['explorer','builder','strategist
     else await expect(illustration.locator('svg')).toBeVisible();
     await expect(illustration.getByRole('img')).toHaveAccessibleName(messages.curriculum[lesson.id].title);
     await checkLayout(page);
-    if(locale==='en' && band==='explorer') await page.screenshot({path:test.info().outputPath(`${lesson.topicId}.png`),fullPage:true});
    }
   }
   expect(errors).toEqual([]);
