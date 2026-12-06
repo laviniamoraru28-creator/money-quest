@@ -47,10 +47,10 @@ for (const locale of LOCALES) {
 
     const fifth = page.locator('[data-explorer-ai-experiment="5"]');
     const privacy=fifth.locator("[data-ai-privacy-sort]");
-    await privacy.locator("button").nth(0).click();
-    await privacy.locator("button").nth(2).click();
-    await privacy.locator("button").nth(0).click();
-    await privacy.locator("button").nth(2).click();
+    await privacy.locator('[data-ai-privacy-item="0"]').click();
+    await privacy.locator('[data-ai-privacy-destination="0"]').click();
+    await privacy.locator('[data-ai-privacy-item="1"]').click();
+    await privacy.locator('[data-ai-privacy-destination="1"]').click();
     await finish(5);
 
     const state = await page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_local_progress_v1")!));
