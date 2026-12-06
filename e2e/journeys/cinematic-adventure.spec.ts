@@ -91,21 +91,22 @@ test("a new family's certificate requires AI Quest and a retry cannot grant a se
    await expect(page.getByRole("dialog",{name:"AI Quest"})).toHaveCount(0);
    await page.reload();
  };
+ const selectAll=async(selector:string,total:number)=>{
+   const buttons=page.locator(selector);
+   await expect(buttons).toHaveCount(total);
+   for(let index=0;index<total;index++){
+     await buttons.nth(index).click();
+     await expect(buttons.nth(index)).toHaveAttribute("aria-pressed","true");
+   }
+   await expect(page.locator(`${selector}[aria-pressed="true"]`)).toHaveCount(total);
+ };
  await page.locator("[data-ai-helper-choice] button").first().click();
  await completeStep(1);
- for(const button of await page.locator("[data-ai-prompt-builder] button").all().then(items=>items.slice(0,3)))await button.click();
+ await selectAll("[data-ai-prompt-builder] button:not(:last-child)",3);
  await completeStep(2);
- for(const button of await page.locator("[data-ai-coin-check] button").all()){
-   await button.click();
-   await expect(button).toHaveAttribute("aria-pressed","true");
- }
+ await selectAll("[data-ai-coin-check] button",3);
  await completeStep(3);
- const apples = page.locator("[data-ai-error-check] button");
- await expect(apples).toHaveCount(4);
- for(const button of await apples.all()){
-   await button.click();
-   await expect(button).toHaveAttribute("aria-pressed","true");
- }
+ await selectAll("[data-ai-error-check] button",4);
  await completeStep(4);
  const privacy=page.locator("[data-ai-privacy-sort]");
  await privacy.locator('[data-ai-privacy-item="1"]').click();
