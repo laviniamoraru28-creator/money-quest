@@ -496,13 +496,13 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
    for (const button of await main.locator('[data-ai-error-check] button').all()) await button.click();
   } else if (band === 'explorer') {
    const privacy=main.locator('[data-ai-privacy-sort]');
-   await privacy.getByRole('button',{name:lab.privacy.quizOptions['real-address'],exact:true}).click();
-   await privacy.getByRole('button',{name:lab.privacy.quizOptions['product-name'],exact:true}).last().click();
+   await privacy.locator('[data-ai-privacy-item="1"]').click();
+   await privacy.locator('[data-ai-privacy-destination="0"]').click();
    await expect(proceed).toHaveCount(0);
    await expect(aiButton(certificateCopy.en.download)).toHaveCount(0);
-   await privacy.getByRole('button',{name:lab.privacy.quizOptions['real-address'],exact:true}).last().click();
-   await privacy.getByRole('button',{name:lab.privacy.quizOptions['product-name'],exact:true}).first().click();
-   await privacy.getByRole('button',{name:lab.privacy.quizOptions['product-name'],exact:true}).last().click();
+   await privacy.locator('[data-ai-privacy-destination="1"]').click();
+   await privacy.locator('[data-ai-privacy-item="0"]').click();
+   await privacy.locator('[data-ai-privacy-destination="0"]').click();
   } else if (step === 0) {
    const example = lab.askAi.questions[band === 'builder' ? 'brainstorm-ideas' : 'compare-options'];
    await aiButton(example.question).click();
