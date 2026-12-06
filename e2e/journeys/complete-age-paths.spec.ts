@@ -175,7 +175,8 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
     await page.getByRole('radio',{name:messages.curriculum[lesson.id].quiz.correctAnswer,exact:true}).check();
     await page.getByRole('button',{name:messages.lesson.checkMyAnswer,exact:true}).click();
    }
-   await expect(page.getByText(messages.activityGuide.lessonComplete,{exact:true})).toBeVisible();
+   if(band==='explorer') await expect(page.locator('[data-mission-result]')).toBeVisible();
+   else await expect(page.getByText(messages.activityGuide.lessonComplete,{exact:true})).toBeVisible();
    expectedIds.push(lesson.id);
   });
  }
