@@ -78,7 +78,7 @@ export default function ExplorerBusinessesPage() {
   }).length,[businesses.state.businesses]);
 
   if (!progressLoaded || !businesses.isLoaded) return <div className="grid min-h-screen place-items-center bg-fog">{t("common.loading")}</div>;
-  if (progress.ageBand !== "explorer") return <main className="grid min-h-screen place-items-center bg-fog p-sm"><Link href="/entrepreneur-quest" className="rounded-xl border-2 border-teal p-sm text-teal-text">← {t("entrepreneurQuest.hubTitle")}</Link></main>;
+  if (progress.ageBand !== "explorer") return <main className="grid min-h-screen place-items-center bg-fog p-sm"><Link data-explorer-blocked-back href="/entrepreneur-quest" className="rounded-xl border-2 border-teal p-sm text-teal-text">← {t("entrepreneurQuest.hubTitle")}</Link></main>;
 
   function openShop(categoryId:BusinessCategoryId,index:number) {
     setSelected(categoryId);
@@ -162,9 +162,9 @@ export default function ExplorerBusinessesPage() {
             <button type="button" onClick={sell} disabled={product.stock<1} aria-label={`${copy.sell}: ${formatCurrency(product.priceMinorUnits,progress.currencyCode,locale)}`} className="min-h-20 rounded-3xl bg-success/10 p-xs text-4xl disabled:opacity-30"><span aria-hidden="true">🛍️ ➜ 🪙</span></button>
           </div>
           <div className="mt-sm grid grid-cols-3 gap-xs text-center text-lg font-bold">
-            <div className="rounded-2xl bg-white p-xs" aria-label={`${copy.materials}: ${product.stock}`}>🧺 {product.stock}</div>
-            <div className="rounded-2xl bg-white p-xs" aria-label={copy.sell}>🛍️ {business.sales.length}</div>
-            <div className="rounded-2xl bg-white p-xs">🪙 {formatCurrency(businesses.computeProfitMinorUnits(business),progress.currencyCode,locale)}</div>
+            <div className="min-w-0 rounded-2xl bg-white p-xs [overflow-wrap:anywhere]" aria-label={`${copy.materials}: ${product.stock}`}>🧺 {product.stock}</div>
+            <div className="min-w-0 rounded-2xl bg-white p-xs [overflow-wrap:anywhere]" aria-label={copy.sell}>🛍️ {business.sales.length}</div>
+            <div className="min-w-0 rounded-2xl bg-white p-xs [overflow-wrap:anywhere]" aria-label={`${copy.sell}: ${formatCurrency(businesses.computeProfitMinorUnits(business),progress.currencyCode,locale)}`}>🪙 {formatCurrency(businesses.computeProfitMinorUnits(business),progress.currencyCode,locale)}</div>
           </div>
         </>}
 

@@ -47,5 +47,5 @@ test("Builder cannot open the Explorer shops", async ({page}) => {
     {...createDefaultState(),ageBand:"builder"});
   await page.goto("/en/entrepreneur-quest/businesses");
   await expect(page.locator("[data-business-category]")).toHaveCount(0);
-  await expect(page.getByRole("link")).toHaveCount(1);
+  await expect(page.locator("[data-explorer-blocked-back]")).toBeVisible();
 });
