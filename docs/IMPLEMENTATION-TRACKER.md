@@ -176,3 +176,17 @@
 | MIS-10 | DONE | Claude | Not touched by this plan's own work; confirmed intact | — |
 | MIS-11 | SEQUENCING | — | Existing SEO work (PR #146, `docs/seo-strategy.md`) is solid; brief explicitly defers further SEO work, not a current ask | No action due now |
 | MIS-12 | SEQUENCING, correctly followed | Claude | No mobile-app code/config/plan found anywhere | No action due now |
+
+## Educational quality evidence overlay (7 December 2026)
+
+This overlay records the owner-approved 4 December quality and continuous-evolution requirements in [OWNER-LEARNING-RULES.md](OWNER-LEARNING-RULES.md). It does not overwrite historical implementation statuses above, add release gates, or assert current code completion. Source decisions: [quality](https://github.com/laviniamoraru28-creator/money-quest/pull/163#issuecomment-7408858241), [future readiness](https://github.com/laviniamoraru28-creator/money-quest/pull/163#issuecomment-7409956557). Existing [competency matrix](COMPETENCY-MATRIX.md) and [Money Explorer register](EXPLORER-MONEY-ACTIVITY-REGISTER.md) remain the curriculum anchors.
+
+| Existing tracker area | Required evidence before educational signoff | Owner / outstanding evidence |
+|---|---|---|
+| EXP-01–07, MIS-02 | Inventory actual activity IDs including extras; demonstrate muted, non-reading/non-speaking completion, tap alternative, meaningful retry and changed-context transfer. Proposed MQ-E IDs are design references, not implementation IDs. | Work: route and interaction evidence; educational coordinator: independent rubric review; pending combined candidate |
+| BLD-01, STR-04 | Separate cinematic lesson from practical activity; compare same concept across bands using different cognitive demand, not merely longer text. | Work: paired routes and activity IDs; educational coordinator: review; pending |
+| MOD-01 | Map transversal competencies to existing activities; use fictional AI/fraud scenarios, independent verification and human accountability; record source/date and proposed changes. | Educational coordinator: source mapping; Work: existing activity updates; pending actual ID mapping |
+| ADU-01–03 | Adult resources accurately describe available features, give a practical offline task and observable evidence, distinguish completion from demonstrated skill, avoid universal SEND or efficacy claims. | Educational coordinator: claim review; Work: rendered pages and PDFs; pending |
+| QA-07–11 | Link exact candidate SHA, test run, locale, device, route and observed outcome; distinguish automated assertions from independent observation. Accessibility help/retry must not reduce progress. | Claude: regression evidence; Work: browser evidence; Dot: combined release evidence; pending |
+
+Proposed review procedure (not a new gate): for each existing activity record objective, actual ID, locale, scenario, support used, observed action/consequence, feedback/retry, changed-context evidence, reviewer and source link. Mark unobserved fields pending rather than pass. A successful click or certificate download alone cannot demonstrate learning. Critical correctness, safety and access failures cannot be offset by other scores. Do not introduce child telemetry or new paid services. Review cadence and material-change approval follow OWNER-LEARNING-RULES.md. Family Sync, Teacher Hub phase 2 and live assistant remain deferred per existing release coordination.
