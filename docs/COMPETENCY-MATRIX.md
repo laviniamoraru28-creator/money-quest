@@ -266,3 +266,43 @@ Pinned main 8862ac57dbcb464e17779ea5fc5eab5867b26ffb. Resolved the earlier missi
 
 Work evidence: each existing band/difficulty route, exact activity ID, round mechanic, muted Explorer completion with decorative imagery hidden, recovery after error, accessible controls, changed-context transfer and reward/reload behavior. Claude: verify variant isolation, callback and reward idempotency, no accidental changes to certificate requirements. Source registry coverage is not localized round-content or browser acceptance. Next: inspect localized round data, investing lab and standalone learning labs, then adult-resource cross-check. Track these 17 game keys separately from 114 earlier anchors and 26 event keys until overlap is reconciled.
 
+
+
+## Standalone learning labs and Investing Lab source audit (7 December 2026)
+
+Pinned baseline 8862ac57dbcb464e17779ea5fc5eab5867b26ffb. [Learning lab registry](https://github.com/laviniamoraru28-creator/money-quest/blob/8862ac57dbcb464e17779ea5fc5eab5867b26ffb/src/content/learning-labs.ts) contains 22 tasks across three labs, each with three tryIt prompts. [Shared experience](https://github.com/laviniamoraru28-creator/money-quest/blob/8862ac57dbcb464e17779ea5fc5eab5867b26ffb/src/components/LearningLabExperience.tsx) renders written ideas and practical prompts, ExplorerPictureChoice with empty symbol fields, and a separate mark button that records a lab:task:level key without requiring an observed practical action. This is evidence of a baseline design gap, not a claim about the current candidate. A self-report may record participation, not demonstrated mastery. All mappings below are coordinator proposals reusing exact task keys; no new gates.
+
+| Lab:task | Explorer practical action | Builder transfer | Strategist transfer |
+|---|---|---|---|
+| brain-lab:memory | Sort pictured objects into trays, cover and reconstruct with optional visual aid | Compare grouping and picture checklist | Compare strategies across tasks without ranking memory ability |
+| brain-lab:attention | Pause a simulated distraction and resume a puzzle | Compare two adjustable environments | Choose supports for different tasks |
+| brain-lab:perception | Balance two packages on a visual scale | Compare equal units | Calculate unit prices and check assumptions |
+| brain-lab:thinking | Observe avatar missing a wave, reveal alternative explanations | Separate observation and inference | Seek evidence without claiming to read minds |
+| brain-lab:learning | Rebuild a demonstrated pattern and check | Retrieve and correct an example | Apply it in a changed context later |
+| brain-lab:decisions | Pause a shop scene and move budget tokens | Compare purchase and savings goal | Evaluate urgency and opportunity cost |
+| mind-lab:feelings | Offer fictional avatar pause, help or pass | Compare possible responses without disclosure | Distinguish feeling, thought and action |
+| mind-lab:self-awareness | Switch between picture, audio and demonstration | Compare preferred supports | Adapt support to task |
+| mind-lab:resilience | Rebuild bridge with wider base or request help | Test one change | Compare results and next test |
+| mind-lab:adaptability | Move outdoor activity indoors after rain | Create alternative plan | Preserve goal under changed constraints |
+| mind-lab:problem-solving | Sort clutter into containers one step at a time | Sequence three actions | Compare feasible solutions |
+| mind-lab:relationships | Offer avatars turns or separate activities, respect refusal | Negotiate preferences | Compare fair arrangements |
+| mind-lab:boundaries | Stop simulated photo sharing and select help | Practise refusal using any communication mode | Plan response to ignored consent |
+| mind-lab:calm-choice | Select quiet, movement, help or pass | Compare optional supports | Plan flexible return without compulsory disclosure |
+| future-skills:critical-thinking | Match fictional claim to visible evidence | Check author and date | Compare independent evidence and uncertainty |
+| future-skills:creativity | Assemble two uses for a box | Prototype alternatives | Compare constraints and revise |
+| future-skills:entrepreneurship | Build one bookmark and observe avatar feedback | Count sample costs | Estimate batch margin and revise demand |
+| future-skills:leadership | Assign poster roles with avatar consent | Agree roles and check-in | Resolve disagreement with shared criteria |
+| future-skills:ai-literacy | Compare robot output with visible objects and correct | Check claim against supplied reference | Verify citation existence and support |
+| future-skills:digital-safety | Close simulated password request and seek help | Sort fictional private details | Report without opening links |
+| future-skills:practical-skills | Pack pictured school items into bag | Build picture checklist | Test and simplify sequence |
+| future-skills:autonomy | Move five tokens to affordable item or savings | Calculate remaining money | Compare opportunity costs |
+
+Emotion Lab uses the internal slug mind-lab. Preserve optional participation and pass, no personal emotional disclosure, diagnosis or forced calming. Do not score feelings, attention or preferred supports as ability. Shared level selector starts at Explorer and exposes all bands in the reviewed component; Work must verify child entry respects selected band and adult/public access remains intentional. Browser acceptance must show actual practical action, muted non-reading completion, equivalent tap/keyboard controls, retry, optional skip, local persistence and no false mastery claim. Verify all nine locales and age variants, including currency examples; language alone does not establish jurisdiction.
+
+### Investing Lab
+
+[Route](https://github.com/laviniamoraru28-creator/money-quest/blob/8862ac57dbcb464e17779ea5fc5eab5867b26ffb/src/app/%5Blocale%5D/play/investing-lab/page.tsx), [fictional company registry](https://github.com/laviniamoraru28-creator/money-quest/blob/8862ac57dbcb464e17779ea5fc5eab5867b26ffb/src/investing-lab/structures.ts), [TimeMachine](https://github.com/laviniamoraru28-creator/money-quest/blob/8862ac57dbcb464e17779ea5fc5eab5867b26ffb/src/investing-lab/components/TimeMachine.tsx). Six company keys: sunbeam-energy, pixel-quest-games, green-bite-foods, skyline-transit, nimbus-tech, wildwood-nature-co. Each has two scripted events. The route uses separate virtual portfolio storage, buy/sell, holdings, allocation, watchlist, history and retrospective TimeMachine; no visible band branch in reviewed route. TimeMachine uses fixed historical series and numeric input, not future projection. Preserve fictional-only data and separation from earned wallet. All six company structures have positive daily drift; do not imply guaranteed growth or that choosing a past winner predicts future performance. Verify actual loss scenarios rather than assuming them.
+
+Proposed Explorer: use pictured savings and investment pots, allocate tokens by tap, reveal rising/falling/unchanged simulated outcomes, compare two allocations and retain a cash reserve; no typing or stock-picking leaderboard. Builder: compare fictional holdings and cash before/after a change, distinguish lower volatility from safety, use optional numeric controls. Strategist: compare concentration, diversification, liquidity and downside scenarios, explain retrospective selection bias and distinguish nominal from real returns. These are adaptations of the existing lab, not a new product or mandatory certificate requirement. Work verifies band routing, accessible non-colour-only charts, muted Explorer flow and reset confirmation; Claude verifies portfolio isolation, transaction arithmetic, no real APIs and reload/reset behavior. Educational review checks uncertainty, loss, no investment advice and no reward for risky speculation.
+
+Inventory: 22 standalone task keys and six company keys tracked separately from earlier 114 anchors, 26 event keys and 17 game keys; do not sum unlike entities into a completion percentage. Remaining: localized game rounds, lab age-variant/localization cross-check, adult resource inventory and independent candidate browser evidence. No application changes.
