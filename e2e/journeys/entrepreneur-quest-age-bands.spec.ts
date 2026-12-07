@@ -126,11 +126,14 @@ test('Explorer selects a saved product idea without typing and resumes at custom
  const productStage = EQ_STAGES.find(stage => stage.id === 'choose-your-product')!;
  await seedAtStage(page, 'explorer', productStage.order, idea);
  await page.goto('/en/entrepreneur-quest/build');
+ await expect(page.locator('main textarea')).toHaveCount(0);
+ await expect(page.locator('main input[type="text"]')).toHaveCount(0);
  const next = page.getByRole('button', {name: 'Save and Continue', exact: true});
  await page.getByRole('button', {name: 'Crafts', exact: true}).click();
  await expect(next).toBeDisabled();
- await page.getByRole('button', {name: idea, exact: true}).click();
- await expect(page.locator('#eq-product-description')).toHaveValue(idea);
+ const ideaButton = page.getByRole('button', {name: idea, exact: true});
+ await ideaButton.click();
+ await expect(ideaButton).toHaveAttribute('aria-pressed', 'true');
  await next.click();
  const customerTitle = page.getByRole('heading', {name: "Choose Your Customer", exact: true});
  await expect(customerTitle).toBeVisible();
