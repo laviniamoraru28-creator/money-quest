@@ -204,3 +204,16 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl'] as const) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
  });
 }
+
+test('Explorer hub dashboard has no free-text goal field once a business has started', async ({page}) => {
+ await seedAtStage(page, 'explorer', EQ_STAGES[1]!.order);
+ await page.goto('/en/entrepreneur-quest');
+ await expect(page.locator('#eq-dashboard-goal')).toHaveCount(0);
+ await expect(page.locator('main input[type="text"]')).toHaveCount(0);
+});
+
+for (const band of ['builder', 'strategist'] as const) test(`${band} keeps the free-text goal field on the hub dashboard (regression)`, async ({page}) => {
+ await seedAtStage(page, band, EQ_STAGES[1]!.order);
+ await page.goto('/en/entrepreneur-quest');
+ await expect(page.locator('#eq-dashboard-goal')).toBeVisible();
+});

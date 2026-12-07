@@ -66,6 +66,7 @@ export default function EntrepreneurQuestHubPage() {
             uiLocale={uiLocale}
             stageCount={stageCount}
             totalStages={totalStages}
+            isExplorer={progressState.ageBand === "explorer"}
             onSaveGoal={(goal) => updateBusinessField("goal", goal)}
           />
         ) : (
@@ -231,6 +232,7 @@ function CompanyDashboard({
   uiLocale,
   stageCount,
   totalStages,
+  isExplorer,
   onSaveGoal,
 }: {
   state: EntrepreneurQuestState;
@@ -238,6 +240,7 @@ function CompanyDashboard({
   uiLocale: string;
   stageCount: number;
   totalStages: number;
+  isExplorer: boolean;
   onSaveGoal: (goal: string) => void;
 }) {
   const t = useTranslations();
@@ -297,25 +300,29 @@ function CompanyDashboard({
         </dl>
       </DashboardExpander>
 
-      <label htmlFor="eq-dashboard-goal" className="mt-sm block text-sm font-medium">
-        {t("entrepreneurQuest.dashboard.goalLabel")}
-      </label>
-      <div className="mt-2xs flex gap-2xs">
-        <input
-          id="eq-dashboard-goal"
-          type="text"
-          value={goalDraft}
-          onChange={(e: { target: { value: string } }) => setGoalDraft(e.target.value)}
-          placeholder={t("entrepreneurQuest.dashboard.goalPlaceholder")}
-          maxLength={60}
-          className="w-full rounded-sm border border-ink/20 px-xs py-2xs"
-        />
-        {goalChanged && (
-          <Button variant="quest-primary" onClick={() => onSaveGoal(goalDraft)}>
-            {t("entrepreneurQuest.dashboard.saveGoalButton")}
-          </Button>
-        )}
-      </div>
+      {!isExplorer && (
+        <>
+          <label htmlFor="eq-dashboard-goal" className="mt-sm block text-sm font-medium">
+            {t("entrepreneurQuest.dashboard.goalLabel")}
+          </label>
+          <div className="mt-2xs flex gap-2xs">
+            <input
+              id="eq-dashboard-goal"
+              type="text"
+              value={goalDraft}
+              onChange={(e: { target: { value: string } }) => setGoalDraft(e.target.value)}
+              placeholder={t("entrepreneurQuest.dashboard.goalPlaceholder")}
+              maxLength={60}
+              className="w-full rounded-sm border border-ink/20 px-xs py-2xs"
+            />
+            {goalChanged && (
+              <Button variant="quest-primary" onClick={() => onSaveGoal(goalDraft)}>
+                {t("entrepreneurQuest.dashboard.saveGoalButton")}
+              </Button>
+            )}
+          </div>
+        </>
+      )}
 
       <Link href="/entrepreneur-quest/build" className="mt-sm block">
         <Button variant="secondary" className="w-full">
