@@ -1,0 +1,39 @@
+[
+  {
+    "file": "builder-entrepreneur-find-a-problem-01.webp",
+    "width": 1600,
+    "height": 900,
+    "bytes": 162878,
+    "sha256": "cde39140bc27ba714dbef791101297981899f8e378b275e0fefecb43a6f056d1"
+  },
+  {
+    "file": "builder-entrepreneur-find-a-problem-02.webp",
+    "width": 1600,
+    "height": 900,
+    "bytes": 149784,
+    "sha256": "ac6aa71cc11ac4eb1df1cbf2bf4c48a3c02b9be6e0d3a31d01bfa555f491ef24"
+  },
+  {
+    "file": "builder-entrepreneur-find-a-problem-03.webp",
+    "width": 1600,
+    "height": 900,
+    "bytes": 166452,
+    "sha256": "7f747c1f950a044b5571b065653af8ffecc9328bc97f0002a870a46903d0e226"
+  },
+  {
+    "file": "builder-entrepreneur-find-a-problem-04.webp",
+    "width": 1600,
+    "height": 900,
+    "bytes": 162508,
+    "sha256": "7bd3a6048ab671d8c9bdcd74c82ec6bfc20854c835dea37dd90a3cdbddf53c5c"
+  },
+  {
+    "file": "builder-entrepreneur-find-a-problem-04-animation.mp4",
+    "width": 1280,
+    "height": 720,
+    "duration_seconds": 10,
+    "audio": "none (removed to guarantee no embedded dialogue)",
+    "bytes": 1802180,
+    "sha256": "cb5514e22413ff59b6c4fc80d28a50fe67598db7c46e604841b2a6e07da41a1e"
+  }
+]
