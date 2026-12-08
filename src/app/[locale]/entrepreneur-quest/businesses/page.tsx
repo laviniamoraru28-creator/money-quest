@@ -170,7 +170,7 @@ export default function ExplorerBusinessesPage() {
               <div className="mt-2xs flex justify-center"><ReadAloudButton text={copy.stuckHint} uiLocale={explorerSpeechLang()} /></div>
               <button type="button" data-business-try-free aria-pressed={showFreePractice} onClick={() => setShowFreePractice(v => !v)}
                 className="mt-sm min-h-16 w-full rounded-2xl border-4 border-teal/30 bg-teal/5 text-xl font-bold aria-pressed:border-teal">
-                <span aria-hidden="true">🧪 {copy.tryFree}</span>
+                <span aria-hidden="true">🧪</span> {copy.tryFree}
               </button>
               {showFreePractice && (
                 <div data-business-free-practice-numbers className="mt-xs grid grid-cols-2 gap-xs text-lg font-bold">
