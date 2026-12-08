@@ -258,6 +258,25 @@
       "published_at": null,
       "reminder_sent_at": "2026-12-05T02:06:45.284Z",
       "external_link": null
+    },
+    {
+      "run": "2026-12-08-mq-q-007",
+      "topic_id": "MQ-Q-007",
+      "video_id": "MQ-Q-007",
+      "category": "quotation",
+      "series": "shorts",
+      "hook": "Why do small things feel so big to children?",
+      "status": "sent_to_phone",
+      "rendered_at": "2026-12-08T06:26:58+00:00",
+      "duration": 15.64,
+      "video_url": "https://github.com/laviniamoraru28-creator/money-quest/releases/download/tiktok-2026-12-08-mq-q-007/video.mp4",
+      "publish_mode": "buffer-notify",
+      "submitted_at": "2026-12-08T06:27:04+00:00",
+      "buffer_status": "scheduled",
+      "buffer_post_id": "6b17a3387206e7ff620e4424",
+      "buffer_channel_id": "6afa20c0ece6dfde5fd8b514",
+      "buffer_org_id": "6afa203649dfc7619b889215",
+      "due_at": "2026-12-08T06:47:04+00:00"
     }
   ]
 }
