@@ -174,11 +174,77 @@ export function getPortfolioEvidence(progress: LocalProgressState, band: AgeBand
   }));
 }
 
+/**
+ * The next not-yet-completed activity id in a single quest's own
+ * fixed content order, or null once that quest has nothing left.
+ * Deliberately the SAME per-quest "what's left" logic `getQuestStamps`
+ * already uses (requiredCertificateActivities/EQ_STAGES/LQ_MISSIONS/
+ * requiredAiLessons), not a second, possibly-divergent definition of
+ * progress — this is read-only and invents no new ordering.
+ */
+function nextIncompleteActivity(
+  quest: Quest,
+  progress: LocalProgressState,
+  entrepreneur: EntrepreneurQuestState,
+  leadership: LeadershipQuestState,
+  band: AgeBand
+): string | null {
+  const completed = progress.completedActivityIds;
+  switch (quest) {
+    case "money":
+      return requiredCertificateActivities(band).find(id => !completed.includes(id)) ?? null;
+    case "entrepreneur": {
+      const next = [...EQ_STAGES].sort((a, b) => a.order - b.order).find(stage => !entrepreneur.completedStageIds.includes(stage.id));
+      return next ? next.id : null;
+    }
+    case "leadership": {
+      const next = LQ_MISSIONS.find(mission => !leadership.completedMissionIds.includes(mission.id));
+      return next ? next.id : null;
+    }
+    case "ai":
+      return requiredAiLessons(band).find(id => !completed.includes(id)) ?? null;
+  }
+}
+
+const QUEST_ORDER: readonly Quest[] = ["money", "entrepreneur", "leadership", "ai"];
+
+/**
+ * "Recommended next mission" (docs/PERSONAL-LEARNING-HUB.md) — distinct
+ * from `resume` above (which points at wherever the child actually
+ * left off, even mid-activity). This answers "what should I try next,
+ * assuming that quest is done for now": the next incomplete step in
+ * the quest the child most recently touched (so it reads as a natural
+ * continuation of `resume`, not a competing suggestion), falling back
+ * to the first quest in a fixed, documented order (money, entrepreneur,
+ * leadership, ai) that still has something left. Never invents a
+ * curriculum-sequencing opinion beyond each quest's own existing fixed
+ * content order; returns null once every quest is genuinely complete
+ * for this band rather than fabricate a recommendation.
+ */
+export function getRecommendedNextMission(
+  progress: LocalProgressState,
+  entrepreneur: EntrepreneurQuestState,
+  leadership: LeadershipQuestState,
+  band: AgeBand
+): { quest: Quest; activityId: string } | null {
+  const lastActivity = getLastActivity(progress);
+  if (lastActivity) {
+    const next = nextIncompleteActivity(lastActivity.quest, progress, entrepreneur, leadership, band);
+    if (next) return { quest: lastActivity.quest, activityId: next };
+  }
+  for (const quest of QUEST_ORDER) {
+    const next = nextIncompleteActivity(quest, progress, entrepreneur, leadership, band);
+    if (next) return { quest, activityId: next };
+  }
+  return null;
+}
+
 export interface HubSummary {
   band: AgeBand | null;
   level: number;
   walletBalanceMinorUnits: number;
   resume: { quest: Quest; activityId: string } | null;
+  recommendedNextMission: { quest: Quest; activityId: string } | null;
   questStamps: QuestStamp[];
 }
 
@@ -194,6 +260,7 @@ export function getHubSummary(
     level: computeLevel(progress.xpTotal),
     walletBalanceMinorUnits: progress.walletBalanceMinorUnits,
     resume: lastActivity ? { quest: lastActivity.quest, activityId: lastActivity.activityId } : null,
+    recommendedNextMission: band ? getRecommendedNextMission(progress, entrepreneur, leadership, band) : null,
     questStamps: band ? getQuestStamps(progress, entrepreneur, leadership, band) : [],
   };
 }
