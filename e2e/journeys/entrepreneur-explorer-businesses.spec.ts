@@ -49,3 +49,46 @@ test("Builder cannot open the Explorer shops", async ({page}) => {
   await expect(page.locator("[data-business-category]")).toHaveCount(0);
   await expect(page.locator("[data-explorer-blocked-back]")).toBeVisible();
 });
+
+async function openLemonadeToStuck(page: import("@playwright/test").Page) {
+  await page.locator('[data-business-category="lemonade"]').click();
+  const shop = page.locator('[data-explorer-business="lemonade"]');
+  await shop.locator("[data-business-color]").first().click();
+  await shop.locator("[data-business-add-product]").click();
+  await shop.locator("[data-business-design]").first().click();
+  await shop.locator("[data-business-counter]").first().click();
+  await shop.locator('[data-business-price="300"]').click();
+  return shop;
+}
+
+test("Explorer with no coins and no stock sees a free-practice recovery, never a dead buy button", async ({page}) => {
+  await page.addInitScript(state => localStorage.setItem("moneyquest_local_progress_v1",JSON.stringify(state)),
+    {...createDefaultState(),ageBand:"explorer",walletBalanceMinorUnits:0});
+  await page.goto("/en/entrepreneur-quest/businesses");
+  const shop = await openLemonadeToStuck(page);
+
+  await expect(shop.locator("[data-business-stuck]")).toBeVisible();
+  await expect(shop.getByRole("button",{name:/Buy materials/i})).toHaveCount(0);
+  await expect(shop.locator("[data-business-free-practice-numbers]")).toHaveCount(0);
+
+  await shop.locator("[data-business-try-free]").click();
+  const preview = shop.locator("[data-business-free-practice-numbers]");
+  await expect(preview).toBeVisible();
+  await expect(preview).toContainText("£1.00");
+  await expect(preview).toContainText("£3.00");
+
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_explorer_businesses_v1")!));
+  const progress = await page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_local_progress_v1")!));
+  expect(saved.byBand.explorer.businesses.lemonade.products[0].stock).toBe(0);
+  expect(progress.walletBalanceMinorUnits).toBe(0);
+});
+
+test("Explorer with enough coins sees the real buy/sell buttons, not the recovery UI", async ({page}) => {
+  await page.addInitScript(state => localStorage.setItem("moneyquest_local_progress_v1",JSON.stringify(state)),
+    {...createDefaultState(),ageBand:"explorer",walletBalanceMinorUnits:1000});
+  await page.goto("/en/entrepreneur-quest/businesses");
+  const shop = await openLemonadeToStuck(page);
+
+  await expect(shop.locator("[data-business-stuck]")).toHaveCount(0);
+  await expect(shop.getByRole("button",{name:/Buy materials/i})).toBeVisible();
+});
