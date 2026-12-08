@@ -26,20 +26,22 @@ type Copy = {
   sell:string;
   retry:string;
   ready:string;
+  stuckHint:string;
+  tryFree:string;
   shops:string[];
   products:string[];
 };
 
 const COPY: Record<string, Copy> = {
-  en:{title:"My five shops",choose:"Choose a shop",create:"Open shop",colour:"Choose a colour",product:"Make a product",design:"Choose a design",counter:"Arrange the shop",price:"Set the price",practice:"Practice first",materials:"Prepare materials",customer:"Serve a customer",buy:"Buy materials",sell:"Make a sale",retry:"Try again",ready:"Shop ready",shops:["Lemonade stand","Cake shop","Flower shop","Bracelet shop","Fruit and veg shop"],products:["Lemonade","Cupcake","Flower bunch","Bracelet","Fruit basket"]},
-  ro:{title:"Cele cinci magazine",choose:"Alege un magazin",create:"Deschide magazinul",colour:"Alege o culoare",product:"Creează un produs",design:"Alege un model",counter:"Aranjează magazinul",price:"Alege prețul",practice:"Exersează întâi",materials:"Pregătește materialele",customer:"Servește un client",buy:"Cumpără materiale",sell:"Fă o vânzare",retry:"Încearcă din nou",ready:"Magazin pregătit",shops:["Stand de limonadă","Cofetărie","Florărie","Magazin de brățări","Magazin de fructe și legume"],products:["Limonadă","Brioșă","Buchet de flori","Brățară","Coș cu fructe"]},
-  es:{title:"Mis cinco tiendas",choose:"Elige una tienda",create:"Abrir tienda",colour:"Elige un color",product:"Crea un producto",design:"Elige un diseño",counter:"Organiza la tienda",price:"Pon el precio",practice:"Practica primero",materials:"Prepara materiales",customer:"Atiende a un cliente",buy:"Compra materiales",sell:"Haz una venta",retry:"Inténtalo de nuevo",ready:"Tienda lista",shops:["Puesto de limonada","Pastelería","Floristería","Tienda de pulseras","Frutería"],products:["Limonada","Magdalena","Ramo de flores","Pulsera","Cesta de fruta"]},
-  fr:{title:"Mes cinq boutiques",choose:"Choisis une boutique",create:"Ouvrir la boutique",colour:"Choisis une couleur",product:"Crée un produit",design:"Choisis un modèle",counter:"Organise la boutique",price:"Fixe le prix",practice:"Entraîne-toi d’abord",materials:"Prépare le matériel",customer:"Sers un client",buy:"Achète le matériel",sell:"Fais une vente",retry:"Réessaie",ready:"Boutique prête",shops:["Stand de limonade","Pâtisserie","Fleuriste","Boutique de bracelets","Magasin de fruits et légumes"],products:["Limonade","Petit gâteau","Bouquet","Bracelet","Panier de fruits"]},
-  de:{title:"Meine fünf Läden",choose:"Wähle einen Laden",create:"Laden öffnen",colour:"Wähle eine Farbe",product:"Stelle ein Produkt her",design:"Wähle ein Design",counter:"Richte den Laden ein",price:"Lege den Preis fest",practice:"Erst üben",materials:"Material vorbereiten",customer:"Kunden bedienen",buy:"Material kaufen",sell:"Verkaufen",retry:"Noch einmal",ready:"Laden bereit",shops:["Limonadenstand","Konditorei","Blumenladen","Armbandladen","Obst- und Gemüseladen"],products:["Limonade","Küchlein","Blumenstrauß","Armband","Obstkorb"]},
-  it:{title:"I miei cinque negozi",choose:"Scegli un negozio",create:"Apri il negozio",colour:"Scegli un colore",product:"Crea un prodotto",design:"Scegli un modello",counter:"Sistema il negozio",price:"Scegli il prezzo",practice:"Prima fai pratica",materials:"Prepara i materiali",customer:"Servi un cliente",buy:"Compra materiali",sell:"Fai una vendita",retry:"Riprova",ready:"Negozio pronto",shops:["Chiosco di limonata","Pasticceria","Negozio di fiori","Negozio di braccialetti","Negozio di frutta e verdura"],products:["Limonata","Dolcetto","Mazzo di fiori","Braccialetto","Cesto di frutta"]},
-  pt:{title:"As minhas cinco lojas",choose:"Escolhe uma loja",create:"Abrir loja",colour:"Escolhe uma cor",product:"Cria um produto",design:"Escolhe um modelo",counter:"Organiza a loja",price:"Define o preço",practice:"Pratica primeiro",materials:"Prepara os materiais",customer:"Atende um cliente",buy:"Compra materiais",sell:"Faz uma venda",retry:"Tenta de novo",ready:"Loja pronta",shops:["Banca de limonada","Pastelaria","Florista","Loja de pulseiras","Loja de frutas e legumes"],products:["Limonada","Bolinho","Ramo de flores","Pulseira","Cesto de fruta"]},
-  nl:{title:"Mijn vijf winkels",choose:"Kies een winkel",create:"Open winkel",colour:"Kies een kleur",product:"Maak een product",design:"Kies een ontwerp",counter:"Richt de winkel in",price:"Kies de prijs",practice:"Oefen eerst",materials:"Leg materialen klaar",customer:"Help een klant",buy:"Koop materialen",sell:"Verkoop iets",retry:"Probeer opnieuw",ready:"Winkel klaar",shops:["Limonadekraam","Taartenwinkel","Bloemenwinkel","Armbandjeswinkel","Groente- en fruitwinkel"],products:["Limonade","Cakeje","Boeket","Armbandje","Fruitmand"]},
-  pl:{title:"Moje pięć sklepów",choose:"Wybierz sklep",create:"Otwórz sklep",colour:"Wybierz kolor",product:"Zrób produkt",design:"Wybierz wzór",counter:"Ustaw sklep",price:"Ustal cenę",practice:"Najpierw poćwicz",materials:"Przygotuj materiały",customer:"Obsłuż klienta",buy:"Kup materiały",sell:"Sprzedaj",retry:"Spróbuj ponownie",ready:"Sklep gotowy",shops:["Stoisko z lemoniadą","Cukiernia","Kwiaciarnia","Sklep z bransoletkami","Warzywniak"],products:["Lemoniada","Babeczka","Bukiet","Bransoletka","Kosz owoców"]},
+  en:{title:"My five shops",choose:"Choose a shop",create:"Open shop",colour:"Choose a colour",product:"Make a product",design:"Choose a design",counter:"Arrange the shop",price:"Set the price",practice:"Practice first",materials:"Prepare materials",customer:"Serve a customer",buy:"Buy materials",sell:"Make a sale",retry:"Try again",ready:"Shop ready",stuckHint:"Not enough coins yet. Try it for free, or come back later.",tryFree:"Try it for free",shops:["Lemonade stand","Cake shop","Flower shop","Bracelet shop","Fruit and veg shop"],products:["Lemonade","Cupcake","Flower bunch","Bracelet","Fruit basket"]},
+  ro:{title:"Cele cinci magazine",choose:"Alege un magazin",create:"Deschide magazinul",colour:"Alege o culoare",product:"Creează un produs",design:"Alege un model",counter:"Aranjează magazinul",price:"Alege prețul",practice:"Exersează întâi",materials:"Pregătește materialele",customer:"Servește un client",buy:"Cumpără materiale",sell:"Fă o vânzare",retry:"Încearcă din nou",ready:"Magazin pregătit",stuckHint:"Nu ai încă suficiente monede. Exersează gratuit sau revino mai târziu.",tryFree:"Exersează gratuit",shops:["Stand de limonadă","Cofetărie","Florărie","Magazin de brățări","Magazin de fructe și legume"],products:["Limonadă","Brioșă","Buchet de flori","Brățară","Coș cu fructe"]},
+  es:{title:"Mis cinco tiendas",choose:"Elige una tienda",create:"Abrir tienda",colour:"Elige un color",product:"Crea un producto",design:"Elige un diseño",counter:"Organiza la tienda",price:"Pon el precio",practice:"Practica primero",materials:"Prepara materiales",customer:"Atiende a un cliente",buy:"Compra materiales",sell:"Haz una venta",retry:"Inténtalo de nuevo",ready:"Tienda lista",stuckHint:"Aún no tienes suficientes monedas. Practica gratis o vuelve más tarde.",tryFree:"Practica gratis",shops:["Puesto de limonada","Pastelería","Floristería","Tienda de pulseras","Frutería"],products:["Limonada","Magdalena","Ramo de flores","Pulsera","Cesta de fruta"]},
+  fr:{title:"Mes cinq boutiques",choose:"Choisis une boutique",create:"Ouvrir la boutique",colour:"Choisis une couleur",product:"Crée un produit",design:"Choisis un modèle",counter:"Organise la boutique",price:"Fixe le prix",practice:"Entraîne-toi d’abord",materials:"Prépare le matériel",customer:"Sers un client",buy:"Achète le matériel",sell:"Fais une vente",retry:"Réessaie",ready:"Boutique prête",stuckHint:"Pas encore assez de pièces. Entraîne-toi gratuitement ou reviens plus tard.",tryFree:"Entraîne-toi gratuitement",shops:["Stand de limonade","Pâtisserie","Fleuriste","Boutique de bracelets","Magasin de fruits et légumes"],products:["Limonade","Petit gâteau","Bouquet","Bracelet","Panier de fruits"]},
+  de:{title:"Meine fünf Läden",choose:"Wähle einen Laden",create:"Laden öffnen",colour:"Wähle eine Farbe",product:"Stelle ein Produkt her",design:"Wähle ein Design",counter:"Richte den Laden ein",price:"Lege den Preis fest",practice:"Erst üben",materials:"Material vorbereiten",customer:"Kunden bedienen",buy:"Material kaufen",sell:"Verkaufen",retry:"Noch einmal",ready:"Laden bereit",stuckHint:"Noch nicht genug Münzen. Übe kostenlos oder komm später wieder.",tryFree:"Kostenlos üben",shops:["Limonadenstand","Konditorei","Blumenladen","Armbandladen","Obst- und Gemüseladen"],products:["Limonade","Küchlein","Blumenstrauß","Armband","Obstkorb"]},
+  it:{title:"I miei cinque negozi",choose:"Scegli un negozio",create:"Apri il negozio",colour:"Scegli un colore",product:"Crea un prodotto",design:"Scegli un modello",counter:"Sistema il negozio",price:"Scegli il prezzo",practice:"Prima fai pratica",materials:"Prepara i materiali",customer:"Servi un cliente",buy:"Compra materiali",sell:"Fai una vendita",retry:"Riprova",ready:"Negozio pronto",stuckHint:"Non hai ancora abbastanza monete. Fai pratica gratis o torna più tardi.",tryFree:"Fai pratica gratis",shops:["Chiosco di limonata","Pasticceria","Negozio di fiori","Negozio di braccialetti","Negozio di frutta e verdura"],products:["Limonata","Dolcetto","Mazzo di fiori","Braccialetto","Cesto di frutta"]},
+  pt:{title:"As minhas cinco lojas",choose:"Escolhe uma loja",create:"Abrir loja",colour:"Escolhe uma cor",product:"Cria um produto",design:"Escolhe um modelo",counter:"Organiza a loja",price:"Define o preço",practice:"Pratica primeiro",materials:"Prepara os materiais",customer:"Atende um cliente",buy:"Compra materiais",sell:"Faz uma venda",retry:"Tenta de novo",ready:"Loja pronta",stuckHint:"Ainda não tens moedas suficientes. Pratica grátis ou volta mais tarde.",tryFree:"Pratica grátis",shops:["Banca de limonada","Pastelaria","Florista","Loja de pulseiras","Loja de frutas e legumes"],products:["Limonada","Bolinho","Ramo de flores","Pulseira","Cesto de fruta"]},
+  nl:{title:"Mijn vijf winkels",choose:"Kies een winkel",create:"Open winkel",colour:"Kies een kleur",product:"Maak een product",design:"Kies een ontwerp",counter:"Richt de winkel in",price:"Kies de prijs",practice:"Oefen eerst",materials:"Leg materialen klaar",customer:"Help een klant",buy:"Koop materialen",sell:"Verkoop iets",retry:"Probeer opnieuw",ready:"Winkel klaar",stuckHint:"Nog niet genoeg muntjes. Oefen gratis of kom later terug.",tryFree:"Gratis oefenen",shops:["Limonadekraam","Taartenwinkel","Bloemenwinkel","Armbandjeswinkel","Groente- en fruitwinkel"],products:["Limonade","Cakeje","Boeket","Armbandje","Fruitmand"]},
+  pl:{title:"Moje pięć sklepów",choose:"Wybierz sklep",create:"Otwórz sklep",colour:"Wybierz kolor",product:"Zrób produkt",design:"Wybierz wzór",counter:"Ustaw sklep",price:"Ustal cenę",practice:"Najpierw poćwicz",materials:"Przygotuj materiały",customer:"Obsłuż klienta",buy:"Kup materiały",sell:"Sprzedaj",retry:"Spróbuj ponownie",ready:"Sklep gotowy",stuckHint:"Jeszcze za mało monet. Poćwicz za darmo albo wróć później.",tryFree:"Poćwicz za darmo",shops:["Stoisko z lemoniadą","Cukiernia","Kwiaciarnia","Sklep z bransoletkami","Warzywniak"],products:["Lemoniada","Babeczka","Bukiet","Bransoletka","Kosz owoców"]},
 };
 
 const SHOP_ICONS = ["🍋","🧁","🌻","📿","🍎"];
@@ -63,6 +65,7 @@ export default function ExplorerBusinessesPage() {
   const [selected,setSelected] = useState<BusinessCategoryId>("lemonade");
   const [practiceStep,setPracticeStep] = useState(0);
   const [status,setStatus] = useState("");
+  const [showFreePractice,setShowFreePractice] = useState(false);
 
   const categoryIndex = BUSINESS_CATEGORIES.findIndex(category => category.id === selected);
   const shopName = copy.shops[categoryIndex] ?? copy.shops[0] ?? "";
@@ -78,12 +81,15 @@ export default function ExplorerBusinessesPage() {
   }).length,[businesses.state.businesses]);
 
   if (!progressLoaded || !businesses.isLoaded) return <div className="grid min-h-screen place-items-center bg-fog">{t("common.loading")}</div>;
-  if (progress.ageBand !== "explorer") return <main className="grid min-h-screen place-items-center bg-fog p-sm"><Link href="/entrepreneur-quest" className="rounded-xl border-2 border-teal p-sm text-teal-text">← {t("entrepreneurQuest.hubTitle")}</Link></main>;
+  if (progress.ageBand !== "explorer") return <main className="grid min-h-screen place-items-center bg-fog p-sm"><Link data-explorer-blocked-back href="/entrepreneur-quest" className="rounded-xl border-2 border-teal p-sm text-teal-text">← {t("entrepreneurQuest.hubTitle")}</Link></main>;
+
+  const stuck = product ? businesses.isBusinessStuck(selected) : false;
 
   function openShop(categoryId:BusinessCategoryId,index:number) {
     setSelected(categoryId);
     setPracticeStep(0);
     setStatus("");
+    setShowFreePractice(false);
     if (!businesses.state.businesses[categoryId]) businesses.createBusiness(categoryId,copy.shops[index] ?? copy.shops[0] ?? "");
   }
 
@@ -157,14 +163,32 @@ export default function ExplorerBusinessesPage() {
             <button type="button" data-business-practice-customer aria-label={copy.customer} disabled={practiceStep<1} onClick={() => {setPracticeStep(2);setStatus("✓");}} className="min-h-24 flex-1 rounded-3xl border-4 border-teal/20 bg-white text-5xl disabled:opacity-30 aria-pressed:border-teal" aria-pressed={practiceStep>=2}><span aria-hidden="true">{productIcon} ➜ 🙂</span></button>
           </Step>
 
-          <div className="mt-sm grid grid-cols-2 gap-xs">
-            <button type="button" onClick={buy} aria-label={`${copy.buy}: ${formatCurrency(product.materialCostMinorUnits,progress.currencyCode,locale)}`} className="min-h-20 rounded-3xl bg-coral/10 p-xs text-4xl"><span aria-hidden="true">🪙 ➜ 🧺</span></button>
-            <button type="button" onClick={sell} disabled={product.stock<1} aria-label={`${copy.sell}: ${formatCurrency(product.priceMinorUnits,progress.currencyCode,locale)}`} className="min-h-20 rounded-3xl bg-success/10 p-xs text-4xl disabled:opacity-30"><span aria-hidden="true">🛍️ ➜ 🪙</span></button>
-          </div>
+          {stuck ? (
+            <div data-business-stuck className="mt-sm min-w-0 rounded-3xl border-4 border-dashed border-coral/50 bg-white p-sm text-center">
+              <div aria-hidden="true" className="text-4xl">🪙❌</div>
+              <p className="sr-only">{copy.stuckHint}</p>
+              <div className="mt-2xs flex justify-center"><ReadAloudButton text={copy.stuckHint} uiLocale={explorerSpeechLang()} /></div>
+              <button type="button" data-business-try-free aria-pressed={showFreePractice} onClick={() => setShowFreePractice(v => !v)}
+                className="mt-sm min-h-16 w-full rounded-2xl border-4 border-teal/30 bg-teal/5 text-xl font-bold aria-pressed:border-teal">
+                <span aria-hidden="true">🧪</span> {copy.tryFree}
+              </button>
+              {showFreePractice && (
+                <div data-business-free-practice-numbers className="mt-xs grid grid-cols-2 gap-xs text-lg font-bold">
+                  <div className="min-w-0 rounded-2xl bg-coral/10 p-xs [overflow-wrap:anywhere]" aria-label={`${copy.buy}: ${formatCurrency(businesses.previewMaterialCost(product,1),progress.currencyCode,locale)}`}><span aria-hidden="true">🪙 ➜ 🧺</span> {formatCurrency(businesses.previewMaterialCost(product,1),progress.currencyCode,locale)}</div>
+                  <div className="min-w-0 rounded-2xl bg-success/10 p-xs [overflow-wrap:anywhere]" aria-label={`${copy.sell}: ${formatCurrency(businesses.previewSaleRevenue(product,1),progress.currencyCode,locale)}`}><span aria-hidden="true">🛍️ ➜ 🪙</span> {formatCurrency(businesses.previewSaleRevenue(product,1),progress.currencyCode,locale)}</div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="mt-sm grid grid-cols-2 gap-xs">
+              <button type="button" onClick={buy} aria-label={`${copy.buy}: ${formatCurrency(product.materialCostMinorUnits,progress.currencyCode,locale)}`} className="min-h-20 rounded-3xl bg-coral/10 p-xs text-4xl"><span aria-hidden="true">🪙 ➜ 🧺</span></button>
+              <button type="button" onClick={sell} disabled={product.stock<1} aria-label={`${copy.sell}: ${formatCurrency(product.priceMinorUnits,progress.currencyCode,locale)}`} className="min-h-20 rounded-3xl bg-success/10 p-xs text-4xl disabled:opacity-30"><span aria-hidden="true">🛍️ ➜ 🪙</span></button>
+            </div>
+          )}
           <div className="mt-sm grid grid-cols-3 gap-xs text-center text-lg font-bold">
-            <div className="rounded-2xl bg-white p-xs" aria-label={`${copy.materials}: ${product.stock}`}>🧺 {product.stock}</div>
-            <div className="rounded-2xl bg-white p-xs" aria-label={copy.sell}>🛍️ {business.sales.length}</div>
-            <div className="rounded-2xl bg-white p-xs">🪙 {formatCurrency(businesses.computeProfitMinorUnits(business),progress.currencyCode,locale)}</div>
+            <div className="min-w-0 rounded-2xl bg-white p-xs [overflow-wrap:anywhere]" aria-label={`${copy.materials}: ${product.stock}`}>🧺 {product.stock}</div>
+            <div className="min-w-0 rounded-2xl bg-white p-xs [overflow-wrap:anywhere]" aria-label={copy.sell}>🛍️ {business.sales.length}</div>
+            <div className="min-w-0 rounded-2xl bg-white p-xs [overflow-wrap:anywhere]" aria-label={`${copy.sell}: ${formatCurrency(businesses.computeProfitMinorUnits(business),progress.currencyCode,locale)}`}>🪙 {formatCurrency(businesses.computeProfitMinorUnits(business),progress.currencyCode,locale)}</div>
           </div>
         </>}
 

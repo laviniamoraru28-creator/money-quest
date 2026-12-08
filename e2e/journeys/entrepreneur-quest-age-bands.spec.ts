@@ -126,11 +126,14 @@ test('Explorer selects a saved product idea without typing and resumes at custom
  const productStage = EQ_STAGES.find(stage => stage.id === 'choose-your-product')!;
  await seedAtStage(page, 'explorer', productStage.order, idea);
  await page.goto('/en/entrepreneur-quest/build');
+ await expect(page.locator('main textarea')).toHaveCount(0);
+ await expect(page.locator('main input[type="text"]')).toHaveCount(0);
  const next = page.getByRole('button', {name: 'Save and Continue', exact: true});
  await page.getByRole('button', {name: 'Crafts', exact: true}).click();
  await expect(next).toBeDisabled();
- await page.getByRole('button', {name: idea, exact: true}).click();
- await expect(page.locator('#eq-product-description')).toHaveValue(idea);
+ const ideaButton = page.getByRole('button', {name: idea, exact: true});
+ await ideaButton.click();
+ await expect(ideaButton).toHaveAttribute('aria-pressed', 'true');
  await next.click();
  const customerTitle = page.getByRole('heading', {name: "Choose Your Customer", exact: true});
  await expect(customerTitle).toBeVisible();
@@ -201,3 +204,16 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl'] as const) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
  });
 }
+
+test('Explorer hub dashboard has no free-text goal field once a business has started', async ({page}) => {
+ await seedAtStage(page, 'explorer', EQ_STAGES[1]!.order);
+ await page.goto('/en/entrepreneur-quest');
+ await expect(page.locator('#eq-dashboard-goal')).toHaveCount(0);
+ await expect(page.locator('main input[type="text"]')).toHaveCount(0);
+});
+
+for (const band of ['builder', 'strategist'] as const) test(`${band} keeps the free-text goal field on the hub dashboard (regression)`, async ({page}) => {
+ await seedAtStage(page, band, EQ_STAGES[1]!.order);
+ await page.goto('/en/entrepreneur-quest');
+ await expect(page.locator('#eq-dashboard-goal')).toBeVisible();
+});

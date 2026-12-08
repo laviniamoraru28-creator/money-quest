@@ -42,6 +42,16 @@ const REFLECT_FIELD_BY_STAGE: Record<string, keyof BusinessProfile> = {
   "name-your-business": "businessName",
 };
 
+/** Icon-per-id arrays for the three CategorySelect call sites below,
+ * same order as each EQ_*_CATEGORY_IDS/EQ_MARKETING_APPROACH_IDS list
+ * in structures.ts — purely a visual/audio alternative to the
+ * existing translated text labels for Explorer (OWNER-LEARNING-RULES'
+ * "no mandatory reading"), not a change to the category ids, their
+ * meaning, or their translations. */
+const EQ_PRODUCT_CATEGORY_ICONS = ["🍔", "🎨", "✂️", "🎮", "🐶", "⚽", "👗", "💻", "🎓", "🌱", "🤝", "⭐"];
+const EQ_CUSTOMER_CATEGORY_ICONS = ["🧒", "👨‍👩‍👧", "🧑", "🧑‍💼", "🏫", "🏠", "🐾", "⭐"];
+const EQ_MARKETING_APPROACH_ICONS = ["🪧", "📱", "💬", "📢", "🏷️"];
+
 /** Tailwind utility classes, not CSS custom properties — this app's
  * design-system colors (tailwind.config.ts) are only exposed as
  * Tailwind classes (e.g. `bg-teal/10`), and dynamic template-literal
@@ -171,11 +181,13 @@ export default function EntrepreneurQuestBuildPage() {
               onChangeLogo={updateLogo}
               onChangeSlogan={(value) => updateBusinessField("slogan", value)}
               onContinue={goToNextStage}
+              isExplorer={progressState.ageBand === "explorer"}
             />
           )}
 
           {stage.id === "choose-your-product" && (
             <ProductStage
+              isExplorer={progressState.ageBand === "explorer"}
               suggestedIdea={progressState.ageBand === "explorer" ? state.business.ideaDescription : ""}
               category={state.business.productCategory}
               description={state.business.productDescription}
@@ -187,6 +199,7 @@ export default function EntrepreneurQuestBuildPage() {
 
           {stage.id === "choose-your-customer" && (
             <CustomerStage
+              isExplorer={progressState.ageBand === "explorer"}
               category={state.business.customerCategory}
               onChangeCategory={(value) => updateBusinessField("customerCategory", value)}
               onContinue={goToNextStage}
@@ -249,6 +262,9 @@ export default function EntrepreneurQuestBuildPage() {
                   selectedId={state.business.marketingApproach}
                   onSelect={(id) => updateBusinessField("marketingApproach", id)}
                   getLabel={(id) => t(`entrepreneurQuest.marketingApproaches.${id}`)}
+                  icons={EQ_MARKETING_APPROACH_ICONS}
+                  isExplorer={progressState.ageBand === "explorer"}
+                  groupLabel={t("entrepreneurQuest.stages.create-your-marketing.title")}
                 />
                 <Button
                   variant="quest-primary"
@@ -353,25 +369,46 @@ function MarketDetectiveStage({
 }) {
   const t = useTranslations();
   const scenario = EQ_MARKET_DETECTIVE_SCENARIO;
+  const cards: Array<{ icon: string; label: string; value: string }> = [
+    { icon: "👥", label: t("entrepreneurQuest.marketDetective.interestedCustomersLabel"), value: String(scenario.interestedCustomers) },
+    { icon: "🛍️", label: t("entrepreneurQuest.marketDetective.recentBuyersLabel"), value: String(scenario.recentBuyers) },
+    { icon: "🏪", label: t("entrepreneurQuest.marketDetective.competitorCountLabel"), value: String(scenario.competitorCount) },
+    { icon: "💰", label: t("entrepreneurQuest.marketDetective.competitorPriceLabel"), value: formatCurrency(scenario.competitorPriceMinorUnits, currencyCode, uiLocale) },
+    { icon: "🧾", label: t("entrepreneurQuest.marketDetective.productionCostLabel"), value: formatCurrency(scenario.productionCostMinorUnits, currencyCode, uiLocale) },
+    { icon: "📅", label: t("entrepreneurQuest.marketDetective.weekendDemandLabel"), value: t(`entrepreneurQuest.demandLevels.${scenario.weekendDemand}`) },
+    { icon: "❄️", label: t("entrepreneurQuest.marketDetective.winterDemandLabel"), value: t(`entrepreneurQuest.demandLevels.${scenario.winterDemand}`) },
+  ];
+  const ladderSteps = EQ_DEMAND_LADDER.map((step) => ({
+    key: step.key,
+    label: t(`entrepreneurQuest.marketDetective.demandLadder.${step.key}`),
+    value: step.value,
+  }));
   return (
     <div className="mt-sm">
       <p className="font-medium">{t("entrepreneurQuest.marketDetective.scenarioTitle")}</p>
+      {isExplorer && (
+        <ReadAloudButton
+          text={[
+            t("entrepreneurQuest.marketDetective.scenarioTitle"),
+            ...cards.map((card) => `${card.label}: ${card.value}`),
+            t("entrepreneurQuest.marketDetective.demandLadderTitle"),
+            ...ladderSteps.map((step) => `${step.label}: ${step.value}`),
+          ].join(". ")}
+          uiLocale={explorerSpeechLang()}
+        />
+      )}
       <div className="mt-2xs grid grid-cols-2 gap-2xs">
-        <DataCard label={t("entrepreneurQuest.marketDetective.interestedCustomersLabel")} value={String(scenario.interestedCustomers)} />
-        <DataCard label={t("entrepreneurQuest.marketDetective.recentBuyersLabel")} value={String(scenario.recentBuyers)} />
-        <DataCard label={t("entrepreneurQuest.marketDetective.competitorCountLabel")} value={String(scenario.competitorCount)} />
-        <DataCard label={t("entrepreneurQuest.marketDetective.competitorPriceLabel")} value={formatCurrency(scenario.competitorPriceMinorUnits, currencyCode, uiLocale)} />
-        <DataCard label={t("entrepreneurQuest.marketDetective.productionCostLabel")} value={formatCurrency(scenario.productionCostMinorUnits, currencyCode, uiLocale)} />
-        <DataCard label={t("entrepreneurQuest.marketDetective.weekendDemandLabel")} value={t(`entrepreneurQuest.demandLevels.${scenario.weekendDemand}`)} />
-        <DataCard label={t("entrepreneurQuest.marketDetective.winterDemandLabel")} value={t(`entrepreneurQuest.demandLevels.${scenario.winterDemand}`)} />
+        {cards.map((card) => (
+          <DataCard key={card.label} icon={isExplorer ? card.icon : undefined} label={card.label} value={card.value} />
+        ))}
       </div>
 
       <p className="mt-md font-medium">{t("entrepreneurQuest.marketDetective.demandLadderTitle")}</p>
       <div className="mt-2xs">
-        {EQ_DEMAND_LADDER.map((step) => (
+        {ladderSteps.map((step) => (
           <BarRow
             key={step.key}
-            label={t(`entrepreneurQuest.marketDetective.demandLadder.${step.key}`)}
+            label={step.label}
             value={step.value}
             maxValue={100}
             displayValue={String(step.value)}
@@ -396,9 +433,10 @@ function MarketDetectiveStage({
   );
 }
 
-function DataCard({ label, value }: { label: string; value: string }) {
+function DataCard({ icon, label, value }: { icon?: string; label: string; value: string }) {
   return (
     <div className="rounded-sm border border-ink/10 p-xs">
+      {icon && <span aria-hidden="true" className="mb-2xs block text-2xl">{icon}</span>}
       <p className="text-xs text-ink/70">{label}</p>
       <p className="text-base font-medium text-ink">{value}</p>
     </div>
@@ -506,12 +544,14 @@ function LogoStage({
   onChangeLogo,
   onChangeSlogan,
   onContinue,
+  isExplorer,
 }: {
   logo: BusinessLogo;
   slogan: string;
   onChangeLogo: <K extends keyof BusinessLogo>(field: K, value: BusinessLogo[K]) => void;
   onChangeSlogan: (value: string) => void;
   onContinue: () => void;
+  isExplorer?: boolean;
 }) {
   const t = useTranslations();
   const [hasDesignedLogo, setHasDesignedLogo] = useState(false);
@@ -574,18 +614,28 @@ function LogoStage({
         ))}
       </div>
 
-      <label htmlFor="eq-slogan" className="mt-sm block text-sm font-medium">
-        {t("entrepreneurQuest.stages.create-your-logo.sloganLabel")}
-      </label>
-      <input
-        id="eq-slogan"
-        type="text"
-        value={slogan}
-        onChange={(e: { target: { value: string } }) => onChangeSlogan(e.target.value)}
-        placeholder={t("entrepreneurQuest.stages.create-your-logo.sloganPlaceholder")}
-        maxLength={60}
-        className="mt-2xs w-full rounded-sm border border-ink/20 px-xs py-2xs"
-      />
+      {/* The slogan was always optional (Continue only needs
+       * hasDesignedLogo below) but previously showed a free-text
+       * input to every band regardless - a non-reading Explorer
+       * gains nothing from a typing field they don't need, so it's
+       * skipped entirely for Explorer rather than merely optional,
+       * matching how EXP-09 removed prose rather than just hiding
+       * its requirement. onChangeSlogan is simply never called for
+       * Explorer; slogan stays whatever default state already set. */}
+      {!isExplorer && <>
+        <label htmlFor="eq-slogan" className="mt-sm block text-sm font-medium">
+          {t("entrepreneurQuest.stages.create-your-logo.sloganLabel")}
+        </label>
+        <input
+          id="eq-slogan"
+          type="text"
+          value={slogan}
+          onChange={(e: { target: { value: string } }) => onChangeSlogan(e.target.value)}
+          placeholder={t("entrepreneurQuest.stages.create-your-logo.sloganPlaceholder")}
+          maxLength={60}
+          className="mt-2xs w-full rounded-sm border border-ink/20 px-xs py-2xs"
+        />
+      </>}
 
       <Button variant="quest-primary" className="mt-sm w-full" disabled={!hasDesignedLogo} onClick={onContinue}>
         {t("entrepreneurQuest.saveAndContinueButton")}
@@ -601,6 +651,7 @@ function ProductStage({
   onChangeCategory,
   onChangeDescription,
   onContinue,
+  isExplorer,
 }: {
   suggestedIdea: string;
   category: string;
@@ -608,8 +659,51 @@ function ProductStage({
   onChangeCategory: (value: string) => void;
   onChangeDescription: (value: string) => void;
   onContinue: () => void;
+  isExplorer?: boolean;
 }) {
   const t = useTranslations();
+  const categoryLabel = category ? t(`entrepreneurQuest.productCategories.${category}`) : "";
+  /** Explorer must never need the free-text description below to
+   * continue (OWNER-LEARNING-RULES' "no mandatory ... writing"). The
+   * suggested idea from the earlier "create-an-idea" visual pick is
+   * normally available and used as a one-tap confirm, but falling
+   * back to the chosen product category's own label keeps a tap-only
+   * path available even if that field were ever empty (e.g. a future
+   * change to how "create-an-idea" is answered) - description is
+   * never left unreachable without typing. */
+  const explorerIdea = suggestedIdea.trim() || categoryLabel;
+  if (isExplorer) {
+    return (
+      <div className="mt-sm">
+        <CategorySelect
+          ids={EQ_PRODUCT_CATEGORY_IDS}
+          selectedId={category}
+          onSelect={onChangeCategory}
+          getLabel={(id) => t(`entrepreneurQuest.productCategories.${id}`)}
+          icons={EQ_PRODUCT_CATEGORY_ICONS}
+          isExplorer
+          groupLabel={t("entrepreneurQuest.stages.choose-your-product.categoryLabel")}
+        />
+        {category && (
+          <div className="mt-sm flex flex-wrap items-center justify-center gap-xs">
+            <button type="button" data-explorer-product-confirm
+              style={{ minHeight: 128 }}
+              className="min-w-0 rounded-3xl border-4 border-teal/30 bg-white p-sm text-center shadow-resting focus-visible:outline focus-visible:outline-4 focus-visible:outline-gold aria-pressed:border-teal aria-pressed:bg-teal/5"
+              aria-label={explorerIdea}
+              aria-pressed={description === explorerIdea}
+              onClick={() => onChangeDescription(explorerIdea)}>
+              <span aria-hidden="true" className="block text-5xl">💡</span>
+              <span aria-hidden="true" className="mt-2xs block text-sm font-medium text-ink/80">{explorerIdea}</span>
+            </button>
+            <ReadAloudButton text={explorerIdea} uiLocale={explorerSpeechLang()} />
+          </div>
+        )}
+        <Button variant="quest-primary" className="mt-sm w-full" disabled={!category || !description.trim()} onClick={onContinue}>
+          {t("entrepreneurQuest.saveAndContinueButton")}
+        </Button>
+      </div>
+    );
+  }
   return (
     <div className="mt-sm">
       <p className="text-sm font-medium">{t("entrepreneurQuest.stages.choose-your-product.categoryLabel")}</p>
@@ -654,10 +748,12 @@ function CustomerStage({
   category,
   onChangeCategory,
   onContinue,
+  isExplorer,
 }: {
   category: string;
   onChangeCategory: (value: string) => void;
   onContinue: () => void;
+  isExplorer?: boolean;
 }) {
   const t = useTranslations();
   return (
@@ -667,6 +763,9 @@ function CustomerStage({
         selectedId={category}
         onSelect={onChangeCategory}
         getLabel={(id) => t(`entrepreneurQuest.customerCategories.${id}`)}
+        icons={EQ_CUSTOMER_CATEGORY_ICONS}
+        isExplorer={isExplorer}
+        groupLabel={t("entrepreneurQuest.stages.choose-your-customer.title")}
       />
       <Button variant="quest-primary" className="mt-sm w-full" disabled={!category} onClick={onContinue}>
         {t("entrepreneurQuest.saveAndContinueButton")}
