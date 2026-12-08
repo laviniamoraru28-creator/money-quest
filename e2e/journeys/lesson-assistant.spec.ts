@@ -76,23 +76,17 @@ test("challenge, keyboard, narration, focus mode and progress work together", as
     Object.defineProperty(window, "speechSynthesis", { configurable: true, value: synth });
   });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  let turns = 0;
+  let challengeRequest: unknown;
   await page.route(endpoint, (route) => {
     if (route.request().method() === "GET") return route.fulfill({ json: { ready: true } });
-    turns++;
-    const input = route.request().postDataJSON();
-    if (turns === 1) {
-      expect(input.action).toBe("challenge");
-      return route.fulfill({ json: { followUp: "mock-turn", answer: {
-        text: "Which item is food?",
-        challenge: {
-          choices: [{ label: "Apple", icon: "food" }, { label: "Book", icon: "book" }],
-          correct: 0, explanation: "An apple is food.",
-        },
-      } } });
-    }
-    expect(input).toMatchObject({ action: "question", question: "Why?", followUp: "mock-turn" });
-    return route.fulfill({ json: { status: "scope" } });
+    challengeRequest = route.request().postDataJSON();
+    return route.fulfill({ json: { followUp: "mock-turn", answer: {
+      text: "Which item is food?",
+      challenge: {
+        choices: [{ label: "Apple", icon: "food" }, { label: "Book", icon: "book" }],
+        correct: 0, explanation: "An apple is food.",
+      },
+    } } });
   });
 
   await openLesson(page, "en", "builder", true);
@@ -117,6 +111,7 @@ test("challenge, keyboard, narration, focus mode and progress work together", as
   await expect(listenButton).toBeFocused();
   await assistant.getByRole("button", { name: "Give me a challenge" }).press("Enter");
   await expect(assistant.locator("[aria-live]").getByText("Which item is food?")).toBeVisible();
+  expect(challengeRequest).toMatchObject({ action: "challenge" });
   const speech = () => page.evaluate(() => (window as unknown as { assistantTestSpeech: { text: string; lang: string }[] }).assistantTestSpeech);
   expect(await speech()).toEqual([]);
   await assistant.getByRole("button", { name: "Listen", exact: true }).click();
@@ -128,13 +123,41 @@ test("challenge, keyboard, narration, focus mode and progress work together", as
   const audit = await new AxeBuilder({ page }).include("[data-lesson-assistant]")
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(audit.violations).toEqual([]);
-  const question = assistant.getByRole("textbox", { name: "Ask about this lesson" });
-  await question.fill("Why?");
-  await question.press("Enter");
-  await expect(assistant.getByText("Try another question about money, business or leading a team.")).toBeVisible();
   await trigger.click();
   await expect(existingOption).toBeChecked();
   await expect(trigger).toBeFocused();
+});
+
+test("no free-text question box is shown to any age band", async ({ page }) => {
+  await page.route(endpoint, (route) => route.request().method() === "GET"
+    ? route.fulfill({ json: { ready: true } })
+    : route.fulfill({ json: { status: "unavailable" } }));
+  for (const band of levels) {
+    const copy = lessonAssistantCopy.en;
+    await openLesson(page, "en", band);
+    const assistant = page.locator("[data-lesson-assistant]");
+    await assistant.getByRole("button", { name: copy.title }).click();
+    for (const label of [copy.understand, copy.more, copy.challenge]) {
+      await expect(assistant.getByRole("button", { name: label })).toBeVisible();
+    }
+    // Free text stays off for every band until eligibility is verified -
+    // not merely disabled, but never rendered, so no band is shown a
+    // visible-but-locked chat box.
+    await expect(assistant.getByRole("textbox")).toHaveCount(0);
+  }
+});
+
+test("the real API never answers a direct free-text question, whatever the UI sends", async ({ request }) => {
+  // Against the live route, not a mock: whether the whole helper happens
+  // to be off in this environment or only the question action is gated,
+  // a free-text request must never come back with an answer.
+  const response = await request.post("/api/lesson-assistant", {
+    data: { lessonId: "explorer-money_basics-l1", locale: "en", action: "question", question: "What can coins buy?" },
+    headers: { "content-type": "application/json" },
+  });
+  const body = await response.json();
+  expect(body.answer).toBeUndefined();
+  expect(["disabled", "unavailable"]).toContain(body.status);
 });
 
 for (const reason of ["daily", "monthly", "disabled"] as const) {

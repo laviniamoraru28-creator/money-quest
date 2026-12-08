@@ -7,7 +7,8 @@ import { LESSON_STRUCTURES } from "@/content/curriculum/structures";
 import { AGENCY_MISSIONS } from "@/lib/agency/missions";
 import { getAssistantLesson, getAssistantMission } from "@/lib/lesson-assistant/lesson-context";
 import { containsPersonalData, makeVisitorCookie, readFollowUp, sealFollowUp, visitorFromCookie } from "@/lib/lesson-assistant/privacy";
-import { parseRequest } from "@/lib/lesson-assistant/protocol";
+import { actions, parseRequest } from "@/lib/lesson-assistant/protocol";
+import { freeTextQuestionsAllowed } from "@/lib/lesson-assistant/eligibility";
 import { answerLesson, type AssistantConfig } from "@/lib/lesson-assistant/service";
 import { answerTokens, reviewTokens, microPounds, type AssistantProvider, parseAnswer } from "@/lib/lesson-assistant/provider";
 
@@ -45,6 +46,12 @@ async function main() {
       assert.equal(await getAssistantMission(structure.id, locale), null, structure.id);
     }
   }
+
+  // No age/jurisdiction eligibility check exists anywhere in this codebase
+  // yet, so free text must stay refused for every action - including
+  // "question" itself - until one does. route.ts enforces this ahead of
+  // parseRequest/answerLesson; this is that exact switch, proven off.
+  for (const action of actions) assert.equal(freeTextQuestionsAllowed(action), false, action);
 
   const lessonId = "explorer-money_basics-l1";
   const input = { lessonId, locale: "en" as const, action: "question" as const, question: "What can coins buy?", followUp: "" };
