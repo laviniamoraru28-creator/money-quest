@@ -58,7 +58,7 @@ export function PageReadAloud({locale,copy}:{locale:Locale;copy:SiteControlsCopy
       <div className="flex shrink-0 items-center gap-1 sm:gap-2">
         <LanguageSwitcher compact/>
         <div className="rounded-lg bg-white"><GlobalSettings locale={language} copy={copy} compact/></div>
-        <button type="button" disabled={!isSupported} onClick={listen} aria-label={isSpeaking?copy.stop:copy.listen} title={isSpeaking?copy.stop:copy.listen} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-white text-teal-text disabled:opacity-60"><ActionIcon name="sound"/><span className="sr-only">{isSpeaking?copy.stop:copy.listen}</span></button>
+        {isSupported && <button type="button" onClick={listen} aria-label={isSpeaking?copy.stop:copy.listen} title={isSpeaking?copy.stop:copy.listen} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-white text-teal-text"><ActionIcon name="sound"/><span className="sr-only">{isSpeaking?copy.stop:copy.listen}</span></button>}
         <NavMenu/>
       </div>
     </div>

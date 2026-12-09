@@ -37,7 +37,15 @@ for(const locale of LOCALES){
  // markup: Reviews moved into the universal nav drawer's Information
  // section (see nav-menu.spec.ts), which only renders once opened, not
  // the always-visible Global Settings panel this bar still renders here.
- for(const text of [copy.region,copy.listen,copy.night,copy.offlineSummary,copy.instructions,copy.limitations,copy.download,copy.remove])assert(html.includes(escape(text)),`${locale}: ${text}`);
+ for(const text of [copy.region,copy.night,copy.offlineSummary,copy.instructions,copy.limitations,copy.download,copy.remove])assert(html.includes(escape(text)),`${locale}: ${text}`);
+ // copy.listen is intentionally excluded above: PageReadAloud now mirrors
+ // ReadAloudButton's isSupported-gated rendering (render nothing until
+ // speech support is detected), and isSupported only flips true inside a
+ // useEffect, which never runs for this renderToStaticMarkup call — so the
+ // button correctly stays out of pre-hydration markup here, exactly like a
+ // real unsupported browser. Real supported-browser rendering is covered
+ // by e2e/journeys/header-read-aloud.spec.ts.
+ assert(!html.includes(escape(copy.listen)),`${locale}: Listen button must not render in unhydrated SSR markup`);
  const fallback=offlineFallbackHtml(locale);assert(fallback.includes(`<html lang="${locale}">`));assert(fallback.includes(`href="/${locale}"`));assert(fallback.includes('content="noindex,nofollow"'));assert(!fallback.includes("<script"));
  for(const text of [copy.offlineHeading,copy.offlineWhy,copy.offlineWorks,copy.offlineHome,copy.offlineReconnect])assert(fallback.includes(text.replaceAll("&","&amp;")),`${locale}: offline fallback`);
 }
