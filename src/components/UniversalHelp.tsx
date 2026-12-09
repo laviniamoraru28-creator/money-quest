@@ -1,8 +1,8 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { Suspense, useId, useState, type ReactNode } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Link } from "@/i18n/navigation";
@@ -38,20 +38,40 @@ function questFromPath(rawPathname: string) {
  * lesson-specific (today, the AI lesson assistant's presets) renders
  * as `children` inside this same panel instead of its own button.
  */
-export function UniversalHelp({ locale, quest, activityTitle, children }: {
-  locale: Locale;
+type UniversalHelpProps = {
+  /** Omit to resolve from the current locale context - only needed
+   * where a caller already has it close at hand (e.g. LessonAssistant,
+   * which needs it for its own presets regardless). */
+  locale?: Locale;
   /** Overrides the quest auto-detected from the current URL - needed on
    * routes like /agency/[missionId] that serve more than one quest. */
   quest?: "money" | "entrepreneur" | "leadership" | "ai" | null;
   activityTitle?: string;
   children?: ReactNode;
-}) {
+};
+
+// `useSearchParams()` below opts this component out of static rendering
+// unless it's inside a Suspense boundary - without one, Next.js fails
+// the build on any statically-generated page this renders on (layouts
+// included, since a layout's own subtree is eligible for static
+// generation same as a page). Wrapping here, once, means every caller
+// gets this for free instead of needing to remember it themselves.
+export function UniversalHelp(props: UniversalHelpProps) {
+  return (
+    <Suspense fallback={null}>
+      <UniversalHelpContent {...props} />
+    </Suspense>
+  );
+}
+
+function UniversalHelpContent({ locale, quest, activityTitle, children }: UniversalHelpProps) {
   const t = useTranslations("universalHelp");
   const panelId = useId();
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const uiLocale = REGIONAL_LOCALES[locale];
+  const contextLocale = useLocale() as Locale;
+  const uiLocale = REGIONAL_LOCALES[locale ?? contextLocale];
 
   const resolvedQuest = quest ?? questFromPath(pathname);
   const whereAmI = [resolvedQuest ? t(`quests.${resolvedQuest}`) : null, activityTitle].filter(Boolean).join(" · ");
