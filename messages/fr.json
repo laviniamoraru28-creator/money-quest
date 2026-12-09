@@ -6112,6 +6112,9 @@
       }
     }
   },
+  "aiQuest": {
+    "hubTitle": "AI Quest"
+  },
   "notFound": {
     "title": "Hmm, on ne trouve pas cette page",
     "body": "Cette page n'existe pas, ou elle a peut-être été déplacée. Rien ne va mal avec ton compte - on va te ramener quelque part de familier.",

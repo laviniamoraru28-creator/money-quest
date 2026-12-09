@@ -6112,6 +6112,9 @@
       }
     }
   },
+  "aiQuest": {
+    "hubTitle": "AI Quest"
+  },
   "notFound": {
     "title": "Vaya, no encontramos esa página",
     "body": "Esa página no existe, o puede que se haya movido. No pasa nada con tu cuenta - vamos a llevarte a algún lugar conocido.",
