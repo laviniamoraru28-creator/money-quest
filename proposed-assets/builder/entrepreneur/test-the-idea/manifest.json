@@ -1,0 +1,38 @@
+{
+  "lesson": "builder/entrepreneur/test-the-idea",
+  "status": "proposed; awaiting team/owner review",
+  "files": [
+    {
+      "file": "builder-entrepreneur-test-the-idea-01.webp",
+      "bytes": 283748,
+      "sha256": "e1ce50f707a46d9bd4cf79af6524f58d0194ebffb736ec7015686a159eb4b906",
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "file": "builder-entrepreneur-test-the-idea-02.webp",
+      "bytes": 365826,
+      "sha256": "1eb97a5a95a17f187f43f146655c048f86e38506c31fd66e4e721d418d54194b",
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "file": "builder-entrepreneur-test-the-idea-03.webp",
+      "bytes": 393258,
+      "sha256": "2cd0e2208218518a70064d6f99de79b0922f4b9dd54adf6c41e351faba7ab711",
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "file": "builder-entrepreneur-test-the-idea-04.webp",
+      "bytes": 294380,
+      "sha256": "7e0c280ddf0069894e447a316c596303dfa6ea01a1dd1a9baa6a28f0421ed608",
+      "width": 1600,
+      "height": 900
+    }
+  ],
+  "notes": [
+    "No embedded text/dialogue intended",
+    "Future commercial-use rights unconfirmed"
+  ]
+}
