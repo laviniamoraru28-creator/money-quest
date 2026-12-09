@@ -8,6 +8,7 @@ import { REGIONAL_LOCALES, type Locale } from "@/i18n/config";
 import { shuffleArray } from "@/lib/answer-order";
 import { useReadAloud } from "@/lib/accessibility/use-read-aloud";
 import { choiceIcons, type Answer, type AssistantAction, type AssistantStatus } from "@/lib/lesson-assistant/protocol";
+import { getLocalHint, hasAnyLocalHint, type LocalHintAction } from "@/lib/lesson-assistant/local-hints";
 import { UniversalHelp } from "@/components/UniversalHelp";
 
 const endpoint = "/api/lesson-assistant";
@@ -87,6 +88,21 @@ function AssistantPresets({ lessonId, locale, ready, busy, status, setReady, set
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
   const { isSupported, isSpeaking, speak, stop } = useReadAloud(REGIONAL_LOCALES[locale], true);
+  // When the live API isn't reachable (true for every visitor today,
+  // since MQ_AI_ENABLED is false in production) a reviewed, pre-written
+  // hint stands in for it where one exists, rather than a dead end -
+  // with zero network call of any kind, so no child input, identifier
+  // or telemetry of any kind can reach a provider through this path.
+  const usingLocalHints = !ready && hasAnyLocalHint(lessonId, locale);
+
+  function askLocal(action: LocalHintAction) {
+    const hint = getLocalHint(lessonId, action, locale);
+    if (!hint) return;
+    if (isSpeaking) stop();
+    setStatus(null);
+    setPicked(null);
+    setAnswer({ text: hint, challenge: null });
+  }
 
   async function ask(action: AssistantAction) {
     if (!ready || active.current) return;
@@ -137,30 +153,35 @@ function AssistantPresets({ lessonId, locale, ready, busy, status, setReady, set
     : "";
   const narration = answer
     ? [answer.text, ...(answer.challenge?.choices.map((choice) => choice.label) ?? []), feedback].join("\n")
-    : [t("privacy"), ...shortcuts.map(({ action }) => t(action))].join("\n");
+    : [t(usingLocalHints ? "localPrivacy" : "privacy"), ...shortcuts.map(({ action }) => t(action))].join("\n");
 
   return (
     <div className="min-w-0 space-y-sm break-words" data-lesson-assistant>
-      <p id={privacyId} className="text-sm text-ink/80">{t("privacy")}</p>
-      {isSupported && ready && (
+      <p id={privacyId} className="text-sm text-ink/80">{t(usingLocalHints ? "localPrivacy" : "privacy")}</p>
+      {isSupported && (ready || usingLocalHints) && (
         <Button type="button" size="large" variant="secondary"
           onClick={() => isSpeaking ? stop() : speak(narration)}>
           <span aria-hidden="true">🔊</span>{isSpeaking ? t("stop") : t("listen")}
         </Button>
       )}
-      {ready && (
+      {(ready || usingLocalHints) && (
         <div className="grid gap-2xs">
           {shortcuts.map(({ action, icon }) => (
-            <Button key={action} type="button" size="large" variant="secondary" className="justify-start text-left"
-              aria-disabled={busy} onClick={() => void ask(action)}>
-              <span aria-hidden="true">{icon}</span>{t(action)}
-            </Button>
+            (ready || getLocalHint(lessonId, action, locale)) && (
+              <Button key={action} type="button" size="large" variant="secondary" className="justify-start text-left"
+                aria-disabled={busy} onClick={() => ready ? void ask(action) : askLocal(action)}>
+                <span aria-hidden="true">{icon}</span>{t(action)}
+              </Button>
+            )
           ))}
         </div>
       )}
       <p role="status" className={busy || status ? "text-base text-ink" : "sr-only"}>
         {busy ? t("loading") : status ? t(status) : ""}
       </p>
+      {usingLocalHints && answer && (
+        <p className="text-xs font-medium uppercase tracking-wide text-ink/60">{t("localHintLabel")}</p>
+      )}
       <div aria-live="polite" aria-atomic="true">
         {answer && <p className="whitespace-pre-wrap text-base">{answer.text}</p>}
       </div>
@@ -175,7 +196,7 @@ function AssistantPresets({ lessonId, locale, ready, busy, status, setReady, set
           <p role="status">{feedback}</p>
         </div>
       )}
-      {(ready || status === "scope" || status === "private") && (
+      {(ready || usingLocalHints || status === "scope" || status === "private") && (
         <Link href="/contact" className="inline-flex min-h-touch-min items-center text-sm text-teal-text underline">
           {t("report")}
         </Link>
