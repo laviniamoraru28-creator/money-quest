@@ -37,6 +37,12 @@ export function PageReadAloud({locale,copy}:{locale:Locale;copy:SiteControlsCopy
   const language=locale;
   const { isSupported, isSpeaking, speak, stop } = useReadAloud(REGIONAL_LOCALES[language]);
   const [message, setMessage] = useState<"pageChanged"|"noText"|null>(null);
+  // Mirrors OfflineDownload.tsx's checked/supported pattern: isSupported starts
+  // false until a client-side effect confirms real browser support, so without
+  // this flag the unsupported note below would flash on every page load before
+  // hydration, even in browsers that do support speech.
+  const [checked, setChecked] = useState(false);
+  useEffect(() => { setChecked(true); }, []);
   useEffect(() => { stop(); setMessage(null); }, [pathname, stop]);
   useEffect(() => {
     if (!isSpeaking) return;
@@ -58,10 +64,12 @@ export function PageReadAloud({locale,copy}:{locale:Locale;copy:SiteControlsCopy
       <div className="flex shrink-0 items-center gap-1 sm:gap-2">
         <LanguageSwitcher compact/>
         <div className="rounded-lg bg-white"><GlobalSettings locale={language} copy={copy} compact/></div>
-        <button type="button" disabled={!isSupported} onClick={listen} aria-label={isSpeaking?copy.stop:copy.listen} title={isSpeaking?copy.stop:copy.listen} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-white text-teal-text disabled:opacity-60"><ActionIcon name="sound"/><span className="sr-only">{isSpeaking?copy.stop:copy.listen}</span></button>
+        {isSupported && <button type="button" onClick={listen} aria-label={isSpeaking?copy.stop:copy.listen} title={isSpeaking?copy.stop:copy.listen} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-white text-teal-text"><ActionIcon name="sound"/><span className="sr-only">{isSpeaking?copy.stop:copy.listen}</span></button>}
         <NavMenu/>
       </div>
     </div>
-    {message&&<p role="status" className="mx-auto max-w-6xl pt-1 text-xs text-white">{copy[message]}</p>}
+    {message ? <p role="status" className="mx-auto max-w-6xl pt-1 text-xs text-white">{copy[message]}</p>
+      : checked && !isSupported ? <p role="status" className="mx-auto max-w-6xl pt-1 text-xs text-white/70">{copy.readAloudUnsupported}</p>
+      : null}
   </aside>;
 }
