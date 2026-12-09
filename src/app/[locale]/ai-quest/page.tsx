@@ -164,7 +164,7 @@ export default function AiQuest() {
       id="main-content"
       className="mq-cinematic mq-learning mx-auto min-h-screen max-w-2xl space-y-6 p-5"
     >
-      <h1 className="font-display text-3xl font-bold">AI Quest</h1>
+      <h1 className="font-display text-3xl font-bold">{t("aiQuest.hubTitle")}</h1>
       {isLoaded &&
         (state.ageBand ? (
           <Challenge key={state.ageBand} band={state.ageBand} />

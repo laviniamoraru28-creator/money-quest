@@ -2376,6 +2376,9 @@
       }
     }
   },
+  "aiQuest": {
+    "hubTitle": "AI Quest"
+  },
   "categories": {
     "needs": "Potrzeby",
     "wants": "Zachcianki",
