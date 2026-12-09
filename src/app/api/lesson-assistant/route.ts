@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { freeTextQuestionsAllowed } from "@/lib/lesson-assistant/eligibility";
 import { getAssistantLesson, getAssistantMission } from "@/lib/lesson-assistant/lesson-context";
 import { makeVisitorCookie, visitorCookie, visitorFromCookie } from "@/lib/lesson-assistant/privacy";
 import { parseRequest } from "@/lib/lesson-assistant/protocol";
@@ -80,6 +81,7 @@ export async function POST(request: NextRequest) {
   if (!visitor) return json({ status: "unavailable" }, 403);
   const input = parseRequest(await readBody(request));
   if (!input) return json({ status: "unavailable" }, 400);
+  if (input.action === "question" && !freeTextQuestionsAllowed(input.action)) return json({ status: "disabled" }, 403);
 
   try {
     const lesson = await getAssistantLesson(input.lessonId, input.locale) ?? await getAssistantMission(input.lessonId, input.locale);

@@ -3,7 +3,7 @@ import type { Locale } from "./config";
 export const lessonAssistantCopy = {
   "en": {
     "title": "AI lesson helper",
-    "privacy": "The AI helper can make mistakes. Keep names, addresses and other private details to yourself. If you use the helper, OpenAI receives your question and lesson topic. You can do the activity without it.",
+    "privacy": "The AI helper can make mistakes. It only sends OpenAI the lesson topic and the ready-made option you pick - never anything you type. You can do the activity without it.",
     "understand": "Help me understand",
     "more": "I want to learn more",
     "challenge": "Give me a challenge",
@@ -24,7 +24,7 @@ export const lessonAssistantCopy = {
   },
   "ro": {
     "title": "Asistent AI pentru lecție",
-    "privacy": "Asistentul AI poate greși. Păstrează pentru tine numele, adresele și alte date personale. Dacă folosești asistentul, OpenAI primește întrebarea ta și tema lecției. Poți face activitatea și fără el.",
+    "privacy": "Asistentul AI poate greși. Trimite către OpenAI doar tema lecției și opțiunea pe care o alegi - niciodată ce scrii tu. Poți face activitatea și fără el.",
     "understand": "Ajută-mă să înțeleg",
     "more": "Vreau să aflu mai multe",
     "challenge": "Dă-mi o provocare",
@@ -45,7 +45,7 @@ export const lessonAssistantCopy = {
   },
   "es": {
     "title": "Ayudante de IA para la lección",
-    "privacy": "El ayudante de IA puede equivocarse. Guárdate los nombres, las direcciones y otros datos personales. Si usas el asistente, OpenAI recibe tu pregunta y el tema de la lección. Puedes hacer la actividad sin él.",
+    "privacy": "El ayudante de IA puede equivocarse. Solo envía a OpenAI el tema de la lección y la opción que elijas, nunca lo que escribas. Puedes hacer la actividad sin él.",
     "understand": "Ayúdame a entender",
     "more": "Quiero aprender más",
     "challenge": "Ponme un reto",
@@ -66,7 +66,7 @@ export const lessonAssistantCopy = {
   },
   "fr": {
     "title": "Assistant IA de la leçon",
-    "privacy": "L’assistant IA peut se tromper. Garde pour toi les noms, les adresses et les autres informations personnelles. Si tu utilises cette aide, OpenAI reçoit ta question et le sujet de la leçon. Tu peux faire l’activité sans elle.",
+    "privacy": "L’assistant IA peut se tromper. Il envoie seulement à OpenAI le sujet de la leçon et l’option choisie, jamais ce que tu écris. Tu peux faire l’activité sans elle.",
     "understand": "Aide-moi à comprendre",
     "more": "Je veux en savoir plus",
     "challenge": "Donne-moi un défi",
@@ -87,7 +87,7 @@ export const lessonAssistantCopy = {
   },
   "de": {
     "title": "KI-Lernhilfe",
-    "privacy": "Die KI-Lernhilfe kann Fehler machen. Behalte Namen, Adressen und andere persönliche Angaben für dich. Wenn du die KI-Hilfe nutzt, erhält OpenAI deine Frage und das Thema der Lektion. Du kannst die Aufgabe auch ohne Hilfe machen.",
+    "privacy": "Die KI-Lernhilfe kann Fehler machen. Sie sendet nur das Thema der Lektion und deine gewählte Option an OpenAI - nie, was du eintippst. Du kannst die Aufgabe auch ohne Hilfe machen.",
     "understand": "Hilf mir, das zu verstehen",
     "more": "Ich möchte mehr lernen",
     "challenge": "Gib mir eine Aufgabe",
@@ -108,7 +108,7 @@ export const lessonAssistantCopy = {
   },
   "it": {
     "title": "Assistente IA per la lezione",
-    "privacy": "L’assistente IA può sbagliare. Tieni per te nomi, indirizzi e altri dati personali. Se usi l’assistente, OpenAI riceve la tua domanda e l’argomento della lezione. Puoi fare l’attività anche senza aiuto.",
+    "privacy": "L’assistente IA può sbagliare. Invia a OpenAI solo l’argomento della lezione e l’opzione scelta, non quello che scrivi. Puoi fare l’attività anche senza aiuto.",
     "understand": "Aiutami a capire",
     "more": "Voglio saperne di più",
     "challenge": "Dammi una sfida",
@@ -129,7 +129,7 @@ export const lessonAssistantCopy = {
   },
   "pt": {
     "title": "Assistente de IA da lição",
-    "privacy": "O assistente de IA pode enganar-se. Guarda para ti nomes, moradas e outros dados pessoais. Se usares o assistente, a OpenAI recebe a tua pergunta e o tema da lição. Podes fazer a atividade sem ajuda.",
+    "privacy": "O assistente de IA pode enganar-se. Envia à OpenAI apenas o tema da lição e a opção escolhida - nunca o que escreves. Podes fazer a atividade sem ajuda.",
     "understand": "Ajuda-me a perceber",
     "more": "Quero aprender mais",
     "challenge": "Dá-me um desafio",
@@ -150,7 +150,7 @@ export const lessonAssistantCopy = {
   },
   "nl": {
     "title": "AI-hulp bij de les",
-    "privacy": "De AI-hulp kan fouten maken. Houd namen, adressen en andere persoonlijke gegevens voor jezelf. Als je de hulp gebruikt, krijgt OpenAI je vraag en het onderwerp van de les. Je kunt de activiteit ook zonder hulp doen.",
+    "privacy": "De AI-hulp kan fouten maken. Ze stuurt alleen het onderwerp van de les en je gekozen optie naar OpenAI, nooit wat je typt. Je kunt de activiteit ook zonder hulp doen.",
     "understand": "Help me dit te begrijpen",
     "more": "Ik wil meer leren",
     "challenge": "Geef me een uitdaging",
@@ -171,7 +171,7 @@ export const lessonAssistantCopy = {
   },
   "pl": {
     "title": "Asystent AI do lekcji",
-    "privacy": "Asystent AI może się mylić. Zachowaj dla siebie imiona, adresy i inne dane osobowe. Jeśli korzystasz z pomocy, OpenAI otrzymuje twoje pytanie i temat lekcji. Możesz wykonać zadanie bez tej pomocy.",
+    "privacy": "Asystent AI może się mylić. Wysyła do OpenAI tylko temat lekcji i wybraną opcję - nigdy to, co wpiszesz. Możesz wykonać zadanie bez tej pomocy.",
     "understand": "Pomóż mi zrozumieć",
     "more": "Chcę dowiedzieć się więcej",
     "challenge": "Daj mi wyzwanie",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -8,7 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { REGIONAL_LOCALES, type Locale } from "@/i18n/config";
 import { shuffleArray } from "@/lib/answer-order";
 import { useReadAloud } from "@/lib/accessibility/use-read-aloud";
-import { choiceIcons, questionLimit, type Answer, type AssistantAction, type AssistantStatus } from "@/lib/lesson-assistant/protocol";
+import { choiceIcons, type Answer, type AssistantAction, type AssistantStatus } from "@/lib/lesson-assistant/protocol";
 
 const endpoint = "/api/lesson-assistant";
 const shortcuts = [
@@ -81,17 +81,14 @@ function AssistantPanel({ lessonId, locale, ready, busy, status, setReady, setBu
   setStatus: (value: AssistantStatus | null) => void;
 }) {
   const t = useTranslations("lessonAssistant");
-  const questionId = useId();
   const privacyId = useId();
   const active = useRef<AbortController | null>(null);
-  const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState<Answer | null>(null);
-  const [followUp, setFollowUp] = useState("");
   const [picked, setPicked] = useState<number | null>(null);
   const { isSupported, isSpeaking, speak, stop } = useReadAloud(REGIONAL_LOCALES[locale], true);
 
   async function ask(action: AssistantAction) {
-    if (!ready || active.current || (action === "question" && !question.trim())) return;
+    if (!ready || active.current) return;
     const controller = new AbortController();
     active.current = controller;
     if (isSpeaking) stop();
@@ -109,7 +106,7 @@ function AssistantPanel({ lessonId, locale, ready, busy, status, setReady, setBu
       }
       const response = await fetch(endpoint, {
         method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal,
-        body: JSON.stringify({ lessonId, locale, action, ...(action === "question" ? { question, followUp } : {}) }),
+        body: JSON.stringify({ lessonId, locale, action }),
       });
       const data = await response.json();
       if (response.ok && data.answer) {
@@ -121,16 +118,10 @@ function AssistantPanel({ lessonId, locale, ready, busy, status, setReady, setBu
         } else {
           setAnswer(reply);
         }
-        setFollowUp(data.followUp ?? "");
-        if (action === "question") setQuestion("");
       } else {
         const reason = statuses.includes(data.status) ? data.status as AssistantStatus : "unavailable";
         setStatus(reason);
         if (["daily", "monthly", "disabled"].includes(reason)) setReady(false);
-        if (reason === "scope" || reason === "private") {
-          setFollowUp("");
-          setQuestion("");
-        }
       }
     } catch {
       if (!controller.signal.aborted) setStatus("unavailable");
@@ -157,28 +148,14 @@ function AssistantPanel({ lessonId, locale, ready, busy, status, setReady, setBu
         </Button>
       )}
       {ready && (
-        <>
-          <div className="grid gap-2xs">
-            {shortcuts.map(({ action, icon }) => (
-              <Button key={action} type="button" size="large" variant="secondary" className="justify-start text-left"
-                aria-disabled={busy} onClick={() => void ask(action)}>
-                <span aria-hidden="true">{icon}</span>{t(action)}
-              </Button>
-            ))}
-          </div>
-          <form className="grid gap-2xs" onSubmit={(event: FormEvent<HTMLFormElement>) => {
-            event.preventDefault();
-            void ask("question");
-          }}>
-            <label htmlFor={questionId} className="font-medium">{t("question")}</label>
-            <input id={questionId} value={question} onChange={(event) => setQuestion(event.target.value)}
-              autoComplete="off" readOnly={busy} maxLength={questionLimit} aria-describedby={privacyId}
-              className="min-h-touch-min-child min-w-0 rounded-sm border border-teal bg-fog px-sm text-base text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal" />
-            <Button type="submit" size="large" className="motion-reduce:transform-none" aria-disabled={busy || !question.trim()}>
-              {t("send")}
+        <div className="grid gap-2xs">
+          {shortcuts.map(({ action, icon }) => (
+            <Button key={action} type="button" size="large" variant="secondary" className="justify-start text-left"
+              aria-disabled={busy} onClick={() => void ask(action)}>
+              <span aria-hidden="true">{icon}</span>{t(action)}
             </Button>
-          </form>
-        </>
+          ))}
+        </div>
       )}
       <p role="status" className={busy || status ? "text-base text-ink" : "sr-only"}>
         {busy ? t("loading") : status ? t(status) : ""}
