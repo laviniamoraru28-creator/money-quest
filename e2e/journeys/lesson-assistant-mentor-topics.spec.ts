@@ -25,6 +25,9 @@ test("the mentor knowledge base offers a Builder-band finance topic with zero fu
   await assistant.getByRole("button", { name: "Why do prices go up over time?" }).click();
   await expect(assistant.getByText("Inflation means that, on average, things cost more money", { exact: false })).toBeVisible();
   await expect(assistant.getByText("From our topic library")).toBeVisible();
+  const sourceLink = assistant.getByRole("link", { name: "Bank of England - What is inflation?" });
+  await expect(sourceLink).toBeVisible();
+  await expect(sourceLink).toHaveAttribute("href", "https://www.bankofengland.co.uk/explainers/what-is-inflation");
   expect(requestCount).toBe(requestsBeforeClick);
 
   // The existing local-hint pilot for this exact lesson still works alongside it.

@@ -9,7 +9,7 @@ import { shuffleArray } from "@/lib/answer-order";
 import { useReadAloud } from "@/lib/accessibility/use-read-aloud";
 import { choiceIcons, type Answer, type AssistantAction, type AssistantStatus } from "@/lib/lesson-assistant/protocol";
 import { getLocalHint, hasAnyLocalHint, type LocalHintAction } from "@/lib/lesson-assistant/local-hints";
-import { getMentorTopics, getMentorSummary, inferAgeBandFromId, type MentorQuest } from "@/lib/mentor/knowledge-base";
+import { getMentorTopics, getMentorAnswer, inferAgeBandFromId, type MentorQuest, type KnowledgeSource } from "@/lib/mentor/knowledge-base";
 import { UniversalHelp } from "@/components/UniversalHelp";
 
 const endpoint = "/api/lesson-assistant";
@@ -103,6 +103,7 @@ function AssistantPresets({ lessonId, locale, quest, ready, busy, status, setRea
   // since both Money Quest lesson ids ("explorer-money_basics-l1") and
   // Agency mission ids ("ai-builder-book-report") already encode it.
   const [answerSource, setAnswerSource] = useState<"local" | "mentor" | null>(null);
+  const [mentorSources, setMentorSources] = useState<KnowledgeSource[]>([]);
   const mentorTopics = quest ? getMentorTopics(quest, inferAgeBandFromId(lessonId), locale) : [];
   // Nothing here is sent anywhere whenever the live API is unreachable,
   // whether that's served by a local hint for this lesson or a mentor
@@ -120,13 +121,14 @@ function AssistantPresets({ lessonId, locale, quest, ready, busy, status, setRea
   }
 
   function askMentor(topicId: string) {
-    const summary = getMentorSummary(topicId, locale);
-    if (!summary) return;
+    const mentorAnswer = getMentorAnswer(topicId, locale);
+    if (!mentorAnswer) return;
     if (isSpeaking) stop();
     setStatus(null);
     setPicked(null);
     setAnswerSource("mentor");
-    setAnswer({ text: summary, challenge: null });
+    setMentorSources(mentorAnswer.sources);
+    setAnswer({ text: mentorAnswer.summary, challenge: null });
   }
 
   async function ask(action: AssistantAction) {
@@ -138,6 +140,7 @@ function AssistantPresets({ lessonId, locale, quest, ready, busy, status, setRea
     setStatus(null);
     setAnswer(null);
     setAnswerSource(null);
+    setMentorSources([]);
     setPicked(null);
     try {
       // Refresh the daily cookie before a turn if the panel stayed open overnight.
@@ -225,6 +228,16 @@ function AssistantPresets({ lessonId, locale, quest, ready, busy, status, setRea
       <div aria-live="polite" aria-atomic="true">
         {answer && <p className="whitespace-pre-wrap text-base">{answer.text}</p>}
       </div>
+      {answerSource === "mentor" && answer && mentorSources.length > 0 && (
+        <p className="text-xs text-ink/60">
+          {t("mentorSourceLabel")}: {mentorSources.map((source, index) => (
+            <span key={source.url}>
+              {index > 0 && ", "}
+              <a href={source.url} target="_blank" rel="noopener noreferrer" className="underline">{source.title}</a>
+            </span>
+          ))}
+        </p>
+      )}
       {answer?.challenge && (
         <div className="grid gap-2xs">
           {answer.challenge.choices.map(({ label, icon }, index) => (

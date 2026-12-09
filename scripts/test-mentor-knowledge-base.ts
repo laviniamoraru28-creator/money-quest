@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { knowledgeBase, getMentorTopics, getMentorSummary, inferAgeBandFromId } from "../src/lib/mentor/knowledge-base";
+import { knowledgeBase, getMentorTopics, getMentorAnswer, inferAgeBandFromId } from "../src/lib/mentor/knowledge-base";
 
 async function main() {
   // Every entry: unique id, a real-looking source, en+ro title and summary
@@ -47,23 +47,36 @@ async function main() {
   // A band with no pilot entry for this quest: empty, not an error, not another band's entries.
   assert.deepEqual(getMentorTopics("money", "strategist", "en"), []);
 
-  // ageBand=null: every band's entries for that quest (used when the caller can't determine one yet).
-  assert.equal(getMentorTopics("money", null, "en").length, 2);
-  assert.equal(getMentorTopics("ai", null, "en").length, 2);
+  // ageBand=null (an id the caller couldn't match to any band): fail CLOSED,
+  // not open - no topics at all, never another band's content. This is a
+  // deliberate safety choice (per the educational coordinator's review,
+  // issue #79 comment 7558246915): a younger child must never see an
+  // older band's entry just because age inference failed.
+  assert.deepEqual(getMentorTopics("money", null, "en"), []);
+  assert.deepEqual(getMentorTopics("ai", null, "en"), []);
 
   // A locale outside this pilot's two: no topics, never an untranslated placeholder.
   assert.deepEqual(getMentorTopics("money", "builder", "es"), []);
 
   // Topics never leak across quests.
-  for (const topic of getMentorTopics("entrepreneur", null, "en")) {
+  for (const topic of getMentorTopics("entrepreneur", "explorer", "en").concat(getMentorTopics("entrepreneur", "builder", "en"))) {
     assert.ok(!topic.id.startsWith("finance-") && !topic.id.startsWith("leadership-") && !topic.id.startsWith("ai-literacy-"));
   }
 
-  // getMentorSummary: real text for a real id+locale, null for anything else.
-  assert.ok(getMentorSummary("finance-why-prices-rise", "en")!.includes("Inflation"));
-  assert.ok(getMentorSummary("finance-why-prices-rise", "ro")!.includes("Inflația"));
-  assert.equal(getMentorSummary("finance-why-prices-rise", "es"), null);
-  assert.equal(getMentorSummary("not-a-real-topic", "en"), null);
+  // reviewedOnly: every pilot entry is currently reviewedAt:null, so this
+  // must return nothing - this is the exact gate production activation
+  // must use, and it must work even though nothing has actually shipped yet.
+  assert.deepEqual(getMentorTopics("money", "builder", "en", { reviewedOnly: true }), []);
+  assert.deepEqual(getMentorTopics("ai", "strategist", "en", { reviewedOnly: true }), []);
+
+  // getMentorAnswer: real text + sources for a real id+locale, null for anything else.
+  const inflation = getMentorAnswer("finance-why-prices-rise", "en");
+  assert.ok(inflation?.summary.includes("Inflation"));
+  assert.ok(inflation!.sources.length > 0);
+  assert.ok(inflation!.sources[0]!.url.startsWith("https://www.bankofengland.co.uk/"));
+  assert.ok(getMentorAnswer("finance-why-prices-rise", "ro")!.summary.includes("Inflația"));
+  assert.equal(getMentorAnswer("finance-why-prices-rise", "es"), null);
+  assert.equal(getMentorAnswer("not-a-real-topic", "en"), null);
 
   // inferAgeBandFromId: matches a hyphen-delimited band segment anywhere in the id,
   // covers both Money Quest's {band}-{topicId}-l1 convention and Agency's {quest}-{band}-{name}.
@@ -76,7 +89,7 @@ async function main() {
   assert.equal(inferAgeBandFromId("not-a-real-id"), null);
   assert.equal(inferAgeBandFromId(""), null);
 
-  console.log(`PASS: ${knowledgeBase.length} pilot knowledge-base entries across ${Object.keys(domainsByQuest).length} quests, all unreviewed/sourced/en+ro-complete, retrieval correctly scoped by quest/band/locale with no cross-quest leaks and no untranslated-locale placeholders, and id-based age-band inference verified for both Money Quest and Agency id conventions.`);
+  console.log(`PASS: ${knowledgeBase.length} pilot knowledge-base entries across ${Object.keys(domainsByQuest).length} quests, all unreviewed/sourced/en+ro-complete, retrieval correctly scoped by quest/band/locale with no cross-quest leaks, no untranslated-locale placeholders, fail-closed on unknown age band, a working reviewedOnly production gate, and id-based age-band inference verified for both Money Quest and Agency id conventions.`);
 }
 
 void main().catch((error) => { console.error(error); process.exitCode = 1; });

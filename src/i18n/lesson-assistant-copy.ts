@@ -24,7 +24,8 @@ export const lessonAssistantCopy = {
     "retry": "Try another answer.",
     "report": "Report a problem",
     "exploreHeading": "Explore other topics",
-    "mentorSummaryLabel": "From our topic library"
+    "mentorSummaryLabel": "From our topic library",
+    "mentorSourceLabel": "Source"
   },
   "ro": {
     "title": "Asistent AI pentru lecție",
@@ -49,7 +50,8 @@ export const lessonAssistantCopy = {
     "retry": "Încearcă alt răspuns.",
     "report": "Semnalează o problemă",
     "exploreHeading": "Explorează alte subiecte",
-    "mentorSummaryLabel": "Din biblioteca noastră de subiecte"
+    "mentorSummaryLabel": "Din biblioteca noastră de subiecte",
+    "mentorSourceLabel": "Sursă"
   },
   "es": {
     "title": "Ayudante de IA para la lección",
@@ -74,7 +76,8 @@ export const lessonAssistantCopy = {
     "retry": "Prueba otra respuesta.",
     "report": "Avisar de un problema",
     "exploreHeading": "Explora otros temas",
-    "mentorSummaryLabel": "De nuestra biblioteca de temas"
+    "mentorSummaryLabel": "De nuestra biblioteca de temas",
+    "mentorSourceLabel": "Fuente"
   },
   "fr": {
     "title": "Assistant IA de la leçon",
@@ -99,7 +102,8 @@ export const lessonAssistantCopy = {
     "retry": "Essaie une autre réponse.",
     "report": "Signaler un problème",
     "exploreHeading": "Explorer d'autres sujets",
-    "mentorSummaryLabel": "Tiré de notre bibliothèque de sujets"
+    "mentorSummaryLabel": "Tiré de notre bibliothèque de sujets",
+    "mentorSourceLabel": "Source"
   },
   "de": {
     "title": "KI-Lernhilfe",
@@ -124,7 +128,8 @@ export const lessonAssistantCopy = {
     "retry": "Versuch eine andere Antwort.",
     "report": "Ein Problem melden",
     "exploreHeading": "Weitere Themen entdecken",
-    "mentorSummaryLabel": "Aus unserer Themenbibliothek"
+    "mentorSummaryLabel": "Aus unserer Themenbibliothek",
+    "mentorSourceLabel": "Quelle"
   },
   "it": {
     "title": "Assistente IA per la lezione",
@@ -149,7 +154,8 @@ export const lessonAssistantCopy = {
     "retry": "Prova un’altra risposta.",
     "report": "Segnala un problema",
     "exploreHeading": "Esplora altri argomenti",
-    "mentorSummaryLabel": "Dalla nostra libreria di argomenti"
+    "mentorSummaryLabel": "Dalla nostra libreria di argomenti",
+    "mentorSourceLabel": "Fonte"
   },
   "pt": {
     "title": "Assistente de IA da lição",
@@ -174,7 +180,8 @@ export const lessonAssistantCopy = {
     "retry": "Experimenta outra resposta.",
     "report": "Comunicar um problema",
     "exploreHeading": "Explorar outros temas",
-    "mentorSummaryLabel": "Da nossa biblioteca de temas"
+    "mentorSummaryLabel": "Da nossa biblioteca de temas",
+    "mentorSourceLabel": "Fonte"
   },
   "nl": {
     "title": "AI-hulp bij de les",
@@ -199,7 +206,8 @@ export const lessonAssistantCopy = {
     "retry": "Probeer een ander antwoord.",
     "report": "Meld een probleem",
     "exploreHeading": "Ontdek andere onderwerpen",
-    "mentorSummaryLabel": "Uit onze onderwerpenbibliotheek"
+    "mentorSummaryLabel": "Uit onze onderwerpenbibliotheek",
+    "mentorSourceLabel": "Bron"
   },
   "pl": {
     "title": "Asystent AI do lekcji",
@@ -224,6 +232,7 @@ export const lessonAssistantCopy = {
     "retry": "Spróbuj innej odpowiedzi.",
     "report": "Zgłoś problem",
     "exploreHeading": "Odkryj inne tematy",
-    "mentorSummaryLabel": "Z naszej biblioteki tematów"
+    "mentorSummaryLabel": "Z naszej biblioteki tematów",
+    "mentorSourceLabel": "Źródło"
   }
 } satisfies Record<Locale, Record<string, string>>;
