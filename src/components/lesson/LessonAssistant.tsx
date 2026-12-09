@@ -9,6 +9,7 @@ import { shuffleArray } from "@/lib/answer-order";
 import { useReadAloud } from "@/lib/accessibility/use-read-aloud";
 import { choiceIcons, type Answer, type AssistantAction, type AssistantStatus } from "@/lib/lesson-assistant/protocol";
 import { getLocalHint, hasAnyLocalHint, type LocalHintAction } from "@/lib/lesson-assistant/local-hints";
+import { getMentorTopics, getMentorSummary, inferAgeBandFromId, type MentorQuest } from "@/lib/mentor/knowledge-base";
 import { UniversalHelp } from "@/components/UniversalHelp";
 
 const endpoint = "/api/lesson-assistant";
@@ -66,15 +67,16 @@ export function LessonAssistant({ lessonId, locale, quest, activityTitle }: {
 
   return (
     <UniversalHelp locale={locale} quest={quest} activityTitle={activityTitle}>
-      <AssistantPresets lessonId={lessonId} locale={locale} ready={ready} busy={busy} status={status}
+      <AssistantPresets lessonId={lessonId} locale={locale} quest={quest} ready={ready} busy={busy} status={status}
         setReady={setReady} setBusy={setBusy} setStatus={setStatus} />
     </UniversalHelp>
   );
 }
 
-function AssistantPresets({ lessonId, locale, ready, busy, status, setReady, setBusy, setStatus }: {
+function AssistantPresets({ lessonId, locale, quest, ready, busy, status, setReady, setBusy, setStatus }: {
   lessonId: string;
   locale: Locale;
+  quest?: MentorQuest | null;
   ready: boolean;
   busy: boolean;
   status: AssistantStatus | null;
@@ -94,6 +96,18 @@ function AssistantPresets({ lessonId, locale, ready, busy, status, setReady, set
   // with zero network call of any kind, so no child input, identifier
   // or telemetry of any kind can reach a provider through this path.
   const usingLocalHints = !ready && hasAnyLocalHint(lessonId, locale);
+  // Cross-quest "educational mentor" topic discovery (issue #79 comment
+  // 7550760002): a small, locally-hosted knowledge base, independent of
+  // whether the live API or this lesson's own local hints are available.
+  // ageBand is inferred from the id rather than threaded as a new prop,
+  // since both Money Quest lesson ids ("explorer-money_basics-l1") and
+  // Agency mission ids ("ai-builder-book-report") already encode it.
+  const [answerSource, setAnswerSource] = useState<"local" | "mentor" | null>(null);
+  const mentorTopics = quest ? getMentorTopics(quest, inferAgeBandFromId(lessonId), locale) : [];
+  // Nothing here is sent anywhere whenever the live API is unreachable,
+  // whether that's served by a local hint for this lesson or a mentor
+  // topic for this quest - the privacy blurb must say so either way.
+  const localOnly = usingLocalHints || (!ready && mentorTopics.length > 0);
 
   function askLocal(action: LocalHintAction) {
     const hint = getLocalHint(lessonId, action, locale);
@@ -101,7 +115,18 @@ function AssistantPresets({ lessonId, locale, ready, busy, status, setReady, set
     if (isSpeaking) stop();
     setStatus(null);
     setPicked(null);
+    setAnswerSource("local");
     setAnswer({ text: hint, challenge: null });
+  }
+
+  function askMentor(topicId: string) {
+    const summary = getMentorSummary(topicId, locale);
+    if (!summary) return;
+    if (isSpeaking) stop();
+    setStatus(null);
+    setPicked(null);
+    setAnswerSource("mentor");
+    setAnswer({ text: summary, challenge: null });
   }
 
   async function ask(action: AssistantAction) {
@@ -112,6 +137,7 @@ function AssistantPresets({ lessonId, locale, ready, busy, status, setReady, set
     setBusy(true);
     setStatus(null);
     setAnswer(null);
+    setAnswerSource(null);
     setPicked(null);
     try {
       // Refresh the daily cookie before a turn if the panel stayed open overnight.
@@ -153,12 +179,12 @@ function AssistantPresets({ lessonId, locale, ready, busy, status, setReady, set
     : "";
   const narration = answer
     ? [answer.text, ...(answer.challenge?.choices.map((choice) => choice.label) ?? []), feedback].join("\n")
-    : [t(usingLocalHints ? "localPrivacy" : "privacy"), ...shortcuts.map(({ action }) => t(action))].join("\n");
+    : [t(localOnly ? "localPrivacy" : "privacy"), ...shortcuts.map(({ action }) => t(action)), ...mentorTopics.map(({ title }) => title)].join("\n");
 
   return (
     <div className="min-w-0 space-y-sm break-words" data-lesson-assistant>
-      <p id={privacyId} className="text-sm text-ink/80">{t(usingLocalHints ? "localPrivacy" : "privacy")}</p>
-      {isSupported && (ready || usingLocalHints) && (
+      <p id={privacyId} className="text-sm text-ink/80">{t(localOnly ? "localPrivacy" : "privacy")}</p>
+      {isSupported && (ready || usingLocalHints || mentorTopics.length > 0) && (
         <Button type="button" size="large" variant="secondary"
           onClick={() => isSpeaking ? stop() : speak(narration)}>
           <span aria-hidden="true">🔊</span>{isSpeaking ? t("stop") : t("listen")}
@@ -176,11 +202,25 @@ function AssistantPresets({ lessonId, locale, ready, busy, status, setReady, set
           ))}
         </div>
       )}
+      {mentorTopics.length > 0 && (
+        <div className="grid gap-2xs">
+          <p className="text-sm font-semibold text-ink">{t("exploreHeading")}</p>
+          {mentorTopics.map(({ id, title }) => (
+            <Button key={id} type="button" size="large" variant="secondary" className="justify-start text-left"
+              onClick={() => askMentor(id)}>
+              {title}
+            </Button>
+          ))}
+        </div>
+      )}
       <p role="status" className={busy || status ? "text-base text-ink" : "sr-only"}>
         {busy ? t("loading") : status ? t(status) : ""}
       </p>
-      {usingLocalHints && answer && (
+      {answerSource === "local" && answer && (
         <p className="text-xs font-medium uppercase tracking-wide text-ink/60">{t("localHintLabel")}</p>
+      )}
+      {answerSource === "mentor" && answer && (
+        <p className="text-xs font-medium uppercase tracking-wide text-ink/60">{t("mentorSummaryLabel")}</p>
       )}
       <div aria-live="polite" aria-atomic="true">
         {answer && <p className="whitespace-pre-wrap text-base">{answer.text}</p>}
@@ -196,7 +236,7 @@ function AssistantPresets({ lessonId, locale, ready, busy, status, setReady, set
           <p role="status">{feedback}</p>
         </div>
       )}
-      {(ready || usingLocalHints || status === "scope" || status === "private") && (
+      {(ready || usingLocalHints || mentorTopics.length > 0 || status === "scope" || status === "private") && (
         <Link href="/contact" className="inline-flex min-h-touch-min items-center text-sm text-teal-text underline">
           {t("report")}
         </Link>
