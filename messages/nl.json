@@ -8602,5 +8602,17 @@
         }
       }
     }
+  },
+  "universalHelp": {
+    "title": "Hulp",
+    "whereAmI": "Waar ben ik?",
+    "takeABreak": "Neem een pauze",
+    "backToActivity": "Terug naar je activiteit",
+    "quests": {
+      "money": "Money Quest",
+      "entrepreneur": "Ondernemersquest",
+      "leadership": "Leiderschapsquest",
+      "ai": "AI Quest"
+    }
   }
 }

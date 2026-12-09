@@ -8602,5 +8602,17 @@
         }
       }
     }
+  },
+  "universalHelp": {
+    "title": "Aide",
+    "whereAmI": "Où suis-je ?",
+    "takeABreak": "Fais une pause",
+    "backToActivity": "Retourner à ton activité",
+    "quests": {
+      "money": "Money Quest",
+      "entrepreneur": "Quête de l'Entrepreneur",
+      "leadership": "Quête du Leadership",
+      "ai": "AI Quest"
+    }
   }
 }

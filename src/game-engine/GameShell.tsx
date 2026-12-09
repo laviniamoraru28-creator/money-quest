@@ -15,9 +15,11 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import { ReadAloudButton } from "@/components/ui/ReadAloudButton";
 import { explorerSpeechLang } from "@/lib/explorer/speech-lang";
 import { GuidePanel } from "@/components/GuidePanel";
+import { UniversalHelp } from "@/components/UniversalHelp";
 import { getWorldById } from "@/content/worlds";
 import { useSound } from "@/lib/audio/use-sound";
 import { CinematicScene } from "@/components/CinematicScene";
+import type { Locale } from "@/i18n/config";
 
 interface GameShellProps {
   config: GameConfig;
@@ -240,6 +242,7 @@ export function GameShell({ config, ageBand, difficulty = "standard", currencyCo
 
       <h1 className={isExplorer ? "font-display text-2xl font-extrabold" : "font-display text-xl font-bold"}>{config.title}</h1>
       <GuidePanel compact message={t(`activityGuide.${phase}`)} />
+      <UniversalHelp locale={uiLocale as Locale} activityTitle={config.title} />
       {/* Progress */}
       <div>
         <p className={isExplorer ? "text-base text-ink/70" : "text-sm text-ink/70"} aria-live="polite">
