@@ -6,6 +6,13 @@ import { LESSON_STRUCTURES } from "../../src/content/curriculum/structures";
 
 const endpoint = "**/api/lesson-assistant";
 const levels = ["explorer", "builder", "strategist"] as const;
+// The AI assistant's presets now render inside the one shared Help
+// panel (see UniversalHelp) rather than behind their own trigger, so
+// every test opens the panel via this localized "Help" button first.
+const helpTitles: Record<string, string> = {
+  en: "Help", ro: "Ajutor", es: "Ayuda", fr: "Aide", de: "Hilfe",
+  it: "Aiuto", pt: "Ajuda", nl: "Hulp", pl: "Pomoc",
+};
 const drafts = {
   en: "A concert ticket can have a price.",
   ro: "Un bilet la concert poate avea un preț.",
@@ -39,8 +46,9 @@ for (const [index, locale] of LOCALES.entries()) {
       return route.fulfill({ json: { answer: { text: drafts[locale], challenge: null }, followUp: "mock" } });
     });
     const lessonId = await openLesson(page, locale, levels[index % levels.length]!);
+    const help = page.locator("[data-universal-help]");
+    const trigger = help.getByRole("button", { name: helpTitles[locale], exact: true });
     const assistant = page.locator("[data-lesson-assistant]");
-    const trigger = assistant.getByRole("button", { name: copy.title });
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
     await expect(assistant.getByRole("button", { name: copy.understand })).toHaveCount(0);
     await trigger.click();
@@ -95,19 +103,22 @@ test("challenge, keyboard, narration, focus mode and progress work together", as
   const existingQuiz = page.getByRole("main");
   const existingOption = existingQuiz.getByRole("radio").first();
   await existingOption.check();
-  const assistant = page.locator("[data-lesson-assistant]");
-  const trigger = assistant.getByRole("button", { name: "AI lesson helper" });
+  const help = page.locator("[data-universal-help]");
+  const trigger = help.getByRole("button", { name: "Help", exact: true });
   await trigger.focus();
   await page.keyboard.press("Enter");
   await expect(trigger).toHaveAttribute("aria-expanded", "true");
   // Same wait-for-visible idiom the locale-coverage test above already
   // uses for these same async-gated buttons (line 48) - the panel's
-  // content only exists once the availability check resolves, so Tab
-  // order into it isn't meaningful (and isn't what toBeFocused() below
-  // is testing) until the button it's aiming for actually exists.
+  // content only exists once the availability check resolves, so
+  // focusing it directly isn't meaningful until the button it's
+  // aiming for actually exists. Reachability by Tab alone (through the
+  // Where-am-I/Take-a-break content that now precedes it) is covered
+  // by universal-help.spec.ts, not duplicated here.
+  const assistant = page.locator("[data-lesson-assistant]");
   const listenButton = assistant.getByRole("button", { name: "Listen", exact: true });
   await expect(listenButton).toBeVisible();
-  await page.keyboard.press("Tab");
+  await listenButton.focus();
   await expect(listenButton).toBeFocused();
   await assistant.getByRole("button", { name: "Give me a challenge" }).press("Enter");
   await expect(assistant.locator("[aria-live]").getByText("Which item is food?")).toBeVisible();
@@ -120,7 +131,7 @@ test("challenge, keyboard, narration, focus mode and progress work together", as
   await expect(assistant.getByText("Try another answer.")).toBeVisible();
   await assistant.getByRole("button", { name: "Apple", exact: true }).press("Enter");
   await expect(assistant.getByText("Correct! An apple is food.")).toBeVisible();
-  const audit = await new AxeBuilder({ page }).include("[data-lesson-assistant]")
+  const audit = await new AxeBuilder({ page }).include("[data-universal-help]")
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(audit.violations).toEqual([]);
   await trigger.click();
@@ -135,15 +146,18 @@ test("no free-text question box is shown to any age band", async ({ page }) => {
   for (const band of levels) {
     const copy = lessonAssistantCopy.en;
     await openLesson(page, "en", band);
+    const help = page.locator("[data-universal-help]");
     const assistant = page.locator("[data-lesson-assistant]");
-    await assistant.getByRole("button", { name: copy.title }).click();
+    await help.getByRole("button", { name: "Help", exact: true }).click();
     for (const label of [copy.understand, copy.more, copy.challenge]) {
       await expect(assistant.getByRole("button", { name: label })).toBeVisible();
     }
     // Free text stays off for every band until eligibility is verified -
     // not merely disabled, but never rendered, so no band is shown a
-    // visible-but-locked chat box.
-    await expect(assistant.getByRole("textbox")).toHaveCount(0);
+    // visible-but-locked chat box. Scoped to the whole Help panel, not
+    // just the assistant section, so a stray textbox anywhere in it
+    // (e.g. a future Where-am-I/Take-a-break addition) would also fail.
+    await expect(help.getByRole("textbox")).toHaveCount(0);
   }
 });
 
@@ -169,8 +183,9 @@ for (const reason of ["daily", "monthly", "disabled"] as const) {
         : route.fulfill({ status: 429, json: { status: reason } }));
     }
     await openLesson(page, "en", "strategist");
+    const help = page.locator("[data-universal-help]");
     const assistant = page.locator("[data-lesson-assistant]");
-    await assistant.getByRole("button", { name: copy.title }).click();
+    await help.getByRole("button", { name: "Help", exact: true }).click();
     if (reason !== "disabled") await assistant.getByRole("button", { name: copy.understand }).click();
     await expect(assistant.getByRole("status")).toHaveText(copy[reason]);
     await expect(page.getByRole("main").getByRole("radio").first()).toBeEnabled();

@@ -8602,5 +8602,17 @@
         }
       }
     }
+  },
+  "universalHelp": {
+    "title": "Ajutor",
+    "whereAmI": "Unde sunt?",
+    "takeABreak": "Fă o pauză",
+    "backToActivity": "Înapoi la activitatea ta",
+    "quests": {
+      "money": "Money Quest",
+      "entrepreneur": "Misiunea Antreprenorului",
+      "leadership": "Misiunea de Lider",
+      "ai": "AI Quest"
+    }
   }
 }
