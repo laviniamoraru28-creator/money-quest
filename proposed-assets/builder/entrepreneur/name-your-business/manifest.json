@@ -1,0 +1,38 @@
+{
+  "lesson": "builder/entrepreneur/name-your-business",
+  "status": "proposed; awaiting team/owner review",
+  "files": [
+    {
+      "file": "builder-entrepreneur-name-your-business-01.webp",
+      "bytes": 372426,
+      "sha256": "636062d766e1c17d28a131b4a63ce120dfdf1facb4a2157a5522ff7ba365d919",
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "file": "builder-entrepreneur-name-your-business-02.webp",
+      "bytes": 423634,
+      "sha256": "e080fa0e8c6abeb0d7fd0a908f7cf1030ebc48950de4b2912bcfe49ee5ab1533",
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "file": "builder-entrepreneur-name-your-business-03.webp",
+      "bytes": 350030,
+      "sha256": "6a5c6acddce86fdb5234990c4a0342092a0716a64f87d40689a7d06d3ca4ee40",
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "file": "builder-entrepreneur-name-your-business-04.webp",
+      "bytes": 405142,
+      "sha256": "4ff55bfabc30a9c354faab6f923a696df495380255b37fad2c9771109e85b14f",
+      "width": 1600,
+      "height": 900
+    }
+  ],
+  "notes": [
+    "Visual-symbol naming only; no embedded text/dialogue intended",
+    "Future commercial-use rights unconfirmed"
+  ]
+}
