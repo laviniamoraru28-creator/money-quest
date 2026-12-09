@@ -1,0 +1,39 @@
+{
+  "lesson": "builder/entrepreneur/create-an-idea",
+  "status": "proposed; awaiting team/owner review",
+  "files": [
+    {
+      "file": "builder-entrepreneur-create-an-idea-01.webp",
+      "bytes": 337750,
+      "sha256": "eeaf8b706f5b7b01d7e0dcdb90c4a20c5d47c94925e6f43e1ce417f293d5ccde",
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "file": "builder-entrepreneur-create-an-idea-02.webp",
+      "bytes": 310360,
+      "sha256": "332b51136c309457725a671178d0d197f1d6bbd107ad0057a95722e37bb6b97f",
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "file": "builder-entrepreneur-create-an-idea-03.webp",
+      "bytes": 277798,
+      "sha256": "c01c50c5b812e70585d5ccb4faafe092f032d43fd81a6fa6c0ed2005336796ff",
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "file": "builder-entrepreneur-create-an-idea-04.webp",
+      "bytes": 297324,
+      "sha256": "abce21e9f58135a5a5bf466ca9abfa097b703227fe4bbce87c743ec59e6bfc5d",
+      "width": 1600,
+      "height": 900
+    }
+  ],
+  "notes": [
+    "No embedded text/dialogue intended",
+    "Static alternatives included as WebP scenes",
+    "Future commercial-use rights unconfirmed"
+  ]
+}
