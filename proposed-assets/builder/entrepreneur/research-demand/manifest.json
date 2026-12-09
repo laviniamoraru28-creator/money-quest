@@ -1,0 +1,38 @@
+{
+  "lesson": "builder/entrepreneur/research-demand",
+  "status": "proposed; awaiting team/owner review",
+  "files": [
+    {
+      "file": "builder-entrepreneur-research-demand-01.webp",
+      "bytes": 375222,
+      "sha256": "1b4131005f4763a234d19374fa4547e1b5adc656014ad3cfb1a874244bf1fe36",
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "file": "builder-entrepreneur-research-demand-02.webp",
+      "bytes": 335576,
+      "sha256": "74251e784f443936c5cb7f58b7564588a252d75f606502116220b03cbd879a47",
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "file": "builder-entrepreneur-research-demand-03.webp",
+      "bytes": 297126,
+      "sha256": "68135c4bbccf5ac1391a98e6efb855aff15a732778ef52e4d71285c57eb53ff0",
+      "width": 1600,
+      "height": 900
+    },
+    {
+      "file": "builder-entrepreneur-research-demand-04.webp",
+      "bytes": 351986,
+      "sha256": "190e2257c2a40fd49948d4afadfebc9a52cd957e4ac2ed71c64b0470c765c9fb",
+      "width": 1600,
+      "height": 900
+    }
+  ],
+  "notes": [
+    "No embedded text/dialogue intended",
+    "Future commercial-use rights unconfirmed"
+  ]
+}
