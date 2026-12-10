@@ -61,3 +61,36 @@ test("the explicit no-band replay link always shows the full ceremony, even for 
   await expect(page.getByRole("button", { name: "Avatar 2" })).toBeVisible();
   await expect(page.locator('main[aria-label="World map"]')).toHaveCount(0);
 });
+
+// Release-coordination acceptance (issue #79, comment 7594755525): a new
+// (first-time) visitor must still reach their first meaningful action -
+// here, the quest's own landing page - even when every cinematic video
+// and poster fails to load. CinematicScene already falls back to a plain
+// <picture><img poster></picture> on a video error, and none of Adventure's
+// own buttons/links ever wait on video state - this proves it end to end,
+// on mobile, in normal (non-reduced-motion) cinematic mode, EN and RO.
+const ceremonyCopyByLocale = {
+  en: { enter: "Enter the world", map: "World map", start: "Start adventure" },
+  ro: { enter: "Intră în lume", map: "Harta lumii", start: "Începe aventura" },
+} as const;
+
+test.describe("a new visitor reaches their first meaningful action with cinematic media failing (mobile)", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  for (const locale of ["en", "ro"] as const) {
+    const copy = ceremonyCopyByLocale[locale];
+    test(`EN/RO: ${locale}`, async ({ page }) => {
+      await page.route("**/cinematic/**/*.{mp4,webp}", (route) => route.abort());
+      await page.goto(`/${locale}/adventure?band=explorer`);
+
+      await page.getByRole("button", { name: "Avatar 1", exact: true }).click();
+      await page.getByRole("button", { name: copy.enter, exact: true }).click();
+      await page.getByRole("button", { name: copy.map, exact: true }).click();
+
+      const map = page.getByRole("main", { name: copy.map });
+      await map.getByRole("button", { name: "Money Quest", exact: true }).click();
+      await page.getByRole("link", { name: copy.start, exact: true }).click();
+      await expect(page).toHaveURL(new RegExp(`/${locale}/play$`));
+    });
+  }
+});
