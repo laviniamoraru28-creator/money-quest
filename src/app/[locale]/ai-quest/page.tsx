@@ -9,6 +9,7 @@ import { ReadAloudButton } from "@/components/ui/ReadAloudButton";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { AcademyCertificateReward } from "@/components/AcademyCertificateReward";
+import { LessonAssistant } from "@/components/lesson/LessonAssistant";
 import type { AgeBand } from "@/types/database.types";
 
 import lessons from "@/content/ai-quest/lessons.json";
@@ -151,6 +152,7 @@ function Challenge({ band }: { band: AgeBand }) {
           <Link href="/play" className="block min-h-12 underline">{t("nav.backToWorldMap")}</Link>
         </Card>
       )}
+      <LessonAssistant lessonId={currentStepId ?? id} locale={locale} quest="ai" activityTitle={mission ? c.titles[current] : undefined} />
       <AcademyCertificateReward />
     </>
   );

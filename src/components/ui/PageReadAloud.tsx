@@ -37,6 +37,12 @@ export function PageReadAloud({locale,copy}:{locale:Locale;copy:SiteControlsCopy
   const language=locale;
   const { isSupported, isSpeaking, speak, stop } = useReadAloud(REGIONAL_LOCALES[language]);
   const [message, setMessage] = useState<"pageChanged"|"noText"|null>(null);
+  // Mirrors OfflineDownload.tsx's checked/supported pattern: isSupported starts
+  // false until a client-side effect confirms real browser support, so without
+  // this flag the unsupported note below would flash on every page load before
+  // hydration, even in browsers that do support speech.
+  const [checked, setChecked] = useState(false);
+  useEffect(() => { setChecked(true); }, []);
   useEffect(() => { stop(); setMessage(null); }, [pathname, stop]);
   useEffect(() => {
     if (!isSpeaking) return;
@@ -62,6 +68,8 @@ export function PageReadAloud({locale,copy}:{locale:Locale;copy:SiteControlsCopy
         <NavMenu/>
       </div>
     </div>
-    {message&&<p role="status" className="mx-auto max-w-6xl pt-1 text-xs text-white">{copy[message]}</p>}
+    {message ? <p role="status" className="mx-auto max-w-6xl pt-1 text-xs text-white">{copy[message]}</p>
+      : checked && !isSupported ? <p role="status" className="mx-auto max-w-6xl pt-1 text-xs text-white/70">{copy.readAloudUnsupported}</p>
+      : null}
   </aside>;
 }
