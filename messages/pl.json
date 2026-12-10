@@ -2401,6 +2401,7 @@
     "focusModeLabel": "Tryb skupienia",
     "focusModeHint": "Ukrywa dodatkowe szczegóły, tak by widoczne było tylko główne zadanie.",
     "listenToLessonLabel": "Słuchaj",
+    "readAloudUnsupportedLabel": "Funkcja Słuchaj nie jest dostępna w tej przeglądarce. Ten tekst można nadal przeczytać na ekranie.",
     "mainNavigationLabel": "Menu główne",
     "categoryMayNeedAdjusting": "- ta kategoria może wymagać poprawki",
     "answerCorrectAnnouncement": "Poprawna odpowiedź",

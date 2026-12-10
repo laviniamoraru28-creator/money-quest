@@ -295,6 +295,7 @@
     "focusModeLabel": "Mod de concentrare",
     "focusModeHint": "Ascunde detaliile suplimentare astfel încât să se vadă doar activitatea principală.",
     "listenToLessonLabel": "Ascultă",
+    "readAloudUnsupportedLabel": "Funcția Ascultă nu este disponibilă în acest browser. Poți citi în continuare acest text pe ecran.",
     "mainNavigationLabel": "Principal",
     "categoryMayNeedAdjusting": "- această categorie ar putea avea nevoie de ajustări",
     "answerCorrectAnnouncement": "Răspuns corect",
