@@ -14,13 +14,20 @@ async function seed(page: Page, { avatar, entered, seenIntros }: { avatar?: numb
   }, { avatar, entered, seenIntros });
 }
 
-test("a first-time visitor still goes through the full avatar, enter, map and intro ceremony", async ({ page }) => {
+test("a first-time visitor still goes through the full avatar, enter, map and intro ceremony, with no video ever forced to autoplay", async ({ page }) => {
   await page.goto("/en/adventure?band=explorer");
   await expect(page.getByRole("button", { name: "Avatar 1" })).toBeVisible();
 
   await page.getByRole("button", { name: "Avatar 1" }).click();
+  // Owner escalation (chat, 2026-12-10): "never block access... including on
+  // the first visit. Skipping videos only for returning visitors is
+  // insufficient" - the entry/intro scene must never autoplay for anyone,
+  // first visit included, so it can never seize attention on its own; the
+  // Enter/World map/Start button beside it is reachable immediately either way.
   await page.getByRole("button", { name: "Enter the world", exact: true }).click();
   await expect(page.locator('main[aria-label="Enter the world"]')).toBeVisible();
+  const enterVideo = page.locator('main[aria-label="Enter the world"] video');
+  if (await enterVideo.count()) await expect(enterVideo).not.toHaveAttribute("autoplay");
 
   await page.getByRole("button", { name: "World map", exact: true }).click();
   await expect(page.locator('main[aria-label="World map"]')).toBeVisible();
@@ -28,6 +35,8 @@ test("a first-time visitor still goes through the full avatar, enter, map and in
 
   await page.getByRole("button", { name: "Money Quest" }).click();
   await expect(page.locator('main[aria-label="Money Quest"]')).toBeVisible();
+  const introVideo = page.locator('main[aria-label="Money Quest"] video');
+  if (await introVideo.count()) await expect(introVideo).not.toHaveAttribute("autoplay");
   await expect(page.getByRole("link", { name: "Start adventure" })).toHaveAttribute("href", "/en/play");
 });
 

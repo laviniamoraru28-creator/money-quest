@@ -153,8 +153,14 @@ export function Adventure({ band }: { band?: AgeBand }) {
         </>
       ) : (
         <>
+          {/* allowAutoplay=false: owner-approved simplification (issue #79) -
+              level/quest entry video playback must never be mandatory, for a
+              first-time visitor either, not only a returning one. The scene
+              starts poster-first and stays fully opt-in to play (controls
+              stay on); the Enter/World map/Start button beside it is never
+              gated on video state either way. */}
           <CinematicScene
-            autoplay={step === "enter"}
+            allowAutoplay={false}
             src={`/cinematic/${clip}.mp4`}
             poster={`/cinematic/${clip}.webp`}
             className={step === "enter" ? "mq-entry-media" : "mx-auto h-[min(44vh,420px)] w-full rounded-2xl bg-[#14263e] object-contain"}
