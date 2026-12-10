@@ -427,7 +427,7 @@ function MissionEventBody({
           </div>
         </div>
       )}
-      {isExplorer && <ReadAloudButton text={situation} uiLocale={explorerSpeechLang()} />}
+      <ReadAloudButton text={situation} uiLocale={explorerSpeechLang()} />
       <MissionMechanic
         round={round}
         currencyCode={currencyCode}
@@ -476,7 +476,7 @@ function UhOhEventBody({
         <span aria-hidden="true">⚠️</span> {t(`leadershipQuest.uhOh.${uhOhId}.title`)}
       </p>
       <div className="mt-sm">
-        {isExplorer && <ReadAloudButton text={situation} uiLocale={explorerSpeechLang()} />}
+        <ReadAloudButton text={situation} uiLocale={explorerSpeechLang()} />
         <MissionMechanic
           round={round}
           currencyCode={currencyCode}

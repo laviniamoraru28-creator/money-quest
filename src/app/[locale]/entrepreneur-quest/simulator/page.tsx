@@ -9,6 +9,7 @@ import { formatCurrency, toMinorUnits } from "@/lib/currency/format";
 import { EQ_STARTING_MONEY_MINOR_UNITS } from "@/content/entrepreneur-quest/structures";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
+import { ReadAloudButton } from "@/components/ui/ReadAloudButton";
 import type { SimulatorRun } from "@/lib/entrepreneur-quest/state";
 
 type AllocationKey = "materials" | "packaging" | "advertising" | "savedAside";
@@ -91,9 +92,15 @@ export default function EntrepreneurQuestSimulatorPage() {
         </Card>
 
         <Card variant="activity" className="mt-sm">
-          <p className="text-base text-ink/80">
-            {t("entrepreneurQuest.simulator.allocateInstructions", { amount: formatCurrency(EQ_STARTING_MONEY_MINOR_UNITS, currencyCode, uiLocale) })}
-          </p>
+          <div className="flex flex-wrap items-start gap-2xs">
+            <p className="text-base text-ink/80">
+              {t("entrepreneurQuest.simulator.allocateInstructions", { amount: formatCurrency(EQ_STARTING_MONEY_MINOR_UNITS, currencyCode, uiLocale) })}
+            </p>
+            <ReadAloudButton
+              text={t("entrepreneurQuest.simulator.allocateInstructions", { amount: formatCurrency(EQ_STARTING_MONEY_MINOR_UNITS, currencyCode, uiLocale) })}
+              uiLocale={uiLocale}
+            />
+          </div>
 
           <div className="mt-sm grid gap-2xs">
             {categories.map((category) => (

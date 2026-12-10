@@ -31,7 +31,8 @@ export default function OriginalBookReader({book,locale,paragraphsPerPage}:Reade
   const current = book.chapters[chapter]!;
   const selected = answers[chapter];
   const choice = selected === undefined ? undefined : current.choices[selected];
-  const readText = `${current.title}. ${spread.paragraphs.join("\n\n")} ${copy.keyIdea}. ${current.idea}. ${copy.tryLabel}. ${current.activity}`;
+  const feedback = choice ? `${choice.correct ? copy.correct : copy.retry} ${choice.feedback}` : "";
+  const readText = `${current.title}. ${spread.paragraphs.join("\n\n")} ${copy.keyIdea}. ${current.idea}. ${copy.pause}. ${current.question} ${current.choices.map(option => option.text).join(". ")}. ${feedback} ${copy.tryLabel}. ${current.activity}`;
   useEffect(() => {
     if (previousPage.current !== page) { title.current?.focus(); previousPage.current = page; }
   }, [page, opened]);
