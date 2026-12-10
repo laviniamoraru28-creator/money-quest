@@ -78,6 +78,11 @@ async function main() {
   assert.equal(getMentorAnswer("finance-why-prices-rise", "es"), null);
   assert.equal(getMentorAnswer("not-a-real-topic", "en"), null);
 
+  // getMentorAnswer's own reviewedOnly gate (defense in depth: a caller
+  // that somehow has an unreviewed id, not from getMentorTopics' own
+  // output, still can't retrieve its answer).
+  assert.equal(getMentorAnswer("finance-why-prices-rise", "en", { reviewedOnly: true }), null);
+
   // inferAgeBandFromId: matches a hyphen-delimited band segment anywhere in the id,
   // covers both Money Quest's {band}-{topicId}-l1 convention and Agency's {quest}-{band}-{name}.
   assert.equal(inferAgeBandFromId("explorer-money_basics-l1"), "explorer");

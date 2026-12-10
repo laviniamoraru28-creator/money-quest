@@ -104,7 +104,10 @@ function AssistantPresets({ lessonId, locale, quest, ready, busy, status, setRea
   // Agency mission ids ("ai-builder-book-report") already encode it.
   const [answerSource, setAnswerSource] = useState<"local" | "mentor" | null>(null);
   const [mentorSources, setMentorSources] = useState<KnowledgeSource[]>([]);
-  const mentorTopics = quest ? getMentorTopics(quest, inferAgeBandFromId(lessonId), locale) : [];
+  // reviewedOnly: true - this is the live, public-default UI, so only
+  // educational-coordinator-signed-off entries may ever surface here.
+  // Unreviewed entries stay exercisable from internal unit tests only.
+  const mentorTopics = quest ? getMentorTopics(quest, inferAgeBandFromId(lessonId), locale, { reviewedOnly: true }) : [];
   // Nothing here is sent anywhere whenever the live API is unreachable,
   // whether that's served by a local hint for this lesson or a mentor
   // topic for this quest - the privacy blurb must say so either way.
@@ -121,7 +124,7 @@ function AssistantPresets({ lessonId, locale, quest, ready, busy, status, setRea
   }
 
   function askMentor(topicId: string) {
-    const mentorAnswer = getMentorAnswer(topicId, locale);
+    const mentorAnswer = getMentorAnswer(topicId, locale, { reviewedOnly: true });
     if (!mentorAnswer) return;
     if (isSpeaking) stop();
     setStatus(null);

@@ -211,10 +211,17 @@ export function getMentorTopics(quest: MentorQuest, ageBand: AgeBand | null, loc
 
 export type MentorAnswer = { summary: string; sources: KnowledgeSource[] };
 
-/** The original summary text and sources for one topic, or null if it doesn't exist or has no text in this locale. */
-export function getMentorAnswer(id: string, locale: Locale): MentorAnswer | null {
+/**
+ * The original summary text and sources for one topic, or null if it
+ * doesn't exist, has no text in this locale, or (with `reviewedOnly: true`)
+ * isn't signed off yet - the same gate as `getMentorTopics`, so a caller
+ * that somehow has an unreviewed id (not from that function's own output)
+ * still can't retrieve its answer.
+ */
+export function getMentorAnswer(id: string, locale: Locale, options?: { reviewedOnly?: boolean }): MentorAnswer | null {
   const entry = knowledgeBase.find((candidate) => candidate.id === id);
   const summary = entry?.summary[locale];
   if (!entry || !summary) return null;
+  if (options?.reviewedOnly && entry.reviewedAt === null) return null;
   return { summary, sources: entry.sources };
 }
