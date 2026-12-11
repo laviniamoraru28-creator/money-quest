@@ -1,0 +1,69 @@
+/**
+ * Editorial candidate for STG-02 / BLD-01. English source copy only.
+ * Not wired to runtime or certificate progression. Requires educational review,
+ * localization and interaction implementation before release.
+ * Existing mission IDs are preserved; outcomes are illustrative fictional
+ * consequences, not psychological scores or universal predictions.
+ */
+export const leadershipAgeScenarioDrafts = [
+  {
+    missionId: "meet-your-team",
+    builder: { situation: "Your team is making a garden display. Everyone wants a useful job.", action: "Match four task cards to teammates, then let each teammate accept or swap.", consequence: "The display plan changes when a teammate prefers a different role.", transfer: "Ask what someone enjoys before assigning a job." },
+    strategist: { situation: "A community repair cafe needs a coordinator, safety checker, repair lead and visitor liaison. Two volunteers want the same role.", action: "Allocate roles using availability, skills and preferences; negotiate a backup.", consequence: "A plan without backup loses repair capacity when a volunteer is absent.", transfer: "Explain how consent, competence and redundancy shaped your allocation." },
+  },
+  {
+    missionId: "first-challenge",
+    builder: { situation: "Your team has six materials to build a model bridge.", action: "Share materials and assemble the bridge in a sequence; ask a teammate for help.", consequence: "Testing reveals a weak joint; redistribute one material and retry.", transfer: "Test a shared creation before calling it finished." },
+    strategist: { situation: "A youth enterprise has 12 fictional work-hours to prepare a prototype and customer demonstration.", action: "Allocate hours to prototype, testing and communication; identify a dependency.", consequence: "Skipping testing saves time initially but a failed demonstration requires rework.", transfer: "Compare the original plan with the revised plan and identify a bottleneck." },
+  },
+  {
+    missionId: "everyone-has-an-idea",
+    builder: { situation: "Two teammates propose different designs for a school fair stall.", action: "Combine compatible pieces or build two small mock-ups and test them.", consequence: "Each mock-up attracts different visitors; choose using the shared goal.", transfer: "Show how both teammates contributed." },
+    strategist: { situation: "A team must choose between a low-cost product and a repairable premium product.", action: "Compare cost, accessibility, durability and customer evidence; invite dissent.", consequence: "The preferred option changes when the budget or customer needs change.", transfer: "Explain the trade-off and what evidence would change your decision." },
+  },
+  {
+    missionId: "missing-task",
+    builder: { situation: "A teammate has not brought the promised poster.", action: "Inspect the shared plan and ask privately; choose a replacement task together.", consequence: "The teammate reveals a missing material; sharing it allows progress.", transfer: "Check the reason before blaming someone." },
+    strategist: { situation: "A supplier comparison is missing one day before a fictional launch.", action: "Investigate workload, unclear ownership and dependencies; agree a revised owner and deadline.", consequence: "A blame-only response leaves the dependency unresolved; a clarified plan restores it.", transfer: "Distinguish accountability from blame." },
+  },
+  {
+    missionId: "big-mistake",
+    builder: { situation: "Your team printed the wrong price on a pretend stall sign.", action: "Stop using the sign, tell the team, correct it and check the replacement.", consequence: "Visitors receive the correct price and the team learns a checking step.", transfer: "Repair the mistake without humiliating the person." },
+    strategist: { situation: "A fictional online shop published an incorrect delivery promise.", action: "Pause the claim, identify affected orders, propose a truthful correction and prevention check.", consequence: "Concealment creates further commitments; transparent correction costs time but limits the error.", transfer: "Separate immediate containment, customer remedy and root cause." },
+  },
+  {
+    missionId: "angry-customer",
+    builder: { situation: "A visitor received the wrong pretend craft kit.", action: "Listen, check the order and offer a replacement or refund in fictional tokens.", consequence: "The visitor can choose a remedy; the team updates its packing check.", transfer: "Solve the problem without arguing about feelings." },
+    strategist: { situation: "A customer reports a defective fictional product and posts a critical review.", action: "Check evidence, offer a fair remedy and draft a factual response without revealing personal information.", consequence: "A defensive public reply escalates the dispute; a private remedy and factual update address it.", transfer: "Balance customer rights, privacy and business costs." },
+  },
+  {
+    missionId: "better-idea",
+    builder: { situation: "A teammate finds a simpler way to assemble the display.", action: "Try both methods with equal materials and compare results.", consequence: "The simpler method frees time for another task.", transfer: "Change your mind when a test supports another idea." },
+    strategist: { situation: "A teammate proposes automation for repetitive stock counting.", action: "Compare manual and automated trials for accuracy, time and failure recovery.", consequence: "Automation saves time on ordinary cases but needs a manual exception check.", transfer: "Recommend adoption only if the evidence and safeguards justify it." },
+  },
+  {
+    missionId: "team-conflict",
+    builder: { situation: "Two teammates need the same scissors at once.", action: "Hear both needs, arrange a turn or alternate tool, and check agreement.", consequence: "Both tasks can continue without forcing either teammate to give up.", transfer: "Find a solution that respects both needs." },
+    strategist: { situation: "Two project leads disagree about whether to cut testing to meet a deadline.", action: "Separate positions from interests; negotiate a smaller safe scope and document agreement.", consequence: "Cutting safety checks leaves an unresolved risk; reducing optional scope protects essential work.", transfer: "Identify a non-negotiable constraint and a negotiable trade-off." },
+  },
+  {
+    missionId: "motivation-problem",
+    builder: { situation: "A teammate stops working and looks tired.", action: "Offer a break, a smaller task or help; let the teammate choose.", consequence: "The teammate can rest or return with a manageable task.", transfer: "Ask rather than assume why someone is struggling." },
+    strategist: { situation: "A volunteer team misses milestones after repeated last-minute changes.", action: "Inspect workload and goal clarity; invite feedback, remove low-value tasks and agree a check-in.", consequence: "More pressure alone leaves the workload unchanged; a revised plan creates recovery time.", transfer: "Distinguish a system problem from an individual performance problem." },
+  },
+  {
+    missionId: "the-deadline",
+    builder: { situation: "The fair opens soon and three jobs remain.", action: "Arrange essential jobs first and move decoration to an optional slot.", consequence: "The stall can open safely even without extra decoration.", transfer: "Identify what must be ready and what can wait." },
+    strategist: { situation: "A fictional launch has ten work-hours left, with testing, instructions, core fixes and optional polish outstanding.", action: "Allocate hours, reserve contingency and revise after a new defect appears.", consequence: "An overcommitted plan cannot absorb the defect; a reduced scope and reserve can.", transfer: "Explain the opportunity cost of each deferred task." },
+  },
+  {
+    missionId: "pressure-test",
+    builder: { situation: "A display falls over while a visitor waits.", action: "Make the area safe, ask for help, then explain the delay.", consequence: "The team restores the display before returning to optional tasks.", transfer: "Deal with safety before speed." },
+    strategist: { situation: "A community event faces a safety concern, a customer complaint and a delayed delivery.", action: "Triage by severity and urgency, assign owners and update the plan after new information.", consequence: "Treating all tasks equally delays containment; prioritization protects people and service.", transfer: "Explain why urgent and important are not always the same." },
+  },
+  {
+    missionId: "final-challenge",
+    builder: { situation: "Your team prepares a small community exhibition.", action: "Choose roles, build, test, respond to a setback and thank contributors.", consequence: "The exhibition reflects the team's revised plan and shared contributions.", transfer: "Show one decision you would repeat and one you would change." },
+    strategist: { situation: "Your team runs a fictional community enterprise with a limited budget, a deadline and competing stakeholder needs.", action: "Plan roles and resources, negotiate scope, handle a disruption, review costs and community outcomes.", consequence: "The final outcome depends on earlier choices; revise one decision and compare the result.", transfer: "Produce a brief evidence-based retrospective covering ethics, inclusion, risk and learning." },
+  },
+] as const;
