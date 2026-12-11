@@ -27,6 +27,11 @@ export default function OriginalBookReader({book,locale,paragraphsPerPage}:Reade
   const title = useRef<HTMLHeadingElement>(null);
   const previousPage = useRef(0);
   const { isSupported, isSpeaking, speak, stop } = useReadAloud(REGIONAL_LOCALES[locale]);
+  // Avoids a one-tick flash of "unsupported" in browsers that do
+  // support speech: isSupported starts false until the hook's mount
+  // effect runs, same reasoning as ReadAloudButton's own checked gate.
+  const [speechChecked, setSpeechChecked] = useState(false);
+  useEffect(() => { setSpeechChecked(true); }, []);
   // Bundled books are validated as non-empty; navigation keeps this index in bounds.
   const current = book.chapters[chapter]!;
   const selected = answers[chapter];
@@ -72,7 +77,7 @@ export default function OriginalBookReader({book,locale,paragraphsPerPage}:Reade
       {opened && <article className="book-opening mt-6 rounded-3xl border border-ink/15 bg-white p-5 md:p-9">
         <button type="button" onClick={() => {stop(); setOpened(false); requestAnimationFrame(() => coverButton.current?.focus());}} className="mb-4 min-h-12 rounded-xl border border-teal px-4 py-3 font-semibold text-teal-text">{t.closeBook}</button>
         <p className="font-semibold text-teal-text">{readerText(locale,"chapter",{current:chapter+1,total:book.chapters.length})}</p><h2 ref={title} tabIndex={-1} className="mt-3 text-2xl">{current.title}</h2>
-        <div className="mt-5 flex flex-wrap gap-3">{isSupported && <button type="button" onClick={() => isSpeaking ? stop() : speak(readText)} className="min-h-12 rounded-xl border border-teal/40 px-4 py-3 font-semibold text-teal-text">{isSpeaking ? copy.stop : copy.listen}</button>}<button type="button" aria-pressed={large} onClick={() => setLarge(!large)} className="min-h-12 rounded-xl border border-ink/30 px-4 py-3">{large ? copy.standard : copy.larger}</button></div>
+        <div className="mt-5 flex flex-wrap items-center gap-3">{isSupported ? <button type="button" onClick={() => isSpeaking ? stop() : speak(readText)} className="min-h-12 rounded-xl border border-teal/40 px-4 py-3 font-semibold text-teal-text">{isSpeaking ? copy.stop : copy.listen}</button> : speechChecked ? <p role="status" className="text-sm text-ink/60">{copy.readAloudUnsupported}</p> : null}<button type="button" aria-pressed={large} onClick={() => setLarge(!large)} className="min-h-12 rounded-xl border border-ink/30 px-4 py-3">{large ? copy.standard : copy.larger}</button></div>
         <div className="book-spread mt-6" role="region" aria-label={copy.pages} tabIndex={0} onKeyDown={event=>{if(event.target!==event.currentTarget)return;if(event.key==="ArrowRight"){event.preventDefault();turnPage(page+1);}if(event.key==="ArrowLeft"){event.preventDefault();turnPage(page-1);}}}>
           <figure className="book-paper book-illustration"><Image unoptimized data-learning-decoration src={art} alt={artAlt} width={pageArt?.width??768} height={pageArt?.height??768} className="aspect-square w-full rounded-xl object-contain"/><figcaption className="mt-4 text-center text-sm leading-relaxed">{current.idea}</figcaption><p className="mt-5 text-center text-sm" aria-hidden="true">{page*2+1}</p></figure>
           <section key={page} className="book-paper book-reading-page" aria-label={readerText(locale,"readingPage",{current:page+1})}><p className="text-sm font-semibold text-teal-text">{book.title}</p><h3 className="mt-4 text-xl">{current.title}</h3><div className={`mt-5 space-y-5 leading-loose ${large?"text-2xl":"text-lg"}`}>{spread.paragraphs.map(text=><p key={text}>{text}</p>)}</div><p className="mt-6 text-center text-sm" aria-hidden="true">{page*2+2}</p></section>

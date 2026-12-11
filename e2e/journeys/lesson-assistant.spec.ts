@@ -172,7 +172,10 @@ for (const reason of ["daily", "monthly", "disabled"] as const) {
     const assistant = page.locator("[data-lesson-assistant]");
     await assistant.getByRole("button", { name: copy.title }).click();
     if (reason !== "disabled") await assistant.getByRole("button", { name: copy.understand }).click();
-    await expect(assistant.getByRole("status")).toHaveText(copy[reason]);
+    // Scoped by text: the assistant can also show its own Listen-unsupported
+    // status note (role="status") in a headless browser with no speech
+    // synthesis, alongside this one.
+    await expect(assistant.getByRole("status").filter({ hasText: copy[reason] })).toHaveText(copy[reason]);
     await expect(page.getByRole("main").getByRole("radio").first()).toBeEnabled();
   });
 }

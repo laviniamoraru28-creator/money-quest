@@ -81,11 +81,17 @@ function AssistantPanel({ lessonId, locale, ready, busy, status, setReady, setBu
   setStatus: (value: AssistantStatus | null) => void;
 }) {
   const t = useTranslations("lessonAssistant");
+  const ta11y = useTranslations("a11y");
   const privacyId = useId();
   const active = useRef<AbortController | null>(null);
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
   const { isSupported, isSpeaking, speak, stop } = useReadAloud(REGIONAL_LOCALES[locale], true);
+  // Avoids a one-tick flash of "unsupported" in browsers that do
+  // support speech: isSupported starts false until the hook's mount
+  // effect runs, same reasoning as ReadAloudButton's own checked gate.
+  const [speechChecked, setSpeechChecked] = useState(false);
+  useEffect(() => { setSpeechChecked(true); }, []);
 
   async function ask(action: AssistantAction) {
     if (!ready || active.current) return;
@@ -141,12 +147,14 @@ function AssistantPanel({ lessonId, locale, ready, busy, status, setReady, setBu
   return (
     <Card variant="activity" className="mt-2xs min-w-0 space-y-sm break-words">
       <p id={privacyId} className="text-sm text-ink/80">{t("privacy")}</p>
-      {isSupported && ready && (
+      {ready && (isSupported ? (
         <Button type="button" size="large" variant="secondary"
           onClick={() => isSpeaking ? stop() : speak(narration)}>
           <span aria-hidden="true">🔊</span>{isSpeaking ? t("stop") : t("listen")}
         </Button>
-      )}
+      ) : speechChecked ? (
+        <p role="status" className="text-sm text-ink/60">{ta11y("readAloudUnsupportedLabel")}</p>
+      ) : null)}
       {ready && (
         <div className="grid gap-2xs">
           {shortcuts.map(({ action, icon }) => (
