@@ -2376,6 +2376,9 @@
       }
     }
   },
+  "aiQuest": {
+    "hubTitle": "AI Quest"
+  },
   "categories": {
     "needs": "Necessidades",
     "wants": "Desejos",
@@ -8601,6 +8604,18 @@
           "won-back-customers-with-quality": "Escolheste reconquistar clientes com qualidade, dando prioridade à confiança sobre o lucro a curto prazo."
         }
       }
+    }
+  },
+  "universalHelp": {
+    "title": "Ajuda",
+    "whereAmI": "Onde estou?",
+    "takeABreak": "Faz uma pausa",
+    "backToActivity": "Voltar à tua atividade",
+    "quests": {
+      "money": "Money Quest",
+      "entrepreneur": "Missão Empreendedorismo",
+      "leadership": "Missão Liderança",
+      "ai": "AI Quest"
     }
   }
 }

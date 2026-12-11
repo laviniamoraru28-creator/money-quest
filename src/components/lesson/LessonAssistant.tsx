@@ -3,12 +3,13 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { Link } from "@/i18n/navigation";
 import { REGIONAL_LOCALES, type Locale } from "@/i18n/config";
 import { shuffleArray } from "@/lib/answer-order";
 import { useReadAloud } from "@/lib/accessibility/use-read-aloud";
 import { choiceIcons, type Answer, type AssistantAction, type AssistantStatus } from "@/lib/lesson-assistant/protocol";
+import { getLocalHint, hasAnyLocalHint, type LocalHintAction } from "@/lib/lesson-assistant/local-hints";
+import { UniversalHelp } from "@/components/UniversalHelp";
 
 const endpoint = "/api/lesson-assistant";
 const shortcuts = [
@@ -18,20 +19,29 @@ const shortcuts = [
 ] as const;
 const statuses = ["disabled", "daily", "monthly", "unavailable", "scope", "private"];
 
-export function LessonAssistant({ lessonId, locale }: { lessonId: string; locale: Locale }) {
-  const t = useTranslations("lessonAssistant");
-  const panelId = useId();
-  const [open, setOpen] = useState(false);
+/**
+ * Renders as the AI-assistant section inside the one shared Help
+ * panel (`UniversalHelp`) - there is no separate floating assistant
+ * button any more, so a page never shows this *and* a competing help
+ * control.
+ */
+export function LessonAssistant({ lessonId, locale, quest, activityTitle }: {
+  lessonId: string;
+  locale: Locale;
+  quest?: "money" | "entrepreneur" | "leadership" | "ai" | null;
+  activityTitle?: string;
+}) {
   // Readiness lives here, checked once as soon as the lesson page mounts -
-  // not re-fetched on every panel toggle. Lifting it out of AssistantPanel
-  // (which used to run this same fetch every time it mounted, i.e. every
-  // single open) closes a real focus-order race: AssistantPanel's
-  // interactive content only exists once `ready` is known, so opening the
-  // panel and tabbing into it before that fetch resolved could send focus
-  // straight past the panel's (not yet rendered) controls. Checking
-  // availability this early gives the fetch the whole rest of the page's
-  // load and hydration time to resolve before anyone can open the panel at
-  // all, instead of racing it against a keypress the instant it opens.
+  // not re-fetched on every panel toggle, and not gated on the shared
+  // Help panel being open. Lifting it out of AssistantPanel (which used
+  // to run this same fetch every time it mounted, i.e. every single
+  // open) closes a real focus-order race: AssistantPanel's interactive
+  // content only exists once `ready` is known, so opening the panel and
+  // tabbing into it before that fetch resolved could send focus straight
+  // past the panel's (not yet rendered) controls. Checking availability
+  // this early gives the fetch the whole rest of the page's load and
+  // hydration time to resolve before anyone can open the panel at all,
+  // instead of racing it against a keypress the instant it opens.
   // Staleness over a long-open session is still covered separately by
   // ask()'s own pre-flight recheck below.
   const [ready, setReady] = useState(false);
@@ -55,22 +65,14 @@ export function LessonAssistant({ lessonId, locale }: { lessonId: string; locale
   }, []);
 
   return (
-    <div className="min-w-0" data-lesson-assistant>
-      <Button type="button" variant="secondary" size="large" className="w-full motion-reduce:transform-none"
-        aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(!open)}>
-        <span aria-hidden="true">💬</span>{t("title")}
-      </Button>
-      <div id={panelId} hidden={!open}>
-        {open && (
-          <AssistantPanel lessonId={lessonId} locale={locale} ready={ready} busy={busy} status={status}
-            setReady={setReady} setBusy={setBusy} setStatus={setStatus} />
-        )}
-      </div>
-    </div>
+    <UniversalHelp locale={locale} quest={quest} activityTitle={activityTitle}>
+      <AssistantPresets lessonId={lessonId} locale={locale} ready={ready} busy={busy} status={status}
+        setReady={setReady} setBusy={setBusy} setStatus={setStatus} />
+    </UniversalHelp>
   );
 }
 
-function AssistantPanel({ lessonId, locale, ready, busy, status, setReady, setBusy, setStatus }: {
+function AssistantPresets({ lessonId, locale, ready, busy, status, setReady, setBusy, setStatus }: {
   lessonId: string;
   locale: Locale;
   ready: boolean;
@@ -86,6 +88,21 @@ function AssistantPanel({ lessonId, locale, ready, busy, status, setReady, setBu
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
   const { isSupported, isSpeaking, speak, stop } = useReadAloud(REGIONAL_LOCALES[locale], true);
+  // When the live API isn't reachable (true for every visitor today,
+  // since MQ_AI_ENABLED is false in production) a reviewed, pre-written
+  // hint stands in for it where one exists, rather than a dead end -
+  // with zero network call of any kind, so no child input, identifier
+  // or telemetry of any kind can reach a provider through this path.
+  const usingLocalHints = !ready && hasAnyLocalHint(lessonId, locale);
+
+  function askLocal(action: LocalHintAction) {
+    const hint = getLocalHint(lessonId, action, locale);
+    if (!hint) return;
+    if (isSpeaking) stop();
+    setStatus(null);
+    setPicked(null);
+    setAnswer({ text: hint, challenge: null });
+  }
 
   async function ask(action: AssistantAction) {
     if (!ready || active.current) return;
@@ -136,30 +153,35 @@ function AssistantPanel({ lessonId, locale, ready, busy, status, setReady, setBu
     : "";
   const narration = answer
     ? [answer.text, ...(answer.challenge?.choices.map((choice) => choice.label) ?? []), feedback].join("\n")
-    : [t("privacy"), ...shortcuts.map(({ action }) => t(action))].join("\n");
+    : [t(usingLocalHints ? "localPrivacy" : "privacy"), ...shortcuts.map(({ action }) => t(action))].join("\n");
 
   return (
-    <Card variant="activity" className="mt-2xs min-w-0 space-y-sm break-words">
-      <p id={privacyId} className="text-sm text-ink/80">{t("privacy")}</p>
-      {isSupported && ready && (
+    <div className="min-w-0 space-y-sm break-words" data-lesson-assistant>
+      <p id={privacyId} className="text-sm text-ink/80">{t(usingLocalHints ? "localPrivacy" : "privacy")}</p>
+      {isSupported && (ready || usingLocalHints) && (
         <Button type="button" size="large" variant="secondary"
           onClick={() => isSpeaking ? stop() : speak(narration)}>
           <span aria-hidden="true">🔊</span>{isSpeaking ? t("stop") : t("listen")}
         </Button>
       )}
-      {ready && (
+      {(ready || usingLocalHints) && (
         <div className="grid gap-2xs">
           {shortcuts.map(({ action, icon }) => (
-            <Button key={action} type="button" size="large" variant="secondary" className="justify-start text-left"
-              aria-disabled={busy} onClick={() => void ask(action)}>
-              <span aria-hidden="true">{icon}</span>{t(action)}
-            </Button>
+            (ready || getLocalHint(lessonId, action, locale)) && (
+              <Button key={action} type="button" size="large" variant="secondary" className="justify-start text-left"
+                aria-disabled={busy} onClick={() => ready ? void ask(action) : askLocal(action)}>
+                <span aria-hidden="true">{icon}</span>{t(action)}
+              </Button>
+            )
           ))}
         </div>
       )}
       <p role="status" className={busy || status ? "text-base text-ink" : "sr-only"}>
         {busy ? t("loading") : status ? t(status) : ""}
       </p>
+      {usingLocalHints && answer && (
+        <p className="text-xs font-medium uppercase tracking-wide text-ink/60">{t("localHintLabel")}</p>
+      )}
       <div aria-live="polite" aria-atomic="true">
         {answer && <p className="whitespace-pre-wrap text-base">{answer.text}</p>}
       </div>
@@ -174,11 +196,11 @@ function AssistantPanel({ lessonId, locale, ready, busy, status, setReady, setBu
           <p role="status">{feedback}</p>
         </div>
       )}
-      {(ready || status === "scope" || status === "private") && (
+      {(ready || usingLocalHints || status === "scope" || status === "private") && (
         <Link href="/contact" className="inline-flex min-h-touch-min items-center text-sm text-teal-text underline">
           {t("report")}
         </Link>
       )}
-    </Card>
+    </div>
   );
 }

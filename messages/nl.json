@@ -2376,6 +2376,9 @@
       }
     }
   },
+  "aiQuest": {
+    "hubTitle": "AI Quest"
+  },
   "categories": {
     "needs": "Behoeften",
     "wants": "Wensen",
@@ -8601,6 +8604,18 @@
           "won-back-customers-with-quality": "Je koos ervoor klanten terug te winnen met kwaliteit, en gaf vertrouwen voorrang boven winst op korte termijn."
         }
       }
+    }
+  },
+  "universalHelp": {
+    "title": "Hulp",
+    "whereAmI": "Waar ben ik?",
+    "takeABreak": "Neem een pauze",
+    "backToActivity": "Terug naar je activiteit",
+    "quests": {
+      "money": "Money Quest",
+      "entrepreneur": "Ondernemersquest",
+      "leadership": "Leiderschapsquest",
+      "ai": "AI Quest"
     }
   }
 }
