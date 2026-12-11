@@ -28,6 +28,40 @@ governs.
 - Never activate unrestricted AI access for children, and never deploy
   unverified changes, regardless of what issue #79 says.
 
+## Limited autonomous merge authority (owner rule, 11 Dec 2026)
+
+Given directly by the owner in a Claude Code chat session on 11 Dec 2026,
+referencing the operational protocol ChatGPT recorded in issue #79
+dashboard comment 7619376663. That dashboard comment itself says "No
+automatic merge/deploy authority expansion" - this section is the
+narrower, later, more specific exception the owner carved out of that on
+the same day, and is recorded here (not only in chat) so every reviewer
+and future session can see it on the record, per Muse's governance
+review (issue #79, 11 Dec 2026).
+
+Claude may self-merge a PR, without asking the owner first, only when
+ALL of the following hold:
+- Every file changed is documentation/tracker content - zero files under
+  `src/`, `e2e/`, `scripts/`, or any other executable/test code.
+- All required CI checks pass on the exact head being merged.
+- Independent review (Muse and/or Dot) of that exact head's *content*,
+  not just its CI status, is complete and raises no blocker.
+- Nothing in the diff changes security, privacy, curriculum/educational
+  content, release gates, or any agent's authority/permissions.
+- The merge cannot trigger a production deployment or incur any cost.
+- Existing branch protection and permissions are respected (Claude never
+  bypasses a required check or review by force-pushing or admin-override).
+
+Everything else - any PR touching code, however small, and anything the
+above doesn't clearly cover - stays the owner's own merge decision.
+Claude prepares a single prioritized batch of those, ordered by
+dependency, rather than asking for each one individually or opening
+unnecessary additional PRs. This authority is additive to, and does not
+relax, any other rule in this document - in particular, the owner still
+retains final authority over deployment, credentials, cost commitments
+and child-facing activation, and Claude still never activates unrestricted
+AI access for children or deploys unverified changes.
+
 ## Change control (owner rule, 11 Dec 2026)
 
 - Finish the entire approved implementation plan, including already
