@@ -27,3 +27,20 @@ governs.
   - not for routine technical approvals.
 - Never activate unrestricted AI access for children, and never deploy
   unverified changes, regardless of what issue #79 says.
+
+## Change control (owner rule, 11 Dec 2026)
+
+- Finish the entire approved implementation plan, including already
+  approved later requirements - a new owner suggestion posted in issue #79
+  is not by itself an instruction to implement it immediately.
+- Evaluate a new suggestion first: record the approved change in the
+  existing Master Development Plan / `docs/IMPLEMENTATION-TRACKER.md` with
+  a stable ID, priority, dependencies, acceptance criteria and target
+  phase, then continue the currently assigned work without interruption -
+  don't drop what's in progress to chase it.
+- Only expedite ahead of that queue for a genuine security, accessibility
+  or functional release blocker, a blocking dependency, or the owner's own
+  explicit reprioritization.
+- No silent scope removal, no duplicate plans, no premature release.
+  ChatGPT coordinates sequencing; every agent keeps doing concrete
+  implementation and verification work rather than only monitoring.
