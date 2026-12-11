@@ -4031,6 +4031,7 @@
     "backToHub": "Retour à la Quête de l'Entrepreneur",
     "continueButton": "Continuer",
     "saveAndContinueButton": "Enregistrer et Continuer",
+    "explorerTypingOptionalHint": "Tu n'as pas besoin d'écrire quoi que ce soit - appuie simplement sur Enregistrer et Continuer.",
     "stages": {
       "find-a-problem": {
         "title": "Trouve un Problème",

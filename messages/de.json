@@ -4031,6 +4031,7 @@
     "backToHub": "Zurück zur Unternehmer-Quest",
     "continueButton": "Weiter",
     "saveAndContinueButton": "Speichern und weiter",
+    "explorerTypingOptionalHint": "Du musst nichts eingeben - tippe einfach auf Speichern und weiter.",
     "stages": {
       "find-a-problem": {
         "title": "Finde ein Problem",

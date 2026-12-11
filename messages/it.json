@@ -4031,6 +4031,7 @@
     "backToHub": "Torna alla Missione Imprenditore",
     "continueButton": "Continua",
     "saveAndContinueButton": "Salva e Continua",
+    "explorerTypingOptionalHint": "Non devi scrivere nulla - tocca semplicemente Salva e Continua.",
     "stages": {
       "find-a-problem": {
         "title": "Trova un Problema",

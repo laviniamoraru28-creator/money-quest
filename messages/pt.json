@@ -295,6 +295,7 @@
     "backToHub": "Voltar à Missão Empreendedorismo",
     "continueButton": "Continuar",
     "saveAndContinueButton": "Guardar e Continuar",
+    "explorerTypingOptionalHint": "Não precisas de escrever nada - toca em Guardar e Continuar.",
     "stages": {
       "find-a-problem": {
         "title": "Encontra um Problema",

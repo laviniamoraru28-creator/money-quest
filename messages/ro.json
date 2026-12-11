@@ -4031,6 +4031,7 @@
     "backToHub": "Înapoi la Misiunea Antreprenorului",
     "continueButton": "Continuă",
     "saveAndContinueButton": "Salvează și Continuă",
+    "explorerTypingOptionalHint": "Nu trebuie să scrii nimic - apasă Salvează și Continuă.",
     "stages": {
       "find-a-problem": {
         "title": "Găsește o Problemă",
