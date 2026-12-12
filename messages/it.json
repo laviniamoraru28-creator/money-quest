@@ -295,6 +295,7 @@
     "focusModeLabel": "Modalità concentrazione",
     "focusModeHint": "Nasconde i dettagli extra in modo che si veda solo l'attività principale.",
     "listenToLessonLabel": "Ascolta",
+    "readAloudUnsupportedLabel": "La funzione Ascolta non è disponibile in questo browser. Questo testo può comunque essere letto sullo schermo.",
     "mainNavigationLabel": "Principale",
     "categoryMayNeedAdjusting": "- questa categoria potrebbe dover essere modificata",
     "answerCorrectAnnouncement": "Risposta corretta",

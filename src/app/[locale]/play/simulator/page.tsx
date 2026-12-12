@@ -2,10 +2,11 @@
 
 import { useEffect } from "react";
 import { Link } from "@/i18n/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useLocalProgress } from "@/lib/local-progress/use-local-progress";
 import { getStandardScenarioForAgeBand } from "@/simulator/all-scenarios";
 import { SimulatorShell } from "@/simulator/components/SimulatorShell";
+import { ReadAloudButton } from "@/components/ui/ReadAloudButton";
 
 /**
  * Connects the Money Life Simulator — found during the final pre-launch
@@ -18,6 +19,7 @@ import { SimulatorShell } from "@/simulator/components/SimulatorShell";
  */
 export default function SimulatorPage() {
   const t = useTranslations();
+  const uiLocale = useLocale();
   const { state, isLoaded, completeActivity, recordLastActivity } = useLocalProgress();
 
   const scenario = state.ageBand ? getStandardScenarioForAgeBand(state.ageBand, t) : undefined;
@@ -53,7 +55,10 @@ export default function SimulatorPage() {
   return (
     <div className="min-h-screen bg-fog px-sm py-lg">
       <main id="main-content" tabIndex={-1} className="mx-auto max-w-[700px]">
-        <p className="mb-sm mt-2xs text-xs text-ink/70">{t("play.virtualMoneyExplainer")}</p>
+        <div className="mb-sm mt-2xs flex flex-wrap items-center gap-2xs">
+          <p className="text-xs text-ink/70">{t("play.virtualMoneyExplainer")}</p>
+          <ReadAloudButton text={t("play.virtualMoneyExplainer")} uiLocale={uiLocale} />
+        </div>
         <SimulatorShell
           scenario={scenario}
           currencyCode={state.currencyCode}

@@ -295,6 +295,7 @@
     "focusModeLabel": "Focus mode",
     "focusModeHint": "Hides extra details so only the main activity shows.",
     "listenToLessonLabel": "Listen",
+    "readAloudUnsupportedLabel": "Listen isn't available in this browser. This text can still be read on screen.",
     "mainNavigationLabel": "Main",
     "categoryMayNeedAdjusting": "- this category may need adjusting",
     "answerCorrectAnnouncement": "Correct answer",

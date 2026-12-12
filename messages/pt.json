@@ -2401,6 +2401,7 @@
     "focusModeLabel": "Modo de foco",
     "focusModeHint": "Esconde detalhes extra para que apenas a atividade principal apareça.",
     "listenToLessonLabel": "Ouvir",
+    "readAloudUnsupportedLabel": "A função Ouvir não está disponível neste navegador. Este texto ainda pode ser lido na tela.",
     "mainNavigationLabel": "Principal",
     "categoryMayNeedAdjusting": "- esta categoria pode precisar de ajuste",
     "answerCorrectAnnouncement": "Resposta correta",

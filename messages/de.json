@@ -295,6 +295,7 @@
     "focusModeLabel": "Fokusmodus",
     "focusModeHint": "Blendet zusätzliche Details aus, sodass nur die Hauptaktivität angezeigt wird.",
     "listenToLessonLabel": "Anhören",
+    "readAloudUnsupportedLabel": "Vorlesen ist in diesem Browser nicht verfügbar. Dieser Text kann weiterhin am Bildschirm gelesen werden.",
     "mainNavigationLabel": "Hauptnavigation",
     "categoryMayNeedAdjusting": "- diese Kategorie muss eventuell angepasst werden",
     "answerCorrectAnnouncement": "Richtige Antwort",

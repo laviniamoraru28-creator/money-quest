@@ -277,7 +277,10 @@ export function GameShell({ config, ageBand, difficulty = "standard", currencyCo
       <Card variant="activity">
         <p className={isExplorer ? "break-words text-[1.25rem] font-bold leading-snug sm:text-lg" : "text-lg font-medium"}>{round.prompt}</p>
 
-        {isExplorer && <ReadAloudButton text={phase === "playing" ? round.prompt : round.explanation} uiLocale={explorerSpeechLang()} />}
+        {/* All 3 bands get Listen here, not just Explorer (issue #79's
+            Listen-coverage audit) - a game round's prompt/explanation is
+            the same kind of essential instructional text whatever the band. */}
+        <ReadAloudButton text={phase === "playing" ? round.prompt : round.explanation} uiLocale={explorerSpeechLang()} />
         <div className="mt-sm">
           <MechanicComponent
             key={`${round.id}-${attemptKey}`}
