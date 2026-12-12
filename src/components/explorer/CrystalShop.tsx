@@ -69,7 +69,7 @@ export function CrystalShop({locale,currency,onComplete}: {locale:Locale;currenc
     else {setStep("receipt");onComplete();}
   }
   const button="min-h-16 rounded-2xl border-2 border-teal bg-white p-3 text-ink focus-visible:outline focus-visible:outline-4 focus-visible:outline-teal";
-  return <section data-crystal-shop={step} className="mx-auto max-w-md space-y-3 rounded-3xl border-2 border-teal bg-cream p-4 text-ink shadow-md">
+  return <section data-crystal-shop={step} data-money-representations="digital" className="mx-auto max-w-md space-y-3 rounded-3xl border-2 border-teal bg-cream p-4 text-ink shadow-md">
     <header className="flex items-center justify-between gap-2"><h1 className="font-display text-xl">{t("title")}</h1><AdventureAvatar size={48}/></header>
     <div className="rounded-xl bg-slate-800 p-3 text-white" aria-live="polite">
       <div>{t("account")}</div><div className="flex items-center gap-3 text-2xl font-bold"><span data-bank>{format(balance)}</span><Units count={balance}/></div>
