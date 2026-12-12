@@ -103,7 +103,7 @@ export default function ExplorerBusinessesPage() {
     setStatus(result.success ? "✓" : "↻");
   }
 
-  return <div className="min-h-screen bg-fog px-xs py-md">
+  return <div className="min-h-screen w-full max-w-full overflow-x-clip bg-fog px-xs py-md">
     <main id="main-content" tabIndex={-1} className="mx-auto max-w-[760px] pb-lg">
       <div className="flex items-center justify-between gap-xs">
         <Link href="/entrepreneur-quest" aria-label={t("entrepreneurQuest.backToHub")} className="grid h-touch-min-child w-touch-min-child place-items-center rounded-full border-2 border-teal text-2xl text-teal-text">←</Link>
@@ -126,7 +126,7 @@ export default function ExplorerBusinessesPage() {
 
       {!business ? <button type="button" onClick={() => openShop(selected,categoryIndex)} aria-label={`${copy.create}: ${shopName}`}
         className="mt-md min-h-24 w-full rounded-3xl border-4 border-gold bg-cream text-6xl shadow-floating"><span aria-hidden="true">{shopIcon} ➕</span></button> :
-      <section data-explorer-business={selected} className="mt-md min-w-0 rounded-3xl border-4 border-gold/60 bg-cream p-sm shadow-floating" aria-label={shopName}>
+      <section data-explorer-business={selected} className="mt-md min-w-0 max-w-full overflow-hidden rounded-3xl border-4 border-gold/60 bg-cream p-sm shadow-floating" aria-label={shopName}>
         <div className="text-center">
           <div aria-hidden="true" className="text-7xl">{shopIcon}</div>
           <div className="mt-2xs flex justify-center"><ReadAloudButton text={shopName} uiLocale={explorerSpeechLang()} /></div>
