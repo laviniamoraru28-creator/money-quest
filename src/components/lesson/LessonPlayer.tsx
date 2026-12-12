@@ -17,7 +17,6 @@ import { ExplorerInteractiveLesson } from "@/components/explorer/ExplorerInterac
 import { ReadAloudButton } from "@/components/ui/ReadAloudButton";
 import { LessonAssistant } from "@/components/lesson/LessonAssistant";
 import { LessonIllustration } from "@/components/lesson/LessonIllustration";
-import { ExplorerComicLesson, hasExplorerComic } from "@/components/lesson/ExplorerComicLesson";
 import { getWorldById } from "@/content/worlds";
 import { useAccessibilityPrefs } from "@/lib/accessibility/use-accessibility-preferences";
 import { useSound } from "@/lib/audio/use-sound";
@@ -101,12 +100,7 @@ export function LessonPlayer({ activity, backToWorldHref, nextActivityHref, acti
     : t("activityGuide.lessonGoal", {title: activity.title});
   const rewardCurrencyCode = activity.childCurrencyCode;
   const hasInteractiveExplorerLesson = isExplorer && ["money_basics","needs_wants","saving",...explorerOtherTopics].includes(activity.topicId);
-  // Explorer's supplied comic strips replace the usual
-  // illustration+prose panel for the topics that have one, in every
-  // launch locale now that each one has its own localized image —
-  // see ExplorerComicLesson's own doc comment.
   const paymentPractice = isExplorer && activity.topicId === "digital_money";
-  const explorerComicTopic = !paymentPractice && isExplorer && hasExplorerComic(activity.topicId) ? activity.topicId : null;
   const world = getWorldById(activity.worldId);
   const worldThemeColor = world?.themeColor ?? "#0F7A6B";
   // Display order only — handleCheckAnswer below always compares the
@@ -261,19 +255,6 @@ export function LessonPlayer({ activity, backToWorldHref, nextActivityHref, acti
         {phase === "correct" && t("a11y.answerCorrectAnnouncement")}
       </div>
 
-      {/* Explorer's own required order is title, then guide, then the
-          comic (see ExplorerComicLesson) — the reverse of the
-          guide-after-content order every other band/locale still
-          uses below. Rendered here, once, only for the comic branch;
-          the later `!explorerComicTopic && isExplorer` guide stays the
-          old position for everyone else. */}
-      {explorerComicTopic && (
-        <>
-          <h1 ref={lessonHeading} tabIndex={-1} className="font-display text-xl font-bold">{activity.title}</h1>
-          <GuidePanel compact message={phase === "incorrect" ? t("activityGuide.lessonRetry") : phase === "correct" ? t("activityGuide.lessonComplete") : lessonGoal} />
-        </>
-      )}
-
       <nav className="mq-mission-links" aria-label={t("lesson.interactiveActivityLabel")}>
         <a href="#mission-story">{isExplorer?t("lesson.keyIdea"):t("lesson.realLifeScenario")}</a>
         <a href="#mission-decision">{isExplorer?t("lesson.interactiveActivityLabel"):t("lesson.whatWouldYouDo")}</a>
@@ -282,8 +263,6 @@ export function LessonPlayer({ activity, backToWorldHref, nextActivityHref, acti
       <div id="mission-story" tabIndex={-1} className="mq-mission-story">
       {paymentPractice ? (
         <h1 ref={lessonHeading} tabIndex={-1} className="font-display text-xl font-bold">{activity.title}</h1>
-      ) : explorerComicTopic ? (
-        <ExplorerComicLesson topicId={explorerComicTopic} uiLocale={uiLocale} />
       ) : (
       /* The book — a two-page spread on desktop/tablet, stacked into
           a single page on mobile. Left page: an illustration relating
@@ -387,7 +366,7 @@ export function LessonPlayer({ activity, backToWorldHref, nextActivityHref, acti
       )}
 
       </div>
-      {!explorerComicTopic && isExplorer && <GuidePanel compact message={phase === "incorrect" ? t("activityGuide.lessonRetry") : phase === "correct" ? t("activityGuide.lessonComplete") : lessonGoal} />}
+      {isExplorer && <GuidePanel compact message={phase === "incorrect" ? t("activityGuide.lessonRetry") : phase === "correct" ? t("activityGuide.lessonComplete") : lessonGoal} />}
 
       {isSupportedLocale(uiLocale) && <LessonAssistant lessonId={activity.id} locale={uiLocale} />}
 
@@ -397,8 +376,8 @@ export function LessonPlayer({ activity, backToWorldHref, nextActivityHref, acti
           {/* Only for locales where the standalone "examples" section
               still exists — removed for English Explorer along with
               the pre-first-lesson money-forms intro it used to link
-              back to (see explorerComicTopic and the world page). */}
-          {activity.topicId === "money_basics" && !explorerComicTopic && (
+              back to (see the Explorer early return and world page). */}
+          {activity.topicId === "money_basics" && (
             <Button variant="secondary" onClick={() => changeSection("examples")}>{t("lesson.backToMoneyForms")}</Button>
           )}
           {rewardPanel}
