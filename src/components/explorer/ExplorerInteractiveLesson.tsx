@@ -47,6 +47,16 @@ const copy=Object.fromEntries(Object.entries(rows).map(([locale,row])=>{
  return [locale,Object.fromEntries(fields.map((field,index)=>[field,values[index]]))];
 })) as Record<Locale,Copy>;
 
+const moneyRepresentations: Partial<Record<string, "cash" | "digital" | "cash digital">> = {
+ money_basics: "cash digital",
+ saving: "cash",
+ currencies: "cash",
+ scams: "cash digital",
+ long_term_thinking: "digital",
+ giving: "cash",
+ junior_isa: "digital",
+};
+
 export function ExplorerInteractiveLesson({topicId,onComplete}:{
  topicId:string;onComplete:()=>void;
 }) {
@@ -66,7 +76,7 @@ export function ExplorerInteractiveLesson({topicId,onComplete}:{
  };
  const juniorGuide = topicId === "junior_isa" ? explorerScenario(locale,"junior_isa") : null;
  if(!(["money_basics","needs_wants","saving",...explorerOtherTopics] as string[]).includes(topicId))return null;
- return <section data-explorer-interactive-lesson className="flex flex-col gap-5">
+ return <section data-explorer-interactive-lesson data-money-representations={moneyRepresentations[topicId]} className="flex flex-col gap-5">
    {topicId!=="money_basics" && topicId!=="saving" && topicId!=="needs_wants" && topicId!=="currencies" && topicId!=="scams" && <h2 className="text-[1.375rem] font-bold leading-snug sm:text-lg">{t.intro}</h2>}
    {topicId==="money_basics" && (() => {
      const m = moneyBasicsLessonCopy[locale];
@@ -127,15 +137,15 @@ export function ExplorerInteractiveLesson({topicId,onComplete}:{
      const weeks = [c.week1, c.week2, c.week3, c.week4];
      return <section data-weekly-saving className="space-y-4 rounded-3xl border-2 border-teal bg-cream p-4 text-center">
        <ReadAloudButton text={stage < 4 ? weeks[stage] + ". " + c.planSave : c.planReach} uiLocale={explorerSpeechLang()}/>
-       <div aria-hidden="true" className="text-3xl">📅 → 🪙 → 🫙 → 🚲</div>
-       <div role="status" className="text-2xl">{weeks[Math.min(stage,3)]} · 🫙 {stage}/4</div>
-       <div aria-hidden="true" className="text-3xl">{"🪙".repeat(stage)}{"◯".repeat(4-stage)}</div>
-       {stage < 4 ? <button type="button" data-week-deposit aria-label={c.planSave}
+       <div aria-hidden="true" className="text-3xl">📅 → 📱 → 🏦 → 🚲</div>
+       <div role="status" className="text-2xl">{weeks[Math.min(stage,3)]} · 🏦 {stage}/4</div>
+       <div aria-hidden="true" className="text-3xl">{"▰".repeat(stage)}{"◯".repeat(4-stage)}</div>
+       {stage < 4 ? <button type="button" data-week-deposit data-digital-deposit aria-label={c.planSave}
          className="min-h-20 rounded-xl border-2 border-teal bg-white px-5 text-3xl"
-         onClick={()=>setStage(stage+1)}>🪙 → 🫙</button> :
+         onClick={()=>setStage(stage+1)}>📱 → 🏦</button> :
          <button type="button" data-week-goal disabled={finished} aria-label={c.planReach}
            className="min-h-20 rounded-xl border-2 border-teal bg-white px-5 text-3xl"
-           onClick={complete}>{finished ? "🚲 ✓" : "🫙 → 🚲"}</button>}
+           onClick={complete}>{finished ? "🚲 ✓" : "🏦 → 🚲"}</button>}
      </section>;
    })()}
    {topicId==="giving" && (() => {
@@ -174,7 +184,7 @@ export function ExplorerInteractiveLesson({topicId,onComplete}:{
      return <section data-gift-recipient={recipient} className="space-y-4 rounded-3xl border-2 border-teal bg-cream p-4 text-center">
        <ReadAloudButton text={finished ? c.success : c.sendChoice} uiLocale={explorerSpeechLang()}/>
        <div role="status" aria-atomic="true" className="flex items-center justify-evenly rounded-2xl bg-white p-4 text-4xl">
-         <span aria-hidden="true">📱 {finished ? "✓" : "🪙"}</span>
+         <span aria-hidden="true">👛 {finished ? "✓" : "🪙"}</span>
          <span aria-hidden="true">→</span>
          <span aria-hidden="true">{cause.symbol} {finished && "🪙"}</span>
          <span className="sr-only">{cause.label}. {finished ? c.success : c.sendChoice}</span>
