@@ -1,7 +1,8 @@
+import { entrepreneurProfitActivity } from "../src/content/entrepreneur-quest/age-scenario-drafts";
 import assert from "node:assert/strict";
 import { simulateBusiness } from "../src/content/entrepreneur-quest/financial-simulation";
 
-const base = { price: 500, unitCost: 200, unitFee: 50, fixedCost: 300, stock: 10, demand: 4, openingCash: 2300 };
+const base = entrepreneurProfitActivity.strategist.inputs;
 assert.deepEqual(simulateBusiness(base), {
   sold: 4, unsold: 6, upfrontCost: 2300, canFundStock: true,
   revenue: 2000, fees: 200, profit: 700, closingCash: 1800, breakEvenUnits: 2,
