@@ -149,7 +149,7 @@ export default function ExplorerBusinessesPage() {
           </Step>
           <Step title={copy.price} icon="🪙">
             {[200,300,400].map(price => <button key={price} type="button" data-business-price={price} aria-label={`${copy.price}: ${formatCurrency(price,progress.currencyCode,locale)}`} aria-pressed={product.priceMinorUnits===price} onClick={() => businesses.setProductPrice(selected,product.id,price)}
-              className="min-h-16 min-w-16 rounded-full border-4 border-gold bg-white px-xs text-xl font-bold aria-pressed:bg-gold/30">{formatCurrency(price,progress.currencyCode,locale)}</button>)}
+              className="min-h-16 min-w-0 flex-[1_1_5rem] break-words rounded-full border-4 border-gold bg-white px-1 text-base font-bold leading-tight aria-pressed:bg-gold/30">{formatCurrency(price,progress.currencyCode,locale)}</button>)}
           </Step>
 
           <Step title={copy.practice} icon="🧪">
