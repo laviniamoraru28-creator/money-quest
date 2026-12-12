@@ -91,3 +91,27 @@ export const entrepreneurAgeScenarioDrafts = [
     "strategist": "Present a fictional venture using evidence, unit economics, risks, ethical safeguards and a next experiment."
   }
 ] as const;
+
+/** Copy and examples for independent educational review before UI integration. */
+export const entrepreneurProfitActivity = {
+  stageId: "calculate-your-profit",
+  builder: {
+    prompt: "You earn 8 pretend coins. The materials you used cost 5 coins. How many coins did you make after paying for materials?",
+    choices: [
+      { value: 3, feedback: "Yes. Take away 5 from 8. Three coins are left.", canContinue: true },
+      { value: 8, feedback: "Eight coins came in. Move 5 coins aside for materials, then count what is left.", canContinue: false },
+      { value: 13, feedback: "Adding gives 13. Materials cost you coins, so take 5 away from 8.", canContinue: false },
+    ],
+    transfer: "Try another sale. Six coins come in and materials cost four. Move the four cost coins aside.",
+  },
+  strategist: {
+    prompt: "You start with 23 tokens and spend them on 10 kits and a stall. Four kits sell for 5 tokens each. The platform takes half a token per sale. Why is cash lower even though you earned a profit?",
+    inputs: { price: 500, unitCost: 200, unitFee: 50, fixedCost: 300, stock: 10, demand: 4, openingCash: 2300 },
+    choices: [
+      { label: "Six unsold kits still tie up cash.", feedback: "Yes. Cash fell from 23 to 18 tokens. You have 12 tokens in unsold stock and made 7 tokens of profit on the period.", canContinue: true },
+      { label: "All stock purchased is a cost of the four sales.", feedback: "Cash paid for all ten kits. To calculate this period's profit, count the kit costs for the four you sold. The six unsold kits still have inventory value in this simulation.", canContinue: false },
+      { label: "The platform charges a fee on every kit we made.", feedback: "The fee applies only when a kit sells. Recalculate the fees for four sales, then compare cash and profit.", canContinue: false },
+    ],
+    transfer: "A supplier wants 20 tokens today. Can you pay from the 18 tokens in your cash balance? Explain what would need to change.",
+  },
+} as const;
