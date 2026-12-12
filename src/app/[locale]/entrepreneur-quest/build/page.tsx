@@ -130,6 +130,7 @@ export default function EntrepreneurQuestBuildPage() {
               onChange={(value) => updateBusinessField(reflectField, value)}
               onContinue={goToNextStage}
               showSafetyHint={stage.id === "name-your-business"}
+              isExplorer={progressState.ageBand === "explorer"}
             />
           )}
 
@@ -408,12 +409,14 @@ function ReflectTextStage({
   onChange,
   onContinue,
   showSafetyHint,
+  isExplorer,
 }: {
   stageId: string;
   value: string;
   onChange: (value: string) => void;
   onContinue: () => void;
   showSafetyHint?: boolean;
+  isExplorer?: boolean;
 }) {
   const t = useTranslations();
   const isBusinessName = stageId === "name-your-business";
@@ -444,7 +447,11 @@ function ReflectTextStage({
         />
       )}
       {showSafetyHint && <p className="mt-2xs text-xs text-ink/70">{t("entrepreneurQuest.safety.nameHint")}</p>}
-      <Button variant="quest-primary" className="mt-sm w-full" disabled={!value.trim()} onClick={onContinue}>
+      {/* Reading, writing and speaking must never be prerequisites for Explorer
+          progress (OWNER-LEARNING-RULES.md) - the field stays available for a
+          child or parent who wants to type, but Continue is never blocked on it. */}
+      {isExplorer && <p className="mt-2xs text-xs text-ink/70">{t("entrepreneurQuest.explorerTypingOptionalHint")}</p>}
+      <Button variant="quest-primary" className="mt-sm w-full" disabled={!isExplorer && !value.trim()} onClick={onContinue}>
         {t("entrepreneurQuest.saveAndContinueButton")}
       </Button>
     </div>

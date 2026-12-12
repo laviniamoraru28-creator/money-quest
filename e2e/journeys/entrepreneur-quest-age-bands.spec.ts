@@ -21,6 +21,47 @@ async function seedAtStage(page: Page, band: 'explorer'|'builder'|'strategist', 
  }, [{...createLocalProgressDefault(), ageBand: band}, {byBand: {[band]: eq}}]);
 }
 
+/** EXP-08: "reading, writing and speaking must never be prerequisites
+ * for progress" (OWNER-LEARNING-RULES.md, Explorer). find-a-problem,
+ * create-an-idea and name-your-business are the three reflect-text
+ * stages a child reaches unconditionally from the hub - Explorer must
+ * never be blocked here even with nothing typed, while Builder and
+ * Strategist keep the existing typed-required behaviour. */
+
+test('Explorer can continue past Find a Problem with nothing typed, and sees why', async ({page}) => {
+ await seedAtStage(page, 'explorer', 1);
+ await page.goto('/en/entrepreneur-quest/build');
+ await expect(page.getByRole('heading', {name: 'Find a Problem', exact: true})).toBeVisible();
+ const continueButton = page.getByRole('button', {name: 'Save and Continue', exact: true});
+ await expect(continueButton).toBeEnabled();
+ await expect(page.getByText("You don't have to type anything", {exact: false})).toBeVisible();
+ await continueButton.click();
+ await expect(page.getByRole('heading', {name: 'Create an Idea', exact: true})).toBeVisible();
+});
+
+test('Explorer can continue past Name Your Business with nothing typed', async ({page}) => {
+ await seedAtStage(page, 'explorer', 5);
+ await page.goto('/en/entrepreneur-quest/build');
+ await expect(page.getByRole('heading', {name: 'Name Your Business', exact: true})).toBeVisible();
+ const continueButton = page.getByRole('button', {name: 'Save and Continue', exact: true});
+ await expect(continueButton).toBeEnabled();
+ await continueButton.click();
+ await expect(page.getByRole('heading', {name: 'Create Your Logo', exact: true})).toBeVisible();
+ const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('moneyquest_entrepreneur_quest_v1')!).byBand.explorer.completedStageIds);
+ expect(saved).toContain('name-your-business');
+});
+
+test('Builder still cannot continue past Find a Problem with nothing typed', async ({page}) => {
+ await seedAtStage(page, 'builder', 1);
+ await page.goto('/en/entrepreneur-quest/build');
+ await expect(page.getByRole('heading', {name: 'Find a Problem', exact: true})).toBeVisible();
+ const continueButton = page.getByRole('button', {name: 'Save and Continue', exact: true});
+ await expect(continueButton).toBeDisabled();
+ await expect(page.getByText("You don't have to type anything", {exact: false})).toHaveCount(0);
+ await page.getByPlaceholder('For example: My friends can never find a water bottle they like.').fill('Nobody can find a matching sock.');
+ await expect(continueButton).toBeEnabled();
+});
+
 test('Explorer sees a tap-only coin stepper for Understand Costs, not a typed field', async ({page}) => {
  await seedAtStage(page, 'explorer', 9);
  await page.goto('/en/entrepreneur-quest/build');

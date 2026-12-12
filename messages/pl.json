@@ -295,6 +295,7 @@
     "backToHub": "Powrót do Misji Przedsiębiorczości",
     "continueButton": "Dalej",
     "saveAndContinueButton": "Zapisz i Kontynuuj",
+    "explorerTypingOptionalHint": "Nie musisz nic pisać - wystarczy nacisnąć Zapisz i Kontynuuj.",
     "stages": {
       "find-a-problem": {
         "title": "Znajdź Problem",

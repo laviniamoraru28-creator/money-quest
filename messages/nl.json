@@ -295,6 +295,7 @@
     "backToHub": "Terug naar de Ondernemersquest",
     "continueButton": "Doorgaan",
     "saveAndContinueButton": "Opslaan en Doorgaan",
+    "explorerTypingOptionalHint": "Je hoeft niets te typen - tik gewoon op Opslaan en Doorgaan.",
     "stages": {
       "find-a-problem": {
         "title": "Vind een Probleem",

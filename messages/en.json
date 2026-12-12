@@ -4031,6 +4031,7 @@
     "backToHub": "Back to Entrepreneur Quest",
     "continueButton": "Continue",
     "saveAndContinueButton": "Save and Continue",
+    "explorerTypingOptionalHint": "You don't have to type anything - just tap Save and Continue.",
     "stages": {
       "find-a-problem": {
         "title": "Find a Problem",
