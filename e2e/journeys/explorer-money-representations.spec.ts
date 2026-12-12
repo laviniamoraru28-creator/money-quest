@@ -82,7 +82,8 @@ for (const locale of LOCALES) {
           await expect(sort.locator('[data-learning-cash="coin"]')).toHaveCount(5);
           for (let coin = 0; coin < 5; coin++) {
             await sort.locator("button[draggable]").first().click();
-            await sort.getByRole("button").filter({ hasText: coin === 0 ? copy.giveBox : copy.keepBox }).last().click();
+            const destination = coin === 0 ? copy.giveBox : copy.keepBox;
+            await sort.getByText(destination, { exact: true }).locator("..").click();
           }
           await sort.getByRole("button", { name: copy.next, exact: true }).click();
           await scene.getByRole("button", { name: copy.cause1, exact: true }).click();
