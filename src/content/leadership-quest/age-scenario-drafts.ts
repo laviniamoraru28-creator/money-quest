@@ -67,3 +67,25 @@ export const leadershipAgeScenarioDrafts = [
     strategist: { situation: "Your team runs a fictional community enterprise with a limited budget, a deadline and competing stakeholder needs.", action: "Plan roles and resources, negotiate scope, handle a disruption, review costs and community outcomes.", consequence: "The final outcome depends on earlier choices; revise one decision and compare the result.", transfer: "Produce a brief evidence-based retrospective covering ethics, inclusion, risk and learning." },
   },
 ] as const;
+
+/** Interaction copy pending independent educational and accessibility review. */
+export const leadershipDeadlineDecisions = {
+  builder: {
+    situation: "The fair opens in 15 minutes. The display is wobbly, and the sign is hard to read. You also have decorations to put up.",
+    choices: [
+      { label: "Steady the display first, then fix the sign.", feedback: "Visitors can approach safely and read where to go. Put up decorations if time remains.", canContinue: true },
+      { label: "Steady the display while a teammate fixes the sign.", feedback: "Both essential jobs can finish together. Check that your teammate has what they need.", canContinue: true },
+      { label: "Put up decorations before fixing the display.", feedback: "The display could still tip over when visitors arrive. Choose a plan that makes it safe first.", canContinue: false },
+    ],
+    transfer: "At a sports day, which job must happen before people use the field: checking for hazards or hanging bunting?",
+  },
+  strategist: {
+    situation: "Your team has ten work-hours. A core fix takes four, safety testing takes three and clear instructions take one. Decoration takes two. A new defect then needs two hours.",
+    choices: [
+      { label: "Postpone decoration and use the two hours for the defect.", feedback: "The fix, defect, testing and instructions use ten hours. The essential launch work fits.", canContinue: true },
+      { label: "Delay the launch and tell visitors why.", feedback: "A later launch protects testing and instructions. Tell visitors what changed and when you will confirm the new date.", canContinue: true },
+      { label: "Cut two hours of safety testing to keep the decoration.", feedback: "The schedule fits, but essential safety checks are now incomplete. Postpone optional work or revise the launch date.", canContinue: false },
+    ],
+    transfer: "If the defect needs three hours instead, explain why the original launch plan no longer fits and what you would tell visitors.",
+  },
+} as const;
