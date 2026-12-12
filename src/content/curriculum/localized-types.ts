@@ -45,4 +45,10 @@ export interface LessonStructure {
   xpReward: number;
   coinRewardMinorUnits: number;
   orderIndex: number;
+  /**
+   * Money representations the child handles in the practical activity.
+   * Omit this for activities that do not explicitly show cash or a
+   * digital account/payment. A mixed activity lists both values.
+   */
+  moneyRepresentations?: ("cash" | "digital")[];
 }
