@@ -288,17 +288,39 @@
       "category": "question",
       "series": "shorts",
       "hook": "Need it, or just want it?",
-      "status": "sent_to_phone",
+      "status": "reminder_sent",
       "rendered_at": "2026-12-10T08:16:51+00:00",
       "duration": 17.15,
       "video_url": "https://github.com/laviniamoraru28-creator/money-quest/releases/download/tiktok-2026-12-10-mq-i-002/video.mp4",
       "publish_mode": "buffer-notify",
       "submitted_at": "2026-12-10T08:16:56+00:00",
-      "buffer_status": "scheduled",
+      "buffer_status": "sent",
       "buffer_post_id": "6b1a5ff9263843d08b4cf027",
       "buffer_channel_id": "6afa20c0ece6dfde5fd8b514",
       "buffer_org_id": "6afa203649dfc7619b889215",
-      "due_at": "2026-12-10T08:36:57+00:00"
+      "due_at": "2026-12-10T08:36:57+00:00",
+      "published_at": null,
+      "reminder_sent_at": "2026-12-10T08:37:02.871Z",
+      "external_link": null
+    },
+    {
+      "run": "2026-12-12-mq-i-003",
+      "topic_id": "MQ-I-003",
+      "video_id": "MQ-I-003",
+      "category": "question",
+      "series": "shorts",
+      "hook": "£5. Notebook £3, toy £4. Now what?",
+      "status": "sent_to_phone",
+      "rendered_at": "2026-12-12T10:07:12+00:00",
+      "duration": 12.56,
+      "video_url": "https://github.com/laviniamoraru28-creator/money-quest/releases/download/tiktok-2026-12-12-mq-i-003/video.mp4",
+      "publish_mode": "buffer-notify",
+      "submitted_at": "2026-12-12T10:07:16+00:00",
+      "buffer_status": "scheduled",
+      "buffer_post_id": "6b1d1cd4eb81417f3700524a",
+      "buffer_channel_id": "6afa20c0ece6dfde5fd8b514",
+      "buffer_org_id": "6afa203649dfc7619b889215",
+      "due_at": "2026-12-12T10:27:16+00:00"
     }
   ]
 }
