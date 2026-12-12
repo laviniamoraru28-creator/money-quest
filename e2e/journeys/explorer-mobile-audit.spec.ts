@@ -3,7 +3,7 @@ import {LOCALES} from '../../src/i18n/config';
 
 const moneyBasics = '/play/world/coin-cove/lesson/explorer-money_basics-l1';
 
-test('Money Basics explains money before practice and waits for the child after counting', async ({page}) => {
+test('Money Basics starts with visual practice and waits for the child after counting', async ({page}) => {
   await page.setViewportSize({width:375,height:812});
   await page.addInitScript(()=>localStorage.setItem('moneyquest_local_progress_v1',JSON.stringify({ageBand:'explorer'})));
   await page.goto('/ro/play/world/coin-cove');
@@ -14,7 +14,9 @@ test('Money Basics explains money before practice and waits for the child after 
   const title = page.getByRole('heading',{name:'Ce sunt banii?',exact:true});
   const pictures = page.locator('[data-explorer-discover]');
   await expect(title).toBeVisible();
-  await expect(page.getByText('Scopul tău este să descoperi ce sunt banii. Citește sau ascultă, apoi răspunde la întrebare. Lucrează în ritmul tău.',{exact:true})).toBeVisible();
+  await expect(page.locator('[data-explorer-practical-intro]')).toBeVisible();
+  await expect(page.locator('#mission-story p')).toHaveCount(0);
+  await expect(page.locator('[data-explorer-comic-lesson], [data-builder-comic-lesson]')).toHaveCount(0);
   await expect(pictures.locator('img, [data-learning-cash]')).toHaveCount(3);
   await expect(page.locator('[data-explorer-mini-shop]')).toHaveCount(0);
   expect(await title.evaluate(el => Boolean(el.compareDocumentPosition(document.querySelector('[data-explorer-discover]')!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);

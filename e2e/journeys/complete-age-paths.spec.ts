@@ -1,4 +1,7 @@
-import {cinematicCopy} from "../../src/content/cinematic-copy";
+import englishMessages from '../../messages/en.json';
+const enEntrepreneurStages = englishMessages.entrepreneurQuest.stages;
+import {certificateCopy} from "../../src/content/certificate-copy";
+import {cinematicCopy,skipScene} from "../../src/content/cinematic-copy";
 import {readFileSync} from 'node:fs';
 import {test,expect,type Page} from '@playwright/test';
 import {LESSON_STRUCTURES} from '../../src/content/curriculum/structures';
@@ -149,11 +152,20 @@ async function completeExplorerLesson(page:Page,topicId:string,locale:"en"|"ro"=
  }
 }
 
-for(const band of ['explorer','strategist'] as const)test(`${band}: complete every core lesson and standard game through the controls`,async({page})=>{
+
+for(const band of ['explorer','builder','strategist'] as const)test(`${band}: complete every core lesson and standard game through the controls`,async({page})=>{
  test.setTimeout(600000);
  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
- await page.goto('/en/play');
- await page.getByRole('button',{name:band==='explorer'?/Explorer.*6-8/:/Strategist.*12-14/}).click();
+ await page.goto('/en');
+ await page.locator(`.mq-age-portal[href*="band=${band}"]`).click();
+ const avatar = page.getByRole('button', {name:'Avatar 2', exact:true});
+ await avatar.click();
+ await expect(avatar).toHaveAttribute('aria-pressed','true');
+ await page.getByRole('button', {name:cinematicCopy.en[1], exact:true}).click();
+ await page.getByRole('button', {name:cinematicCopy.en[2], exact:true}).click();
+ await page.getByRole('button', {name:'Money Quest', exact:true}).click();
+ await page.getByRole('link', {name:cinematicCopy.en[3], exact:true}).click();
+ await expect(page).toHaveURL(/\/en\/play$/);
  const expectedIds:string[]=[];
  for(const lesson of LESSON_STRUCTURES.filter(item=>item.ageBand===band)){
   await test.step(lesson.id,async()=>{
@@ -163,7 +175,8 @@ for(const band of ['explorer','strategist'] as const)test(`${band}: complete eve
     await page.getByRole('radio',{name:messages.curriculum[lesson.id].quiz.correctAnswer,exact:true}).check();
     await page.getByRole('button',{name:messages.lesson.checkMyAnswer,exact:true}).click();
    }
-   await expect(page.getByText(messages.activityGuide.lessonComplete,{exact:true})).toBeVisible();
+   if(band==='explorer') await expect(page.locator('[data-mission-result]')).toBeVisible();
+   else await expect(page.getByText(messages.activityGuide.lessonComplete,{exact:true})).toBeVisible();
    expectedIds.push(lesson.id);
   });
  }
@@ -190,6 +203,370 @@ for(const band of ['explorer','strategist'] as const)test(`${band}: complete eve
  expect(progress.completedActivityIds.slice().sort()).toEqual(expectedIds.slice().sort());
  expect(new Set(progress.completedActivityIds).size).toBe(expectedIds.length);
  expect(progress.xpTotal).toBeGreaterThan(0);
+ await page.goto(`/en/academy-certificate?level=${band}`);
+ const certificate = page.getByRole('main');
+ await expect(certificate.getByText(certificateCopy.en.locked, {exact:true})).toBeVisible();
+ await expect(certificate.getByRole('button', {name:certificateCopy.en.download, exact:true})).toHaveCount(0);
+ await page.goto('/en/entrepreneur-quest/build');
+ const main = page.getByRole('main');
+ const save = main.getByRole('button', {name:'Save and Continue', exact:true});
+ for (const [stage, choice, input] of [
+  ['find-a-problem', 'Lost page', 'Readers lose their place in a book.'],
+  ['create-an-idea', 'Bookmarks', 'Make reusable bookmarks.'],
+ ] as const) {
+  await test.step(stage, async () => {
+   await expect(save).toBeDisabled();
+   if (band === 'explorer') {
+    await expect(main.getByRole('textbox')).toHaveCount(0);
+    await main.getByRole('button', {name:choice, exact:true}).click();
+   } else {
+    await page.locator(`#eq-field-${stage}`).fill(input);
+   }
+   await save.click();
+   await expect.poll(() => page.evaluate(bandId => {
+    const saved = JSON.parse(localStorage.getItem('moneyquest_entrepreneur_quest_v1') ?? '{}');
+    return saved.byBand?.[bandId]?.completedStageIds ?? [];
+   }, band)).toContain(stage);
+  });
+ }
+ await page.reload();
+ await expect(main.getByRole('heading', {level:1})).toHaveText(enEntrepreneurStages['research-demand'].title);
+ for (const [stage, event] of [
+  ['research-demand', 'market-detective-reflection'],
+  ['test-the-idea', 'test-before-invest'],
+ ] as const) {
+  await test.step(stage, async () => {
+   await expect(main.getByRole('heading', {level:1})).toHaveText(enEntrepreneurStages[stage].title);
+   await expect(save).toHaveCount(0);
+   const choices = englishMessages.entrepreneurQuest.decisionEvents[event].choices;
+   const choice = Object.values(choices)[0]!;
+   await main.getByRole('button', {name:choice.label, exact:true}).click();
+   await expect(main.getByText(choice.consequence, {exact:true})).toBeVisible();
+   await save.click();
+  });
+ }
+ await expect(main.getByRole('heading', {level:1})).toHaveText(enEntrepreneurStages['name-your-business'].title);
+ if (band === 'explorer') {
+  await main.getByRole('button', {name:'Paper Stars', exact:true}).click();
+ } else {
+  await page.locator('#eq-field-name-your-business').fill('Paper Stars');
+ }
+ await save.click();
+ await expect(save).toBeDisabled();
+ await main.getByRole('button', {name:'Circle', exact:true}).click();
+ await save.click();
+ await page.reload();
+ await expect(main.getByRole('heading', {level:1})).toHaveText(enEntrepreneurStages['choose-your-product'].title);
+ const businessCopy = englishMessages.entrepreneurQuest;
+ await main.getByRole('button', {name:'Crafts', exact:true}).click();
+ if (band === 'explorer') {
+  await main.getByRole('button', {name:'Bookmarks', exact:true}).click();
+ } else {
+  await main.locator('#eq-product-description').fill('Paper bookmarks');
+ }
+ await save.click();
+ await main.getByRole('button', {name:businessCopy.customerCategories.kids, exact:true}).click();
+ await save.click();
+ for (const [stage, amount] of [['understand-costs','1'], ['set-your-price','3']] as const) {
+  await expect(main.getByRole('heading', {level:1})).toHaveText(enEntrepreneurStages[stage].title);
+  if (band === 'explorer') await main.getByRole('button', {name:/Increase/i}).click();
+  else await main.getByRole('spinbutton').fill(amount);
+  await save.click();
+ }
+ await main.getByRole('button', {name:businessCopy.marketingApproaches.poster, exact:true}).click();
+ await main.getByRole('button', {name:businessCopy.continueButton, exact:true}).click();
+ const marketingChoice = Object.values(businessCopy.decisionEvents['product-unclear'].choices)[0]!;
+ await main.getByRole('button', {name:marketingChoice.label, exact:true}).click();
+ await expect(main.getByText(marketingChoice.consequence, {exact:true})).toBeVisible();
+ await save.click();
+ await main.getByRole('link', {name:enEntrepreneurStages['make-your-first-sale'].ctaButton, exact:true}).click();
+ for (const [category, amount] of [['Materials',20],['Packaging',5],['Advertising',10],['Money kept aside',15]] as const) {
+  const increase = main.getByRole('button', {name:`Increase ${category}`, exact:true});
+  for (let coin = 0; coin < amount; coin++) await increase.click();
+ }
+ await main.getByRole('button', {name:'See What Happens', exact:true}).click();
+ await expect.poll(() => page.evaluate(bandId => {
+  const state = JSON.parse(localStorage.getItem('moneyquest_entrepreneur_quest_v1') ?? '{}');
+  return state.byBand?.[bandId]?.latestSimulatorRun?.unitsSold ?? 0;
+ }, band)).toBeGreaterThan(0);
+ await page.goto('/en/entrepreneur-quest/build');
+ await expect(main.getByRole('heading', {level:1})).toHaveText(enEntrepreneurStages['calculate-your-profit'].title);
+ await save.click();
+ for (const [stage, events] of [
+  ['handle-competition', ['competitor-lower-price']],
+  ['handle-a-customer-problem', ['materials-cost-increase', 'too-expensive-feedback']],
+  ['make-a-business-decision', ['more-orders-than-expected', 'teammate-wants-change']],
+  ['grow-your-business', ['fewer-sales-than-expected']],
+ ] as const) {
+  await expect(main.getByRole('heading', {level:1})).toHaveText(enEntrepreneurStages[stage].title);
+  for (const [index, event] of events.entries()) {
+   const choice = Object.values(businessCopy.decisionEvents[event].choices)[0]!;
+   await main.getByRole('button', {name:choice.label, exact:true}).click();
+   await expect(main.getByText(choice.consequence, {exact:true})).toBeVisible();
+   const advance = index === events.length - 1 ? save : main.getByRole('button', {name:businessCopy.continueButton, exact:true});
+   await advance.click();
+  }
+ }
+ const finish = main.getByRole('button', {name:enEntrepreneurStages['create-your-final-pitch'].viewPitchButton, exact:true});
+ await expect(finish).toBeDisabled();
+ if (band === 'explorer') {
+  await main.getByRole('button', {name:'Made with care', exact:true}).click();
+  await main.getByRole('button', {name:'Ask customers', exact:true}).click();
+ } else {
+  await main.locator('#eq-why-choose').fill('Reusable bookmarks made from card.');
+  await main.locator('#eq-next-step').fill('Ask readers which designs they prefer.');
+ }
+ await finish.click();
+ await expect(page).toHaveURL(/\/entrepreneur-quest\/pitch$/);
+ await page.reload();
+ await expect(main.getByText('Paper Stars', {exact:true}).first()).toBeVisible();
+ const business = await page.evaluate(bandId => JSON.parse(localStorage.getItem('moneyquest_entrepreneur_quest_v1')!).byBand[bandId], band);
+ expect(new Set(business.completedStageIds).size).toBe(18);
+ expect(business.pitchCompleted).toBe(true);
+ await page.goto(`/en/academy-certificate?level=${band}`);
+ await expect(main.getByText(certificateCopy.en.locked, {exact:true})).toBeVisible();
+ await expect(main.getByRole('button', {name:certificateCopy.en.download, exact:true})).toHaveCount(0);
+
+ const leadership = englishMessages.leadershipQuest;
+ await page.goto('/en/leadership-quest');
+ await main.locator('a[href$="/missions/meet-your-team"]').click();
+ for (const [id, assignments] of [
+  ['meet-your-team', [['come-up-with-ideas','nadia'],['fix-something-broken','oren'],['talk-to-a-visitor','priya'],['keep-track-of-the-plan','theo']]],
+  ['first-challenge', [['design-the-poster','nadia'],['build-the-display','oren'],['explain-it-to-visitors','priya'],['make-the-plan','theo']]],
+ ] as const) {
+  await test.step(id, async () => {
+   const tasks: Record<string,string> = leadership.missions[id].tasks;
+   for (const [task, character] of assignments) {
+    await main.getByRole('group', {name:englishMessages.game.matchThese, exact:true}).getByRole('button', {name:tasks[task]!, exact:true}).click();
+    await main.getByRole('group', {name:englishMessages.game.withThese, exact:true}).getByRole('button', {name:leadership.characters[character].name, exact:true}).click();
+   }
+   const advance = main.getByRole('button', {name:leadership.continueButton, exact:true});
+   await advance.click();
+   if (id === 'meet-your-team') {
+    const choice = leadership.missions[id].events['meet-your-team-reflection'].choices[0]!;
+    if (band === 'explorer') {
+     await main.locator('[data-explorer-leadership-action]').first().click();
+     await expect(main.locator('[data-explorer-leadership-reaction]')).toBeVisible();
+    } else {
+     await main.getByRole('button', {name:choice.label, exact:true}).click();
+     await expect(main.getByText(choice.consequence, {exact:true})).toBeVisible();
+    }
+    await advance.click();
+   }
+   if (band === 'strategist' && id === 'first-challenge') {
+    const choice = leadership.uhOh['uh-oh-printer'].choices[0]!;
+    await main.getByRole('button', {name:choice.label, exact:true}).click();
+    await expect(main.getByText(choice.consequence, {exact:true})).toBeVisible();
+    await advance.click();
+   }
+   await main.getByRole('button', {name:leadership.finishMissionButton, exact:true}).click();
+   await main.getByRole('link', {name:leadership.continueToNextMissionButton, exact:true}).click();
+  });
+ }
+ await expect(page).toHaveURL(/everyone-has-an-idea$/);
+ const decisions = [
+  ['everyone-has-an-idea', leadership.missions['everyone-has-an-idea'].events['everyone-has-an-idea-choice']],
+  ['missing-task', leadership.missions['missing-task'].events['missing-task-choice']],
+  ['big-mistake', leadership.missions['big-mistake'].events['big-mistake-choice']],
+  ['angry-customer', leadership.missions['angry-customer'].events['angry-customer-choice']],
+  ['better-idea', leadership.missions['better-idea'].events['better-idea-choice']],
+ ] as const;
+ for (const [id, event] of decisions) {
+  await test.step(id, async () => {
+   await expect(page).toHaveURL(new RegExp('/missions/' + id + '$'));
+   if (id === 'missing-task' && band !== 'explorer') {
+    const reveal = main.getByRole('button', {name:businessCopy.problemFlow.tapToReveal, exact:true});
+    await expect(reveal).toHaveCount(3);
+    for (let clue = 0; clue < 3; clue++) await reveal.first().click();
+   }
+   const choice = event.choices[0]!;
+   if (band === 'explorer') {
+    await main.locator('[data-explorer-leadership-action]').first().click();
+    await expect(main.locator('[data-explorer-leadership-reaction]')).toBeVisible();
+   } else {
+    await main.getByRole('button', {name:choice.label, exact:true}).click();
+    await expect(main.getByText(choice.consequence, {exact:true})).toBeVisible();
+   }
+   const advance = main.getByRole('button', {name:leadership.continueButton, exact:true});
+   await advance.click();
+   if (band === 'strategist' && (id === 'big-mistake' || id === 'better-idea')) {
+    const surprise = leadership.uhOh[id === 'big-mistake' ? 'uh-oh-teammate-absent' : 'uh-oh-customer-changed-mind'].choices[0]!;
+    await main.getByRole('button', {name:surprise.label, exact:true}).click();
+    await expect(main.getByText(surprise.consequence, {exact:true})).toBeVisible();
+    await advance.click();
+   }
+   await main.getByRole('button', {name:leadership.finishMissionButton, exact:true}).click();
+   await main.getByRole('link', {name:leadership.continueToNextMissionButton, exact:true}).click();
+  });
+ }
+ await expect(page).toHaveURL(/team-conflict$/);
+ for (const [id, signs, event] of [
+  ['team-conflict', [leadership.spotItems.teamConflict['you-never-listen-to-me'], leadership.spotItems.teamConflict['youre-doing-this-on-purpose']], leadership.missions['team-conflict'].events['team-conflict-choice']],
+  ['motivation-problem', [leadership.spotItems.motivationProblem['unclear-goal'], leadership.spotItems.motivationProblem['feeling-ignored']], leadership.missions['motivation-problem'].events['motivation-problem-choice']],
+ ] as const) {
+  await test.step(id, async () => {
+   await expect(page).toHaveURL(new RegExp('/missions/' + id + '$'));
+   for (const sign of signs) await main.getByRole('button', {name:sign, exact:true}).click();
+   await main.getByRole('button', {name:englishMessages.game.checkWhatIFound, exact:true}).click();
+   const advance = main.getByRole('button', {name:leadership.continueButton, exact:true});
+   await advance.click();
+   const choice = event.choices[0]!;
+   if (band === 'explorer') {
+    await main.locator('[data-explorer-leadership-action]').first().click();
+    await expect(main.locator('[data-explorer-leadership-reaction]')).toBeVisible();
+   } else {
+    await main.getByRole('button', {name:choice.label, exact:true}).click();
+    await expect(main.getByText(choice.consequence, {exact:true})).toBeVisible();
+   }
+   await advance.click();
+   if (band === 'strategist' && id === 'team-conflict') {
+    const surprise = leadership.uhOh['uh-oh-misunderstood-instructions'].choices[0]!;
+    await main.getByRole('button', {name:surprise.label, exact:true}).click();
+    await expect(main.getByText(surprise.consequence, {exact:true})).toBeVisible();
+    await advance.click();
+   }
+   await main.getByRole('button', {name:leadership.finishMissionButton, exact:true}).click();
+   await main.getByRole('link', {name:leadership.continueToNextMissionButton, exact:true}).click();
+  });
+ }
+ await expect(page).toHaveURL(/the-deadline$/);
+ await test.step('the-deadline', async () => {
+  const mission = leadership.missions['the-deadline'];
+  for (const [key, clicks] of [['finish-the-main-feature',4],['fix-the-known-problem',3],['polish-the-design',1],['write-the-instructions',1],['extra-nice-to-have',1]] as const) {
+   const name = englishMessages.a11y.increaseCategory.replace('{category}', mission.tasks[key]);
+   for (let i = 0; i < clicks; i++) await main.getByRole('button',{name,exact:true}).click();
+  }
+  await main.getByRole('button',{name:englishMessages.game.checkMyPlan,exact:true}).click();
+  const advance = main.getByRole('button',{name:leadership.continueButton,exact:true});
+  await advance.click();
+  const choices = [mission.events['the-deadline-choice'].choices[0]!];
+  if (band === 'strategist') choices.push(leadership.uhOh['uh-oh-idea-stops-working'].choices[0]!);
+  for (const choice of choices) {
+   if (band === 'explorer') {
+    await main.locator('[data-explorer-leadership-action]').first().click();
+    await expect(main.locator('[data-explorer-leadership-reaction]')).toBeVisible();
+   } else {
+    await main.getByRole('button',{name:choice.label,exact:true}).click();
+    await expect(main.getByText(choice.consequence,{exact:true})).toBeVisible();
+   }
+   await advance.click();
+  }
+  await main.getByRole('button',{name:leadership.finishMissionButton,exact:true}).click();
+  await main.getByRole('link',{name:leadership.continueToNextMissionButton,exact:true}).click();
+  await expect(page).toHaveURL(/pressure-test$/);
+ });
+ const advanceLeadership = main.getByRole('button',{name:leadership.continueButton,exact:true});
+ const finishLeadership = main.getByRole('button',{name:leadership.finishMissionButton,exact:true});
+ const pressure = leadership.missions['pressure-test'];
+ for (const [problem,bucket,allBands] of [
+  ['a-teammate-is-stuck-and-blocked','deal-with-first',true],
+  ['the-customer-is-waiting-for-an-answer','deal-with-first',false],
+  ['one-teammate-seems-upset','deal-with-next',true],
+  ['a-small-typo-in-the-document','can-wait',true],
+  ['an-idea-for-a-later-improvement','can-wait',false],
+ ] as const) {
+  if (band === 'explorer' && !allBands) continue;
+  await main.getByRole('group',{name:englishMessages.game.itemsToSort,exact:true}).getByRole('button',{name:pressure.problems[problem],exact:true}).click();
+  await main.getByRole('button',{name:pressure.buckets[bucket],exact:true}).click();
+ }
+ await main.getByRole('button',{name:englishMessages.game.checkMySorting,exact:true}).click();
+ await advanceLeadership.click();
+ const reflection = pressure.events['pressure-test-reflection'].choices[0]!;
+ if (band === 'explorer') {
+  await main.locator('[data-explorer-leadership-action]').first().click();
+  await expect(main.locator('[data-explorer-leadership-reaction]')).toBeVisible();
+ } else {
+  await main.getByRole('button',{name:reflection.label,exact:true}).click();
+  await expect(main.getByText(reflection.consequence,{exact:true})).toBeVisible();
+ }
+ await advanceLeadership.click();
+ await finishLeadership.click();
+ await main.getByRole('link',{name:leadership.continueToNextMissionButton,exact:true}).click();
+ await expect(page).toHaveURL(/final-challenge$/);
+ const finalMission = leadership.missions['final-challenge'];
+ for (const [task,character] of [['come-up-with-the-idea','nadia'],['build-the-thing','oren'],['present-it-to-people','priya'],['keep-everyone-on-track','theo']] as const) {
+  await main.getByRole('group',{name:englishMessages.game.matchThese,exact:true}).getByRole('button',{name:finalMission.tasks[task],exact:true}).click();
+  await main.getByRole('group',{name:englishMessages.game.withThese,exact:true}).getByRole('button',{name:leadership.characters[character].name,exact:true}).click();
+ }
+ await advanceLeadership.click();
+ for (const key of ['final-challenge-choice-1','final-challenge-choice-2'] as const) {
+  const choice = finalMission.events[key].choices[0]!;
+  if (band === 'explorer') {
+   await main.locator('[data-explorer-leadership-action]').first().click();
+   await expect(main.locator('[data-explorer-leadership-reaction]')).toBeVisible();
+  } else {
+   await main.getByRole('button',{name:choice.label,exact:true}).click();
+   await expect(main.getByText(choice.consequence,{exact:true})).toBeVisible();
+  }
+  await advanceLeadership.click();
+ }
+ await finishLeadership.click();
+ const celebration = page.locator('dialog[open][aria-labelledby="mq-world-celebration-heading"]');
+ await expect(celebration).toBeVisible();
+ await celebration.getByRole('button',{name:skipScene.en,exact:true}).click();
+ await expect(celebration).toBeHidden();
+ await main.locator('a[href$="/leadership-quest/profile"]').click();
+ await expect(page).toHaveURL(/leadership-quest\/profile$/);
+ await page.goto('/en/ai-quest');
+ const ai = JSON.parse(readFileSync('src/content/ai-quest/lessons.json','utf8')).en;
+ const lab = businessCopy.aiLab;
+ const aiButton = (name:string) => main.getByRole('button',{name,exact:true});
+ for (let step = 0; step < 5; step++) {
+  await expect(main.getByRole('heading',{name:ai.titles[step],exact:true})).toBeVisible();
+  await expect(aiButton(certificateCopy.en.download)).toHaveCount(0);
+  const proceed = aiButton(businessCopy.continueButton);
+  await expect(proceed).toHaveCount(0);
+  if (band === 'explorer' && step === 0) {
+   await main.locator('[data-ai-helper-choice] button').first().click();
+  } else if (band === 'explorer' && step === 1) {
+   for (const button of await main.locator('[data-ai-prompt-builder] button').all().then(items=>items.slice(0,3))) await button.click();
+  } else if (band === 'explorer' && step === 2) {
+   for (const button of await main.locator('[data-ai-coin-check] button').all()) await button.click();
+  } else if (band === 'explorer' && step === 3) {
+   for (const button of await main.locator('[data-ai-error-check] button').all()) await button.click();
+  } else if (band === 'explorer') {
+   const privacy=main.locator('[data-ai-privacy-sort]');
+   await privacy.locator('[data-ai-privacy-item="1"]').click();
+   await privacy.locator('[data-ai-privacy-destination="0"]').click();
+   await expect(proceed).toHaveCount(0);
+   await expect(aiButton(certificateCopy.en.download)).toHaveCount(0);
+   await privacy.locator('[data-ai-privacy-destination="1"]').click();
+   await privacy.locator('[data-ai-privacy-item="0"]').click();
+   await privacy.locator('[data-ai-privacy-destination="0"]').click();
+  } else if (step === 0) {
+   const example = lab.askAi.questions[band === 'builder' ? 'brainstorm-ideas' : 'compare-options'];
+   await aiButton(example.question).click();
+   await expect(main.getByText(example.answer,{exact:true})).toBeVisible();
+   await aiButton(ai.suggestIdeas).click();
+  } else if (step === 1) {
+   await aiButton(lab.promptQuality.options.better).click();
+  } else if (step === 2) {
+   await main.getByRole('spinbutton',{name:ai.yourTotal}).fill(band === 'builder' ? '18' : '60');
+   await aiButton(englishMessages.lesson.checkMyAnswer).click();
+  } else if (step === 3) {
+   await aiButton(lab.wrongAnswer.choices['check-the-data-first'].label).click();
+  } else {
+   await aiButton(lab.privacy.quizOptions['customer-phone-number']).click();
+   await expect(main.getByText(ai.privacy,{exact:false})).toBeVisible();
+   await expect(proceed).toHaveCount(0);
+   await expect(aiButton(certificateCopy.en.download)).toHaveCount(0);
+   await aiButton(lab.privacy.quizOptions['product-name']).click();
+  }
+  await proceed.click();
+ }
+ await expect(celebration).toBeVisible();
+ await celebration.getByRole('button',{name:skipScene.en,exact:true}).click();
+ await expect(celebration).toBeHidden();
+ await main.getByRole('link',{name:certificateCopy.en.view,exact:true}).click();
+ await expect(page).toHaveURL(new RegExp('academy-certificate\\?level=' + band + '$'));
+ const pendingDownload = page.waitForEvent('download');
+ await aiButton(certificateCopy.en.download).click();
+ const pdf = await pendingDownload;
+ expect(await pdf.failure()).toBeNull();
+ expect(pdf.suggestedFilename()).toMatch(/\.pdf$/i);
+ const pdfBytes = readFileSync((await pdf.path())!);
+ expect(pdfBytes.subarray(0,5).toString()).toBe('%PDF-');
+ expect(pdfBytes.toString('latin1').trimEnd()).toMatch(/%%EOF$/);
  expect(errors).toEqual([]);
 });
 

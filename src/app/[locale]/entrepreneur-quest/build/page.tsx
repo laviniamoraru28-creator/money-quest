@@ -125,6 +125,7 @@ export default function EntrepreneurQuestBuildPage() {
 
           {reflectField && (
             <ReflectTextStage
+              isExplorer={progressState.ageBand === "explorer"}
               stageId={stage.id}
               value={state.business[reflectField] as string}
               onChange={(value) => updateBusinessField(reflectField, value)}
@@ -175,6 +176,7 @@ export default function EntrepreneurQuestBuildPage() {
 
           {stage.id === "choose-your-product" && (
             <ProductStage
+              suggestedIdea={progressState.ageBand === "explorer" ? state.business.ideaDescription : ""}
               category={state.business.productCategory}
               description={state.business.productDescription}
               onChangeCategory={(value) => updateBusinessField("productCategory", value)}
@@ -307,6 +309,7 @@ export default function EntrepreneurQuestBuildPage() {
 
           {stage.id === "create-your-final-pitch" && (
             <PitchHandoffStage
+              visual={progressState.ageBand === "explorer"}
               whyChooseUs={state.business.whyChooseUs}
               nextStep={state.business.nextStep}
               onChangeWhyChooseUs={(value) => updateBusinessField("whyChooseUs", value)}
@@ -403,6 +406,7 @@ function DataCard({ label, value }: { label: string; value: string }) {
 }
 
 function ReflectTextStage({
+  isExplorer,
   stageId,
   value,
   onChange,
@@ -414,8 +418,53 @@ function ReflectTextStage({
   onChange: (value: string) => void;
   onContinue: () => void;
   showSafetyHint?: boolean;
+  isExplorer: boolean;
 }) {
   const t = useTranslations();
+  const locale = useLocale();
+  if (isExplorer) {
+    const labels: Record<string, string[]> & {en: string[]} = {
+      en: ["Lost page", "Thirsty players", "Bookmarks", "Water stand", "Paper Stars", "Blue Drop"],
+      ro: ["Pagina pierdută", "Jucători însetați", "Semne de carte", "Stand cu apă", "Stele de hârtie", "Picătura albastră"],
+      fr: ["Page perdue", "Joueurs assoiffés", "Marque-pages", "Stand d’eau", "Étoiles de papier", "Goutte bleue"],
+      es: ["Página perdida", "Jugadores con sed", "Marcapáginas", "Puesto de agua", "Estrellas de papel", "Gota azul"],
+      it: ["Pagina persa", "Giocatori assetati", "Segnalibri", "Chiosco dell’acqua", "Stelle di carta", "Goccia blu"],
+      de: ["Seite verloren", "Durstige Spieler", "Lesezeichen", "Wasserstand", "Papiersterne", "Blauer Tropfen"],
+      pt: ["Página perdida", "Jogadores com sede", "Marcadores de livros", "Banca de água", "Estrelas de papel", "Gota azul"],
+      nl: ["Pagina kwijt", "Dorstige spelers", "Bladwijzers", "Waterkraam", "Papieren sterren", "Blauwe druppel"],
+      pl: ["Zgubiona strona", "Spragnieni gracze", "Zakładki do książek", "Stoisko z wodą", "Papierowe gwiazdy", "Niebieska kropla"],
+    };
+    const start = stageId === "find-a-problem" ? 0 : stageId === "create-an-idea" ? 2 : 4;
+    const options = (labels[locale] ?? labels.en).slice(start, start + 2);
+    const icons = ["📖", "🥵", "🔖", "🚰", "🌟", "💧"];
+    const prompt = t(`entrepreneurQuest.stages.${stageId}.fieldLabel`);
+    return <fieldset className="mt-sm">
+      <legend className="sr-only">{prompt}</legend>
+      <ReadAloudButton text={[prompt, ...options].join(". ")} uiLocale={explorerSpeechLang()} />
+      <div className="mt-sm grid min-w-0 grid-cols-[repeat(2,minmax(0,1fr))] gap-sm">
+        {options.map((option, index) => <button key={option} type="button"
+          data-explorer-reflect-option={stageId}
+          style={{ minHeight: 128 }}
+          className="min-w-0 rounded-3xl border-4 border-teal/30 bg-white p-sm text-center shadow-resting focus-visible:outline focus-visible:outline-4 focus-visible:outline-gold aria-pressed:border-teal aria-pressed:bg-teal/5"
+          aria-label={option}
+          aria-pressed={value === option} onClick={() => onChange(option)}>
+          <span aria-hidden="true" className="block text-6xl">{icons[start + index]}</span>
+          {value === option && <span aria-hidden="true" className="mt-2xs block text-3xl text-success-text">✓</span>}
+        </button>)}
+      </div>
+      {value && !options.includes(value) && <p className="sr-only">{value}</p>}
+      <button
+        type="button"
+        data-explorer-reflect-continue={stageId}
+        aria-label={t("entrepreneurQuest.saveAndContinueButton")}
+        disabled={!value.trim()}
+        onClick={onContinue}
+        className="mt-sm min-h-16 w-full rounded-2xl bg-teal px-md py-sm text-3xl font-bold text-white shadow-resting focus-visible:outline focus-visible:outline-4 focus-visible:outline-gold disabled:opacity-40"
+      >
+        <span aria-hidden="true">▶</span>
+      </button>
+    </fieldset>;
+  }
   const isBusinessName = stageId === "name-your-business";
   return (
     <div className="mt-sm">
@@ -465,6 +514,11 @@ function LogoStage({
   onContinue: () => void;
 }) {
   const t = useTranslations();
+  const [hasDesignedLogo, setHasDesignedLogo] = useState(false);
+  function chooseLogo<K extends keyof BusinessLogo>(field: K, value: BusinessLogo[K]) {
+    onChangeLogo(field, value);
+    setHasDesignedLogo(true);
+  }
   return (
     <div className="mt-sm">
       <div className="flex justify-center">
@@ -477,7 +531,7 @@ function LogoStage({
           <button
             key={shape}
             type="button"
-            onClick={() => onChangeLogo("shape", shape)}
+            onClick={() => chooseLogo("shape", shape)}
             aria-pressed={logo.shape === shape}
             aria-label={t(`entrepreneurQuest.logoShapes.${shape}`)}
             className={["min-h-touch-min-child rounded-sm border-2 px-sm py-2xs text-sm font-medium", logo.shape === shape ? "border-teal bg-teal/5 text-teal-text" : "border-ink/15 text-ink/80"].join(" ")}
@@ -493,7 +547,7 @@ function LogoStage({
           <button
             key={colorKey}
             type="button"
-            onClick={() => onChangeLogo("colorKey", colorKey)}
+            onClick={() => chooseLogo("colorKey", colorKey)}
             aria-pressed={logo.colorKey === colorKey}
             aria-label={colorKey}
             className={[
@@ -511,7 +565,7 @@ function LogoStage({
           <button
             key={symbol}
             type="button"
-            onClick={() => onChangeLogo("symbol", symbol)}
+            onClick={() => chooseLogo("symbol", symbol)}
             aria-pressed={logo.symbol === symbol}
             className={["grid h-touch-min-child w-touch-min-child place-items-center rounded-sm border-2 text-2xl", logo.symbol === symbol ? "border-teal bg-teal/5" : "border-ink/15"].join(" ")}
           >
@@ -533,7 +587,7 @@ function LogoStage({
         className="mt-2xs w-full rounded-sm border border-ink/20 px-xs py-2xs"
       />
 
-      <Button variant="quest-primary" className="mt-sm w-full" onClick={onContinue}>
+      <Button variant="quest-primary" className="mt-sm w-full" disabled={!hasDesignedLogo} onClick={onContinue}>
         {t("entrepreneurQuest.saveAndContinueButton")}
       </Button>
     </div>
@@ -541,12 +595,14 @@ function LogoStage({
 }
 
 function ProductStage({
+  suggestedIdea,
   category,
   description,
   onChangeCategory,
   onChangeDescription,
   onContinue,
 }: {
+  suggestedIdea: string;
   category: string;
   description: string;
   onChangeCategory: (value: string) => void;
@@ -567,6 +623,16 @@ function ProductStage({
       <label htmlFor="eq-product-description" className="mt-sm block text-sm font-medium">
         {t("entrepreneurQuest.stages.choose-your-product.descriptionLabel")}
       </label>
+      {suggestedIdea.trim() && (
+        <div className="my-xs flex flex-wrap items-center gap-xs">
+          <button type="button" className="min-h-12 rounded-sm border px-sm"
+            aria-pressed={description === suggestedIdea}
+            onClick={() => onChangeDescription(suggestedIdea)}>
+            <span aria-hidden="true">💡 </span>{suggestedIdea}
+          </button>
+          <ReadAloudButton text={suggestedIdea} uiLocale={explorerSpeechLang()} />
+        </div>
+      )}
       <textarea
         id="eq-product-description"
         value={description}
@@ -916,12 +982,14 @@ function MissionStage({
 }
 
 function PitchHandoffStage({
+  visual,
   whyChooseUs,
   nextStep,
   onChangeWhyChooseUs,
   onChangeNextStep,
   onFinish,
 }: {
+  visual: boolean;
   whyChooseUs: string;
   nextStep: string;
   onChangeWhyChooseUs: (value: string) => void;
@@ -929,6 +997,46 @@ function PitchHandoffStage({
   onFinish: () => void;
 }) {
   const t = useTranslations();
+  const locale = useLocale();
+  if (visual) {
+    const choices: Record<string, string[]> & { en: string[] } = {
+      en: ["Fair price", "Made with care", "Ask customers", "Try a new design"],
+      ro: ["Preț corect", "Făcut cu grijă", "Întreb clienții", "Încerc un model nou"],
+      es: ["Precio justo", "Hecho con cuidado", "Preguntar a los clientes", "Probar un nuevo diseño"],
+      fr: ["Prix juste", "Fabriqué avec soin", "Interroger les clients", "Essayer un nouveau modèle"],
+      de: ["Fairer Preis", "Sorgfältig gemacht", "Kunden fragen", "Neues Design testen"],
+      it: ["Prezzo equo", "Fatto con cura", "Chiedere ai clienti", "Provare un nuovo design"],
+      pt: ["Preço justo", "Feito com cuidado", "Perguntar aos clientes", "Testar um novo modelo"],
+      nl: ["Eerlijke prijs", "Met zorg gemaakt", "Klanten vragen", "Nieuw ontwerp testen"],
+      pl: ["Uczciwa cena", "Starannie wykonane", "Zapytam klientów", "Wypróbuję nowy wzór"],
+    };
+    const labels = choices[locale] ?? choices.en;
+    const groups = [
+      {prompt: "whyChooseLabel", labels: labels.slice(0, 2), icons: ["⚖️", "🧵"], value: whyChooseUs, choose: onChangeWhyChooseUs},
+      {prompt: "nextStepLabel", labels: labels.slice(2), icons: ["💬", "🎨"], value: nextStep, choose: onChangeNextStep},
+    ];
+    return (
+      <div className="grid gap-sm">
+        {groups.map(group => {
+          const prompt = t(`entrepreneurQuest.stages.create-your-final-pitch.${group.prompt}`);
+          return <fieldset key={group.prompt}>
+            <legend>{prompt}</legend>
+            <ReadAloudButton text={[prompt, ...group.labels].join(". ")} uiLocale={explorerSpeechLang()} />
+            <div className="flex flex-wrap gap-xs">
+              {group.labels.map((label, index) => <button type="button" key={label}
+                className="min-h-12 rounded-sm border p-xs aria-pressed:border-current aria-pressed:font-bold"
+                aria-pressed={group.value === label} onClick={() => group.choose(label)}>
+                <span aria-hidden="true">{group.icons[index]} {group.value === label ? "✓" : ""}</span> {label}
+              </button>)}
+            </div>
+          </fieldset>;
+        })}
+        <Button variant="quest-primary" disabled={!whyChooseUs.trim() || !nextStep.trim()} onClick={onFinish}>
+          {t("entrepreneurQuest.stages.create-your-final-pitch.viewPitchButton")}
+        </Button>
+      </div>
+    );
+  }
   return (
     <div className="mt-sm">
       <label htmlFor="eq-why-choose" className="text-sm font-medium">
