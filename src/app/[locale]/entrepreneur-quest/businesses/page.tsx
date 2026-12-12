@@ -9,6 +9,7 @@ import {useExplorerBusinesses} from "@/lib/entrepreneur-quest/use-explorer-busin
 import {BUSINESS_CATEGORIES, type BusinessCategoryId} from "@/lib/entrepreneur-quest/businesses";
 import {formatCurrency} from "@/lib/currency/format";
 import {explorerSpeechLang} from "@/lib/explorer/speech-lang";
+import {EXPLORER_BUSINESS_SCENARIOS, OPENING_HOURS} from "@/content/explorer-business-scenarios";
 
 type Copy = {
   title:string;
@@ -20,6 +21,8 @@ type Copy = {
   counter:string;
   price:string;
   practice:string;
+  hours:string;
+  change:string;
   materials:string;
   customer:string;
   buy:string;
@@ -31,15 +34,15 @@ type Copy = {
 };
 
 const COPY: Record<string, Copy> = {
-  en:{title:"My five shops",choose:"Choose a shop",create:"Open shop",colour:"Choose a colour",product:"Make a product",design:"Choose a design",counter:"Arrange the shop",price:"Set the price",practice:"Practice first",materials:"Prepare materials",customer:"Serve a customer",buy:"Buy materials",sell:"Make a sale",retry:"Try again",ready:"Shop ready",shops:["Lemonade stand","Cake shop","Flower shop","Bracelet shop","Fruit and veg shop"],products:["Lemonade","Cupcake","Flower bunch","Bracelet","Fruit basket"]},
-  ro:{title:"Cele cinci magazine",choose:"Alege un magazin",create:"Deschide magazinul",colour:"Alege o culoare",product:"Creează un produs",design:"Alege un model",counter:"Aranjează magazinul",price:"Alege prețul",practice:"Exersează întâi",materials:"Pregătește materialele",customer:"Servește un client",buy:"Cumpără materiale",sell:"Fă o vânzare",retry:"Încearcă din nou",ready:"Magazin pregătit",shops:["Stand de limonadă","Cofetărie","Florărie","Magazin de brățări","Magazin de fructe și legume"],products:["Limonadă","Brioșă","Buchet de flori","Brățară","Coș cu fructe"]},
-  es:{title:"Mis cinco tiendas",choose:"Elige una tienda",create:"Abrir tienda",colour:"Elige un color",product:"Crea un producto",design:"Elige un diseño",counter:"Organiza la tienda",price:"Pon el precio",practice:"Practica primero",materials:"Prepara materiales",customer:"Atiende a un cliente",buy:"Compra materiales",sell:"Haz una venta",retry:"Inténtalo de nuevo",ready:"Tienda lista",shops:["Puesto de limonada","Pastelería","Floristería","Tienda de pulseras","Frutería"],products:["Limonada","Magdalena","Ramo de flores","Pulsera","Cesta de fruta"]},
-  fr:{title:"Mes cinq boutiques",choose:"Choisis une boutique",create:"Ouvrir la boutique",colour:"Choisis une couleur",product:"Crée un produit",design:"Choisis un modèle",counter:"Organise la boutique",price:"Fixe le prix",practice:"Entraîne-toi d’abord",materials:"Prépare le matériel",customer:"Sers un client",buy:"Achète le matériel",sell:"Fais une vente",retry:"Réessaie",ready:"Boutique prête",shops:["Stand de limonade","Pâtisserie","Fleuriste","Boutique de bracelets","Magasin de fruits et légumes"],products:["Limonade","Petit gâteau","Bouquet","Bracelet","Panier de fruits"]},
-  de:{title:"Meine fünf Läden",choose:"Wähle einen Laden",create:"Laden öffnen",colour:"Wähle eine Farbe",product:"Stelle ein Produkt her",design:"Wähle ein Design",counter:"Richte den Laden ein",price:"Lege den Preis fest",practice:"Erst üben",materials:"Material vorbereiten",customer:"Kunden bedienen",buy:"Material kaufen",sell:"Verkaufen",retry:"Noch einmal",ready:"Laden bereit",shops:["Limonadenstand","Konditorei","Blumenladen","Armbandladen","Obst- und Gemüseladen"],products:["Limonade","Küchlein","Blumenstrauß","Armband","Obstkorb"]},
-  it:{title:"I miei cinque negozi",choose:"Scegli un negozio",create:"Apri il negozio",colour:"Scegli un colore",product:"Crea un prodotto",design:"Scegli un modello",counter:"Sistema il negozio",price:"Scegli il prezzo",practice:"Prima fai pratica",materials:"Prepara i materiali",customer:"Servi un cliente",buy:"Compra materiali",sell:"Fai una vendita",retry:"Riprova",ready:"Negozio pronto",shops:["Chiosco di limonata","Pasticceria","Negozio di fiori","Negozio di braccialetti","Negozio di frutta e verdura"],products:["Limonata","Dolcetto","Mazzo di fiori","Braccialetto","Cesto di frutta"]},
-  pt:{title:"As minhas cinco lojas",choose:"Escolhe uma loja",create:"Abrir loja",colour:"Escolhe uma cor",product:"Cria um produto",design:"Escolhe um modelo",counter:"Organiza a loja",price:"Define o preço",practice:"Pratica primeiro",materials:"Prepara os materiais",customer:"Atende um cliente",buy:"Compra materiais",sell:"Faz uma venda",retry:"Tenta de novo",ready:"Loja pronta",shops:["Banca de limonada","Pastelaria","Florista","Loja de pulseiras","Loja de frutas e legumes"],products:["Limonada","Bolinho","Ramo de flores","Pulseira","Cesto de fruta"]},
-  nl:{title:"Mijn vijf winkels",choose:"Kies een winkel",create:"Open winkel",colour:"Kies een kleur",product:"Maak een product",design:"Kies een ontwerp",counter:"Richt de winkel in",price:"Kies de prijs",practice:"Oefen eerst",materials:"Leg materialen klaar",customer:"Help een klant",buy:"Koop materialen",sell:"Verkoop iets",retry:"Probeer opnieuw",ready:"Winkel klaar",shops:["Limonadekraam","Taartenwinkel","Bloemenwinkel","Armbandjeswinkel","Groente- en fruitwinkel"],products:["Limonade","Cakeje","Boeket","Armbandje","Fruitmand"]},
-  pl:{title:"Moje pięć sklepów",choose:"Wybierz sklep",create:"Otwórz sklep",colour:"Wybierz kolor",product:"Zrób produkt",design:"Wybierz wzór",counter:"Ustaw sklep",price:"Ustal cenę",practice:"Najpierw poćwicz",materials:"Przygotuj materiały",customer:"Obsłuż klienta",buy:"Kup materiały",sell:"Sprzedaj",retry:"Spróbuj ponownie",ready:"Sklep gotowy",shops:["Stoisko z lemoniadą","Cukiernia","Kwiaciarnia","Sklep z bransoletkami","Warzywniak"],products:["Lemoniada","Babeczka","Bukiet","Bransoletka","Kosz owoców"]},
+  en:{title:"My five shops",choose:"Choose a shop",create:"Open shop",colour:"Choose a colour",product:"Make a product",design:"Choose a design",counter:"Arrange the shop",price:"Set the price",practice:"Practice first",hours:"Choose opening time",change:"Give change",materials:"Prepare materials",customer:"Serve a customer",buy:"Buy materials",sell:"Make a sale",retry:"Try again",ready:"Shop ready",shops:["Lemonade stand","Cake shop","Flower shop","Bracelet shop","Fruit and veg shop"],products:["Lemonade","Cupcake","Flower bunch","Bracelet","Fruit basket"]},
+  ro:{title:"Cele cinci magazine",choose:"Alege un magazin",create:"Deschide magazinul",colour:"Alege o culoare",product:"Creează un produs",design:"Alege un model",counter:"Aranjează magazinul",price:"Alege prețul",practice:"Exersează întâi",hours:"Alege ora de deschidere",change:"Dă restul",materials:"Pregătește materialele",customer:"Servește un client",buy:"Cumpără materiale",sell:"Fă o vânzare",retry:"Încearcă din nou",ready:"Magazin pregătit",shops:["Stand de limonadă","Cofetărie","Florărie","Magazin de brățări","Magazin de fructe și legume"],products:["Limonadă","Brioșă","Buchet de flori","Brățară","Coș cu fructe"]},
+  es:{title:"Mis cinco tiendas",choose:"Elige una tienda",create:"Abrir tienda",colour:"Elige un color",product:"Crea un producto",design:"Elige un diseño",counter:"Organiza la tienda",price:"Pon el precio",practice:"Practica primero",hours:"Elige la hora de apertura",change:"Da el cambio",materials:"Prepara materiales",customer:"Atiende a un cliente",buy:"Compra materiales",sell:"Haz una venta",retry:"Inténtalo de nuevo",ready:"Tienda lista",shops:["Puesto de limonada","Pastelería","Floristería","Tienda de pulseras","Frutería"],products:["Limonada","Magdalena","Ramo de flores","Pulsera","Cesta de fruta"]},
+  fr:{title:"Mes cinq boutiques",choose:"Choisis une boutique",create:"Ouvrir la boutique",colour:"Choisis une couleur",product:"Crée un produit",design:"Choisis un modèle",counter:"Organise la boutique",price:"Fixe le prix",practice:"Entraîne-toi d’abord",hours:"Choisis l’heure d’ouverture",change:"Rends la monnaie",materials:"Prépare le matériel",customer:"Sers un client",buy:"Achète le matériel",sell:"Fais une vente",retry:"Réessaie",ready:"Boutique prête",shops:["Stand de limonade","Pâtisserie","Fleuriste","Boutique de bracelets","Magasin de fruits et légumes"],products:["Limonade","Petit gâteau","Bouquet","Bracelet","Panier de fruits"]},
+  de:{title:"Meine fünf Läden",choose:"Wähle einen Laden",create:"Laden öffnen",colour:"Wähle eine Farbe",product:"Stelle ein Produkt her",design:"Wähle ein Design",counter:"Richte den Laden ein",price:"Lege den Preis fest",practice:"Erst üben",hours:"Wähle die Öffnungszeit",change:"Gib Wechselgeld",materials:"Material vorbereiten",customer:"Kunden bedienen",buy:"Material kaufen",sell:"Verkaufen",retry:"Noch einmal",ready:"Laden bereit",shops:["Limonadenstand","Konditorei","Blumenladen","Armbandladen","Obst- und Gemüseladen"],products:["Limonade","Küchlein","Blumenstrauß","Armband","Obstkorb"]},
+  it:{title:"I miei cinque negozi",choose:"Scegli un negozio",create:"Apri il negozio",colour:"Scegli un colore",product:"Crea un prodotto",design:"Scegli un modello",counter:"Sistema il negozio",price:"Scegli il prezzo",practice:"Prima fai pratica",hours:"Scegli l’orario di apertura",change:"Dai il resto",materials:"Prepara i materiali",customer:"Servi un cliente",buy:"Compra materiali",sell:"Fai una vendita",retry:"Riprova",ready:"Negozio pronto",shops:["Chiosco di limonata","Pasticceria","Negozio di fiori","Negozio di braccialetti","Negozio di frutta e verdura"],products:["Limonata","Dolcetto","Mazzo di fiori","Braccialetto","Cesto di frutta"]},
+  pt:{title:"As minhas cinco lojas",choose:"Escolhe uma loja",create:"Abrir loja",colour:"Escolhe uma cor",product:"Cria um produto",design:"Escolhe um modelo",counter:"Organiza a loja",price:"Define o preço",practice:"Pratica primeiro",hours:"Escolhe a hora de abertura",change:"Dá o troco",materials:"Prepara os materiais",customer:"Atende um cliente",buy:"Compra materiais",sell:"Faz uma venda",retry:"Tenta de novo",ready:"Loja pronta",shops:["Banca de limonada","Pastelaria","Florista","Loja de pulseiras","Loja de frutas e legumes"],products:["Limonada","Bolinho","Ramo de flores","Pulseira","Cesto de fruta"]},
+  nl:{title:"Mijn vijf winkels",choose:"Kies een winkel",create:"Open winkel",colour:"Kies een kleur",product:"Maak een product",design:"Kies een ontwerp",counter:"Richt de winkel in",price:"Kies de prijs",practice:"Oefen eerst",hours:"Kies de openingstijd",change:"Geef wisselgeld",materials:"Leg materialen klaar",customer:"Help een klant",buy:"Koop materialen",sell:"Verkoop iets",retry:"Probeer opnieuw",ready:"Winkel klaar",shops:["Limonadekraam","Taartenwinkel","Bloemenwinkel","Armbandjeswinkel","Groente- en fruitwinkel"],products:["Limonade","Cakeje","Boeket","Armbandje","Fruitmand"]},
+  pl:{title:"Moje pięć sklepów",choose:"Wybierz sklep",create:"Otwórz sklep",colour:"Wybierz kolor",product:"Zrób produkt",design:"Wybierz wzór",counter:"Ustaw sklep",price:"Ustal cenę",practice:"Najpierw poćwicz",hours:"Wybierz godzinę otwarcia",change:"Wydaj resztę",materials:"Przygotuj materiały",customer:"Obsłuż klienta",buy:"Kup materiały",sell:"Sprzedaj",retry:"Spróbuj ponownie",ready:"Sklep gotowy",shops:["Stoisko z lemoniadą","Cukiernia","Kwiaciarnia","Sklep z bransoletkami","Warzywniak"],products:["Lemoniada","Babeczka","Bukiet","Bransoletka","Kosz owoców"]},
 };
 
 const SHOP_ICONS = ["🍋","🧁","🌻","📿","🍎"];
@@ -69,12 +72,24 @@ export default function ExplorerBusinessesPage() {
   const productName = copy.products[categoryIndex] ?? copy.products[0] ?? "";
   const shopIcon = SHOP_ICONS[categoryIndex] ?? "🏪";
   const productIcon = PRODUCT_ICONS[categoryIndex] ?? "🧺";
+  const scenario = EXPLORER_BUSINESS_SCENARIOS[selected];
   const business = businesses.state.businesses[selected];
   const product = business?.products[0];
-  const isReady = Boolean(business?.visual.colorwayId && business?.visual.shopConfiguration.counter && product?.designId);
+  const correctChange = product ? 500-product.priceMinorUnits : 0;
+  const isReady = Boolean(business?.visual.colorwayId && business?.visual.shopConfiguration.counter && product?.designId
+    && business.visual.shopConfiguration.practice===scenario.id
+    && business.visual.shopConfiguration.customer===scenario.customer
+    && business.visual.shopConfiguration.hours===scenario.openingHour
+    && business.visual.shopConfiguration.change===String(correctChange));
   const completedCount = useMemo(() => BUSINESS_CATEGORIES.filter(category => {
     const item = businesses.state.businesses[category.id];
-    return Boolean(item?.visual.colorwayId && item?.visual.shopConfiguration.counter && item?.products[0]?.designId);
+    const itemProduct=item?.products[0];
+    const itemScenario=EXPLORER_BUSINESS_SCENARIOS[category.id];
+    return Boolean(item?.visual.colorwayId && item.visual.shopConfiguration.counter && itemProduct?.designId
+      && item.visual.shopConfiguration.practice===itemScenario.id
+      && item.visual.shopConfiguration.customer===itemScenario.customer
+      && item.visual.shopConfiguration.hours===itemScenario.openingHour
+      && item.visual.shopConfiguration.change===String(500-itemProduct.priceMinorUnits));
   }).length,[businesses.state.businesses]);
 
   if (!progressLoaded || !businesses.isLoaded) return <div className="grid min-h-screen place-items-center bg-fog">{t("common.loading")}</div>;
@@ -88,7 +103,39 @@ export default function ExplorerBusinessesPage() {
   }
 
   function addStarterProduct() {
-    businesses.addProduct(selected,{name:productName,materialCostMinorUnits:100,priceMinorUnits:200});
+    businesses.addProduct(selected,{name:productName,materialCostMinorUnits:scenario.materialCostMinorUnits,priceMinorUnits:scenario.defaultPriceMinorUnits});
+  }
+
+  function choosePractice(symbol:string) {
+    if (symbol!==scenario.practiceOrder[practiceStep]) {
+      setPracticeStep(0);
+      setStatus("↻");
+      return;
+    }
+    const next=practiceStep+1;
+    setPracticeStep(next);
+    setStatus("✓");
+    if (next===scenario.practiceOrder.length) {
+      businesses.setShopConfiguration(selected,"practice",scenario.id);
+    }
+  }
+
+  function chooseHour(hour:string) {
+    if (hour!==scenario.openingHour) {
+      setStatus("↻");
+      return;
+    }
+    businesses.setShopConfiguration(selected,"hours",hour);
+    setStatus("✓");
+  }
+
+  function chooseChange(amount:number) {
+    if (amount!==correctChange) {
+      setStatus("↻");
+      return;
+    }
+    businesses.setShopConfiguration(selected,"change",String(amount));
+    setStatus("✓");
   }
 
   function buy() {
@@ -153,8 +200,23 @@ export default function ExplorerBusinessesPage() {
           </Step>
 
           <Step title={copy.practice} icon="🧪">
-            <button type="button" data-business-practice-materials aria-label={copy.materials} onClick={() => {setPracticeStep(1);setStatus("✓");}} className="min-h-24 flex-1 rounded-3xl border-4 border-teal/20 bg-white text-5xl aria-pressed:border-teal" aria-pressed={practiceStep>=1}><span aria-hidden="true">🧺 ➜ {productIcon}</span></button>
-            <button type="button" data-business-practice-customer aria-label={copy.customer} disabled={practiceStep<1} onClick={() => {setPracticeStep(2);setStatus("✓");}} className="min-h-24 flex-1 rounded-3xl border-4 border-teal/20 bg-white text-5xl disabled:opacity-30 aria-pressed:border-teal" aria-pressed={practiceStep>=2}><span aria-hidden="true">{productIcon} ➜ 🙂</span></button>
+            <div data-business-practice-target={scenario.id} className="w-full text-center text-5xl" aria-label={`${copy.materials}: ${scenario.target}`}><span aria-hidden="true">{scenario.target}</span></div>
+            {scenario.practiceOptions.map(symbol => <button key={symbol} type="button" data-business-practice-option={symbol} aria-label={`${copy.materials}: ${symbol}`} onClick={() => choosePractice(symbol)}
+              className="grid h-20 w-20 place-items-center rounded-3xl border-4 border-teal/20 bg-white text-5xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-gold"><span aria-hidden="true">{symbol}</span></button>)}
+            <div className="w-full text-center text-2xl" aria-hidden="true">{scenario.practiceOrder.slice(0,practiceStep).join("")} {business.visual.shopConfiguration.practice===scenario.id ? "✓" : ""}</div>
+            <button type="button" data-business-practice-customer aria-label={copy.customer} disabled={business.visual.shopConfiguration.practice!==scenario.id} onClick={() => {businesses.setShopConfiguration(selected,"customer",scenario.customer);setStatus("✓");}}
+              className="min-h-24 w-full rounded-3xl border-4 border-teal/20 bg-white text-5xl disabled:opacity-30 aria-pressed:border-teal" aria-pressed={business.visual.shopConfiguration.customer===scenario.customer}><span aria-hidden="true">{productIcon} ➜ {scenario.customer}</span></button>
+          </Step>
+
+          <Step title={copy.hours} icon="🕒">
+            {OPENING_HOURS.map(hour => <button key={hour.id} type="button" data-business-hour={hour.id} aria-label={`${copy.hours}: ${hour.id}`} aria-pressed={business.visual.shopConfiguration.hours===hour.id} onClick={() => chooseHour(hour.id)}
+              className="grid h-20 w-20 place-items-center rounded-3xl border-4 border-teal/20 bg-white text-5xl aria-pressed:border-teal"><span aria-hidden="true">{hour.icon}</span></button>)}
+          </Step>
+
+          <Step title={copy.change} icon="🪙">
+            <div className="w-full text-center text-4xl" aria-hidden="true">🪙5 ➜ {productIcon} + ❓</div>
+            {[100,200,300].map(amount => <button key={amount} type="button" data-business-change={amount} aria-label={`${copy.change}: ${formatCurrency(amount,progress.currencyCode,locale)}`} aria-pressed={business.visual.shopConfiguration.change===String(amount)} onClick={() => chooseChange(amount)}
+              className="min-h-16 min-w-0 flex-[1_1_5rem] break-words rounded-full border-4 border-gold bg-white px-1 text-base font-bold leading-tight aria-pressed:bg-gold/30">{formatCurrency(amount,progress.currencyCode,locale)}</button>)}
           </Step>
 
           <div className="mt-sm grid grid-cols-2 gap-xs">
@@ -168,7 +230,7 @@ export default function ExplorerBusinessesPage() {
           </div>
         </>}
 
-        <div role="status" className="mt-sm min-h-12 text-center text-4xl">{status}</div>
+        <div role="status" data-business-feedback className="mt-sm min-h-12 text-center text-4xl">{status}</div>
         {isReady && <div data-business-ready className="rounded-3xl border-4 border-success bg-success/10 p-sm text-center" role="status"><span aria-hidden="true" className="text-5xl">🏪✅</span><span className="sr-only">{copy.ready}</span></div>}
       </section>}
     </main>
@@ -178,6 +240,7 @@ export default function ExplorerBusinessesPage() {
 function Step({title,icon,children}:{title:string;icon:string;children:ReactNode}) {
   return <fieldset className="mt-sm min-w-0 rounded-3xl border-2 border-ink/10 bg-white/70 p-xs">
     <legend className="px-xs text-sm font-bold"><span aria-hidden="true">{icon}</span><span className="sr-only">{title}</span></legend>
+    <div className="mb-xs flex justify-center"><ReadAloudButton text={title} uiLocale={explorerSpeechLang()} /></div>
     <div className="flex min-w-0 flex-wrap justify-center gap-xs">{children}</div>
   </fieldset>;
 }
