@@ -62,7 +62,7 @@ for (const locale of LOCALES) {
           await expect(scene).toContainText("🏦");
           break;
         case "giving":
-          await expect(scene).toContainText("🪙");
+          await expect(scene.locator('[data-learning-cash="coin"]')).toHaveCount(5);
           await expect(scene).not.toContainText("📱");
           break;
         case "digital_money":
