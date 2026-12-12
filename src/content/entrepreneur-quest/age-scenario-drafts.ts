@@ -105,7 +105,7 @@ export const entrepreneurProfitActivity = {
     transfer: "Try another sale. Six coins come in and materials cost four. Move the four cost coins aside.",
   },
   strategist: {
-    prompt: "You start with 23 tokens and spend them on 10 kits and a stall. Four kits sell for 5 tokens each. The platform takes half a token per sale. Why is cash lower even though you earned a profit?",
+    prompt: "You start with 23 tokens. Each of the 10 kits costs 2 tokens to make, and the stall costs 3 tokens. Four kits sell for 5 tokens each. The platform takes half a token per sale. Why is cash lower even though you earned a profit?",
     inputs: { price: 500, unitCost: 200, unitFee: 50, fixedCost: 300, stock: 10, demand: 4, openingCash: 2300 },
     choices: [
       { label: "Six unsold kits still tie up cash.", feedback: "Yes. Cash fell from 23 to 18 tokens. You have 12 tokens in unsold stock and made 7 tokens of profit on the period.", canContinue: true },
