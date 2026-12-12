@@ -1,8 +1,6 @@
 import assert from "node:assert/strict";
 import { LOCALES } from "@/i18n/config";
 import { lessonAssistantCopy } from "@/i18n/lesson-assistant-copy";
-import { hasExplorerComic } from "@/content/explorer-comic-topics";
-import { explorerComicTranscripts } from "@/content/explorer-comic-transcripts";
 import { LESSON_STRUCTURES } from "@/content/curriculum/structures";
 import { AGENCY_MISSIONS } from "@/lib/agency/missions";
 import { getAssistantLesson, getAssistantMission } from "@/lib/lesson-assistant/lesson-context";
@@ -21,8 +19,8 @@ async function main() {
       assert.equal(context?.level, structure.ageBand);
       assert.equal(context?.title, (messages.curriculum as Record<string, { title: string }>)[structure.id]?.title);
       assert.ok(context?.objective);
-      if (structure.ageBand === "explorer" && hasExplorerComic(structure.topicId)) {
-        assert.equal(context.explanation, explorerComicTranscripts[structure.topicId][locale].slice(0, 550));
+      if (structure.ageBand === "explorer") {
+        assert.ok(context.existingActivities.includes(context.explanation), structure.topicId);
       }
     }
 
