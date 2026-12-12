@@ -12,7 +12,7 @@ import { useCallback, useEffect, useState } from "react";
  */
 const PREFS_STORAGE_KEY = "moneyquest_accessibility_prefs_v1";
 
-interface AccessibilityPrefs {
+export interface AccessibilityPrefs {
   presentation: "cinematic" | "balanced" | "calm";
   reducedMotion: boolean;
   focusMode: boolean;
@@ -20,25 +20,66 @@ interface AccessibilityPrefs {
   imageSize: "full" | "small" | "minimal";
   textSize: "normal" | "large" | "extra";
   highContrast: boolean;
+  /**
+   * Inclusive Learning & Neurodiversity Standard INC-05: the three
+   * narration/effects modes ("silence" | "voice" | "voice-and-effects")
+   * - deliberately separate from ambience below, since INC-05 requires
+   * ambience to be controllable independently of this mode (e.g. voice
+   * narration with ambience off, or silence with ambience still on).
+   * Work owns wiring this into the actual sound-manager/narration
+   * behavior and the consolidated settings UI; this is the contract
+   * only. Defaults to "voice-and-effects" to match the existing
+   * default (sound on, `use-sound.ts`'s `isMuted` starts false).
+   */
+  audioMode: "silence" | "voice" | "voice-and-effects";
+  /**
+   * INC-05 "independent ambience control". Shape matches
+   * BackgroundSound.tsx's existing local state exactly (same 4 sounds,
+   * same 0-100 volume, same default sound/volume/off) so Work can
+   * replace that component's ephemeral useState with these persisted,
+   * validated fields as a like-for-like swap, with ambience staying
+   * off (unchanged default experience) until a child explicitly turns
+   * it on - BackgroundSound.tsx currently has "no storage" at all (see
+   * its own doc comment), so nothing is lost by migrating to this.
+   */
+  ambienceEnabled: boolean;
+  ambienceSound: "waves" | "forest" | "rain" | "notes";
+  ambienceVolume: number;
 }
 
-const DEFAULT_PREFS: AccessibilityPrefs = { presentation: "balanced", reducedMotion: false, focusMode: false, nightView: false, imageSize: "full", textSize: "normal", highContrast: false };
+export const DEFAULT_PREFS: AccessibilityPrefs = { presentation: "balanced", reducedMotion: false, focusMode: false, nightView: false, imageSize: "full", textSize: "normal", highContrast: false, audioMode: "voice-and-effects", ambienceEnabled: false, ambienceSound: "waves", ambienceVolume: 20 };
+
+/**
+ * Pure validation, deliberately separate from the localStorage I/O
+ * around it (same split as local-progress/state.ts and businesses.ts)
+ * so it's directly unit-testable without a browser - every field is
+ * independently clamped to a known-safe value, never trusting a raw
+ * parsed blob (an older app version's shape, a hand-edited value, or
+ * storage corruption) to already match this type.
+ */
+export function validateAccessibilityPrefs(parsed: unknown): AccessibilityPrefs {
+  const value = (parsed ?? {}) as Record<string, unknown>;
+  return {
+    presentation: ["cinematic", "calm"].includes(value.presentation as string) ? (value.presentation as AccessibilityPrefs["presentation"]) : "balanced",
+    reducedMotion: Boolean(value.reducedMotion),
+    focusMode: Boolean(value.focusMode),
+    nightView: Boolean(value.nightView),
+    imageSize: ["full", "small", "minimal"].includes(value.imageSize as string) ? (value.imageSize as AccessibilityPrefs["imageSize"]) : "full",
+    textSize: ["normal", "large", "extra"].includes(value.textSize as string) ? (value.textSize as AccessibilityPrefs["textSize"]) : "normal",
+    highContrast: Boolean(value.highContrast),
+    audioMode: ["silence", "voice"].includes(value.audioMode as string) ? (value.audioMode as AccessibilityPrefs["audioMode"]) : "voice-and-effects",
+    ambienceEnabled: Boolean(value.ambienceEnabled),
+    ambienceSound: ["forest", "rain", "notes"].includes(value.ambienceSound as string) ? (value.ambienceSound as AccessibilityPrefs["ambienceSound"]) : "waves",
+    ambienceVolume: Number.isFinite(value.ambienceVolume) ? Math.min(100, Math.max(0, Math.round(value.ambienceVolume as number))) : 20,
+  };
+}
 
 function readPrefsFromStorage(): AccessibilityPrefs {
   if (typeof window === "undefined") return DEFAULT_PREFS;
   try {
     const raw = window.localStorage.getItem(PREFS_STORAGE_KEY);
     if (!raw) return DEFAULT_PREFS;
-    const parsed = JSON.parse(raw);
-    return {
-      presentation: ["cinematic","calm"].includes(parsed.presentation) ? parsed.presentation : "balanced",
-      reducedMotion: Boolean(parsed.reducedMotion),
-      focusMode: Boolean(parsed.focusMode),
-      nightView: Boolean(parsed.nightView),
-      imageSize: ["full","small","minimal"].includes(parsed.imageSize) ? parsed.imageSize : "full",
-      textSize: ["normal","large","extra"].includes(parsed.textSize) ? parsed.textSize : "normal",
-      highContrast: Boolean(parsed.highContrast),
-    };
+    return validateAccessibilityPrefs(JSON.parse(raw));
   } catch {
     return DEFAULT_PREFS;
   }
