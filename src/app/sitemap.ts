@@ -5,6 +5,7 @@ import { ACTIVE_LOCALES } from "@/i18n/config";
 import {libraryPeople} from "@/content/people";
 import {publicOriginalBooks as originalBooks, publicShortReads as libraryBooks} from "@/content/library-publication";
 import { museumRooms } from "@/content/discovery";
+import { checkoutPaused } from "@/lib/commerce/checkout-pause";
 
 /**
  * Covers every genuinely public, indexable page — the landing page,
@@ -28,7 +29,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // with no unique indexable content (see feedback/layout.tsx's own
   // noindex), not an oversight — listing a noindexed URL in the
   // sitemap would just send Google a contradictory signal.
-  const staticPaths = ["/quiet-corner", "/parents/resources", "/parents/shop", "/parents/shop/terms", "/reviews", "/brain-lab", "/mind-lab", "/future-skills", "/inclusive-learning", "", "/learn", "/privacy", "/contact", "/parent-info"];
+  //
+  // /parents/shop(/terms) are excluded for the same reason while
+  // checkoutPaused() holds (the owner's free-only period): the shop
+  // page itself calls notFound() in that state, so sitemapping it
+  // would tell search engines a 404 is a real, important page.
+  const staticPaths = ["/quiet-corner", "/parents/resources", ...(checkoutPaused() ? [] : ["/parents/shop", "/parents/shop/terms"]), "/reviews", "/brain-lab", "/mind-lab", "/future-skills", "/inclusive-learning", "", "/learn", "/privacy", "/contact", "/parent-info"];
   const articlePaths = ARTICLE_STRUCTURES.map((a) => `/learn/${a.slug}`);
   const allPaths = [...staticPaths, ...articlePaths];
 
