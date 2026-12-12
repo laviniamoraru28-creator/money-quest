@@ -11,7 +11,7 @@
 
 ## Requirement ID scheme
 
-`<SECTION>-<NN>`, assigned once, never reused, never renumbered even if a requirement is dropped (mark it `WITHDRAWN` in the tracker instead). Sections: `STR` (educational structure), `EXP`/`BLD`/`STG` (age bands), `MOD` (modern relevance), `CIN` (cinematic), `NAV` (navigation), `PER` (personalisation), `RWD` (rewards), `FBK` (magical feedback), `ADU` (adult ecosystem), `FCS` (Family Cloud Sync), `WAL` (wallet), `AGT` (educational agents), `AST` (AI Lesson Assistant), `QA` (automated QA), `MIS` (additional requirements).
+`<SECTION>-<NN>`, assigned once, never reused, never renumbered even if a requirement is dropped (mark it `WITHDRAWN` in the tracker instead). Sections: `STR` (educational structure), `EXP`/`BLD`/`STG` (age bands), `MOD` (modern relevance), `CIN` (cinematic), `NAV` (navigation), `PER` (personalisation), `RWD` (rewards), `FBK` (magical feedback), `ADU` (adult ecosystem), `FCS` (Family Cloud Sync), `WAL` (wallet), `AGT` (educational agents), `AST` (AI Lesson Assistant), `QA` (automated QA), `MIS` (additional requirements), `LOC` (localisation and linguistic quality).
 
 ---
 
@@ -155,6 +155,10 @@
 - **MIS-10**: Preserve the existing AI Lesson Assistant work.
 - **MIS-11**: Complete SEO and performance optimisation **after** major educational changes stabilise (sequencing, not a current task).
 - **MIS-12**: Defer the standalone mobile application until the website is stable (sequencing, not a current task).
+
+## Localisation and linguistic quality
+
+- **LOC-01**: Owner-approved final release gate (issue #79, 11 Dec 2026), triggered by the owner observing unnatural Romanian wording in a live SEO article. Run a comprehensive linguistic and localisation review across all 9 languages (EN RO ES FR DE IT PT NL PL) covering every user-facing string and article, lessons, activities, feedback/dialogues, navigation, library, SEO titles/descriptions, PDFs/certificates, adult hubs, AI preset questions/knowledge/fallbacks, and audio/read-aloud scripts - natural idiomatic phrasing, age-appropriate vocabulary, terminology consistency, cultural/jurisdiction accuracy, grammar, punctuation, placeholders, pluralisation, text overflow, and actual read-aloud pronunciation where supported. Preserve educational meaning, SEO intent, and Explorer's no-mandatory-literacy rule. Maintain a per-locale inventory with reviewed-coverage evidence that distinguishes automated checks from real linguistic review; use independent bilingual review where available and disclose any language still lacking native-human validation - no invented signoff, no blanket machine-translation overwrite. Scheduled for after content stabilisation and before publication; does not interrupt current implementation work. Educational coordinator owns meaning/age fit; Language Guardian and the existing growth team own localisation/SEO review; Claude/Work implement fixes; Muse verifies the rendered UX; ChatGPT coordinates. No new agents, no duplicate tasks.
 
 ---
 
