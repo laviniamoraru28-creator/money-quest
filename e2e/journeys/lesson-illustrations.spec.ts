@@ -4,7 +4,6 @@ import {LOCALES} from '../../src/i18n/config';
 import {LESSON_STRUCTURES} from '../../src/content/curriculum/structures';
 import {createDefaultState} from '../../src/lib/local-progress/state';
 import {moneyExamplesCopy} from '../../src/content/money-examples-copy';
-import {hasExplorerComic} from '../../src/content/explorer-comic-topics';
 
 const images: Record<string, string> = {
  money_basics:'money-basics', needs_wants:'needs-wants', saving:'saving', digital_money:'digital-money',
@@ -12,23 +11,13 @@ const images: Record<string, string> = {
 };
 async function checkLayout(page: Page) {
  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
- // Mutually exclusive: an English Explorer comic topic renders
- // [data-explorer-comic-lesson] instead of [data-lesson-illustration]
- // (see explorer-comic-lessons.spec.ts) — never both.
- const illustration=page.locator('[data-lesson-illustration], [data-explorer-comic-lesson]');
+ const illustration=page.locator('[data-lesson-illustration]');
  const box=await illustration.boundingBox();
  expect(box).not.toBeNull();
  expect(box!.x).toBeGreaterThanOrEqual(0);
  expect(box!.x+box!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
  const heading=await page.locator('[data-lesson-section="lesson"] h1').boundingBox();
  expect(heading).not.toBeNull();
- // The comic's own wrapper also contains its heading (unlike the old
- // illustration, a sibling of its own text block), so the overlap
- // check below compares the actual image/svg's box, not the
- // container's — otherwise a comic's box trivially "overlaps" its own
- // heading by containment. Stacked on phones, side by side on desktop
- // for the old layout; heading-above-image for the comic layout —
- // never actually overlapping in any of the three.
  const artBox=await illustration.locator('img, svg').first().boundingBox();
  expect(artBox).not.toBeNull();
  expect(
@@ -165,15 +154,6 @@ for(const locale of LOCALES) for(const band of ['explorer','builder','strategist
     for (const image of await scene.locator('img:visible').all()) {
      await expect.poll(() => image.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0)).toBe(true);
     }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
-   } else if (band === 'explorer' && hasExplorerComic(lesson.topicId)) {
-    // Comic topics: the usual illustration+prose panel is replaced
-    // entirely (see explorer-comic-lessons.spec.ts for the full
-    // regression coverage) — just confirm it's gone and nothing
-    // overflows under these same accessibility preferences.
-    await expect(page.locator('[data-lesson-illustration]')).toHaveCount(0);
-    const comic=page.locator(`[data-explorer-comic-lesson="${lesson.topicId}"]`);
-    await expect(comic).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
    } else {
     const illustration=page.locator(`[data-lesson-illustration="${lesson.topicId}"]`);
