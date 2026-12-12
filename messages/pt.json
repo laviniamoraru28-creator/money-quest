@@ -1,4 +1,66 @@
 {
+  "safetyPractice": {
+    "store": "Guarda o dinheiro e o cartão.",
+    "cover": "Cobre o PIN do jogo.",
+    "close": "Fecha a mensagem que pede os dados do cartão.",
+    "help": "Mostra a um adulto de confiança.",
+    "done": "Os teus dados ficaram privados.",
+    "offer": "Abrir o presente",
+    "retry": "O presente pede os dados do cartão. Fecha a mensagem."
+  },
+  "travelPurse": {
+    "pack": "Guarda a moeda local na mala: {currency}.",
+    "retry": "Procura a moeda: {currency}.",
+    "go": "Destino: {country}"
+  },
+  "picnic": {
+    "title": "Cesto de piquenique",
+    "instruction": "Leva comida e água. Toca de novo para retirar um objeto.",
+    "left": "Dinheiro restante",
+    "budget": "É demasiado caro. Retira algo.",
+    "essentials": "Leva comida e água antes de sair.",
+    "go": "Ir ao piquenique"
+  },
+  "stickerSaving": {
+    "goal": "Autocolante de bicicleta",
+    "instruction": "Toca numa moeda. Guarda duas no banco para o autocolante.",
+    "redeem": "Comprar o autocolante",
+    "insufficient": "Resta pouco. Começa de novo.",
+    "reset": "Recomeçar"
+  },
+  "changeTray": {
+    "title": "Dá o troco.",
+    "paid": "Recebido",
+    "price": "Preço",
+    "more": "Acrescenta uma moeda.",
+    "less": "Retira uma moeda.",
+    "add": "Dar {amount}",
+    "remove": "Retirar {amount}",
+    "check": "Verificar o troco"
+  },
+  "crystalShop": {
+    "title": "Loja de cristais",
+    "account": "Conta do jogo",
+    "product": "Escolhe os dois cristais.",
+    "budget": "Escolhe o que podes comprar.",
+    "instrument": "Toca no cartão ou no telemóvel.",
+    "terminal": "Toca no terminal para pagar.",
+    "receipt": "Tens três cristais!",
+    "retry": "Três custam demasiado. Experimenta o pacote pequeno.",
+    "card": "Cartão",
+    "phone": "Telemóvel",
+    "item": "Cristais: {count}. Preço: {price}"
+  },
+  "explorerPaymentLab": {
+    "terminal": "Toca no cartão para pagar com a conta do jogo.",
+    "terminalSuccess": "O cartão envia a ordem de pagamento.",
+    "terminalHint": "Isso é dinheiro físico. Procura o cartão.",
+    "balance": "Pagaste com o telemóvel. Onde vês quanto dinheiro resta?",
+    "balanceSuccess": "O saldo da conta mostra quanto dinheiro resta.",
+    "balanceHint": "Esse objeto envia o pagamento. Procura o saldo.",
+    "next": "Continuar",
+    "again": "Jogar novamente"
+  },
   "seo": {
     "defaultTitle": "Money Quest Education - Aprenda sobre dinheiro brincando",
     "defaultDescription": "Como o Money Quest Education trata a aprendizagem, a acessibilidade, a privacidade e as compras opcionais dos adultos."
