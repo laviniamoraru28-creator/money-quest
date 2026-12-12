@@ -2,15 +2,18 @@ import { expect, test } from "@playwright/test";
 import { LOCALES } from "../../src/i18n/config";
 import { LESSON_STRUCTURES } from "../../src/content/curriculum/structures";
 import { createDefaultState } from "../../src/lib/local-progress/state";
+import { givingLessonCopy } from "../../src/content/explorer-giving-lesson";
 
-const representedTopics = new Set([
+const auditedTopics = new Set([
   "money_basics",
+  "needs_wants",
   "saving",
   "currencies",
   "scams",
   "long_term_thinking",
   "giving",
   "digital_money",
+  "investing_basics",
   "junior_isa",
 ]);
 
@@ -25,19 +28,23 @@ for (const locale of LOCALES) {
     }, { ...createDefaultState(), ageBand: "explorer" });
 
     const lessons = LESSON_STRUCTURES.filter(
-      lesson => lesson.ageBand === "explorer" && representedTopics.has(lesson.topicId),
+      lesson => lesson.ageBand === "explorer" && auditedTopics.has(lesson.topicId),
     );
-    expect(lessons).toHaveLength(8);
+    expect(lessons).toHaveLength(10);
 
     for (const lesson of lessons) {
       await page.goto(`/${locale}/play/world/${lesson.worldId}/lesson/${lesson.id}`);
       const scene = lesson.topicId === "digital_money"
         ? page.locator("[data-crystal-shop]")
         : page.locator("[data-explorer-interactive-lesson]");
-      await expect(scene).toHaveAttribute(
-        "data-money-representations",
-        lesson.moneyRepresentations!.join(" "),
-      );
+      if (lesson.moneyRepresentations?.length) {
+        await expect(scene).toHaveAttribute(
+          "data-money-representations",
+          lesson.moneyRepresentations.join(" "),
+        );
+      } else {
+        expect(await scene.getAttribute("data-money-representations")).toBeNull();
+      }
       await expect(scene.locator("textarea, input[type=text], input:not([type])")).toHaveCount(0);
       await expect(scene.locator("button[aria-label]").first()).toBeVisible();
 
@@ -45,6 +52,10 @@ for (const locale of LOCALES) {
         case "money_basics":
           await expect(scene.locator('[data-match="coin"]')).toBeVisible();
           await expect(scene.locator('[data-match="card"]')).toBeVisible();
+          break;
+        case "needs_wants":
+          await expect(scene.locator("[data-explorer-picture-sort]")).toBeVisible();
+          await expect(scene.locator("[data-learning-cash], [data-method], [data-digital-deposit]")).toHaveCount(0);
           break;
         case "saving":
           await expect(scene.locator("[data-explorer-saving-jar] button[draggable]").first()).toBeVisible();
@@ -60,20 +71,49 @@ for (const locale of LOCALES) {
           await expect(scene.locator("[data-digital-deposit]")).toBeVisible();
           await expect(scene).toContainText("📱");
           await expect(scene).toContainText("🏦");
+          for (let week = 0; week < 4; week++) await scene.locator("[data-digital-deposit]").click();
+          await expect(scene.locator("[data-week-goal]")).toBeVisible();
+          await expect(scene).toHaveAttribute("data-money-representations", "digital");
+          await scene.locator("[data-week-goal]").click();
           break;
-        case "giving":
-          await expect(scene.locator('[data-learning-cash="coin"]')).toHaveCount(5);
+        case "giving": {
+          const copy = givingLessonCopy[locale];
+          const sort = scene.locator("[data-explorer-picture-sort]");
+          await expect(sort.locator('[data-learning-cash="coin"]')).toHaveCount(5);
+          for (let coin = 0; coin < 5; coin++) {
+            await sort.locator("button[draggable]").first().click();
+            await sort.getByRole("button").filter({ hasText: coin === 0 ? copy.giveBox : copy.keepBox }).last().click();
+          }
+          await sort.getByRole("button", { name: copy.next, exact: true }).click();
+          await scene.getByRole("button", { name: copy.cause1, exact: true }).click();
+          await expect(scene).toHaveAttribute("data-money-representations", "cash");
+          await expect(scene).not.toContainText("📱");
+          await scene.getByRole("button", { name: copy.sendChoice, exact: true }).click();
           await expect(scene).not.toContainText("📱");
           break;
+        }
         case "digital_money":
           await scene.locator('[data-product="2"]').click();
           await expect(scene.locator('[data-method="card"]')).toBeVisible();
           await expect(scene.locator('[data-method="phone"]')).toBeVisible();
+          await scene.locator('[data-method="card"]').click();
+          await scene.locator("[data-terminal]").click();
+          await scene.locator('[data-product="1"]').click();
+          await scene.locator('[data-method="phone"]').click();
+          await scene.locator("[data-terminal]").click();
+          await expect(scene).toHaveAttribute("data-crystal-shop", "receipt");
+          await expect(scene).toHaveAttribute("data-money-representations", "digital");
+          break;
+        case "investing_basics":
+          await expect(scene.locator("[data-investment-practice]")).toBeVisible();
+          await expect(scene.locator("[data-method], [data-digital-deposit]")).toHaveCount(0);
           break;
         case "junior_isa":
           await expect(scene.locator("[data-guided-saving]")).toContainText("🏦");
           await scene.locator("[data-invite-adult]").click();
           await expect(scene.locator("[data-family-deposit]")).toBeVisible();
+          await scene.locator("[data-family-deposit]").click();
+          await expect(scene).toHaveAttribute("data-money-representations", "digital");
           break;
       }
 
