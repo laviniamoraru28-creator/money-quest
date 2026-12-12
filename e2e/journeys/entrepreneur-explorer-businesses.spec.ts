@@ -38,7 +38,17 @@ for (const locale of LOCALES) {
       await page.locator(`[data-business-category="${category.id}"]`).click();
       await expect(page.locator(`[data-explorer-business="${category.id}"] [data-business-ready]`)).toBeVisible();
     }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    const overflow = await page.evaluate(() => ({
+      page: {scrollWidth:document.documentElement.scrollWidth,innerWidth},
+      elements:[...document.querySelectorAll<HTMLElement>("body *")]
+        .filter(element => {
+          const box=element.getBoundingClientRect();
+          return box.right > innerWidth + 1 || box.left < -1;
+        })
+        .slice(0,8)
+        .map(element => ({tag:element.tagName,className:element.className,text:element.innerText?.slice(0,80)})),
+    }));
+    expect(overflow,JSON.stringify(overflow)).toEqual({page:{scrollWidth:320,innerWidth:320},elements:[]});
   });
 }
 
