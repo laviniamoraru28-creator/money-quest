@@ -39,6 +39,7 @@ function PaymentTool({method}: {method:Instrument}) {
 
 export function CrystalShop({locale,currency,onComplete}: {locale:Locale;currency:string;onComplete:()=>void}) {
   const t=useTranslations("crystalShop");
+  const common=useTranslations("common");
   const [balance,setBalance]=useState(4);
   const [step,setStep]=useState<Step>("product");
   const [method,setMethod]=useState<Instrument>("card");
@@ -52,6 +53,10 @@ export function CrystalShop({locale,currency,onComplete}: {locale:Locale;currenc
   const price=balance===4 ? 2 : 1;
   const format=(value:number)=>learningAmount(value,locale,currency);
   const prompt=t(retry?"retry":step==="product" && balance===2?"budget":step);
+  const paymentSummary = step === "terminal"
+    ? [t(method), t("item",{count:price,price:format(price)}),
+       t("account")+" "+format(balance)+" − "+format(price)+" = "+format(balance-price), prompt].join(". ")
+    : prompt;
   function pick(count:number) {
     if(count>balance) {setRetry(true);return;}
     setRetry(false);
@@ -71,7 +76,7 @@ export function CrystalShop({locale,currency,onComplete}: {locale:Locale;currenc
       {step==="terminal" && <div className="mt-1 flex flex-wrap items-center gap-2 border-t pt-1">− {format(price)} → {format(balance-price)} <Units count={balance-price}/></div>}
     </div>
     <h2 ref={heading} tabIndex={-1} className="text-lg font-bold">{prompt}</h2>
-    <ReadAloudButton text={prompt} uiLocale={REGIONAL_LOCALES[locale]}/>
+    <ReadAloudButton text={paymentSummary} uiLocale={REGIONAL_LOCALES[locale]}/>
     {step==="product" && <div className="flex gap-2">{(balance===4?[2]:[3,1]).map(count=>
       <button type="button" key={count} className={button+" min-w-0 flex-1"} data-product={count} aria-label={t("item",{count,price:format(count)})} onClick={()=>pick(count)}>
         <Crystals count={count}/><strong>{format(count)}</strong><div><Units count={count}/></div>
@@ -82,10 +87,14 @@ export function CrystalShop({locale,currency,onComplete}: {locale:Locale;currenc
       <button type="button" key={id} data-method={id} className={button} aria-label={t(id)} onClick={()=>{setMethod(id);setStep("terminal");}}>
         <PaymentTool method={id}/>
       </button>)}</div>}
-    {step==="terminal" && <button type="button" data-terminal className={button+" flex w-full items-center justify-around gap-2"} onClick={pay} aria-label={prompt}>
+    {step==="terminal" && <button type="button" data-terminal className={button+" flex w-full flex-wrap items-center justify-around gap-2"} onClick={pay} aria-label={paymentSummary}>
       <PaymentTool method={method}/>
       <span aria-hidden="true">→</span><span aria-hidden="true" className="grid gap-2 rounded-xl border-4 border-slate-700 bg-slate-800 p-2"><span className="rounded bg-emerald-100 px-1">))) {format(price)}</span>
       <span className="grid grid-cols-3 gap-1">{Array.from({length:9},(_,i)=><i key={i} className="h-2 rounded bg-white"/>)}</span></span>
+    </button>}
+    {step==="terminal" && <button type="button" data-change-method className={button+" flex w-full items-center justify-center gap-2"}
+      aria-label={common("back") + " · " + t("instrument")} onClick={()=>setStep("instrument")}>
+      <span aria-hidden="true" className="text-2xl">↶ 💳 📱</span>
     </button>}
     {step==="receipt" && <div className="flex items-center justify-center gap-2 rounded-xl bg-white p-3">✓ <Crystals count={3}/></div>}
   </section>;
