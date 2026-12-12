@@ -21,9 +21,9 @@ for (const locale of LOCALES) {
       await page.locator(`[data-business-category="${category.id}"]`).click();
       const shop = page.locator(`[data-explorer-business="${category.id}"]`);
       await expect(shop).toBeVisible();
-      await expect(shop.locator(`[data-business-practice-target="${category.id}"]`)).toBeVisible();
       await shop.locator("[data-business-color]").first().click();
       await shop.locator("[data-business-add-product]").click();
+      await expect(shop.locator(`[data-business-practice-target="${category.id}"]`)).toBeVisible();
       await shop.locator("[data-business-design]").first().click();
       await shop.locator("[data-business-counter]").first().click();
       await shop.locator(`[data-business-price="${scenario.defaultPriceMinorUnits}"]`).click();
