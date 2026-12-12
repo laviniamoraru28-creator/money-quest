@@ -9,13 +9,13 @@ const widths=[320,390,768] as const;
 
 for(const [localeIndex,locale] of LOCALES.entries())test(`${locale}: Explorer builds the first business decisions without typing`,async({page},testInfo)=>{
  test.skip(testInfo.project.name!=="desktop-chrome");
- test.setTimeout(120_000);
+ test.setTimeout(45_000);
  await page.setViewportSize({width:widths[localeIndex%widths.length]!,height:760});
  const initial=createEntrepreneurState();
  await page.addInitScript(([progress,eq])=>{
   Object.defineProperty(window,"speechSynthesis",{value:undefined});
-  localStorage.setItem("moneyquest_local_progress_v1",JSON.stringify(progress));
-  localStorage.setItem("moneyquest_entrepreneur_quest_v1",JSON.stringify({byBand:{explorer:eq}}));
+  if(!localStorage.getItem("moneyquest_local_progress_v1"))localStorage.setItem("moneyquest_local_progress_v1",JSON.stringify(progress));
+  if(!localStorage.getItem("moneyquest_entrepreneur_quest_v1"))localStorage.setItem("moneyquest_entrepreneur_quest_v1",JSON.stringify({byBand:{explorer:eq}}));
  },[{...createLocalProgress(),ageBand:"explorer"},initial]);
  await page.goto(`/${locale}/entrepreneur-quest/build`);
 
