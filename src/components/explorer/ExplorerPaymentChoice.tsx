@@ -1,73 +1,53 @@
 "use client";
 
 import {useState} from "react";
+import {useTranslations} from "next-intl";
+import type {ReactNode} from "react";
 import {ReadAloudButton} from "@/components/ui/ReadAloudButton";
-import { explorerSpeechLang } from "@/lib/explorer/speech-lang";
 
-export type ExplorerPaymentMethod = "coins" | "banknote" | "card";
+type Method = "coins" | "banknote" | "card" | "phone" | "account";
 
 type Props = {
-  prompt: string;
-  coinLabel: string;
-  banknoteLabel: string;
-  cardLabel: string;
-  retryMessage: string;
-  successMessage: string;
-  /** The correct method for this particular learning scenario. */
-  correctMethod: ExplorerPaymentMethod;
-  onComplete?: () => void;
+  labels: Record<Method, string>;
+  picture: (method: Method) => ReactNode;
+  speechLocale: string;
+  onAdvance?: () => void;
 };
 
-/**
- * Introduces three ways of paying without claiming a card contains
- * unlimited money. The caller supplies localized, age-appropriate prompts.
- * Visual symbols are supplementary to spoken and written labels.
- */
-export function ExplorerPaymentChoice({
-  prompt, coinLabel, banknoteLabel, cardLabel,
-  retryMessage, successMessage, correctMethod, onComplete,
-}: Props) {
-  const [selected, setSelected] = useState<ExplorerPaymentMethod | null>(null);
-  const [finished, setFinished] = useState(false);
-  const [feedback, setFeedback] = useState("");
+const rounds = [
+  {id: "terminal", choices: ["banknote", "card", "coins"], answer: "card"},
+  {id: "balance", choices: ["phone", "account", "card"], answer: "account"},
+] as const;
 
-
-
-  const options: { id: ExplorerPaymentMethod; label: string; symbol: string }[] = [
-    { id: "coins", label: coinLabel, symbol: "🪙" },
-    { id: "banknote", label: banknoteLabel, symbol: "💵" },
-    { id: "card", label: cardLabel, symbol: "💳" },
-  ];
-
-  const choose = (method: ExplorerPaymentMethod) => {
-    if (finished) return;
-    setSelected(method);
-    const correct = method === correctMethod;
-    const message = correct ? successMessage : retryMessage;
-    setFeedback(message);
-    if (correct) {
-      setFinished(true);
-      onComplete?.();
-    }
-  };
+export function ExplorerPaymentChoice({labels, picture, speechLocale, onAdvance}: Props) {
+  const t = useTranslations("explorerPaymentLab");
+  const [step, setStep] = useState(0);
+  const [selection, setSelection] = useState<Method | null>(null);
+  const round = rounds[step]!;
+  const correct = selection === round.answer;
+  const feedback = selection ? t(correct ? round.id + "Success" : round.id + "Hint") : "";
+  const prompt = t(round.id);
+  const another = step + 1 < rounds.length;
 
   return (
     <section data-explorer-payment-choice className="rounded-3xl border border-teal/20 bg-white p-4 md:p-6">
       <h2 className="text-xl font-bold">{prompt}</h2>
-      <ReadAloudButton text={feedback || prompt} uiLocale={explorerSpeechLang()} />
+      <ReadAloudButton text={[prompt, feedback].filter(Boolean).join(" ")} uiLocale={speechLocale} />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {options.map(option => (
-          <button type="button" key={option.id}
-            onClick={() => choose(option.id)}
-            aria-pressed={selected === option.id}
-            disabled={finished}
-            className="flex min-h-32 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-teal/30 p-4 aria-pressed:border-teal aria-pressed:bg-teal/10 disabled:opacity-80">
-            <span aria-hidden="true" className="text-5xl">{option.symbol}</span>
-            <span className="text-lg font-bold">{option.label}</span>
+        {round.choices.map(method => (
+          <button type="button" key={method} onClick={() => setSelection(method)}
+            aria-pressed={selection === method}
+            className="min-h-32 rounded-2xl border-2 border-teal/30 p-3 aria-pressed:border-teal aria-pressed:bg-teal/10">
+            {picture(method)}
+            <span className="block text-lg font-bold">{labels[method]}</span>
           </button>
         ))}
       </div>
-      <p role="status" aria-live="polite" className="mt-4 min-h-12 text-lg">{feedback}</p>
+      <p role="status" className="mt-3 text-lg">{feedback}</p>
+      {correct && <button type="button" className="mt-3 min-h-12 rounded-xl border-2 border-teal px-4"
+        onClick={() => {if (!another && onAdvance) {onAdvance(); return;} setSelection(null); setStep(another ? step + 1 : 0);}}>
+        {t(another || onAdvance ? "next" : "again")}
+      </button>}
     </section>
   );
 }

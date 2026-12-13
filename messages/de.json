@@ -1,4 +1,66 @@
 {
+  "safetyPractice": {
+    "store": "Verstaue Geld und Karte.",
+    "cover": "Verdecke die Spiel-PIN.",
+    "close": "Schließe die Nachricht, die nach Kartendaten fragt.",
+    "help": "Zeige sie einer vertrauten erwachsenen Person.",
+    "done": "Deine Daten sind privat geblieben.",
+    "offer": "Geschenk öffnen",
+    "retry": "Das Geschenk fragt nach Kartendaten. Schließe die Nachricht."
+  },
+  "travelPurse": {
+    "pack": "Packe die Landeswährung ein: {currency}.",
+    "retry": "Suche diese Währung: {currency}.",
+    "go": "Reiseziel: {country}"
+  },
+  "picnic": {
+    "title": "Picknickkorb",
+    "instruction": "Pack Essen und Wasser ein. Tippe erneut, um etwas herauszunehmen.",
+    "left": "Geld übrig",
+    "budget": "Zu teuer. Lege etwas zurück.",
+    "essentials": "Nimm Essen und Wasser mit.",
+    "go": "Zum Picknick gehen"
+  },
+  "stickerSaving": {
+    "goal": "Fahrradaufkleber",
+    "instruction": "Tippe auf eine Münze. Lege zwei Münzen für den Aufkleber auf das Konto.",
+    "redeem": "Aufkleber kaufen",
+    "insufficient": "Zu wenig übrig. Versuche es noch einmal.",
+    "reset": "Neu starten"
+  },
+  "changeTray": {
+    "title": "Gib Wechselgeld zurück.",
+    "paid": "Bezahlt",
+    "price": "Preis",
+    "more": "Lege eine Münze dazu.",
+    "less": "Nimm eine Münze zurück.",
+    "add": "{amount} geben",
+    "remove": "{amount} zurücknehmen",
+    "check": "Wechselgeld prüfen"
+  },
+  "crystalShop": {
+    "title": "Kristallladen",
+    "account": "Übungskonto",
+    "product": "Wähle die zwei Kristalle.",
+    "budget": "Wähle, was du bezahlen kannst.",
+    "instrument": "Tippe auf Karte oder Handy.",
+    "terminal": "Tippe zum Bezahlen auf das Lesegerät.",
+    "receipt": "Du hast drei Kristalle!",
+    "retry": "Drei sind zu teuer. Probiere das kleine Paket.",
+    "card": "Karte",
+    "phone": "Handy",
+    "item": "Kristalle: {count}. Preis: {price}"
+  },
+  "explorerPaymentLab": {
+    "terminal": "Tippe auf die Karte, um vom Spielkonto zu bezahlen.",
+    "terminalSuccess": "Die Karte sendet den Zahlungsauftrag.",
+    "terminalHint": "Das ist Bargeld. Suche die Karte.",
+    "balance": "Du hast mit dem Handy bezahlt. Wo siehst du, wie viel Geld übrig ist?",
+    "balanceSuccess": "Der Kontostand zeigt das übrige Geld.",
+    "balanceHint": "Damit kannst du bezahlen. Suche den Kontostand.",
+    "next": "Weiter",
+    "again": "Noch einmal spielen"
+  },
   "seo": {
     "defaultTitle": "Money Quest Education - Geld spielerisch verstehen lernen",
     "defaultDescription": "Wie Money Quest Education Lernen, Barrierefreiheit, Datenschutz und optionale Käufe Erwachsener handhabt."

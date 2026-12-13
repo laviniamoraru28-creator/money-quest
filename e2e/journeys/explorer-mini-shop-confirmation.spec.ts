@@ -30,24 +30,14 @@ async function driveToShop(page: Page, locale: Locale) {
     {...createDefaultState(), ageBand: 'explorer'},
   );
   await page.goto(`/${locale}/play/world/${moneyBasicsExplorerLesson.worldId}/lesson/${moneyBasicsExplorerLesson.id}`);
-  const discover = page.locator('[data-explorer-discover] button[aria-pressed]');
-  // `.count()` takes an immediate snapshot — it does not wait for the page
-  // to finish hydrating. Reading it right after goto() risks a false "0"
-  // under load (confirmed as the actual cause of three straight CI
-  // failures, always at the exact same line below: the click loop ran 0
-  // times, so the Continue button that only appears once all 3 are
-  // discovered never showed up, and the subsequent wait hung for its full
-  // timeout waiting on something that would never arrive). Asserting the
-  // count first lets Playwright's own auto-retry wait out hydration.
-  await expect(discover).toHaveCount(3);
-  const discoverCount = await discover.count();
-  for (let i = 0; i < discoverCount; i++) await discover.nth(i).click();
-  await page.locator('[data-explorer-discover] button:not([aria-pressed]):not([title])').click();
-  await page.locator('[data-explorer-coin-count] button:not([title])').nth(1).click();
-  await page.locator('[data-explorer-coin-count] button:not([title])').nth(1).click();
-  await page.locator('[data-explorer-coin-count] button:not([title])').nth(1).click();
-  await page.locator('[data-explorer-coin-count] button').last().click();
-  await page.locator('[data-explorer-coin-count] button').last().click();
+  const discover = page.locator('[data-explorer-discover]');
+  for (const form of ['banknote','coin','card']) {
+    await discover.locator(`[data-match="${form}"]`).click();
+  }
+  const counting = page.locator('[data-explorer-coin-count]');
+  for (let coin = 0; coin < 3; coin++) await counting.locator('[data-count-add]').click();
+  await counting.locator('[data-count-check]').click();
+  await counting.locator('[data-count-next]').click();
 }
 
 test('EN: payment confirmation is visible with a localized amount before advancing, and audio matches', async ({page}) => {
@@ -78,7 +68,7 @@ test('EN: payment confirmation is visible with a localized amount before advanci
   // advanced yet — the next stage's own marker must not exist.
   await expect(feedback).toBeVisible();
   await expect(feedback).not.toHaveText('');
-  await expect(page.locator('[data-explorer-picture-choice]')).toHaveCount(0);
+  await expect(page.locator('[data-change-tray]')).toHaveCount(0);
   await expect(shop).toBeVisible();
 
   // Requirement 3: a real currency label, not a bare digit.
@@ -110,7 +100,7 @@ test('EN: payment confirmation is visible with a localized amount before advanci
   await playAgainButton.click();
   await expect(feedback).toHaveText('');
   await expect(shop.locator('.my-5').getByText(learningAmount(5, 'en'))).toBeVisible();
-  await expect(page.locator('[data-explorer-picture-choice]')).toHaveCount(0);
+  await expect(page.locator('[data-change-tray]')).toHaveCount(0);
   await expect(shop.locator('button[aria-pressed="true"]')).toHaveCount(0);
 
   // Pay again, then actually advance via Continue.
@@ -121,7 +111,7 @@ test('EN: payment confirmation is visible with a localized amount before advanci
   // Requirement 1 (completed): advancing happens exactly once, only after
   // Continue, leaving the shop behind for the next activity.
   await expect(shop).toHaveCount(0);
-  await expect(page.locator('[data-explorer-picture-choice]')).toBeVisible();
+  await expect(page.locator('[data-change-tray]')).toBeVisible();
 });
 
 for (const locale of LOCALES) test(`${locale}: paid amount and remaining balance carry a real currency label`, async ({page}, info) => {
@@ -143,5 +133,5 @@ for (const locale of LOCALES) test(`${locale}: paid amount and remaining balance
   expect(paidText).toContain(price);
   expect(paidText).toContain(remaining);
   // Still hasn't advanced — the same guarantee holds in every locale.
-  await expect(page.locator('[data-explorer-picture-choice]')).toHaveCount(0);
+  await expect(page.locator('[data-change-tray]')).toHaveCount(0);
 });

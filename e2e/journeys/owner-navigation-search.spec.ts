@@ -20,15 +20,12 @@ for(const locale of LOCALES){
   await search.fill(locale==='ro'?'nevoi':messages.curriculum['explorer-money_basics-l1'].title);
   const lesson=menu.locator('a[href*="/lesson/"]').first();
   await expect(lesson).toBeVisible();const selectedHref=await lesson.getAttribute("href");const band=selectedHref!.split("/").at(-1)!.split("-")[0];await lesson.click();
-  await expect(page.locator('[data-lesson-section="lesson"]')).toBeVisible();
+  await expect(page.locator('[data-mission-band]')).toBeVisible();
   await expect(menu).toBeHidden();
   await page.goto(`/${locale}/play/world/coin-cove/lesson/${band}-money_basics-l1`);
-  // Explorer's money_basics lesson is comic-first now, in every locale,
-  // with no "Back to forms of money" reference section to check the
-  // original money pictures in (see explorer-comic-lessons.spec.ts) —
-  // that part of this check only still applies to Builder/Strategist,
-  // whichever one the search above actually surfaced.
-  if(band!=='explorer') {
+  if(band==='explorer') {
+   await expect(page.locator('[data-explorer-discover] [data-match="banknote"]')).toBeVisible();
+  } else {
    await page.getByRole('button',{name:messages.lesson.backToMoneyForms,exact:true}).click();
    for(const kind of ['coins','banknote']){const image=page.locator(`[data-lesson-section="examples"] img[src="/images/money-quest/money/${kind}.webp"]`);await expect(image).toBeVisible();await expect.poll(()=>image.evaluate((e:HTMLImageElement)=>e.complete&&e.naturalWidth>0)).toBe(true);}
    await expect(page.getByRole('button',{name:moneyExamplesCopy[locale].coins,exact:true})).toBeVisible();
@@ -51,7 +48,7 @@ test('Romanian budget search returns a lesson without a preselected level',async
  await page.goto('/ro');await page.getByRole('button',{name:'Meniu',exact:true}).click();
  const menu=page.getByRole('dialog',{name:'Explorează Money Quest',exact:true});
  await menu.getByRole('searchbox').fill('buget');await expect(menu.locator('a[href*="/lesson/"]').first()).toBeVisible();
- await menu.locator('a[href*="/lesson/"]').first().click();await expect(page.locator('[data-lesson-section="lesson"]')).toBeVisible();
+ await menu.locator('a[href*="/lesson/"]').first().click();await expect(page.locator('[data-mission-band]')).toBeVisible();
 });
 
 test('English homepage retains its approved hero with reduced decorative images',async({page})=>{

@@ -1,4 +1,66 @@
 {
+  "safetyPractice": {
+    "store": "Berg het geld en de kaart op.",
+    "cover": "Bedek de oefenpincode.",
+    "close": "Sluit het bericht dat om kaartgegevens vraagt.",
+    "help": "Laat het zien aan een volwassene die je vertrouwt.",
+    "done": "Je gegevens zijn privé gebleven.",
+    "offer": "Cadeau openen",
+    "retry": "Het cadeau vraagt om kaartgegevens. Sluit het bericht."
+  },
+  "travelPurse": {
+    "pack": "Stop het lokale geld in de tas: {currency}.",
+    "retry": "Zoek de munt: {currency}.",
+    "go": "Bestemming: {country}"
+  },
+  "picnic": {
+    "title": "Picknickmand",
+    "instruction": "Pak eten en water in. Tik nog eens om iets terug te leggen.",
+    "left": "Geld over",
+    "budget": "Te duur. Leg iets terug.",
+    "essentials": "Neem eten en water mee voordat je gaat.",
+    "go": "Ga picknicken"
+  },
+  "stickerSaving": {
+    "goal": "Fietssticker",
+    "instruction": "Tik op een munt. Zet twee munten op de bank voor de sticker.",
+    "redeem": "Koop de sticker",
+    "insufficient": "Er is te weinig over. Begin opnieuw.",
+    "reset": "Opnieuw beginnen"
+  },
+  "changeTray": {
+    "title": "Geef wisselgeld terug.",
+    "paid": "Betaald",
+    "price": "Prijs",
+    "more": "Leg er een munt bij.",
+    "less": "Neem een munt terug.",
+    "add": "Geef {amount}",
+    "remove": "Neem {amount} terug",
+    "check": "Controleer het wisselgeld"
+  },
+  "crystalShop": {
+    "title": "Kristalwinkel",
+    "account": "Oefenrekening",
+    "product": "Kies de twee kristallen.",
+    "budget": "Kies wat je kunt betalen.",
+    "instrument": "Tik op de kaart of telefoon.",
+    "terminal": "Tik op de lezer om te betalen.",
+    "receipt": "Je hebt drie kristallen!",
+    "retry": "Drie zijn te duur. Probeer het kleine pakje.",
+    "card": "Kaart",
+    "phone": "Telefoon",
+    "item": "Kristallen: {count}. Prijs: {price}"
+  },
+  "explorerPaymentLab": {
+    "terminal": "Tik op de kaart om vanaf de spelrekening te betalen.",
+    "terminalSuccess": "De kaart geeft de betaalopdracht door.",
+    "terminalHint": "Dat is contant geld. Zoek de kaart.",
+    "balance": "Je hebt met de telefoon betaald. Waar zie je hoeveel geld over is?",
+    "balanceSuccess": "Het saldo laat zien hoeveel geld over is.",
+    "balanceHint": "Daarmee kun je betalen. Zoek het saldo.",
+    "next": "Verder",
+    "again": "Opnieuw spelen"
+  },
   "seo": {
     "defaultTitle": "Money Quest Education - Leer over geld door te spelen",
     "defaultDescription": "Hoe Money Quest Education omgaat met leren, toegankelijkheid, privacy en optionele aankopen door volwassenen."

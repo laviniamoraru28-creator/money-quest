@@ -1,5 +1,3 @@
-import { explorerComicTranscripts } from "@/content/explorer-comic-transcripts";
-import { hasExplorerComic } from "@/content/explorer-comic-topics";
 import { getLessonStructureById } from "@/content/catalog";
 import type { LocalizedLessonText } from "@/content/curriculum/localized-types";
 import { romanianExplorerCopy } from "@/i18n/explorer-copy";
@@ -27,6 +25,7 @@ const explorerActivities: Partial<Record<string, string>> = {
   giving: "Sort things to keep or share, then choose a way to give.",
   digital_money: "Choose where digital money comes from.",
   investing_basics: "Order seed to flower, then distinguish investing from saving and consider losses.",
+  junior_isa: "Choose a goal, add coins to a guided saving pot and see how regular saving grows.",
 };
 
 export async function getAssistantLesson(lessonId: string, locale: Locale) {
@@ -40,9 +39,6 @@ export async function getAssistantLesson(lessonId: string, locale: Locale) {
   const overlay = locale === "ro" ? overlays[lesson.id] : undefined;
   const copy = { ...base, ...overlay };
 
-  const comic = lesson.ageBand === "explorer" && hasExplorerComic(lesson.topicId)
-    ? explorerComicTranscripts[lesson.topicId][locale]
-    : undefined;
   const interactive = lesson.ageBand === "explorer" ? explorerActivities[lesson.topicId] : undefined;
 
   return {
@@ -54,7 +50,7 @@ export async function getAssistantLesson(lessonId: string, locale: Locale) {
     title: copy.title,
     objective: copy.learningObjective,
     concept: copy.keyConcept.slice(0, 220),
-    explanation: (comic ?? copy.explanation).slice(0, 550),
+    explanation: (interactive ?? copy.explanation).slice(0, 550),
     misconception: copy.commonMisconception.slice(0, 200),
     existingActivities: [copy.quiz.question, copy.interactiveActivity, copy.gameIdea, copy.challenge]
       .map((text) => text.slice(0, 140))

@@ -15,6 +15,7 @@ import lessons from "@/content/ai-quest/lessons.json";
 import { useAnswerOrder } from "@/lib/answer-order";
 import type { Locale } from "@/i18n/config";
 import { milestones } from "@/content/quest-milestones";
+import {ExplorerAiQuest} from "@/components/explorer/ExplorerAiQuest";
 
 type Option = { label: string; icon?: string; correct?: boolean; feedback?: string };
 type Mission = {
@@ -138,7 +139,12 @@ function Challenge({ band }: { band: AgeBand }) {
   }, [currentStepId, recordLastActivity]);
   return (
     <>
-      {mission ? (
+      {mission && explorer ? (
+        <ExplorerAiQuest key={stepId(current)} locale={locale} step={current} onComplete={() => {
+          completeActivity(stepId(current), true, 0, 0, {quest: "ai"});
+          if (current === missions.length - 1) completeActivity(id, true, 0, 0, {quest: "ai"});
+        }}/>
+      ) : mission ? (
         <MissionCard key={stepId(current)} number={current + 1} title={c.titles[current]!} mission={mission} onComplete={() => {
           completeActivity(stepId(current), true, 0, 0, {quest: "ai"});
           if (current === missions.length - 1) completeActivity(id, true, 0, 0, {quest: "ai"});
