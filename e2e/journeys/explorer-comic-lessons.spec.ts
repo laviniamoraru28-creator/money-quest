@@ -59,16 +59,22 @@ for (const locale of LOCALES) {
 }
 
 for (const locale of ['en', 'ro'] as const) {
-  for (const band of ['builder', 'strategist'] as const) {
-    test(`${locale}/${band} money_basics: keeps its own lesson presentation`, async ({page}) => {
-      const lesson = LESSON_STRUCTURES.find((item) => item.ageBand === band && item.topicId === 'money_basics')!;
-      await page.addInitScript((state) => localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(state)), progress(band));
-      await page.goto(`/${locale}/play/world/${lesson.worldId}/lesson/${lesson.id}`);
-      await expect(page.locator('[data-lesson-illustration="money_basics"]')).toBeVisible();
-      await expect(page.locator('[data-explorer-comic-lesson]')).toHaveCount(0);
-      await expect(page.locator('[data-lesson-section="lesson"] h1')).toHaveText(messagesByLocale[locale].curriculum[lesson.id].title);
-    });
-  }
+  test(`${locale}/builder money_basics: keeps the cinematic comic, not Explorer's visual path`, async ({page}) => {
+    const lesson = LESSON_STRUCTURES.find((item) => item.ageBand === 'builder' && item.topicId === 'money_basics')!;
+    await page.addInitScript((state) => localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(state)), progress('builder'));
+    await page.goto(`/${locale}/play/world/${lesson.worldId}/lesson/${lesson.id}`);
+    await expect(page.locator('[data-builder-comic-lesson="money_basics"]')).toBeVisible();
+    await expect(page.locator('[data-explorer-comic-lesson]')).toHaveCount(0);
+  });
+
+  test(`${locale}/strategist money_basics: keeps its own lesson presentation`, async ({page}) => {
+    const lesson = LESSON_STRUCTURES.find((item) => item.ageBand === 'strategist' && item.topicId === 'money_basics')!;
+    await page.addInitScript((state) => localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(state)), progress('strategist'));
+    await page.goto(`/${locale}/play/world/${lesson.worldId}/lesson/${lesson.id}`);
+    await expect(page.locator('[data-lesson-illustration="money_basics"]')).toBeVisible();
+    await expect(page.locator('[data-explorer-comic-lesson]')).toHaveCount(0);
+    await expect(page.locator('[data-lesson-section="lesson"] h1')).toHaveText(messagesByLocale[locale].curriculum[lesson.id].title);
+  });
 }
 
 for (const locale of ['en', 'ro'] as const) {
@@ -110,10 +116,13 @@ test('Explorer full money basics journey keeps every practical activity after re
   await page.goto(`/en/play/world/coin-cove/lesson/${lesson.id}`);
   await expect(page.locator('[data-explorer-comic-lesson]')).toHaveCount(0);
 
-  const discover = page.locator('[data-explorer-discover] button[aria-pressed]');
-  await expect(discover).toHaveCount(3);
-  for (let index = 0; index < 3; index++) await discover.nth(index).click();
-  await page.locator('[data-explorer-discover] button:not([aria-pressed]):not([title])').click();
+  const discover = page.locator('[data-explorer-discover]');
+  await expect(discover).toBeVisible();
+  // The target cycles banknote, coin, card (see ExplorerInteractiveLesson's
+  // money_basics stage 0) - tap the matching picture each round.
+  for (const matchId of ['banknote', 'coin', 'card']) {
+    await discover.locator(`[data-match="${matchId}"]`).click();
+  }
 
   await expect(page.locator('[data-explorer-coin-count]')).toBeVisible();
   for (let index = 0; index < 3; index++) await page.locator('[data-explorer-coin-count] button:not([title])').nth(1).click();
@@ -123,7 +132,18 @@ test('Explorer full money basics journey keeps every practical activity after re
   await expect(page.locator('[data-explorer-mini-shop]')).toBeVisible();
   await page.locator('[data-explorer-mini-shop] button[aria-pressed]').first().click();
   await page.locator('[data-explorer-mini-shop] button:not([aria-pressed]):not([title])').first().click();
-  await expect(page.locator('[data-explorer-picture-choice]')).toBeVisible();
+
+  // ChangeTray: round 0 needs paid(3)-price(2)=1 coin, round 1 needs 5-3=2.
+  await expect(page.locator('[data-change-tray]')).toBeVisible();
+  await page.locator('[data-change-tray] [data-coin]').first().click();
+  await page.locator('[data-submit-change]').click();
+  await page.locator('[data-change-tray] [data-coin]').nth(0).click();
+  await page.locator('[data-change-tray] [data-coin]').nth(1).click();
+  await page.locator('[data-submit-change]').click();
+
+  await expect(page.locator('[data-link-debit]')).toBeVisible();
+  await page.locator('[data-link-account]').click();
+  await expect(page.locator('[data-mission-result]')).toBeVisible();
 });
 
 for (const locale of LOCALES) {

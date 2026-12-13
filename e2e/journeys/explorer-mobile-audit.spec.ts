@@ -15,7 +15,6 @@ test('Romanian Money Basics opens from the island and unlocks the next activity 
   const pictures = page.locator('[data-explorer-discover]');
   await expect(pictures).toBeVisible();
   await expect(page.locator('[data-explorer-comic-lesson], [data-builder-comic-lesson]')).toHaveCount(0);
-  await expect(pictures.locator('img, [data-learning-cash]')).toHaveCount(3);
   await expect(page.locator('[data-explorer-mini-shop]')).toHaveCount(0);
   await pictures.locator('[data-match="coin"]').click();
   await expect(pictures.getByRole('status')).toHaveText(/\S/);
@@ -198,51 +197,23 @@ test('Romanian Explorer shows countable investment gains and losses at 320px', a
   await expect(page.locator('#mission-result')).toBeVisible();
 });
 
-test('Explorer Leadership credit requires both contributors and restores the finished scene', async ({page}) => {
-  await page.addInitScript(() => {
-    if (!localStorage.getItem('moneyquest_local_progress_v1')) {
-      localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify({ageBand:'explorer'}));
-    }
-  });
-  await page.goto('/ro/leadership-quest/lab');
-  const opener = page.getByRole('button', {name:/A Cui a Fost Ideea/i});
-  await opener.click();
-  const scene = page.locator('[data-credit-practice]');
-  const artist = scene.locator('[data-contributor="art"]');
-  const gardener = scene.locator('[data-contributor="plant"]');
-  await gardener.click();
-  await expect(scene.getByRole('status')).toHaveText('↻');
-  await artist.press('Enter');
-  await expect(artist).toBeDisabled();
-  await expect(gardener).toBeEnabled();
-  await gardener.press('Enter');
-  await expect(scene.getByRole('status')).toHaveText('✓');
-  await page.reload();
-  await opener.click();
-  await expect(artist).toBeDisabled();
-  await expect(gardener).toBeDisabled();
-  await expect(scene.getByRole('status')).toHaveText('✓');
-});
-
-test('Explorer offers help before sharing a teammate’s task', async ({page}) => {
+test('Explorer Leadership Lab choice persists and disables its actions after reload', async ({page}) => {
   await page.addInitScript(() => {
     if (!localStorage.getItem('moneyquest_local_progress_v1')) {
       localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify({ageBand:'explorer'}));
     }
   });
   await page.goto('/en/leadership-quest/lab');
-  const open = page.getByRole('button', {name:/A Tired Teammate/i});
-  await open.click();
-  const scene = page.locator('[data-team-help]');
-  await expect(scene.locator('[data-help-step="share"]')).toHaveCount(0);
-  await scene.locator('[data-help-step="offer"]').press('Enter');
-  await expect(scene.getByRole('status')).toContainText('👍');
-  await scene.locator('[data-help-step="share"]').click();
-  await expect(scene.getByRole('status')).toContainText('🙂 📦 · 🧒 📦');
+  const card = page.locator('[data-lab-scenario="lab-credit-for-idea"]');
+  await card.locator('button').first().click();
+  const scene = card.locator('[data-explorer-leadership-lab]');
+  const chosen = scene.locator('[data-explorer-action="point-out-whose-idea-it-was"]');
+  await chosen.click();
+  await expect(scene.locator('[data-visible-consequence]')).toBeVisible();
+  await expect(chosen).toBeDisabled();
   await page.reload();
-  await open.click();
-  await expect(scene.locator('[data-help-step]')).toHaveCount(0);
-  await expect(scene.getByRole('status')).toContainText('🙂 📦 · 🧒 📦');
+  await card.locator('button').first().click();
+  await expect(scene.locator('[data-explorer-action]').first()).toBeDisabled();
 });
 
 

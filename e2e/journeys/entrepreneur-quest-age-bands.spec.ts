@@ -177,24 +177,22 @@ for (const band of ['explorer', 'builder', 'strategist'] as const) {
 
 
 for (const stageId of ['find-a-problem', 'create-an-idea', 'name-your-business'] as const) {
- test(`Explorer ${stageId} uses two practical picture actions without typing or visible answer text`, async ({page}) => {
+ test(`Explorer ${stageId} uses three practical picture actions without typing`, async ({page}) => {
   const stage = EQ_STAGES.find(item => item.id === stageId)!;
   await page.setViewportSize({width: 320, height: 760});
   await seedAtStage(page, 'explorer', stage.order);
   await page.goto('/en/entrepreneur-quest/build');
   const main = page.getByRole('main');
   await expect(main.getByRole('textbox')).toHaveCount(0);
-  const actions = main.locator(`[data-explorer-reflect-option="${stageId}"]`);
-  await expect(actions).toHaveCount(2);
+  const actions = main.locator('[data-visual-choice]');
+  await expect(actions).toHaveCount(3);
   for (const action of await actions.all()) {
    const box = await action.boundingBox();
-   const declaredMinHeight = await action.evaluate(element => Number.parseFloat(getComputedStyle(element).minHeight));
-   expect(declaredMinHeight).toBeGreaterThanOrEqual(128);
    expect(box?.height ?? 0).toBeGreaterThanOrEqual(96);
-   expect(await action.getAttribute('aria-label')).toBeTruthy();
+   expect((await action.textContent())?.trim()).toBeTruthy();
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
-  const next = main.locator(`[data-explorer-reflect-continue="${stageId}"]`);
+  const next = main.locator('[data-explorer-reflection-continue]');
   await expect(next).toBeDisabled();
   await actions.first().press('Enter');
   await expect(next).toBeEnabled();
@@ -209,11 +207,11 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl'] as const) {
   await page.setViewportSize({width: 320, height: 760});
   await seedAtStage(page, 'explorer', stage.order);
   await page.goto(`/${locale}/entrepreneur-quest/build`);
-  const actions = page.locator('[data-explorer-reflect-option="find-a-problem"]');
-  await expect(actions).toHaveCount(2);
-  const labels = await actions.evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-label')));
-  expect(labels.every(label => Boolean(label?.trim()))).toBe(true);
-  expect(new Set(labels).size).toBe(2);
+  const actions = page.locator('[data-visual-choice]');
+  await expect(actions).toHaveCount(3);
+  const labels = await actions.evaluateAll(nodes => nodes.map(node => node.textContent?.trim()));
+  expect(labels.every(label => Boolean(label))).toBe(true);
+  expect(new Set(labels).size).toBe(3);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
  });
 }

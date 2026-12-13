@@ -12,7 +12,7 @@ for(const locale of LOCALES)for(const band of ['explorer','builder','strategist'
  await page.addInitScript(state=>{if(!localStorage.getItem('moneyquest_local_progress_v1'))localStorage.setItem('moneyquest_local_progress_v1',JSON.stringify(state));},initial);
  await page.goto(`/${locale}/play/world/${lesson.worldId}/lesson/${lesson.id}`);
  if(band==='explorer') {
-  await expect(page.locator('[data-explorer-practical-intro]')).toBeVisible();
+  await expect(page.locator('[data-explorer-discover]')).toBeVisible();
   await expect(page.locator('[data-explorer-comic-lesson], [data-builder-comic-lesson]')).toHaveCount(0);
  } else {
   const goal=messages.activityGuide.lessonGoal.replace('{title}',messages.curriculum[lesson.id].title);
