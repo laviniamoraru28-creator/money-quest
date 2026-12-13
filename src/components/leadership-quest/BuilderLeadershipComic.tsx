@@ -69,7 +69,8 @@ export function BuilderLeadershipComic({
       </div>
 
       <div className="grid gap-sm bg-cream p-sm">
-        <p className="text-center text-sm font-medium text-ink/70" aria-label={`${sceneIndex + 1} / ${lines.length}`}>
+        <p className="text-center text-sm font-medium text-ink/70">
+          <span className="sr-only">{`${sceneIndex + 1} / ${lines.length}`}</span>
           {lines.map((_, index) => (
             <span key={index} aria-hidden="true" className={index === sceneIndex ? "text-gold-text" : "text-ink/30"}>●</span>
           ))}
