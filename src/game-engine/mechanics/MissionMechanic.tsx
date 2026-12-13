@@ -23,7 +23,6 @@ export function MissionMechanic({ round, currencyCode, uiLocale, usesCurrency, o
   const t = useTranslations();
   const [chosenKey, setChosenKey] = useState<string | null>(null);
   const choices = useAnswerOrder(round.choices);
-  const chosen = round.choices.find((c) => c.key === chosenKey) ?? null;
 
   function choose(key: string) {
     if (chosenKey) return; // one choice per round, matching every other mechanic's "answer once" model
@@ -57,7 +56,7 @@ export function MissionMechanic({ round, currencyCode, uiLocale, usesCurrency, o
                   )}
                 </span>
               </button>
-              {isChosen && (
+              {isChosen && !(isResolved && choice.consequence.trim() === round.explanation.trim()) && (
                 <p className={isExplorer ? "mt-2xs rounded-md border border-teal/30 bg-teal/5 p-sm text-base text-ink/80" : "mt-2xs rounded-md border border-teal/30 bg-teal/5 p-sm text-sm text-ink/80"}>
                   {choice.consequence}
                 </p>

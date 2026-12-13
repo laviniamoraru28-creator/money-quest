@@ -14,6 +14,8 @@ test('Romanian Money Basics opens from the island and unlocks the next activity 
   await lessonLink.click();
   const pictures = page.locator('[data-explorer-discover]');
   await expect(pictures).toBeVisible();
+  await expect(page.locator('[data-explorer-comic-lesson], [data-builder-comic-lesson]')).toHaveCount(0);
+  await expect(pictures.locator('img, [data-learning-cash]')).toHaveCount(3);
   await expect(page.locator('[data-explorer-mini-shop]')).toHaveCount(0);
   await pictures.locator('[data-match="coin"]').click();
   await expect(pictures.getByRole('status')).toHaveText(/\S/);

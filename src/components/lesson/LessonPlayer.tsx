@@ -17,6 +17,7 @@ import { ExplorerInteractiveLesson } from "@/components/explorer/ExplorerInterac
 import { ReadAloudButton } from "@/components/ui/ReadAloudButton";
 import { LessonAssistant } from "@/components/lesson/LessonAssistant";
 import { LessonIllustration } from "@/components/lesson/LessonIllustration";
+import { BuilderComicLesson, hasBuilderComic } from "@/components/lesson/BuilderComicLesson";
 import { getWorldById } from "@/content/worlds";
 import { useAccessibilityPrefs } from "@/lib/accessibility/use-accessibility-preferences";
 import { useSound } from "@/lib/audio/use-sound";
@@ -95,6 +96,7 @@ export function LessonPlayer({ activity, backToWorldHref, nextActivityHref, acti
   );
   const { quiz, feedbackMessage } = activity.content;
   const isExplorer = activity.childAgeBand === "explorer";
+  const isBuilder = activity.childAgeBand === "builder";
   const lessonGoal = isExplorer && uiLocale === "ro" && activity.topicId === "money_basics"
     ? romanianExplorerCopy.moneyBasicsLessonGoal
     : t("activityGuide.lessonGoal", {title: activity.title});
@@ -255,14 +257,62 @@ export function LessonPlayer({ activity, backToWorldHref, nextActivityHref, acti
         {phase === "correct" && t("a11y.answerCorrectAnnouncement")}
       </div>
 
+      {isBuilder && hasBuilderComic(activity.topicId) && (
+        <h1 ref={lessonHeading} tabIndex={-1} className="font-display text-xl font-bold">{activity.title}</h1>
+      )}
+
       <nav className="mq-mission-links" aria-label={t("lesson.interactiveActivityLabel")}>
-        <a href="#mission-story">{isExplorer?t("lesson.keyIdea"):t("lesson.realLifeScenario")}</a>
-        <a href="#mission-decision">{isExplorer?t("lesson.interactiveActivityLabel"):t("lesson.whatWouldYouDo")}</a>
+        <a href="#mission-story">
+          {isExplorer ? <><span aria-hidden="true">👀</span><span className="sr-only">{t("lesson.keyIdea")}</span></> : t("lesson.realLifeScenario")}
+        </a>
+        <a href="#mission-decision">
+          {isExplorer ? <><span aria-hidden="true">🎯</span><span className="sr-only">{t("lesson.interactiveActivityLabel")}</span></> : t("lesson.whatWouldYouDo")}
+        </a>
         {(phase==="correct" || activity.isCompleted) && <a href="#mission-result">{t("play.levelComplete")}</a>}
       </nav>
       <div id="mission-story" tabIndex={-1} className="mq-mission-story">
       {paymentPractice ? (
         <h1 ref={lessonHeading} tabIndex={-1} className="font-display text-xl font-bold">{activity.title}</h1>
+      ) : isBuilder && hasBuilderComic(activity.topicId) ? (
+        <>
+          <BuilderComicLesson
+            topicId={activity.topicId}
+            title={activity.title}
+            uiLocale={uiLocale}
+            backLabel={t("common.back")}
+            continueLabel={t("entrepreneurQuest.continueButton")}
+            sceneTexts={[
+              activity.content.shortIntroduction,
+              activity.content.keyConcept || activity.content.explanation,
+              activity.content.explanation,
+              activity.content.story,
+            ]}
+          />
+          {activity.content.parentNote && (
+            <details className="mt-sm rounded-md border border-ink/15 bg-fog/60 p-sm text-sm">
+              <summary className="cursor-pointer font-medium text-ink/70">
+                {t("lesson.forParentsLabel")}
+              </summary>
+              <p className="mt-2xs text-ink/70">{activity.content.parentNote}</p>
+            </details>
+          )}
+          {activity.content.interactiveActivity && (
+            <details className="mt-2xs rounded-md border border-ink/15 bg-fog/60 p-sm text-sm">
+              <summary className="cursor-pointer font-medium text-ink/70">
+                {t("lesson.interactiveActivityLabel")}
+              </summary>
+              <p className="mt-2xs text-ink/70">{activity.content.interactiveActivity}</p>
+            </details>
+          )}
+          {activity.content.commonMisconception && (
+            <details className="mt-2xs rounded-md border border-ink/15 bg-fog/60 p-sm text-sm">
+              <summary className="cursor-pointer font-medium text-ink/70">
+                {t("lesson.commonMisconceptionLabel")}
+              </summary>
+              <p className="mt-2xs text-ink/70">{activity.content.commonMisconception}</p>
+            </details>
+          )}
+        </>
       ) : (
       /* The book — a two-page spread on desktop/tablet, stacked into
           a single page on mobile. Left page: an illustration relating

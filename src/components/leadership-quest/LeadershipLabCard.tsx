@@ -5,26 +5,43 @@ import { useTranslations } from "next-intl";
 import { MissionMechanic } from "@/game-engine/mechanics/MissionMechanic";
 import { ReadAloudButton } from "@/components/ui/ReadAloudButton";
 import type { MissionRound } from "@/game-engine/types";
+import { AdventureAvatar } from "@/components/AdventureAvatar";
 
-const teamHelpCopy: Record<string, readonly [string, string, string, string]> = {
-  en: ["Offer help", "Yes, please. Take one box.", "Take one box", "One box each."],
-  ro: ["Oferă ajutor", "Da, te rog. Ia o cutie.", "Ia o cutie", "Fiecare are o cutie."],
-  es: ["Ofrece ayuda", "Sí, por favor. Toma una caja.", "Toma una caja", "Una caja para cada uno."],
-  fr: ["Propose ton aide", "Oui, merci. Prends une boîte.", "Prends une boîte", "Une boîte chacun."],
-  de: ["Biete Hilfe an", "Ja, bitte. Nimm eine Kiste.", "Nimm eine Kiste", "Jeder hat eine Kiste."],
-  it: ["Offri aiuto", "Sì, grazie. Prendi una scatola.", "Prendi una scatola", "Una scatola a testa."],
-  pt: ["Oferece ajuda", "Sim, por favor. Pega numa caixa.", "Pega numa caixa", "Uma caixa para cada um."],
-  nl: ["Bied hulp aan", "Ja, graag. Pak één doos.", "Pak één doos", "Ieder heeft één doos."],
-  pl: ["Zaproponuj pomoc", "Tak, proszę. Weź jedno pudełko.", "Weź jedno pudełko", "Każde z was ma jedno pudełko."],
+const SCENE_ICONS: Record<string, string> = {
+  "lab-rejected-idea": "💡💔",
+  "lab-quiet-teammate": "🙂🤫",
+  "lab-hide-or-tell": "🧩⚠️",
+  "lab-doesnt-agree": "🗺️↔️",
+  "lab-credit-for-idea": "💡🏅",
+  "lab-tired-teammate": "😴📦",
+  "lab-new-member": "👋🧰",
+  "lab-mixed-feedback": "🧩🔧",
 };
 
+function actionIcon(choiceKey: string): string {
+  if (/help|team|together|introduce|settle-in/.test(choiceKey)) return "🤝";
+  if (/ask|check-in|tell|point-out|say-what/.test(choiceKey)) return "💬";
+  if (/fix|change|explain|plan/.test(choiceKey)) return "🧩";
+  if (/give|take-something/.test(choiceKey)) return "📦";
+  if (/hide|avoid/.test(choiceKey)) return "🙈";
+  if (/later|after/.test(choiceKey)) return "⏳";
+  if (/quiet|nothing|move-on|word-for-it|figure-it-out/.test(choiceKey)) return "✋";
+  return "👀";
+}
+
+function reactionIcon(choiceKey: string): string {
+  if (/help|ask|check|tell|introduce|point|liked|small-task/.test(choiceKey)) return "🙂✨";
+  if (/hide|avoid|not-good|nothing/.test(choiceKey)) return "😟…";
+  return "🙂";
+}
+
 /**
- * One Leadership Lab scenario (brief section 11) — a short, standalone
- * practice prompt, collapsed by default so the list stays scannable.
- * Reuses MissionMechanic exactly like every larger mission's decision
- * point, rather than a bespoke "short scenario" component — the shape
- * (situation + a few choices, each with its own consequence) is
- * identical, just shorter content.
+ * One Leadership Lab scenario. Builder and Strategist retain the
+ * existing reflective decision mechanic. Explorer gets a separate
+ * pictorial action scene: large tap targets, selected-child avatar,
+ * optional narration for every action and an immediate teammate
+ * reaction. The saved choice, badge and completion contracts remain
+ * exactly the same for every band.
  */
 export function LeadershipLabCard({
   scenarioId,
@@ -45,92 +62,115 @@ export function LeadershipLabCard({
 }) {
   const t = useTranslations();
   const [isOpen, setIsOpen] = useState(false);
+  const [chosenKey, setChosenKey] = useState<string | null>(null);
 
-  const [credits, setCredits] = useState<string[]>(() => isCompleted ? ["art", "plant"] : []);
-  const [offeredHelp, setOfferedHelp] = useState(false);
-  const [retry, setRetry] = useState(false);
-  const contributors = [{id:"art", avatar:"👩🏽‍🎨", work:"🎨"}, {id:"plant", avatar:"👨🏻‍🌾", work:"🌱"}];
-  const target = contributors.find(person => !credits.includes(person.id));
-  const practiceCredit = isExplorer && scenarioId === "lab-credit-for-idea";
-
-  const help = teamHelpCopy[uiLocale.split("-")[0] || "en"] ?? teamHelpCopy.en!;
-  const helpMessage = isCompleted ? help[3] : offeredHelp ? help[1] : help[0];
-
+  const situation = t(`leadershipQuest.lab.${scenarioId}.situation`);
+  const choices = choiceKeys.map((key) => ({
+    key,
+    label: t(`leadershipQuest.lab.${scenarioId}.choices.${key}.label`),
+    consequence: t(`leadershipQuest.lab.${scenarioId}.choices.${key}.consequence`),
+  }));
   const round: MissionRound = {
     id: scenarioId,
     mechanic: "mission",
     prompt: "",
     hint: "",
     explanation: "",
-    situation: t(`leadershipQuest.lab.${scenarioId}.situation`),
-    choices: choiceKeys.map((key) => ({
-      key,
-      label: t(`leadershipQuest.lab.${scenarioId}.choices.${key}.label`),
-      consequence: t(`leadershipQuest.lab.${scenarioId}.choices.${key}.consequence`),
-    })),
+    situation,
+    choices,
   };
+  const chosen = choices.find((choice) => choice.key === chosenKey);
 
   return (
-    <div className="rounded-md border border-ink/10 bg-cream p-sm">
+    <div className="rounded-md border border-ink/10 bg-cream p-sm" data-lab-scenario={scenarioId}>
       <button
         type="button"
         onClick={() => setIsOpen((o) => !o)}
         aria-expanded={isOpen}
         className="flex min-h-touch-min-child w-full items-center justify-between gap-xs text-left"
       >
-        <span className="font-medium text-ink">{t(`leadershipQuest.lab.${scenarioId}.title`)}</span>
+        <span className="flex items-center gap-xs font-medium text-ink">
+          {isExplorer && <span aria-hidden="true" className="text-2xl">{SCENE_ICONS[scenarioId] ?? "🤝"}</span>}
+          {t(`leadershipQuest.lab.${scenarioId}.title`)}
+        </span>
         <span aria-hidden="true" className="shrink-0 text-lg">
           {isCompleted ? "✅" : isOpen ? "▲" : "▼"}
         </span>
       </button>
 
-      {isOpen && (
-        <div className="mt-sm">
-          {practiceCredit ? <section data-credit-practice className="space-y-3 rounded-xl bg-white p-4 text-center">
-            <ReadAloudButton text={round.situation} uiLocale={uiLocale}/>
-            <div aria-hidden="true" className="text-3xl">{target ? target.work + " → ⭐ → ?" : "🎨 ⭐ · 🌱 ⭐"}</div>
-            <div className="grid grid-cols-2 gap-3">
-              {contributors.map(person => <button type="button" key={person.id} data-contributor={person.id}
-                disabled={credits.includes(person.id)}
-                className="min-h-20 rounded-xl border-2 border-teal text-3xl"
-                onClick={()=>{
-                  if (person.id !== target?.id) { setRetry(true); return; }
-                  setRetry(false);
-                  const next = [...credits, person.id];
-                  setCredits(next);
-                  if (next.length === contributors.length) onAnswer("point-out-whose-idea-it-was");
-                }}>
-                {person.avatar} {person.work} {credits.includes(person.id) ? "⭐" : ""}
-              </button>)}
+      {isOpen && isExplorer && (
+        <div className="mt-sm" data-explorer-leadership-lab>
+          <div className="grid grid-cols-[auto_1fr] items-center gap-sm rounded-2xl bg-fog p-sm">
+            <AdventureAvatar animated size={88} />
+            <div className="grid min-h-24 place-items-center rounded-2xl border-2 border-teal/20 bg-white">
+              <span
+                aria-hidden="true"
+                data-teammate-reaction
+                className="text-5xl motion-safe:animate-pulse"
+              >
+                {chosenKey ? reactionIcon(chosenKey) : SCENE_ICONS[scenarioId] ?? "🙂"}
+              </span>
             </div>
-            <div role="status">{retry ? "↻" : credits.length === contributors.length ? "✓" : ""}</div>
-          </section> : isExplorer && scenarioId === "lab-tired-teammate" ? (
-            <section data-team-help className="space-y-3 rounded-xl bg-white p-4 text-center">
-              <ReadAloudButton text={helpMessage} uiLocale={uiLocale}/>
-              <div role="status" className="text-3xl">
-                <span aria-hidden="true">{isCompleted ? "🙂 📦 · 🧒 📦" : offeredHelp ? "😮‍💨 📦📦 · 👍" : "😮‍💨 📦📦 · 🧒"}</span>
-                <span className="sr-only">{helpMessage}</span>
-              </div>
-              {!isCompleted && (
-                <button type="button" data-help-step={offeredHelp ? "share" : "offer"}
-                  aria-label={offeredHelp ? help[2] : help[0]}
-                  className="min-h-20 min-w-24 rounded-xl border-2 border-teal text-3xl"
-                  onClick={() => offeredHelp ? onAnswer("take-something-off-their-plate") : setOfferedHelp(true)}>
-                  {offeredHelp ? "📦 → 🧒" : "🧒 🤲 ?"}
-                </button>
-              )}
-            </section>
-          ) : <MissionMechanic
+          </div>
+
+          <div className="mt-sm flex items-start gap-xs rounded-xl border border-teal/20 bg-white p-sm">
+            <span aria-hidden="true" className="text-2xl">👀</span>
+            <p className="flex-1 text-base font-medium text-ink">{situation}</p>
+            <ReadAloudButton text={situation} uiLocale={uiLocale} />
+          </div>
+
+          <div className="mt-sm grid gap-sm sm:grid-cols-3">
+            {choices.map((choice) => {
+              const selected = chosenKey === choice.key;
+              return (
+                <div key={choice.key} className="grid gap-2xs">
+                  <button
+                    type="button"
+                    data-explorer-action={choice.key}
+                    disabled={isCompleted || Boolean(chosenKey)}
+                    aria-pressed={selected}
+                    onClick={() => {
+                      setChosenKey(choice.key);
+                      onAnswer(choice.key);
+                    }}
+                    className={[
+                      "min-h-32 rounded-2xl border-4 p-sm text-center shadow-resting focus-visible:outline focus-visible:outline-4 focus-visible:outline-gold",
+                      selected ? "border-teal bg-teal/10" : "border-ink/15 bg-white",
+                      chosenKey && !selected ? "opacity-50" : "",
+                    ].join(" ")}
+                  >
+                    <span aria-hidden="true" className="block text-5xl">{actionIcon(choice.key)}</span>
+                    <span className="mt-2xs block text-base font-bold text-ink">{choice.label}</span>
+                  </button>
+                  <ReadAloudButton text={choice.label} uiLocale={uiLocale} />
+                </div>
+              );
+            })}
+          </div>
+
+          {chosen && (
+            <div data-visible-consequence className="mt-sm flex items-start gap-xs rounded-xl border-2 border-teal/30 bg-teal/5 p-sm">
+              <span aria-hidden="true" className="text-3xl">{reactionIcon(chosen.key)}</span>
+              <p className="flex-1 text-base text-ink">{chosen.consequence}</p>
+              <ReadAloudButton text={chosen.consequence} uiLocale={uiLocale} />
+            </div>
+          )}
+        </div>
+      )}
+
+      {isOpen && !isExplorer && (
+        <div className="mt-sm">
+          <MissionMechanic
             round={round}
             currencyCode={currencyCode}
             uiLocale={uiLocale}
             usesCurrency={false}
-            isExplorer={isExplorer}
+            isExplorer={false}
             onAnswer={(_isCorrect, choiceKey) => {
               if (choiceKey) onAnswer(choiceKey);
             }}
             isResolved={isCompleted}
-          />}
+          />
         </div>
       )}
     </div>

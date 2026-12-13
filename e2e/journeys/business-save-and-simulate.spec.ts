@@ -1,3 +1,4 @@
+import {openBuilderTask} from '../fixtures/builder-scenes';
 import {test,expect} from '@playwright/test';
 import {createDefaultState as createLocalProgressDefault} from '../../src/lib/local-progress/state';
 import {createDefaultState} from '../../src/lib/entrepreneur-quest/state';
@@ -19,9 +20,11 @@ test('saving costs and price keeps both edits when advancing, reloading and simu
  },[{...createLocalProgressDefault(),ageBand:BAND},{byBand:{[BAND]:initial}}]);
  await page.goto('/en/entrepreneur-quest/build');
  await expect(page.getByRole('heading',{name:'Understand Costs',exact:true})).toBeVisible();
+ await openBuilderTask(page,'understand-costs');
  await page.getByRole('spinbutton').fill('1');
  await page.getByRole('button',{name:'Save and Continue',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Set Your Price',exact:true})).toBeVisible();
+ await openBuilderTask(page,'set-your-price');
  await page.getByRole('spinbutton').fill('3');
  await page.getByRole('button',{name:'Save and Continue',exact:true}).click();
  await page.reload();
@@ -53,11 +56,13 @@ test('keyboard entry opens the simulator and only a completed run advances the b
   if(!localStorage.getItem('moneyquest_entrepreneur_quest_v1'))localStorage.setItem('moneyquest_entrepreneur_quest_v1',JSON.stringify(eqState));
  },[{...createLocalProgressDefault(),ageBand:BAND},{byBand:{[BAND]:initial}}]);
  await page.goto('/en/entrepreneur-quest/build');
+ await openBuilderTask(page,'make-your-first-sale');
  const link=page.getByRole('link',{name:'Go to the Business Simulator',exact:true});
  await expect(link.locator('button')).toHaveCount(0);
  await link.focus();await page.keyboard.press('Enter');
  await expect(page).toHaveURL(/\/entrepreneur-quest\/simulator$/);
  await page.goto('/en/entrepreneur-quest/build');
+ await openBuilderTask(page,'make-your-first-sale');
  await expect(link).toBeVisible();
  const saved=await page.evaluate(band=>JSON.parse(localStorage.getItem('moneyquest_entrepreneur_quest_v1')!).byBand[band],BAND);
  expect(saved.completedStageIds).not.toContain('make-your-first-sale');

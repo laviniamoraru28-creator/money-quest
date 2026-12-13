@@ -36,6 +36,10 @@ import { SortMechanic } from "@/game-engine/mechanics/SortMechanic";
 import type { MissionRound, MatchRound, SpotRound, AllocateRound, SortRound } from "@/game-engine/types";
 import { ReadAloudButton } from "@/components/ui/ReadAloudButton";
 import { explorerSpeechLang } from "@/lib/explorer/speech-lang";
+import { ExplorerTeamMatch } from "@/components/leadership-quest/ExplorerTeamMatch";
+import { ExplorerLeadershipDecision } from "@/components/leadership-quest/ExplorerLeadershipDecision";
+import { BuilderOpening } from "@/components/lesson/BuilderOpening";
+import { BuilderLeadershipComic } from "@/components/leadership-quest/BuilderLeadershipComic";
 
 type LQRoundKind = "match" | "spot" | "allocate" | "sort" | "mission";
 
@@ -112,6 +116,8 @@ export default function LeadershipQuestMissionPage() {
   // band-scoped-storage.ts), so a Builder mission simply completes
   // without this detour rather than skipping or faking one.
   const isStrategist = progressState.ageBand === "strategist";
+  const isExplorer = progressState.ageBand === "explorer";
+  const isBuilder = progressState.ageBand === "builder";
   const uhOhForThisMission = LQ_UH_OH_EVENTS.find((e) => e.triggerAfterMissionId === mission.id);
   const showUhOh = allEventsAnswered && isStrategist && Boolean(uhOhForThisMission) && !state.uhOhEventsSeenIds.includes(uhOhForThisMission!.id);
   const uhOhAnswered = uhOhForThisMission ? state.leadershipChoices[uhOhForThisMission.id] !== undefined : false;
@@ -120,8 +126,9 @@ export default function LeadershipQuestMissionPage() {
   const isFirstStep = eventStepIndex === 0;
 
   const title = t(`leadershipQuest.missions.${mission.id}.title`);
-  const dialogueLines = isFirstStep && !allEventsAnswered ? (t.raw(`leadershipQuest.missions.${mission.id}.dialogue`) as { character: string; text: string }[]) : undefined;
+  const dialogueLines = isBuilder || (isFirstStep && !allEventsAnswered) ? (t.raw(`leadershipQuest.missions.${mission.id}.dialogue`) as { character: string; text: string }[]) : undefined;
   const alertText = isFirstStep && !allEventsAnswered ? t(`leadershipQuest.missions.${mission.id}.alertText`) : undefined;
+
 
   return (
     <div className="min-h-screen bg-fog px-sm py-lg">
@@ -145,9 +152,11 @@ export default function LeadershipQuestMissionPage() {
           )}
           <MissionScene
             title={title}
-            alertText={alertText}
-            dialogueLines={dialogueLines?.map((line) => ({ characterId: line.character as LQCharacterId, text: line.text }))}
+            alertText={isExplorer || isBuilder ? undefined : alertText}
+            dialogueLines={isExplorer || isBuilder ? undefined : dialogueLines?.map((line) => ({ characterId: line.character as LQCharacterId, text: line.text }))}
           >
+            <MissionOpening key={mission.id} title={title} missionId={mission.id} lines={isBuilder ? dialogueLines : undefined}>
+            <div data-builder-leadership-activity={isBuilder ? "" : undefined}>
             {!allEventsAnswered && currentEventId && (
               <MissionEventBody
                 key={currentEventId}
@@ -157,8 +166,9 @@ export default function LeadershipQuestMissionPage() {
                 setRevealedClueIds={setRevealedClueIds}
                 currencyCode={progressState.currencyCode}
                 uiLocale={uiLocale}
-                isExplorer={progressState.ageBand === "explorer"}
+                isExplorer={isExplorer}
                 isResolved={state.leadershipChoices[currentEventId] !== undefined}
+                resolvedChoiceKey={state.leadershipChoices[currentEventId]}
                 dominantTag={deriveDominantTag(state.reflectionHistory)}
                 onEffect={handleEventEffect}
               />
@@ -166,12 +176,12 @@ export default function LeadershipQuestMissionPage() {
 
             {!allEventsAnswered && currentEventId && state.leadershipChoices[currentEventId] !== undefined && (
               <>
-                {roundKindForEvent(currentEventId) !== "mission" && (
+                {!isExplorer && roundKindForEvent(currentEventId) !== "mission" && (
                   <p className="mt-sm rounded-md border border-teal/30 bg-teal/5 p-sm text-sm text-ink/80">
                     {t(`leadershipQuest.missions.${mission.id}.outro`)}
                   </p>
                 )}
-                {mission.id === "meet-your-team" && currentEventId === "meet-your-team-match" && (
+                {!isExplorer && mission.id === "meet-your-team" && currentEventId === "meet-your-team-match" && (
                   <div className="mt-sm grid gap-2xs sm:grid-cols-2">
                     {LQ_CHARACTER_IDS.map((characterId) => (
                       <div key={characterId} className="rounded-md border border-ink/10 bg-white p-sm">
@@ -186,7 +196,7 @@ export default function LeadershipQuestMissionPage() {
                   </div>
                 )}
                 <Button variant="quest-primary" className="mt-sm w-full" onClick={() => setEventStepIndex((i) => i + 1)}>
-                  {t("leadershipQuest.continueButton")}
+                  {isExplorer ? <><span aria-hidden="true" className="text-2xl">▶</span><span className="sr-only">{t("leadershipQuest.continueButton")}</span></> : t("leadershipQuest.continueButton")}
                 </Button>
               </>
             )}
@@ -238,6 +248,8 @@ export default function LeadershipQuestMissionPage() {
                 )}
               </div>
             )}
+            </div>
+            </MissionOpening>
           </MissionScene>
         </Card>
       </main>
@@ -254,6 +266,7 @@ function MissionEventBody({
   uiLocale,
   isExplorer,
   isResolved,
+  resolvedChoiceKey,
   dominantTag,
   onEffect,
 }: {
@@ -265,6 +278,7 @@ function MissionEventBody({
   uiLocale: string;
   isExplorer: boolean;
   isResolved: boolean;
+  resolvedChoiceKey?: string;
   dominantTag: LQArchetypeId | null;
   onEffect: (eventId: string, choiceKey: string) => void;
 }) {
@@ -285,30 +299,43 @@ function MissionEventBody({
   if (!mission) return null;
   const kind = roundKindForEvent(eventId);
 
+  if (kind === "mission" && isExplorer) {
+    const allChoices = t.raw(`leadershipQuest.missions.${mission.id}.events.${eventId}.choices`) as MissionRound["choices"];
+    const situation = eventId === "final-challenge-choice-1"
+      ? t(`leadershipQuest.missions.final-challenge.events.final-challenge-choice-1.situationByTag.${dominantTag ?? "none"}`)
+      : t(`leadershipQuest.missions.${mission.id}.events.${eventId}.situation`);
+    return <ExplorerLeadershipDecision
+      eventId={eventId}
+      situation={situation}
+      choices={allChoices}
+      resolvedChoiceKey={resolvedChoiceKey}
+      onChoose={(choiceKey) => onEffect(eventId, choiceKey)}
+    />;
+  }
+
   if (kind === "match" && mission.matchPairs) {
+    const pairs = mission.matchPairs.map(p => ({
+      id: p.id,
+      characterId: p.characterId,
+      left: t(`leadershipQuest.missions.${mission.id}.tasks.${p.id}`),
+      right: t(`leadershipQuest.characters.${p.characterId}.name`),
+    }));
+    if (isExplorer) return <ExplorerTeamMatch pairs={pairs} resolved={isResolved}
+      complete={() => handleGradedAnswer(true)} />;
     const round: MatchRound = {
-      id: eventId,
-      mechanic: "match",
-      prompt: "",
-      hint: "",
-      explanation: "",
-      pairs: mission.matchPairs.map((p) => ({
-        id: p.id,
-        left: t(`leadershipQuest.missions.${mission.id}.tasks.${p.id}`),
-        right: t(`leadershipQuest.characters.${p.characterId}.name`),
-      })),
+      id: eventId, mechanic: "match", prompt: "", hint: "", explanation: "", pairs,
     };
-    return withRetry(
+    return withRetry(<>
       <MatchMechanic key={attempt}
-        round={round}
-        currencyCode={currencyCode}
-        uiLocale={uiLocale}
-        usesCurrency={false}
-        isExplorer={isExplorer}
-        onAnswer={handleGradedAnswer}
-        isResolved={isResolved}
-      />
-    );
+          round={round}
+          currencyCode={currencyCode}
+          uiLocale={uiLocale}
+          usesCurrency={false}
+          isExplorer={isExplorer}
+          onAnswer={handleGradedAnswer}
+          isResolved={isResolved}
+        />
+    </>);
   }
 
   if (kind === "spot") {
@@ -330,17 +357,18 @@ function MissionEventBody({
       scenario: t(scenarioKey),
       items: itemIds.map((item) => ({ id: item.id, text: t(`${itemTextNamespace}.${item.id}`), isSuspicious: item.isSuspicious })),
     };
-    return withRetry(
+    return withRetry(<>
+      {isExplorer && <div className="mb-xs flex justify-center"><ReadAloudButton text={[round.scenario, ...round.items.map(item => item.text)].join(". ")} uiLocale={explorerSpeechLang()} /></div>}
       <SpotMechanic key={attempt}
-        round={round}
-        currencyCode={currencyCode}
-        uiLocale={uiLocale}
-        usesCurrency={false}
-        isExplorer={isExplorer}
-        onAnswer={handleGradedAnswer}
-        isResolved={isResolved}
-      />
-    );
+          round={round}
+          currencyCode={currencyCode}
+          uiLocale={uiLocale}
+          usesCurrency={false}
+          isExplorer={isExplorer}
+          onAnswer={handleGradedAnswer}
+          isResolved={isResolved}
+        />
+    </>);
   }
 
   if (kind === "allocate") {
@@ -354,17 +382,18 @@ function MissionEventBody({
       categories: LQ_DEADLINE_CATEGORIES.map((c) => ({ key: c.key, label: t(`leadershipQuest.missions.the-deadline.tasks.${c.key}`) })),
       targets: LQ_DEADLINE_CATEGORIES.map((c) => ({ categoryKey: c.key, targetMinorUnits: c.targetMinutes, toleranceMinorUnits: c.toleranceMinutes })),
     };
-    return withRetry(
+    return withRetry(<>
+      {isExplorer && <div className="mb-xs flex justify-center"><ReadAloudButton text={round.categories.map(category => category.label).join(". ")} uiLocale={explorerSpeechLang()} /></div>}
       <AllocateMechanic key={attempt}
-        round={round}
-        currencyCode={currencyCode}
-        uiLocale={uiLocale}
-        usesCurrency={false}
-        isExplorer={isExplorer}
-        onAnswer={handleGradedAnswer}
-        isResolved={isResolved}
-      />
-    );
+          round={round}
+          currencyCode={currencyCode}
+          uiLocale={uiLocale}
+          usesCurrency={false}
+          isExplorer={isExplorer}
+          onAnswer={handleGradedAnswer}
+          isResolved={isResolved}
+        />
+    </>);
   }
 
   if (kind === "sort") {
@@ -382,28 +411,26 @@ function MissionEventBody({
       buckets: LQ_PRESSURE_TEST_BUCKET_KEYS.map((key) => ({ key, label: t(`leadershipQuest.missions.pressure-test.buckets.${key}`) })),
       items: sortItems.map((item) => ({ id: item.id, label: t(`leadershipQuest.missions.pressure-test.problems.${item.id}`), correctBucketKey: item.correctBucketKey })),
     };
-    return withRetry(
+    return withRetry(<>
+      {isExplorer && <div className="mb-xs flex justify-center"><ReadAloudButton text={[...round.items.map(item => item.label), ...round.buckets.map(bucket => bucket.label)].join(". ")} uiLocale={explorerSpeechLang()} /></div>}
       <SortMechanic key={attempt}
-        round={round}
-        currencyCode={currencyCode}
-        uiLocale={uiLocale}
-        usesCurrency={false}
-        isExplorer={isExplorer}
-        onAnswer={handleGradedAnswer}
-        isResolved={isResolved}
-      />
-    );
+          round={round}
+          currencyCode={currencyCode}
+          uiLocale={uiLocale}
+          usesCurrency={false}
+          isExplorer={isExplorer}
+          onAnswer={handleGradedAnswer}
+          isResolved={isResolved}
+        />
+    </>);
   }
 
   // "mission" kind — a real branching decision, or the missing-task
   // investigate-then-decide flow, or the final-challenge choice whose
   // framing text depends on the child's dominant archetype so far.
-  // Explorer sees only the first 2 of the existing choices (a simple,
-  // mechanical reduction - not hand-curated per event) rather than all
-  // 3-4: fewer simultaneous options to read and weigh, same existing
-  // wording and consequences, never a new/invented choice.
+  // Older bands retain the full text-supported branching decision.
   const allChoices = t.raw(`leadershipQuest.missions.${mission.id}.events.${eventId}.choices`) as MissionRound["choices"];
-  const choices = isExplorer ? allChoices.slice(0, 2) : allChoices;
+  const choices = allChoices;
   let situation: string;
   if (eventId === "final-challenge-choice-1") {
     situation = t(`leadershipQuest.missions.final-challenge.events.final-challenge-choice-1.situationByTag.${dominantTag ?? "none"}`);
@@ -501,4 +528,17 @@ function UhOhEventBody({
       </div>
     </div>
   );
+}
+
+function MissionOpening({title, missionId, lines, children}: {
+  title: string;
+  missionId: string;
+  lines?: {character: string; text: string}[];
+  children: ReactNode;
+}) {
+  if (!lines?.length) return <>{children}</>;
+  return <BuilderOpening stageId={missionId} title={title} renderStory={finish =>
+    <BuilderLeadershipComic title={title} onComplete={finish}
+      lines={lines.map(line => ({characterId: line.character as LQCharacterId, text: line.text}))} />
+  }>{children}</BuilderOpening>;
 }
