@@ -2,6 +2,12 @@ import { entrepreneurProfitActivity } from "../src/content/entrepreneur-quest/ag
 import assert from "node:assert/strict";
 import { simulateBusiness } from "../src/content/entrepreneur-quest/financial-simulation";
 
+const { choices: builderChoices, transfer } = entrepreneurProfitActivity.builder;
+assert.deepEqual(builderChoices.filter(choice => choice.canContinue).map(choice => choice.value), [8 - 5]);
+assert.deepEqual(builderChoices.filter(choice => !choice.canContinue).map(choice => choice.value), [8, 8 + 5]);
+assert.ok(builderChoices.every(choice => choice.feedback.trim().length > 0));
+assert.ok(transfer.trim().length > 0);
+
 const base = entrepreneurProfitActivity.strategist.inputs;
 assert.deepEqual(simulateBusiness(base), {
   sold: 4, unsold: 6, upfrontCost: 2300, canFundStock: true,
