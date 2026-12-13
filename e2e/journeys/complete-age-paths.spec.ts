@@ -328,6 +328,15 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
  await expect(main.getByRole('button', {name:certificateCopy.en.download, exact:true})).toHaveCount(0);
 
  const leadership = englishMessages.leadershipQuest;
+ const openBuilderLeadershipActivity = async () => {
+  if (band !== 'builder') return;
+  const comic = main.locator('[data-builder-leadership-comic]');
+  await expect(comic).toBeVisible();
+  for (let scene = 0; scene < 8 && await comic.count(); scene++) {
+   await comic.getByRole('button', {name:leadership.continueButton, exact:true}).click();
+  }
+  await expect(comic).toHaveCount(0);
+ };
  await page.goto('/en/leadership-quest');
  await main.locator('a[href$="/missions/meet-your-team"]').click();
  for (const [id, assignments] of [
@@ -335,6 +344,7 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
   ['first-challenge', [['design-the-poster','nadia'],['build-the-display','oren'],['explain-it-to-visitors','priya'],['make-the-plan','theo']]],
  ] as const) {
   await test.step(id, async () => {
+   await openBuilderLeadershipActivity();
    const tasks: Record<string,string> = leadership.missions[id].tasks;
    for (const [task, character] of assignments) {
     await main.getByRole('group', {name:englishMessages.game.matchThese, exact:true}).getByRole('button', {name:tasks[task]!, exact:true}).click();
@@ -374,6 +384,7 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
  for (const [id, event] of decisions) {
   await test.step(id, async () => {
    await expect(page).toHaveURL(new RegExp('/missions/' + id + '$'));
+   await openBuilderLeadershipActivity();
    if (id === 'missing-task' && band !== 'explorer') {
     const reveal = main.getByRole('button', {name:businessCopy.problemFlow.tapToReveal, exact:true});
     await expect(reveal).toHaveCount(3);
@@ -406,6 +417,7 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
  ] as const) {
   await test.step(id, async () => {
    await expect(page).toHaveURL(new RegExp('/missions/' + id + '$'));
+   await openBuilderLeadershipActivity();
    for (const sign of signs) await main.getByRole('button', {name:sign, exact:true}).click();
    await main.getByRole('button', {name:englishMessages.game.checkWhatIFound, exact:true}).click();
    const advance = main.getByRole('button', {name:leadership.continueButton, exact:true});
@@ -431,6 +443,7 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
  }
  await expect(page).toHaveURL(/the-deadline$/);
  await test.step('the-deadline', async () => {
+  await openBuilderLeadershipActivity();
   const mission = leadership.missions['the-deadline'];
   for (const [key, clicks] of [['finish-the-main-feature',4],['fix-the-known-problem',3],['polish-the-design',1],['write-the-instructions',1],['extra-nice-to-have',1]] as const) {
    const name = englishMessages.a11y.increaseCategory.replace('{category}', mission.tasks[key]);
@@ -458,6 +471,7 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
  const advanceLeadership = main.getByRole('button',{name:leadership.continueButton,exact:true});
  const finishLeadership = main.getByRole('button',{name:leadership.finishMissionButton,exact:true});
  const pressure = leadership.missions['pressure-test'];
+ await openBuilderLeadershipActivity();
  for (const [problem,bucket,allBands] of [
   ['a-teammate-is-stuck-and-blocked','deal-with-first',true],
   ['the-customer-is-waiting-for-an-answer','deal-with-first',false],
@@ -483,6 +497,7 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
  await finishLeadership.click();
  await main.getByRole('link',{name:leadership.continueToNextMissionButton,exact:true}).click();
  await expect(page).toHaveURL(/final-challenge$/);
+ await openBuilderLeadershipActivity();
  const finalMission = leadership.missions['final-challenge'];
  for (const [task,character] of [['come-up-with-the-idea','nadia'],['build-the-thing','oren'],['present-it-to-people','priya'],['keep-everyone-on-track','theo']] as const) {
   await main.getByRole('group',{name:englishMessages.game.matchThese,exact:true}).getByRole('button',{name:finalMission.tasks[task],exact:true}).click();
