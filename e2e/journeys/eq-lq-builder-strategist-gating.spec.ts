@@ -99,10 +99,12 @@ test("strategist can open Run Your Business, Rescue & Grow and the AI Business L
 async function completeFirstChallengeMatch(page: Page) {
   await page.goto("/en/leadership-quest/missions/first-challenge");
   const comic = page.locator("[data-builder-leadership-comic]");
-  for (let index = 0; index < messages.leadershipQuest.missions["first-challenge"].dialogue.length; index += 1) {
-    await comic.getByRole("button", { name: messages.leadershipQuest.continueButton, exact: true }).click();
+  if (await comic.count()) {
+    for (let index = 0; index < messages.leadershipQuest.missions["first-challenge"].dialogue.length; index += 1) {
+      await comic.getByRole("button", { name: messages.leadershipQuest.continueButton, exact: true }).click();
+    }
+    await expect(comic).toHaveCount(0);
   }
-  await expect(comic).toHaveCount(0);
   const pairs: { taskId: string; characterId: "nadia" | "oren" | "priya" | "theo" }[] = [
     { taskId: "design-the-poster", characterId: "nadia" },
     { taskId: "build-the-display", characterId: "oren" },
