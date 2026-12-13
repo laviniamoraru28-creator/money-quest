@@ -36,6 +36,7 @@ import type { MissionRound, MatchRound, SpotRound, AllocateRound, SortRound } fr
 import { ReadAloudButton } from "@/components/ui/ReadAloudButton";
 import { explorerSpeechLang } from "@/lib/explorer/speech-lang";
 import { ExplorerLeadershipDecision } from "@/components/leadership-quest/ExplorerLeadershipDecision";
+import { BuilderLeadershipComic } from "@/components/leadership-quest/BuilderLeadershipComic";
 
 type LQRoundKind = "match" | "spot" | "allocate" | "sort" | "mission";
 
@@ -58,6 +59,7 @@ export default function LeadershipQuestMissionPage() {
   const { state, isLoaded, recordChoice, completeMission, markUhOhSeen } = useLeadershipQuest();
   const [eventStepIndex, setEventStepIndex] = useState(0);
   const [revealedClueIds, setRevealedClueIds] = useState<string[]>([]);
+  const [builderComicComplete, setBuilderComicComplete] = useState(false);
 
   const missionId = params.missionId;
   const mission = getLQMissionById(missionId);
@@ -113,6 +115,7 @@ export default function LeadershipQuestMissionPage() {
   // without this detour rather than skipping or faking one.
   const isStrategist = progressState.ageBand === "strategist";
   const isExplorer = progressState.ageBand === "explorer";
+  const isBuilder = progressState.ageBand === "builder";
   const uhOhForThisMission = LQ_UH_OH_EVENTS.find((e) => e.triggerAfterMissionId === mission.id);
   const showUhOh = allEventsAnswered && isStrategist && Boolean(uhOhForThisMission) && !state.uhOhEventsSeenIds.includes(uhOhForThisMission!.id);
   const uhOhAnswered = uhOhForThisMission ? state.leadershipChoices[uhOhForThisMission.id] !== undefined : false;
@@ -123,6 +126,7 @@ export default function LeadershipQuestMissionPage() {
   const title = t(`leadershipQuest.missions.${mission.id}.title`);
   const dialogueLines = isFirstStep && !allEventsAnswered ? (t.raw(`leadershipQuest.missions.${mission.id}.dialogue`) as { character: string; text: string }[]) : undefined;
   const alertText = isFirstStep && !allEventsAnswered ? t(`leadershipQuest.missions.${mission.id}.alertText`) : undefined;
+  const showBuilderComic = isBuilder && isFirstStep && !allEventsAnswered && !builderComicComplete && Boolean(dialogueLines?.length);
 
   return (
     <div className="min-h-screen bg-fog px-sm py-lg">
@@ -137,9 +141,17 @@ export default function LeadershipQuestMissionPage() {
         <Card variant="activity" className="mt-sm">
           <MissionScene
             title={title}
-            alertText={isExplorer ? undefined : alertText}
-            dialogueLines={isExplorer ? undefined : dialogueLines?.map((line) => ({ characterId: line.character as LQCharacterId, text: line.text }))}
+            alertText={isExplorer || isBuilder ? undefined : alertText}
+            dialogueLines={isExplorer || isBuilder ? undefined : dialogueLines?.map((line) => ({ characterId: line.character as LQCharacterId, text: line.text }))}
           >
+            {showBuilderComic && dialogueLines && (
+              <BuilderLeadershipComic
+                title={title}
+                lines={dialogueLines.map((line) => ({ characterId: line.character as LQCharacterId, text: line.text }))}
+                onComplete={() => setBuilderComicComplete(true)}
+              />
+            )}
+            {!showBuilderComic && <div data-builder-leadership-activity={isBuilder ? "" : undefined}>
             {!allEventsAnswered && currentEventId && (
               <MissionEventBody
                 key={currentEventId}
@@ -231,6 +243,7 @@ export default function LeadershipQuestMissionPage() {
                 )}
               </div>
             )}
+            </div>}
           </MissionScene>
         </Card>
       </main>
