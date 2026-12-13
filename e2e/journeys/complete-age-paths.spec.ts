@@ -15,6 +15,7 @@ import {givingLessonCopy} from '../../src/content/explorer-giving-lesson';
 import {getActivityHref,getWorldCatalog} from '../../src/content/catalog';
 import {WORLDS} from '../../src/content/worlds';
 import {nextActivityCopy,romanianExplorerCopy} from '../../src/i18n/explorer-copy';
+import {explorerAiCopy} from '../../src/content/explorer-ai-copy';
 
 const messages=JSON.parse(readFileSync('messages/en.json','utf8'));
 async function solveRound(page:Page,round:GameRound,copy=messages){
@@ -241,8 +242,8 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
  const main = page.getByRole('main');
  const save = main.getByRole('button', {name:'Save and Continue', exact:true});
  for (const [stage, choice, input] of [
-  ['find-a-problem', 'Lost page', 'Readers lose their place in a book.'],
-  ['create-an-idea', 'Bookmarks', 'Make reusable bookmarks.'],
+  ['find-a-problem', 'Hard to choose a drink', 'Readers lose their place in a book.'],
+  ['create-an-idea', 'Colourful drink choices', 'Make reusable bookmarks.'],
  ] as const) {
   await test.step(stage, async () => {
    if (band === 'builder') await openBuilderTask(page, stage);
@@ -280,7 +281,7 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
  await expect(main.getByRole('heading', {level:1})).toHaveText(enEntrepreneurStages['name-your-business'].title);
  if (band === 'builder') await openBuilderTask(page, 'name-your-business');
  if (band === 'explorer') {
-  await main.getByRole('button', {name:'Paper Stars', exact:true}).click();
+  await main.getByRole('button', {name:'Rainbow Shop', exact:true}).click();
  } else {
   await page.locator('#eq-field-name-your-business').fill('Paper Stars');
  }
@@ -295,7 +296,7 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
  const businessCopy = englishMessages.entrepreneurQuest;
  await main.getByRole('button', {name:'Crafts', exact:true}).click();
  if (band === 'explorer') {
-  await main.getByRole('button', {name:'Bookmarks', exact:true}).click();
+  await main.getByRole('button', {name:'Colourful drink choices', exact:true}).click();
  } else {
   await main.locator('#eq-product-description').fill('Paper bookmarks');
  }
@@ -361,7 +362,7 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
  await finish.click();
  await expect(page).toHaveURL(/\/entrepreneur-quest\/pitch$/);
  await page.reload();
- await expect(main.getByText('Paper Stars', {exact:true}).first()).toBeVisible();
+ await expect(main.getByText(band === 'explorer' ? 'Rainbow Shop' : 'Paper Stars', {exact:true}).first()).toBeVisible();
  const business = await page.evaluate(bandId => JSON.parse(localStorage.getItem('moneyquest_entrepreneur_quest_v1')!).byBand[bandId], band);
  expect(new Set(business.completedStageIds).size).toBe(18);
  expect(business.pitchCompleted).toBe(true);
@@ -568,6 +569,7 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
  const ai = JSON.parse(readFileSync('src/content/ai-quest/lessons.json','utf8')).en;
  const lab = businessCopy.aiLab;
  const aiButton = (name:string) => main.getByRole('button',{name,exact:true});
+ const explorerAi = explorerAiCopy.en;
  for (let step = 0; step < 5; step++) {
   await expect(main.getByRole('heading',{name:ai.titles[step],exact:true})).toBeVisible();
   await expect(aiButton(certificateCopy.en.download)).toHaveCount(0);
@@ -575,22 +577,21 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
   const proceed = aiButton(businessCopy.continueButton);
   await expect(proceed).toHaveCount(0);
   if (band === 'explorer' && step === 0) {
-   await main.locator('[data-ai-helper-choice] button').first().click();
+   await aiButton(ai.suggestIdeas).click();
   } else if (band === 'explorer' && step === 1) {
-   for (const button of await main.locator('[data-ai-prompt-builder] button').all().then(items=>items.slice(0,3))) await button.click();
+   await aiButton(ai.clearPrompt).click();
   } else if (band === 'explorer' && step === 2) {
-   for (const button of await main.locator('[data-ai-coin-check] button').all()) await button.click();
+   for (let i = 0; i < 3; i++) await aiButton(`${explorerAi.tapAll} ${i + 1}`).click();
   } else if (band === 'explorer' && step === 3) {
-   for (const button of await main.locator('[data-ai-error-check] button').all()) await button.click();
+   for (let i = 0; i < 4; i++) await aiButton(`${explorerAi.tapAll} ${i + 1}`).click();
+   await aiButton('4').click();
   } else if (band === 'explorer') {
-   const privacy=main.locator('[data-ai-privacy-sort]');
-   await privacy.locator('[data-ai-privacy-item="1"]').click();
-   await privacy.locator('[data-ai-privacy-destination="0"]').click();
+   await aiButton(lab.privacy.quizOptions['product-name']).click();
+   await aiButton(explorerAi.share).click();
    await expect(proceed).toHaveCount(0);
    await expect(aiButton(certificateCopy.en.download)).toHaveCount(0);
-   await privacy.locator('[data-ai-privacy-destination="1"]').click();
-   await privacy.locator('[data-ai-privacy-item="0"]').click();
-   await privacy.locator('[data-ai-privacy-destination="0"]').click();
+   await aiButton(lab.privacy.quizOptions['real-address']).click();
+   await aiButton(explorerAi.keepPrivate).click();
   } else if (step === 0) {
    const example = lab.askAi.questions[band === 'builder' ? 'brainstorm-ideas' : 'compare-options'];
    await aiButton(example.question).click();

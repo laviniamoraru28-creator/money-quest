@@ -23,14 +23,15 @@ for (const [locale, messages] of Object.entries({en, ro})) {
     const copy = messages.entrepreneurQuest;
 
     async function picture(stage: string, field: string, index: number) {
-      const choices = main.locator(`[data-explorer-reflect-option="${stage}"]`);
-      const next = main.locator(`[data-explorer-reflect-continue="${stage}"]`);
-      await expect(choices).toHaveCount(2);
+      const wrapper = main.locator(`[data-explorer-reflection="${stage}"]`);
+      const choices = wrapper.locator('[data-visual-choice]');
+      const next = wrapper.locator('[data-explorer-reflection-continue]');
+      await expect(choices).toHaveCount(3);
       await expect(main.getByRole('textbox')).toHaveCount(0);
       await expect(next).toBeDisabled();
       const choice = choices.nth(index);
-      const label = await choice.getAttribute('aria-label');
-      expect(label?.trim()).toBeTruthy();
+      const label = (await choice.locator('span:not([aria-hidden="true"])').first().textContent())?.trim();
+      expect(label).toBeTruthy();
       business[field] = label!;
       if (locale === 'en') await choice.press('Enter');
       else await choice.click();
