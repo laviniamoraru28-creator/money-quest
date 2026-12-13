@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { LOCALES } from "../../src/i18n/config";
 import { LESSON_STRUCTURES } from "../../src/content/curriculum/structures";
 import { createDefaultState } from "../../src/lib/local-progress/state";
+import { needsWantsLessonCopy } from "../../src/content/explorer-needs-wants-lesson";
 import { givingLessonCopy } from "../../src/content/explorer-giving-lesson";
 
 const auditedTopics = new Set([
@@ -46,17 +47,25 @@ for (const locale of LOCALES) {
         expect(await scene.getAttribute("data-money-representations")).toBeNull();
       }
       await expect(scene.locator("textarea, input[type=text], input:not([type])")).toHaveCount(0);
-      await expect(scene.locator("button[aria-label]").first()).toBeVisible();
+      // Picture buttons use their text content. Icon-only controls use aria-label.
+      const firstAction = scene.getByRole("button").first();
+      await expect(firstAction).toBeVisible();
+      await expect(firstAction).toHaveAccessibleName(/\S/);
 
       switch (lesson.topicId) {
         case "money_basics":
           await expect(scene.locator('[data-match="coin"]')).toBeVisible();
           await expect(scene.locator('[data-match="card"]')).toBeVisible();
           break;
-        case "needs_wants":
-          await expect(scene.locator("[data-explorer-picture-sort]")).toBeVisible();
+        case "needs_wants": {
+          const copy = needsWantsLessonCopy[locale];
+          const sort = scene.locator("[data-explorer-picture-sort]");
+          for (const name of [copy.food, copy.water, copy.toyCar, copy.candy]) {
+            await expect(sort.getByRole("button", { name, exact: true })).toBeVisible();
+          }
           await expect(scene.locator("[data-learning-cash], [data-method], [data-digital-deposit]")).toHaveCount(0);
           break;
+        }
         case "saving":
           await expect(scene.locator("[data-explorer-saving-jar] button[draggable]").first()).toBeVisible();
           break;
@@ -79,6 +88,7 @@ for (const locale of LOCALES) {
         case "giving": {
           const copy = givingLessonCopy[locale];
           const sort = scene.locator("[data-explorer-picture-sort]");
+          await expect(sort.getByRole("button", { name: copy.coinLabel, exact: true })).toHaveCount(5);
           await expect(sort.locator('[data-learning-cash="coin"]')).toHaveCount(5);
           for (let coin = 0; coin < 5; coin++) {
             await sort.locator("button[draggable]").first().click();
