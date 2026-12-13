@@ -35,7 +35,7 @@ for (const locale of LOCALES) {
     }
     for (let step = 1; step <= 5; step++) {
       await expect(comic).toHaveAttribute('data-builder-comic', `ai-${step}`);
-      await expect(page.locator('#ai-mission')).toHaveText(copy.titles[step - 1]!);
+      await expect(page.locator('[data-opening-title]')).toHaveText(copy.titles[step - 1]!);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await openBuilderTask(page, `ai-${step}`);
       expect(await completed()).not.toContain(`ai-quest-builder-lesson-${step}`);

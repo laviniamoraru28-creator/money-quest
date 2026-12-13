@@ -37,7 +37,7 @@ export function BuilderLeadershipComic({
       aria-label={title}
       className="mt-sm overflow-hidden rounded-3xl border-2 border-gold/40 bg-ink shadow-floating"
     >
-      <div className="relative min-h-[22rem] overflow-hidden sm:min-h-[26rem]">
+      <div className="relative flex min-h-[22rem] flex-col justify-end overflow-hidden pt-24 sm:min-h-[26rem]">
         <Image
           src="/cinematic/quests/leadership/intro.webp"
           alt=""
@@ -51,15 +51,15 @@ export function BuilderLeadershipComic({
           key={sceneIndex}
           data-builder-leadership-scene
           aria-live="polite"
-          className="builder-leadership-scene absolute inset-x-0 bottom-0 flex flex-col gap-sm p-sm text-white sm:p-lg"
+          className="builder-leadership-scene relative flex flex-col gap-sm p-sm text-white sm:p-lg"
         >
-          <div className="flex items-center gap-sm">
+          <div className="flex flex-col items-center gap-sm sm:flex-row">
             <span aria-hidden="true" className="grid h-20 w-20 shrink-0 place-items-center rounded-full border-4 border-white/80 bg-cream text-5xl shadow-floating">
               {CHARACTER_EMOJI[scene.characterId]}
             </span>
             <div className="min-w-0 rounded-2xl bg-white/95 p-sm text-ink shadow-floating">
               <p className="font-display text-lg font-bold">{characterName}</p>
-              <p className="mt-2xs text-base leading-relaxed">{scene.text}</p>
+              <p className="mt-2xs text-base leading-relaxed [overflow-wrap:anywhere]">{scene.text}</p>
             </div>
           </div>
           <div className="flex justify-center">
@@ -75,7 +75,7 @@ export function BuilderLeadershipComic({
             <span key={index} aria-hidden="true" className={index === sceneIndex ? "text-gold-text" : "text-ink/30"}>●</span>
           ))}
         </p>
-        <div className="grid grid-cols-2 gap-sm">
+        <div className="grid grid-cols-1 gap-sm sm:grid-cols-2">
           <Button
             type="button"
             variant="secondary"
@@ -104,6 +104,7 @@ export function BuilderLeadershipComic({
           from { opacity: 0; transform: translateX(1.5rem); }
           to { opacity: 1; transform: translateX(0); }
         }
+        :global(html[data-reduced-motion="true"]) .builder-leadership-scene { animation: none; }
         @media (prefers-reduced-motion: reduce) {
           .builder-leadership-scene { animation: none; }
         }

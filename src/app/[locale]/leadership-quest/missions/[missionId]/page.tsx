@@ -36,6 +36,7 @@ import type { MissionRound, MatchRound, SpotRound, AllocateRound, SortRound } fr
 import { ReadAloudButton } from "@/components/ui/ReadAloudButton";
 import { explorerSpeechLang } from "@/lib/explorer/speech-lang";
 import { ExplorerLeadershipDecision } from "@/components/leadership-quest/ExplorerLeadershipDecision";
+import { BuilderOpening } from "@/components/lesson/BuilderOpening";
 import { BuilderLeadershipComic } from "@/components/leadership-quest/BuilderLeadershipComic";
 
 type LQRoundKind = "match" | "spot" | "allocate" | "sort" | "mission";
@@ -59,7 +60,6 @@ export default function LeadershipQuestMissionPage() {
   const { state, isLoaded, recordChoice, completeMission, markUhOhSeen } = useLeadershipQuest();
   const [eventStepIndex, setEventStepIndex] = useState(0);
   const [revealedClueIds, setRevealedClueIds] = useState<string[]>([]);
-  const [builderComicComplete, setBuilderComicComplete] = useState(false);
 
   const missionId = params.missionId;
   const mission = getLQMissionById(missionId);
@@ -124,9 +124,9 @@ export default function LeadershipQuestMissionPage() {
   const isFirstStep = eventStepIndex === 0;
 
   const title = t(`leadershipQuest.missions.${mission.id}.title`);
-  const dialogueLines = isFirstStep && !allEventsAnswered ? (t.raw(`leadershipQuest.missions.${mission.id}.dialogue`) as { character: string; text: string }[]) : undefined;
+  const dialogueLines = isBuilder || (isFirstStep && !allEventsAnswered) ? (t.raw(`leadershipQuest.missions.${mission.id}.dialogue`) as { character: string; text: string }[]) : undefined;
   const alertText = isFirstStep && !allEventsAnswered ? t(`leadershipQuest.missions.${mission.id}.alertText`) : undefined;
-  const showBuilderComic = isBuilder && isFirstStep && !allEventsAnswered && !builderComicComplete && Boolean(dialogueLines?.length);
+
 
   return (
     <div className="min-h-screen bg-fog px-sm py-lg">
@@ -144,14 +144,8 @@ export default function LeadershipQuestMissionPage() {
             alertText={isExplorer || isBuilder ? undefined : alertText}
             dialogueLines={isExplorer || isBuilder ? undefined : dialogueLines?.map((line) => ({ characterId: line.character as LQCharacterId, text: line.text }))}
           >
-            {showBuilderComic && dialogueLines && (
-              <BuilderLeadershipComic
-                title={title}
-                lines={dialogueLines.map((line) => ({ characterId: line.character as LQCharacterId, text: line.text }))}
-                onComplete={() => setBuilderComicComplete(true)}
-              />
-            )}
-            {!showBuilderComic && <div data-builder-leadership-activity={isBuilder ? "" : undefined}>
+            <MissionOpening key={mission.id} title={title} missionId={mission.id} lines={isBuilder ? dialogueLines : undefined}>
+            <div data-builder-leadership-activity={isBuilder ? "" : undefined}>
             {!allEventsAnswered && currentEventId && (
               <MissionEventBody
                 key={currentEventId}
@@ -243,7 +237,8 @@ export default function LeadershipQuestMissionPage() {
                 )}
               </div>
             )}
-            </div>}
+            </div>
+            </MissionOpening>
           </MissionScene>
         </Card>
       </main>
@@ -524,4 +519,17 @@ function UhOhEventBody({
       </div>
     </div>
   );
+}
+
+function MissionOpening({title, missionId, lines, children}: {
+  title: string;
+  missionId: string;
+  lines?: {character: string; text: string}[];
+  children: ReactNode;
+}) {
+  if (!lines?.length) return <>{children}</>;
+  return <BuilderOpening stageId={missionId} title={title} renderStory={finish =>
+    <BuilderLeadershipComic title={title} onComplete={finish}
+      lines={lines.map(line => ({characterId: line.character as LQCharacterId, text: line.text}))} />
+  }>{children}</BuilderOpening>;
 }
