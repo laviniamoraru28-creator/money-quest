@@ -28,7 +28,7 @@ for (const locale of LOCALES) {
     await expect(comic).toBeVisible();
     await expect(page.locator("[data-builder-leadership-activity]" )).toHaveCount(0);
     await expect(comic.locator("[data-builder-leadership-scene]")).toContainText(copy.dialogue[0].text);
-    await expect(comic.locator("img")).toHaveAttribute("src", "/cinematic/quests/leadership/intro.webp");
+    await expect(comic.locator("img")).toHaveAttribute("src", /leadership%2Fintro\.webp/);
 
     const next = comic.getByRole("button", { name: messages.leadershipQuest.continueButton, exact: true });
     for (let index = 1; index < copy.dialogue.length; index += 1) {
