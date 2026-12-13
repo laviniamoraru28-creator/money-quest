@@ -1,3 +1,4 @@
+import {openBuilderTask} from '../fixtures/builder-scenes';
 import {test,expect,type Page} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import {createDefaultState as createLocalProgressDefault} from '../../src/lib/local-progress/state';
@@ -93,6 +94,7 @@ test('Explorer coin stepper has no accessibility violations and fits a 320px mob
 for (const band of ['builder', 'strategist'] as const) test(`${band} keeps the existing typed field for Understand Costs (regression)`, async ({page}) => {
  await seedAtStage(page, band, 9);
  await page.goto('/en/entrepreneur-quest/build');
+ if (band === 'builder') await openBuilderTask(page, 'understand-costs');
  await expect(page.getByRole('heading', {name: 'Understand Costs', exact: true})).toBeVisible();
  await expect(page.getByRole('spinbutton')).toBeVisible();
  await expect(page.getByRole('button', {name: /Increase/i})).toHaveCount(0);
@@ -143,6 +145,7 @@ for (const band of ['explorer', 'builder', 'strategist'] as const) {
   const stage = EQ_STAGES.find(item => item.id === 'create-your-logo')!;
   await seedAtStage(page, band, stage.order);
   await page.goto('/en/entrepreneur-quest/build');
+ if (band === 'builder') await openBuilderTask(page, 'create-your-logo');
   const main = page.getByRole('main');
   const save = main.getByRole('button', {name: 'Save and Continue', exact: true});
   await expect(save).toBeDisabled();

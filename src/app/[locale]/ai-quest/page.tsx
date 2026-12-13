@@ -1,4 +1,5 @@
 "use client";
+import { BuilderScenePair } from "@/components/lesson/BuilderScenePair";
 import {AgencyMissionLink} from "@/components/AgencyMissionLink";
 import Image from "next/image";
 import { useEffect, useState } from "react";
@@ -158,7 +159,10 @@ function ExplorerAiExperiment({ title, mission, number, onComplete }: {
   );
 }
 
-function MissionCard({ title, mission, number, onComplete }: {
+const builderIcons = [["🤖","💡"], ["💬","🎯"], ["🧾","🧮"], ["🤖","🔎"], ["🔒","📦"]] as const;
+
+function MissionCard({ title, mission, number, onComplete, opening }: {
+  opening?: [string, string];
   title: string; mission: Mission; number: number; onComplete: () => void;
 }) {
   const locale = useLocale();
@@ -172,7 +176,7 @@ function MissionCard({ title, mission, number, onComplete }: {
     setSolved(correct);
     setFeedback(message);
   };
-  return (
+  const task = (
     <Card variant="activity" className="space-y-4">
       <p>{number} / 5</p>
       <h2 id="ai-mission" tabIndex={-1} className="font-display text-2xl font-bold">{title}</h2>
@@ -202,6 +206,9 @@ function MissionCard({ title, mission, number, onComplete }: {
       {solved && <Button onClick={onComplete}>{t("entrepreneurQuest.continueButton")}</Button>}
     </Card>
   );
+  if (!opening) return task;
+  return <BuilderScenePair quest="ai" stageId={`ai-${number}`} title={title}
+    lines={opening} icons={builderIcons[number - 1]!}>{task}</BuilderScenePair>;
 }
 
 function Challenge({ band }: { band: AgeBand }) {
@@ -264,6 +271,13 @@ function Challenge({ band }: { band: AgeBand }) {
   ];
   const current = missions.findIndex((_, index) => !state.completedActivityIds.includes(stepId(index)));
   const mission = missions[current];
+  const openings: [string, string][] = [
+    [c.definition, c.helperTask],
+    [lab("promptQuality.intro"), c.promptTask],
+    [c.budgetTask, missions[2]!.evidence!],
+    [lab("wrongAnswer.intro"), lab("wrongAnswer.aiSuggestion")],
+    [lab("privacy.intro"), lab("privacy.quizQuestion")],
+  ];
   const completed = state.completedActivityIds.includes(id);
   const currentStepId = mission ? stepId(current) : null;
   // Resuming must cover an UNFINISHED mission too, not only a
@@ -277,7 +291,7 @@ function Challenge({ band }: { band: AgeBand }) {
         explorer ? <ExplorerAiExperiment key={stepId(current)} number={current + 1} title={c.titles[current]!} mission={mission} onComplete={() => {
           completeActivity(stepId(current), true, 0, 0, {quest: "ai"});
           if (current === missions.length - 1) completeActivity(id, true, 0, 0, {quest: "ai"});
-        }} /> : <MissionCard key={stepId(current)} number={current + 1} title={c.titles[current]!} mission={mission} onComplete={() => {
+        }} /> : <MissionCard key={stepId(current)} opening={band === "builder" ? openings[current] : undefined} number={current + 1} title={c.titles[current]!} mission={mission} onComplete={() => {
           completeActivity(stepId(current), true, 0, 0, {quest: "ai"});
           if (current === missions.length - 1) completeActivity(id, true, 0, 0, {quest: "ai"});
         }} />

@@ -1,3 +1,4 @@
+import {openBuilderTask} from '../fixtures/builder-scenes';
 import englishMessages from '../../messages/en.json';
 const enEntrepreneurStages = englishMessages.entrepreneurQuest.stages;
 import {certificateCopy} from "../../src/content/certificate-copy";
@@ -215,6 +216,7 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
   ['create-an-idea', 'Bookmarks', 'Make reusable bookmarks.'],
  ] as const) {
   await test.step(stage, async () => {
+   if (band === 'builder') await openBuilderTask(page, stage);
    await expect(save).toBeDisabled();
    if (band === 'explorer') {
     await expect(main.getByRole('textbox')).toHaveCount(0);
@@ -237,6 +239,7 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
  ] as const) {
   await test.step(stage, async () => {
    await expect(main.getByRole('heading', {level:1})).toHaveText(enEntrepreneurStages[stage].title);
+   if (band === 'builder') await openBuilderTask(page, stage);
    await expect(save).toHaveCount(0);
    const choices = englishMessages.entrepreneurQuest.decisionEvents[event].choices;
    const choice = Object.values(choices)[0]!;
@@ -246,17 +249,20 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
   });
  }
  await expect(main.getByRole('heading', {level:1})).toHaveText(enEntrepreneurStages['name-your-business'].title);
+ if (band === 'builder') await openBuilderTask(page, 'name-your-business');
  if (band === 'explorer') {
   await main.getByRole('button', {name:'Paper Stars', exact:true}).click();
  } else {
   await page.locator('#eq-field-name-your-business').fill('Paper Stars');
  }
  await save.click();
+ if (band === 'builder') await openBuilderTask(page, 'create-your-logo');
  await expect(save).toBeDisabled();
  await main.getByRole('button', {name:'Circle', exact:true}).click();
  await save.click();
  await page.reload();
  await expect(main.getByRole('heading', {level:1})).toHaveText(enEntrepreneurStages['choose-your-product'].title);
+ if (band === 'builder') await openBuilderTask(page, 'choose-your-product');
  const businessCopy = englishMessages.entrepreneurQuest;
  await main.getByRole('button', {name:'Crafts', exact:true}).click();
  if (band === 'explorer') {
@@ -265,20 +271,24 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
   await main.locator('#eq-product-description').fill('Paper bookmarks');
  }
  await save.click();
+ if (band === 'builder') await openBuilderTask(page, 'choose-your-customer');
  await main.getByRole('button', {name:businessCopy.customerCategories.kids, exact:true}).click();
  await save.click();
  for (const [stage, amount] of [['understand-costs','1'], ['set-your-price','3']] as const) {
   await expect(main.getByRole('heading', {level:1})).toHaveText(enEntrepreneurStages[stage].title);
+  if (band === 'builder') await openBuilderTask(page, stage);
   if (band === 'explorer') await main.getByRole('button', {name:/Increase/i}).click();
   else await main.getByRole('spinbutton').fill(amount);
   await save.click();
  }
+ if (band === 'builder') await openBuilderTask(page, 'create-your-marketing');
  await main.getByRole('button', {name:businessCopy.marketingApproaches.poster, exact:true}).click();
  await main.getByRole('button', {name:businessCopy.continueButton, exact:true}).click();
  const marketingChoice = Object.values(businessCopy.decisionEvents['product-unclear'].choices)[0]!;
  await main.getByRole('button', {name:marketingChoice.label, exact:true}).click();
  await expect(main.getByText(marketingChoice.consequence, {exact:true})).toBeVisible();
  await save.click();
+ if (band === 'builder') await openBuilderTask(page, 'make-your-first-sale');
  await main.getByRole('link', {name:enEntrepreneurStages['make-your-first-sale'].ctaButton, exact:true}).click();
  for (const [category, amount] of [['Materials',20],['Packaging',5],['Advertising',10],['Money kept aside',15]] as const) {
   const increase = main.getByRole('button', {name:`Increase ${category}`, exact:true});
@@ -291,6 +301,7 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
  }, band)).toBeGreaterThan(0);
  await page.goto('/en/entrepreneur-quest/build');
  await expect(main.getByRole('heading', {level:1})).toHaveText(enEntrepreneurStages['calculate-your-profit'].title);
+ if (band === 'builder') await openBuilderTask(page, 'calculate-your-profit');
  await save.click();
  for (const [stage, events] of [
   ['handle-competition', ['competitor-lower-price']],
@@ -299,6 +310,7 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
   ['grow-your-business', ['fewer-sales-than-expected']],
  ] as const) {
   await expect(main.getByRole('heading', {level:1})).toHaveText(enEntrepreneurStages[stage].title);
+  if (band === 'builder') await openBuilderTask(page, stage);
   for (const [index, event] of events.entries()) {
    const choice = Object.values(businessCopy.decisionEvents[event].choices)[0]!;
    await main.getByRole('button', {name:choice.label, exact:true}).click();
@@ -307,6 +319,7 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
    await advance.click();
   }
  }
+ if (band === 'builder') await openBuilderTask(page, 'create-your-final-pitch');
  const finish = main.getByRole('button', {name:enEntrepreneurStages['create-your-final-pitch'].viewPitchButton, exact:true});
  await expect(finish).toBeDisabled();
  if (band === 'explorer') {
@@ -529,6 +542,7 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
  for (let step = 0; step < 5; step++) {
   await expect(main.getByRole('heading',{name:ai.titles[step],exact:true})).toBeVisible();
   await expect(aiButton(certificateCopy.en.download)).toHaveCount(0);
+  if (band === 'builder') await openBuilderTask(page, `ai-${step + 1}`);
   const proceed = aiButton(businessCopy.continueButton);
   await expect(proceed).toHaveCount(0);
   if (band === 'explorer' && step === 0) {

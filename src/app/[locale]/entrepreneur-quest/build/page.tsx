@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter, Link } from "@/i18n/navigation";
 import { useLocalProgress } from "@/lib/local-progress/use-local-progress";
@@ -19,6 +19,7 @@ import {
   EQ_DEMAND_LADDER,
   EQ_TEST_IDEA_TEST_FIRST_KEY,
 } from "@/content/entrepreneur-quest/structures";
+import { BuilderBusinessComic } from "@/components/entrepreneur-quest/BuilderBusinessComic";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
@@ -67,12 +68,12 @@ export default function EntrepreneurQuestBuildPage() {
   const uiLocale = useLocale();
   const router = useRouter();
   const t = useTranslations();
-  const { state: progressState, awardBadge } = useLocalProgress();
+  const { state: progressState, isLoaded: progressLoaded, awardBadge } = useLocalProgress();
   const { state, isLoaded, updateBusinessField, updateLogo, completeStage, recordDecision, completePitch } = useEntrepreneurQuest();
   const [missionStepIndex, setMissionStepIndex] = useState(0);
   const [marketingSubStep, setMarketingSubStep] = useState<"category" | "event">("category");
 
-  if (!isLoaded) {
+  if (!isLoaded || !progressLoaded) {
     return <div className="grid min-h-screen place-items-center bg-fog text-ink/70">{t("common.loading")}</div>;
   }
 
@@ -120,6 +121,7 @@ export default function EntrepreneurQuestBuildPage() {
         </div>
 
         <Card variant="activity" className="mt-sm">
+          <StageOpening key={stage.id} stage={stage} builder={progressState.ageBand === "builder"}>
           <h1 className="font-display text-xl font-bold">{t(`entrepreneurQuest.stages.${stage.id}.title`)}</h1>
           <p className="mt-2xs text-base text-ink/80">{t(`entrepreneurQuest.stages.${stage.id}.learnText`)}</p>
 
@@ -322,6 +324,7 @@ export default function EntrepreneurQuestBuildPage() {
               }}
             />
           )}
+          </StageOpening>
         </Card>
       </main>
     </div>
@@ -1068,4 +1071,13 @@ function PitchHandoffStage({
       </Button>
     </div>
   );
+}
+
+function StageOpening({stage, builder, children}: {
+  stage: typeof EQ_STAGES[number];
+  builder: boolean;
+  children: ReactNode;
+}) {
+  if (!builder) return <>{children}</>;
+  return <BuilderBusinessComic stage={stage}>{children}</BuilderBusinessComic>;
 }
