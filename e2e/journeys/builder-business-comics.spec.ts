@@ -3,6 +3,8 @@ import AxeBuilder from '@axe-core/playwright';
 import {readFileSync} from 'node:fs';
 import {LOCALES} from '../../src/i18n/config';
 import {createDefaultState} from '../../src/lib/local-progress/state';
+import {createDefaultState as createEntrepreneurState} from '../../src/lib/entrepreneur-quest/state';
+import {EQ_STAGES} from '../../src/content/entrepreneur-quest/structures';
 
 async function start(page: Page, locale: string, band = 'builder') {
   await page.addInitScript(progress => {
@@ -44,6 +46,59 @@ for (const locale of LOCALES) {
     const completed = await page.evaluate(() =>
       JSON.parse(localStorage.getItem('moneyquest_entrepreneur_quest_v1') ?? '{}').byBand?.builder?.completedStageIds ?? []);
     expect(completed).toEqual([]);
+  });
+}
+
+for (const locale of LOCALES) {
+  test(`${locale}: all 18 Builder business openings hand off to practical stages at 320px`, async ({page}, info) => {
+    test.skip(info.project.name !== 'desktop-chrome', 'the full nine-locale matrix runs once in Chromium');
+    test.setTimeout(240000);
+    const messages = JSON.parse(readFileSync(`messages/${locale}.json`, 'utf8'));
+    await page.setViewportSize({width: 320, height: 760});
+    await page.goto(`/${locale}`);
+    await page.evaluate(progress => {
+      localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(progress));
+      localStorage.setItem('moneyquest_avatar_v1', '2');
+    }, {...createDefaultState(), ageBand: 'builder'});
+
+    for (const stage of EQ_STAGES) {
+      const entrepreneur = createEntrepreneurState();
+      entrepreneur.completedStageIds = EQ_STAGES.filter(item => item.order < stage.order).map(item => item.id);
+      if (entrepreneur.completedStageIds.includes('make-your-first-sale')) {
+        entrepreneur.latestSimulatorRun = {
+          startingMoneyMinorUnits: 5000,
+          materialsMinorUnits: 400,
+          packagingMinorUnits: 200,
+          advertisingMinorUnits: 100,
+          savedAsideMinorUnits: 0,
+          unitsMade: 10,
+          unitsSold: 8,
+          salesMinorUnits: 1600,
+          costsMinorUnits: 700,
+          profitMinorUnits: 900,
+          remainingMoneyMinorUnits: 5900,
+        };
+      }
+      await page.evaluate(state => {
+        localStorage.setItem('moneyquest_entrepreneur_quest_v1', JSON.stringify({byBand: {builder: state}}));
+      }, entrepreneur);
+      await page.goto(`/${locale}/entrepreneur-quest/build`);
+
+      const comic = page.locator(`[data-builder-comic="${stage.id}"]`);
+      const line = comic.locator('[data-panel-line]');
+      const next = comic.getByRole('button', {name: messages.entrepreneurQuest.continueButton, exact: true});
+      await expect(comic, stage.id).toBeVisible();
+      await expect(line, stage.id).toHaveText(messages.entrepreneurQuest.stages[stage.id].learnText);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), stage.id).toBe(true);
+      await next.click();
+      await expect(comic, stage.id).toHaveAttribute('data-scene', '2');
+      expect((await line.innerText()).trim().length, stage.id).toBeGreaterThan(0);
+      await next.click();
+      await expect(page.locator(`[data-builder-activity="${stage.id}"]`), stage.id).toBeVisible();
+      const completed = await page.evaluate(() =>
+        JSON.parse(localStorage.getItem('moneyquest_entrepreneur_quest_v1') ?? '{}').byBand?.builder?.completedStageIds ?? []);
+      expect(completed, stage.id).not.toContain(stage.id);
+    }
   });
 }
 
