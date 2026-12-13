@@ -35,7 +35,7 @@
 
 | ID | Status | Owner | Evidence | Remaining |
 |---|---|---|---|---|
-| BLD-01 | PARTIAL | Work (content/UI) | `BuilderComicLesson` now renders the 40 owner-supplied WebP frames as four localized cinematic scenes for each of the 10 Money Quest Builder topics. Reduced Motion exposes static scenes, overlays remain live text rather than embedded translations, and nine-locale responsive browser coverage passed in [run 47587795055](https://github.com/laviniamoraru28-creator/money-quest/actions/runs/47587795055). | Extend the cinematic interactive comic lesson model to Builder lessons in Entrepreneur, Leadership and AI Quest. Keep their games, Labs and simulations independently practical. |
+| BLD-01 | PARTIAL | Work (content/UI) | Money Builder renders the 40 owner-supplied WebP frames as four localized cinematic scenes for each of its 10 topics. Leadership Builder now adds scene-by-scene localized dialogue, optional narration, keyboard controls and Reduced Motion across all 12 missions while preserving each independent match, spot, allocation, sorting or decision activity. Nine locales, 320 px responsive layout, axe, full Builder progression and all browser/mobile shards passed at [`f9f8cf1`](https://github.com/laviniamoraru28-creator/money-quest/commit/f9f8cf1c2030286b545c1d85b3a7c7c821e1a068) in [run 49067051708](https://github.com/laviniamoraru28-creator/money-quest/actions/runs/49067051708). | Extend the cinematic interactive comic lesson model to Entrepreneur and AI Builder. Keep their games, Labs and simulations independently practical. |
 
 ## Strategist
 
