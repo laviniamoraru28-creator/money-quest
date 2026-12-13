@@ -35,6 +35,7 @@ import { SortMechanic } from "@/game-engine/mechanics/SortMechanic";
 import type { MissionRound, MatchRound, SpotRound, AllocateRound, SortRound } from "@/game-engine/types";
 import { ReadAloudButton } from "@/components/ui/ReadAloudButton";
 import { explorerSpeechLang } from "@/lib/explorer/speech-lang";
+import { ExplorerTeamMatch } from "@/components/leadership-quest/ExplorerTeamMatch";
 import { ExplorerLeadershipDecision } from "@/components/leadership-quest/ExplorerLeadershipDecision";
 import { BuilderOpening } from "@/components/lesson/BuilderOpening";
 import { BuilderLeadershipComic } from "@/components/leadership-quest/BuilderLeadershipComic";
@@ -303,20 +304,18 @@ function MissionEventBody({
   }
 
   if (kind === "match" && mission.matchPairs) {
+    const pairs = mission.matchPairs.map(p => ({
+      id: p.id,
+      characterId: p.characterId,
+      left: t(`leadershipQuest.missions.${mission.id}.tasks.${p.id}`),
+      right: t(`leadershipQuest.characters.${p.characterId}.name`),
+    }));
+    if (isExplorer) return <ExplorerTeamMatch pairs={pairs} resolved={isResolved}
+      complete={() => handleGradedAnswer(true)} />;
     const round: MatchRound = {
-      id: eventId,
-      mechanic: "match",
-      prompt: "",
-      hint: "",
-      explanation: "",
-      pairs: mission.matchPairs.map((p) => ({
-        id: p.id,
-        left: t(`leadershipQuest.missions.${mission.id}.tasks.${p.id}`),
-        right: t(`leadershipQuest.characters.${p.characterId}.name`),
-      })),
+      id: eventId, mechanic: "match", prompt: "", hint: "", explanation: "", pairs,
     };
     return withRetry(<>
-      {isExplorer && <div className="mb-xs flex justify-center"><ReadAloudButton text={round.pairs.flatMap(pair => [pair.left, pair.right]).join(". ")} uiLocale={explorerSpeechLang()} /></div>}
       <MatchMechanic key={attempt}
           round={round}
           currencyCode={currencyCode}
