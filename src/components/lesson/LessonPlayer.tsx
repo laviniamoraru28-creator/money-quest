@@ -359,7 +359,7 @@ export function LessonPlayer({ activity, backToWorldHref, nextActivityHref, acti
       </div>
       {!explorerComicTopic && isExplorer && <GuidePanel compact message={phase === "incorrect" ? t("activityGuide.lessonRetry") : phase === "correct" ? t("activityGuide.lessonComplete") : lessonGoal} />}
 
-      {isSupportedLocale(uiLocale) && <LessonAssistant lessonId={activity.id} locale={uiLocale} />}
+      {isSupportedLocale(uiLocale) && <LessonAssistant lessonId={activity.id} locale={uiLocale} quest="money" activityTitle={activity.title} />}
 
       {hasInteractiveExplorerLesson ? (
         <Card id="mission-decision" tabIndex={-1} variant="activity" className="min-w-0 border-2 border-coral/30 p-3 sm:p-lg">

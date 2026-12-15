@@ -160,7 +160,7 @@ export default function AgencyMissionPage() {
 
         {isSupportedLocale(uiLocale) && (
           <div className="mt-md">
-            <LessonAssistant lessonId={def.id} locale={uiLocale} />
+            <LessonAssistant lessonId={def.id} locale={uiLocale} quest={def.quest} activityTitle={t(`${base}.title`)} />
           </div>
         )}
       </main>

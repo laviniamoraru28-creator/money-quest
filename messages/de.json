@@ -6112,6 +6112,9 @@
       }
     }
   },
+  "aiQuest": {
+    "hubTitle": "AI Quest"
+  },
   "notFound": {
     "title": "Hmm, wir finden diese Seite nicht",
     "body": "Diese Seite existiert nicht oder wurde vielleicht verschoben. Mit deinem Konto ist alles in Ordnung - lass uns dich zu etwas Vertrautem zurückbringen.",
@@ -8601,6 +8604,18 @@
           "won-back-customers-with-quality": "Du hast dich entschieden, Kunden durch Qualität zurückzugewinnen und Vertrauen über kurzfristigen Gewinn zu stellen."
         }
       }
+    }
+  },
+  "universalHelp": {
+    "title": "Hilfe",
+    "whereAmI": "Wo bin ich?",
+    "takeABreak": "Mach eine Pause",
+    "backToActivity": "Zurück zu deiner Aufgabe",
+    "quests": {
+      "money": "Money Quest",
+      "entrepreneur": "Unternehmer-Quest",
+      "leadership": "Führungs-Quest",
+      "ai": "AI Quest"
     }
   }
 }

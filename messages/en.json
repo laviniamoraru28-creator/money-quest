@@ -6112,6 +6112,9 @@
       }
     }
   },
+  "aiQuest": {
+    "hubTitle": "AI Quest"
+  },
   "articles": {
     "saving-money-for-kids": {
       "title": "Saving Money for Kids: A Practical Guide for Parents",
@@ -8601,6 +8604,18 @@
           "won-back-customers-with-quality": "You chose to win back customers with quality, prioritising trust over short-term profit."
         }
       }
+    }
+  },
+  "universalHelp": {
+    "title": "Help",
+    "whereAmI": "Where am I?",
+    "takeABreak": "Take a break",
+    "backToActivity": "Back to your activity",
+    "quests": {
+      "money": "Money Quest",
+      "entrepreneur": "Entrepreneur Quest",
+      "leadership": "Leadership Quest",
+      "ai": "AI Quest"
     }
   }
 }

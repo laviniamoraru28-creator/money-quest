@@ -6112,6 +6112,9 @@
       }
     }
   },
+  "aiQuest": {
+    "hubTitle": "AI Quest"
+  },
   "notFound": {
     "title": "Ehm, non troviamo questa pagina",
     "body": "Quella pagina non esiste, o potrebbe essersi spostata. Non c'è niente che non va con il tuo account - ti riportiamo in un posto familiare.",
@@ -8601,6 +8604,18 @@
           "won-back-customers-with-quality": "Hai scelto di riconquistare i clienti con la qualità, dando priorità alla fiducia rispetto al profitto a breve termine."
         }
       }
+    }
+  },
+  "universalHelp": {
+    "title": "Aiuto",
+    "whereAmI": "Dove sono?",
+    "takeABreak": "Fai una pausa",
+    "backToActivity": "Torna alla tua attività",
+    "quests": {
+      "money": "Money Quest",
+      "entrepreneur": "Missione Imprenditore",
+      "leadership": "Missione Leadership",
+      "ai": "AI Quest"
     }
   }
 }

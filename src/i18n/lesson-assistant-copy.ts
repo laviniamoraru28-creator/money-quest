@@ -4,6 +4,8 @@ export const lessonAssistantCopy = {
   "en": {
     "title": "AI lesson helper",
     "privacy": "The AI helper can make mistakes. It only sends OpenAI the lesson topic and the ready-made option you pick - never anything you type. You can do the activity without it.",
+    "localPrivacy": "These are short, ready-made tips written in advance. Nothing you do here is sent anywhere.",
+    "localHintLabel": "Pre-written tip",
     "understand": "Help me understand",
     "more": "I want to learn more",
     "challenge": "Give me a challenge",
@@ -25,6 +27,8 @@ export const lessonAssistantCopy = {
   "ro": {
     "title": "Asistent AI pentru lecție",
     "privacy": "Asistentul AI poate greși. Trimite către OpenAI doar tema lecției și opțiunea pe care o alegi - niciodată ce scrii tu. Poți face activitatea și fără el.",
+    "localPrivacy": "Acestea sunt sfaturi scurte, pregătite dinainte. Nimic din ce faci aici nu este trimis nicăieri.",
+    "localHintLabel": "Sfat pregătit dinainte",
     "understand": "Ajută-mă să înțeleg",
     "more": "Vreau să aflu mai multe",
     "challenge": "Dă-mi o provocare",
@@ -46,6 +50,8 @@ export const lessonAssistantCopy = {
   "es": {
     "title": "Ayudante de IA para la lección",
     "privacy": "El ayudante de IA puede equivocarse. Solo envía a OpenAI el tema de la lección y la opción que elijas, nunca lo que escribas. Puedes hacer la actividad sin él.",
+    "localPrivacy": "Estos son consejos breves, preparados de antemano. Nada de lo que hagas aquí se envía a ningún sitio.",
+    "localHintLabel": "Consejo preparado de antemano",
     "understand": "Ayúdame a entender",
     "more": "Quiero aprender más",
     "challenge": "Ponme un reto",
@@ -67,6 +73,8 @@ export const lessonAssistantCopy = {
   "fr": {
     "title": "Assistant IA de la leçon",
     "privacy": "L’assistant IA peut se tromper. Il envoie seulement à OpenAI le sujet de la leçon et l’option choisie, jamais ce que tu écris. Tu peux faire l’activité sans elle.",
+    "localPrivacy": "Ce sont de courts conseils préparés à l’avance. Rien de ce que tu fais ici n’est envoyé nulle part.",
+    "localHintLabel": "Conseil préparé à l’avance",
     "understand": "Aide-moi à comprendre",
     "more": "Je veux en savoir plus",
     "challenge": "Donne-moi un défi",
@@ -88,6 +96,8 @@ export const lessonAssistantCopy = {
   "de": {
     "title": "KI-Lernhilfe",
     "privacy": "Die KI-Lernhilfe kann Fehler machen. Sie sendet nur das Thema der Lektion und deine gewählte Option an OpenAI - nie, was du eintippst. Du kannst die Aufgabe auch ohne Hilfe machen.",
+    "localPrivacy": "Das sind kurze, im Voraus vorbereitete Tipps. Nichts, was du hier tust, wird irgendwohin gesendet.",
+    "localHintLabel": "Vorab vorbereiteter Tipp",
     "understand": "Hilf mir, das zu verstehen",
     "more": "Ich möchte mehr lernen",
     "challenge": "Gib mir eine Aufgabe",
@@ -109,6 +119,8 @@ export const lessonAssistantCopy = {
   "it": {
     "title": "Assistente IA per la lezione",
     "privacy": "L’assistente IA può sbagliare. Invia a OpenAI solo l’argomento della lezione e l’opzione scelta, non quello che scrivi. Puoi fare l’attività anche senza aiuto.",
+    "localPrivacy": "Questi sono brevi suggerimenti preparati in anticipo. Niente di ciò che fai qui viene inviato da nessuna parte.",
+    "localHintLabel": "Suggerimento preparato in anticipo",
     "understand": "Aiutami a capire",
     "more": "Voglio saperne di più",
     "challenge": "Dammi una sfida",
@@ -130,6 +142,8 @@ export const lessonAssistantCopy = {
   "pt": {
     "title": "Assistente de IA da lição",
     "privacy": "O assistente de IA pode enganar-se. Envia à OpenAI apenas o tema da lição e a opção escolhida - nunca o que escreves. Podes fazer a atividade sem ajuda.",
+    "localPrivacy": "Estas são dicas curtas, preparadas com antecedência. Nada do que fazes aqui é enviado para lado nenhum.",
+    "localHintLabel": "Dica preparada com antecedência",
     "understand": "Ajuda-me a perceber",
     "more": "Quero aprender mais",
     "challenge": "Dá-me um desafio",
@@ -151,6 +165,8 @@ export const lessonAssistantCopy = {
   "nl": {
     "title": "AI-hulp bij de les",
     "privacy": "De AI-hulp kan fouten maken. Ze stuurt alleen het onderwerp van de les en je gekozen optie naar OpenAI, nooit wat je typt. Je kunt de activiteit ook zonder hulp doen.",
+    "localPrivacy": "Dit zijn korte, vooraf voorbereide tips. Niets van wat je hier doet wordt ergens naartoe gestuurd.",
+    "localHintLabel": "Vooraf voorbereide tip",
     "understand": "Help me dit te begrijpen",
     "more": "Ik wil meer leren",
     "challenge": "Geef me een uitdaging",
@@ -172,6 +188,8 @@ export const lessonAssistantCopy = {
   "pl": {
     "title": "Asystent AI do lekcji",
     "privacy": "Asystent AI może się mylić. Wysyła do OpenAI tylko temat lekcji i wybraną opcję - nigdy to, co wpiszesz. Możesz wykonać zadanie bez tej pomocy.",
+    "localPrivacy": "To są krótkie, wcześniej przygotowane wskazówki. Nic z tego, co tu robisz, nie jest wysyłane nigdzie.",
+    "localHintLabel": "Wcześniej przygotowana wskazówka",
     "understand": "Pomóż mi zrozumieć",
     "more": "Chcę dowiedzieć się więcej",
     "challenge": "Daj mi wyzwanie",

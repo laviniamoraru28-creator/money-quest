@@ -6112,6 +6112,9 @@
       }
     }
   },
+  "aiQuest": {
+    "hubTitle": "AI Quest"
+  },
   "notFound": {
     "title": "Hmm, on ne trouve pas cette page",
     "body": "Cette page n'existe pas, ou elle a peut-être été déplacée. Rien ne va mal avec ton compte - on va te ramener quelque part de familier.",
@@ -8601,6 +8604,18 @@
           "won-back-customers-with-quality": "Tu as choisi de reconquérir les clients par la qualité, en priorisant la confiance sur le profit à court terme."
         }
       }
+    }
+  },
+  "universalHelp": {
+    "title": "Aide",
+    "whereAmI": "Où suis-je ?",
+    "takeABreak": "Fais une pause",
+    "backToActivity": "Retourner à ton activité",
+    "quests": {
+      "money": "Money Quest",
+      "entrepreneur": "Quête de l'Entrepreneur",
+      "leadership": "Quête du Leadership",
+      "ai": "AI Quest"
     }
   }
 }

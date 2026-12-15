@@ -6112,6 +6112,9 @@
       }
     }
   },
+  "aiQuest": {
+    "hubTitle": "AI Quest"
+  },
   "articles": {
     "saving-money-for-kids": {
       "title": "Economisirea Banilor pentru Copii: Un Ghid Practic pentru Părinți",
@@ -8601,6 +8604,18 @@
           "won-back-customers-with-quality": "Ai ales să recâștigi clienții prin calitate, punând încrederea înaintea profitului pe termen scurt."
         }
       }
+    }
+  },
+  "universalHelp": {
+    "title": "Ajutor",
+    "whereAmI": "Unde sunt?",
+    "takeABreak": "Fă o pauză",
+    "backToActivity": "Înapoi la activitatea ta",
+    "quests": {
+      "money": "Money Quest",
+      "entrepreneur": "Misiunea Antreprenorului",
+      "leadership": "Misiunea de Lider",
+      "ai": "AI Quest"
     }
   }
 }
