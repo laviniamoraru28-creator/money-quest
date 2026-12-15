@@ -324,6 +324,25 @@
       "published_at": null,
       "reminder_sent_at": "2026-12-12T10:27:30.241Z",
       "external_link": null
+    },
+    {
+      "run": "2026-12-15-mq-q-008",
+      "topic_id": "MQ-Q-008",
+      "video_id": "MQ-Q-008",
+      "category": "quotation",
+      "series": "shorts",
+      "hook": "What does that toy really cost your child?",
+      "status": "sent_to_phone",
+      "rendered_at": "2026-12-15T14:39:59+00:00",
+      "duration": 17.37,
+      "video_url": "https://github.com/laviniamoraru28-creator/money-quest/releases/download/tiktok-2026-12-15-mq-q-008/video.mp4",
+      "publish_mode": "buffer-notify",
+      "submitted_at": "2026-12-15T14:40:03+00:00",
+      "buffer_status": "scheduled",
+      "buffer_post_id": "6b2151456a6b90f60ddad3fe",
+      "buffer_channel_id": "6afa20c0ece6dfde5fd8b514",
+      "buffer_org_id": "6afa203649dfc7619b889215",
+      "due_at": "2026-12-15T15:00:03+00:00"
     }
   ]
 }
