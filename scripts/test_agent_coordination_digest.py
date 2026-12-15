@@ -17,6 +17,10 @@ def make_run(status="completed", conclusion="success", created_at="2026-11-18T06
     return {"status": status, "conclusion": conclusion, "created_at": created_at, "html_url": html_url}
 
 
+def make_pr(number, title, files):
+    return {"number": number, "title": title, "html_url": f"https://example.invalid/pull/{number}", "files": files}
+
+
 class DigestSearchUrlTests(unittest.TestCase):
     def test_url_has_no_raw_space_or_quote_characters(self):
         # Regression test for the actual failure seen in CI run 44092562948:
@@ -201,19 +205,123 @@ class DuplicateDetectionTests(unittest.TestCase):
         self.assertEqual(module.find_duplicate_reports(by_agent), {})
 
 
+class FindOverlappingPrsTests(unittest.TestCase):
+    def test_flags_two_prs_that_changed_the_same_file(self):
+        prs = [
+            make_pr(162, "Explorer reference activity", ["src/components/lesson/LessonPlayer.tsx", "docs/IMPLEMENTATION-TRACKER.md"]),
+            make_pr(167, "Verify Builder lessons", ["src/components/lesson/LessonPlayer.tsx", "src/components/leadership-quest/LeadershipLabCard.tsx"]),
+        ]
+        overlaps = module.find_overlapping_prs(prs)
+        self.assertEqual(len(overlaps), 1)
+        [overlap] = overlaps
+        self.assertEqual(overlap["a"]["number"], 162)
+        self.assertEqual(overlap["b"]["number"], 167)
+        self.assertEqual(overlap["files"], ["src/components/lesson/LessonPlayer.tsx"])
+
+    def test_no_overlap_when_only_the_shared_tracker_file_is_common(self):
+        prs = [
+            make_pr(1, "A", ["docs/IMPLEMENTATION-TRACKER.md", "src/a.ts"]),
+            make_pr(2, "B", ["docs/IMPLEMENTATION-TRACKER.md", "src/b.ts"]),
+        ]
+        self.assertEqual(module.find_overlapping_prs(prs), [])
+
+    def test_no_overlap_across_three_prs_with_disjoint_files(self):
+        prs = [
+            make_pr(1, "A", ["src/a.ts"]),
+            make_pr(2, "B", ["src/b.ts"]),
+            make_pr(3, "C", ["src/c.ts"]),
+        ]
+        self.assertEqual(module.find_overlapping_prs(prs), [])
+
+    def test_result_pair_is_always_ordered_by_ascending_pr_number(self):
+        # PR list order should not matter - #200 passed before #50 in the
+        # input must still come back as (a=#50, b=#200).
+        prs = [
+            make_pr(200, "Later", ["src/shared.ts"]),
+            make_pr(50, "Earlier", ["src/shared.ts"]),
+        ]
+        [overlap] = module.find_overlapping_prs(prs)
+        self.assertEqual(overlap["a"]["number"], 50)
+        self.assertEqual(overlap["b"]["number"], 200)
+
+    def test_detects_overlap_across_multiple_pairs_independently(self):
+        prs = [
+            make_pr(1, "A", ["src/x.ts"]),
+            make_pr(2, "B", ["src/x.ts"]),
+            make_pr(3, "C", ["src/y.ts"]),
+        ]
+        overlaps = module.find_overlapping_prs(prs)
+        pairs = {(o["a"]["number"], o["b"]["number"]) for o in overlaps}
+        self.assertEqual(pairs, {(1, 2)})
+
+    def test_ignores_a_file_touched_by_more_than_the_common_file_threshold(self):
+        # A shared button component touched by many unrelated PRs is
+        # noise, not a real collision signal - confirmed on this repo's
+        # real ~49-open-PR corpus, where it buried genuine overlaps like
+        # #162/#167 both rewriting LessonPlayer.tsx.
+        common = "src/components/ui/ReadAloudButton.tsx"
+        prs = [make_pr(i, f"PR {i}", [common]) for i in range(1, module.COMMON_FILE_PR_THRESHOLD + 2)]
+        self.assertEqual(module.find_overlapping_prs(prs), [])
+
+    def test_still_flags_a_real_file_shared_by_exactly_the_threshold_count(self):
+        common = "src/components/lesson/LessonPlayer.tsx"
+        prs = [make_pr(i, f"PR {i}", [common]) for i in range(1, module.COMMON_FILE_PR_THRESHOLD + 1)]
+        overlaps = module.find_overlapping_prs(prs)
+        self.assertGreater(len(overlaps), 0)
+
+
+class BuildDigestOverlapRenderingTests(unittest.TestCase):
+    def test_omits_overlap_section_when_not_provided(self):
+        body = module.build_digest([])
+        self.assertNotIn("## Overlapping-file warnings", body)
+
+    def test_omits_overlap_section_when_empty_list_provided(self):
+        body = module.build_digest([], pr_overlaps=[])
+        self.assertNotIn("## Overlapping-file warnings", body)
+
+    def test_renders_overlap_with_pr_numbers_titles_and_files(self):
+        prs = [
+            make_pr(162, "Explorer reference activity", ["src/components/lesson/LessonPlayer.tsx"]),
+            make_pr(167, "Verify Builder lessons", ["src/components/lesson/LessonPlayer.tsx"]),
+        ]
+        overlaps = module.find_overlapping_prs(prs)
+        body = module.build_digest([], pr_overlaps=overlaps)
+        self.assertIn("## Overlapping-file warnings", body)
+        self.assertIn("#162", body)
+        self.assertIn("#167", body)
+        self.assertIn("LessonPlayer.tsx", body)
+
+    def test_truncates_a_long_shared_file_list(self):
+        files = [f"src/file{i}.ts" for i in range(8)]
+        prs = [make_pr(1, "A", files), make_pr(2, "B", files)]
+        overlaps = module.find_overlapping_prs(prs)
+        body = module.build_digest([], pr_overlaps=overlaps)
+        self.assertIn("(+3 more)", body)
+
+
 class BuildDigestHealthAndDuplicateRenderingTests(unittest.TestCase):
     def test_omits_health_section_when_not_provided(self):
         body = module.build_digest([make_issue(75, "Claude handoff: Education Guardians MVP report and review")])
         self.assertNotIn("## Agent execution health", body)
 
     def test_renders_health_section_with_each_known_workflow(self):
-        health = {workflow_file: ("never-run", None) for _agent, workflow_file, _cadence in module.KNOWN_WORKFLOWS}
+        health = {workflow_file: ("never-run", None) for _agent, workflow_file, _cadence, _group in module.KNOWN_WORKFLOWS}
         health["language-guardian.yml"] = ("failed", make_run(conclusion="failure"))
         body = module.build_digest([], workflow_health=health)
         self.assertIn("## Agent execution health", body)
         self.assertIn("language-guardian.yml", body)
         self.assertIn("last completed run failed", body)
         self.assertIn("never observed running", body)
+
+    def test_health_section_separates_agent_and_infra_workflow_groups(self):
+        health = {workflow_file: ("healthy", make_run()) for _agent, workflow_file, _cadence, _group in module.KNOWN_WORKFLOWS}
+        body = module.build_digest([], workflow_health=health)
+        # Spot-check one workflow from each group lands in the health
+        # section at all - the exact split is covered by KNOWN_WORKFLOWS
+        # itself, not worth re-asserting file-by-file here.
+        self.assertIn("agent-coordination.yml", body)
+        self.assertIn("agent-operational-health.yml", body)
+        self.assertIn("Separate weekly CI/QA workflows", body)
 
     def test_renders_duplicate_warning_for_the_affected_agent_only(self):
         issues = [

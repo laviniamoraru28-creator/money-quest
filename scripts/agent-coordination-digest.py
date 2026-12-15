@@ -62,23 +62,47 @@ AGENT_PATTERNS = [
 # PR for its schedule - Language Guardian Mon 09:00 UTC, Learning
 # Intelligence Mon 07:17 UTC, Education Guardians Tue 08:00 UTC, Journey
 # Improvement Agents Wed 09:00 UTC, Growth Agents Mon 08:23 UTC,
-# Specialist Agents Tue 08:41 UTC), plus this hub's own workflow. As of
-# 2026-11-18 none of the seven live on `main` - each exists only on its
-# own open draft PR's branch - so the GitHub Actions `schedule:` trigger
-# cannot fire any of them yet; this table lets the digest say that
-# honestly instead of silently going quiet. A workflow only starts
-# appearing in the Actions API once it has ever run (via `pull_request`
-# or `workflow_dispatch`) from any branch, which is how health-checking
-# it pre-merge is possible at all.
+# Specialist Agents Tue 08:41 UTC), plus this hub's own workflow. All
+# eight are merged to `main` and confirmed firing on their own
+# `schedule:` trigger there (verified directly via the per-workflow,
+# branch=main-filtered runs endpoint on 2026-12-14 - a naive query
+# against the generic, all-branches runs list can misleadingly suggest
+# a healthy scheduled workflow "never ran", simply because its most
+# recent main-branch run falls outside that query's default page). A
+# workflow only starts appearing in the Actions API once it has ever
+# run (via `pull_request` or `workflow_dispatch`) from any branch, which
+# is how health-checking it pre-merge was possible before that merge.
+#
+# The "infra" group below is a separate set of weekly CI/QA workflows
+# that also run on `main` on their own schedule but do not file an
+# agent report issue (so they have no entry in AGENT_PATTERNS / no
+# "Open reports by agent" section) - found during the 2026-12-14 weekly
+# review to be invisible to this digest even though healthy. Tracked
+# here purely so a real staleness/failure in one of them doesn't go
+# unnoticed for weeks; see docs/agent-coordination.md for which group a
+# new scheduled workflow belongs in. `role-capabilities.yml` and
+# `google-trends-csv-research.yml` are deliberately NOT listed: both
+# are `pull_request`-only CI gates with no `schedule:` trigger at all,
+# so "never run on main via schedule" is correct, designed behaviour
+# for them, not staleness.
 KNOWN_WORKFLOWS = [
-    ("Language Guardian", "language-guardian.yml", 7),
-    ("Education Guardians", "education-guardians.yml", 7),
-    ("Journey Improvement Agents", "journey-improvement-agents.yml", 7),
-    ("Learning Intelligence", "learning-intelligence.yml", 7),
-    ("Growth Agents", "growth-agents.yml", 7),
-    ("Specialist Agents", "specialist-agents.yml", 7),
-    ("Parent Copywriting Strategist", "parent-copywriting.yml", 30),
-    ("Agent Coordination Hub (this workflow)", "agent-coordination.yml", 1),
+    ("Language Guardian", "language-guardian.yml", 7, "agent"),
+    ("Education Guardians", "education-guardians.yml", 7, "agent"),
+    ("Journey Improvement Agents", "journey-improvement-agents.yml", 7, "agent"),
+    ("Learning Intelligence", "learning-intelligence.yml", 7, "agent"),
+    ("Growth Agents", "growth-agents.yml", 7, "agent"),
+    ("Specialist Agents", "specialist-agents.yml", 7, "agent"),
+    ("Parent Copywriting Strategist", "parent-copywriting.yml", 30, "agent"),
+    ("Agent Coordination Hub (this workflow)", "agent-coordination.yml", 1, "agent"),
+    ("Agent operational health", "agent-operational-health.yml", 7, "infra"),
+    ("Organizational registry validation and live evidence", "organizational-registry.yml", 7, "infra"),
+    ("Quality improvement coordination", "quality-improvement.yml", 7, "infra"),
+    ("Website completion quality", "website-quality.yml", 7, "infra"),
+    ("Educational specialist curriculum inventory", "educational-specialists.yml", 7, "infra"),
+    ("Registered agent readiness", "registered-agent-readiness.yml", 7, "infra"),
+    ("Innovation and Child Experience Lab", "experience-lab.yml", 7, "infra"),
+    ("GA4 aggregate research (read only)", "ga4-aggregate-research.yml", 7, "infra"),
+    ("TikTok Studio (Money Quest videos)", "tiktok-studio.yml", 3, "infra"),
 ]
 # A run is "stale" once this many cadence periods have passed with no
 # completed run - loose enough to absorb a skipped day/week without
@@ -135,7 +159,62 @@ def find_duplicate_reports(by_agent):
     return duplicates
 
 
-def build_digest(issues, generated_at=None, workflow_health=None):
+# Files nearly every open PR touches as part of routine progress-tracking,
+# not because two PRs are doing related work on the same feature -
+# always excluded from overlap detection below, regardless of how many
+# open PRs touch them.
+SHARED_LEDGER_FILES = {"docs/IMPLEMENTATION-TRACKER.md"}
+
+# A file touched by many open PRs at once is almost always a broadly-used
+# shared component or a translation file (ReadAloudButton.tsx,
+# messages/en.json, ...), not two PRs colliding on the same feature.
+# Confirmed in the wild on this repo's real ~49-open-PR corpus (2026-12-15):
+# without this threshold, the real signal (two PRs rewriting the SAME
+# feature file, e.g. LessonPlayer.tsx) was buried under dozens of
+# incidental one-or-two-file matches from unrelated PRs sharing a common
+# button component. A file touched by more than this many open PRs is
+# excluded from the intersection check, on top of SHARED_LEDGER_FILES.
+COMMON_FILE_PR_THRESHOLD = 3
+
+
+def find_overlapping_prs(prs):
+    """prs: list of {number, title, html_url, files: [path, ...]} for
+    open PRs. Pure/offline, like find_duplicate_reports above. Returns a
+    list of {a, b, files} dicts - one per pair of PRs (a.number <
+    b.number) whose changed-file sets share at least one path that is
+    neither in SHARED_LEDGER_FILES nor touched by more than
+    COMMON_FILE_PR_THRESHOLD other open PRs. This is the exact problem
+    that left PR #162 and PR #167 both editing LessonPlayer.tsx and
+    LeadershipLabCard.tsx for days before anyone reconciled them (Issue
+    #79, 2026-12-13): the digest had no way to surface that two open
+    PRs were colliding until a human noticed and asked three times. It
+    does NOT try to detect whether one PR is branched from the other
+    (stacked work, where overlap is expected and fine) - that needs
+    real commit ancestry, not a file-set heuristic - so the reader is
+    expected to check before treating every flagged pair as a genuine
+    conflict, the same judgment call find_duplicate_reports already
+    asks for above."""
+    file_counts = {}
+    for pr in prs:
+        for f in set(pr["files"]):
+            file_counts[f] = file_counts.get(f, 0) + 1
+    noisy = SHARED_LEDGER_FILES | {f for f, count in file_counts.items() if count > COMMON_FILE_PR_THRESHOLD}
+
+    overlaps = []
+    for i, pr_a in enumerate(prs):
+        files_a = set(pr_a["files"]) - noisy
+        if not files_a:
+            continue
+        for pr_b in prs[i + 1:]:
+            files_b = set(pr_b["files"]) - noisy
+            shared = files_a & files_b
+            if shared:
+                a, b = sorted((pr_a, pr_b), key=lambda p: p["number"])
+                overlaps.append({"a": a, "b": b, "files": sorted(shared)})
+    return overlaps
+
+
+def build_digest(issues, generated_at=None, workflow_health=None, pr_overlaps=None):
     """issues: list of {number, title, html_url, created_at, state} dicts
     for OPEN issues only (closed ones are out of scope for the digest -
     they've already been handled). Pure function, no network access, so
@@ -208,6 +287,28 @@ def build_digest(issues, generated_at=None, workflow_health=None):
             lines.append(f"- #{issue['number']} [{issue['title']}]({issue['html_url']})")
         lines.append("")
 
+    if pr_overlaps:
+        lines.append("## Overlapping-file warnings")
+        lines.append("")
+        lines.append(
+            "Pairs of open PRs that changed at least one of the same files "
+            "(other than the shared tracker). Not automatically a conflict - "
+            "check whether one is branched from the other before acting - "
+            "but exactly the kind of collision that otherwise sits unnoticed "
+            "until someone asks for it to be reconciled (see Issue #79, "
+            "2026-12-13, PR #162 vs PR #167)."
+        )
+        lines.append("")
+        for overlap in sorted(pr_overlaps, key=lambda o: (o["a"]["number"], o["b"]["number"])):
+            a, b, files = overlap["a"], overlap["b"], overlap["files"]
+            shown = ", ".join(f"`{f}`" for f in files[:5])
+            more = f" (+{len(files) - 5} more)" if len(files) > 5 else ""
+            lines.append(
+                f"- [#{a['number']}]({a['html_url']}) \"{a['title']}\" ↔ "
+                f"[#{b['number']}]({b['html_url']}) \"{b['title']}\": {shown}{more}"
+            )
+        lines.append("")
+
     lines += [
         "## Status",
         "",
@@ -231,13 +332,33 @@ def build_digest(issues, generated_at=None, workflow_health=None):
             "not whether a report *issue* exists, which `Open reports by agent` "
             "above already covers. A workflow only appears in GitHub's Actions "
             "API once it has run at least once (via `pull_request` or "
-            "`workflow_dispatch`) from any branch; none of the five below are "
-            "on `main` yet, so none can fire on their own `schedule:` trigger - "
-            "\"stale\"/\"never-run\" here is therefore expected until the owner "
-            "merges the underlying PR, not itself a new problem to fix."
+            "`workflow_dispatch`) from any branch, so \"stale\"/\"never-run\" "
+            "on a workflow not yet merged to `main` is expected, not itself a "
+            "new problem."
         )
         lines.append("")
-        for agent, workflow_file, cadence_days in KNOWN_WORKFLOWS:
+        for agent, workflow_file, cadence_days, _group in KNOWN_WORKFLOWS:
+            if _group != "agent":
+                continue
+            state, latest = workflow_health.get(workflow_file, ("never-run", None))
+            icon = icons.get(state, "?")
+            detail = labels.get(state, state)
+            if latest:
+                when = latest["created_at"][:10]
+                link = f" ([run]({latest['html_url']}))" if latest.get("html_url") else ""
+                detail += f" — last completed run {when}{link}"
+            lines.append(f"- {icon} **{agent}** (`{workflow_file}`, every {cadence_days}d): {detail}")
+        lines.append("")
+        lines.append(
+            "Separate weekly CI/QA workflows also run on `main` but file no "
+            "agent report issue, so they have no section above - tracked "
+            "here only so a real failure or staleness among them isn't "
+            "invisible:"
+        )
+        lines.append("")
+        for agent, workflow_file, cadence_days, _group in KNOWN_WORKFLOWS:
+            if _group != "infra":
+                continue
             state, latest = workflow_health.get(workflow_file, ("never-run", None))
             icon = icons.get(state, "?")
             detail = labels.get(state, state)
@@ -291,6 +412,39 @@ def list_report_issues(repo, token):
     return [{"number": i["number"], "title": i["title"], "html_url": i["html_url"], "created_at": i["created_at"]} for i in issues]
 
 
+def fetch_open_prs_with_files(repo, token):
+    """All OPEN pull requests with their changed-file paths, feeding
+    find_overlapping_prs() above. Two round trips per PR (the pull-list
+    endpoint does not include files): list open PRs, then fetch each
+    one's changed-file list separately. Network, not unit-tested
+    directly - find_overlapping_prs is the pure logic this feeds, and is
+    tested with fixture PR dicts instead."""
+    prs, page = [], 1
+    while True:
+        url = f"https://api.github.com/repos/{repo}/pulls?state=open&per_page=100&page={page}"
+        batch = _github_request(url, token)
+        if not batch:
+            break
+        prs += batch
+        if len(batch) < 100:
+            break
+        page += 1
+    result = []
+    for pr in prs:
+        files, fpage = [], 1
+        while True:
+            furl = f"https://api.github.com/repos/{repo}/pulls/{pr['number']}/files?per_page=100&page={fpage}"
+            fbatch = _github_request(furl, token)
+            if not fbatch:
+                break
+            files += [f["filename"] for f in fbatch]
+            if len(fbatch) < 100:
+                break
+            fpage += 1
+        result.append({"number": pr["number"], "title": pr["title"], "html_url": pr["html_url"], "files": files})
+    return result
+
+
 def fetch_workflow_health(repo, token, now=None):
     """One classify_workflow_health() result per entry in KNOWN_WORKFLOWS,
     keyed by workflow filename. A workflow that has never run anywhere
@@ -300,8 +454,17 @@ def fetch_workflow_health(repo, token, now=None):
     here rather than failing the whole digest build."""
     now = now or dt.datetime.now(dt.timezone.utc)
     health = {}
-    for _agent, workflow_file, cadence_days in KNOWN_WORKFLOWS:
-        url = f"https://api.github.com/repos/{repo}/actions/workflows/{workflow_file}/runs?per_page=5"
+    for _agent, workflow_file, cadence_days, _group in KNOWN_WORKFLOWS:
+        # branch=main is load-bearing, not cosmetic: every one of these
+        # workflows also triggers on `pull_request`, often many times a
+        # day on an active feature branch. Without this filter, the
+        # "5 most recent runs" can be entirely PR-branch noise, masking a
+        # real failure or staleness in the workflow's OWN scheduled run
+        # on `main` behind an unrelated feature branch's healthy-looking
+        # run - found the hard way during the 2026-12-14 weekly review,
+        # where a naive unfiltered query wrongly suggested several
+        # healthy, correctly-firing scheduled workflows had "never run".
+        url = f"https://api.github.com/repos/{repo}/actions/workflows/{workflow_file}/runs?per_page=5&branch=main"
         try:
             result = _github_request(url, token)
             runs = [
@@ -370,7 +533,13 @@ def main():
     except urllib.error.HTTPError as exc:
         print(f"Warning: could not fetch agent workflow health ({exc.code} {exc.reason}); digest will omit that section.", file=sys.stderr)
         health = None
-    body = build_digest(issues, workflow_health=health)
+    try:
+        prs = fetch_open_prs_with_files(args.repo, token)
+        overlaps = find_overlapping_prs(prs)
+    except urllib.error.HTTPError as exc:
+        print(f"Warning: could not fetch open PR file lists ({exc.code} {exc.reason}); digest will omit overlap warnings.", file=sys.stderr)
+        overlaps = None
+    body = build_digest(issues, workflow_health=health, pr_overlaps=overlaps)
     Path(args.output).write_text(body, encoding="utf-8")
 
     if args.dry_run:
