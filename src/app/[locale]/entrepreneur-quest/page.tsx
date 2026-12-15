@@ -80,6 +80,13 @@ export default function EntrepreneurQuestHubPage() {
           </Card>
         )}
 
+        {progressState.ageBand === "explorer" && (
+          <Link href="/entrepreneur-quest/businesses" data-explorer-businesses-link className="mt-sm flex min-h-24 items-center justify-center gap-sm rounded-3xl border-4 border-gold bg-cream p-sm text-center shadow-floating focus-visible:outline focus-visible:outline-4 focus-visible:outline-teal">
+            <span aria-hidden="true" className="text-5xl">🍋🧁🌻📿🍎</span>
+            <span className="sr-only">{t("entrepreneurQuest.myBusinessTitle")}</span>
+          </Link>
+        )}
+
         <div className="mt-sm grid gap-sm sm:grid-cols-3">
           <Link href="/entrepreneur-quest/simulator" className="flex items-center gap-xs rounded-lg border-2 border-ink/10 bg-white p-sm shadow-resting transition-shadow hover:shadow-floating hover:border-teal">
             <span aria-hidden="true" className="text-2xl">🧮</span>

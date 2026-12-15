@@ -96,8 +96,16 @@ test("strategist can open Run Your Business, Rescue & Grow and the AI Business L
 /** Completes Leadership Quest's "First Challenge" mission (a single
  * 4-pair match event, no retry needed) up to the point where the
  * mission's own Uh-oh trigger ("uh-oh-printer") would fire. */
-async function completeFirstChallengeMatch(page: Page) {
+async function completeFirstChallengeMatch(page: Page, builderComicExpected = false) {
   await page.goto("/en/leadership-quest/missions/first-challenge");
+  const comic = page.locator("[data-builder-leadership-comic]");
+  if (builderComicExpected) {
+    await expect(comic).toBeVisible();
+    for (let index = 0; index < messages.leadershipQuest.missions["first-challenge"].dialogue.length; index += 1) {
+      await comic.getByRole("button", { name: messages.leadershipQuest.continueButton, exact: true }).click();
+    }
+    await expect(comic).toHaveCount(0);
+  }
   const pairs: { taskId: string; characterId: "nadia" | "oren" | "priya" | "theo" }[] = [
     { taskId: "design-the-poster", characterId: "nadia" },
     { taskId: "build-the-display", characterId: "oren" },
@@ -115,7 +123,7 @@ test("builder's Leadership Quest mission never shows an Uh-oh event", async ({ p
   await page.addInitScript((localProgress) => {
     localStorage.setItem("moneyquest_local_progress_v1", JSON.stringify(localProgress));
   }, { ...createLocalProgressDefault(), ageBand: "builder" });
-  await completeFirstChallengeMatch(page);
+  await completeFirstChallengeMatch(page, true);
   await expect(page.getByText(messages.leadershipQuest.uhOh["uh-oh-printer"].title, { exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: messages.leadershipQuest.finishMissionButton, exact: true })).toBeVisible();
 });

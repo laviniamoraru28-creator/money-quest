@@ -84,15 +84,37 @@ test("a new family's certificate requires AI Quest and a retry cannot grant a se
  await page.goto("/en/academy-certificate?level=explorer");
  await expect(page.locator("main button")).toHaveCount(0);
  await page.goto("/en/ai-quest");
- for(const answer of ["Suggest ideas","Draw a poster showing two ways to save water.","3","4"]){
-   await page.getByRole("button",{name:answer,exact:true}).click();
+ const completeStep=async(number:number)=>{
+   const experiment=page.locator(`[data-explorer-ai-experiment="${number}"]`);
+   await expect(experiment.getByRole("status")).toContainText("✓");
    await page.getByRole("button",{name:"Continue",exact:true}).click();
    await expect(page.getByRole("dialog",{name:"AI Quest"})).toHaveCount(0);
    await page.reload();
- }
- await page.getByRole("button",{name:"Your home address",exact:true}).click();
+ };
+ const selectAll=async(selector:string,total:number)=>{
+   const buttons=page.locator(selector);
+   await expect(buttons).toHaveCount(total);
+   for(let index=0;index<total;index++){
+     await buttons.nth(index).click();
+     await expect(buttons.nth(index)).toHaveAttribute("aria-pressed","true");
+   }
+   await expect(page.locator(`${selector}[aria-pressed="true"]`)).toHaveCount(total);
+ };
+ await page.locator("[data-ai-helper-choice] button").first().click();
+ await completeStep(1);
+ await selectAll("[data-ai-prompt-builder] button:not(:last-child)",3);
+ await completeStep(2);
+ await selectAll("[data-ai-coin-check] button",3);
+ await completeStep(3);
+ await selectAll("[data-ai-error-check] button",4);
+ await completeStep(4);
+ const privacy=page.locator("[data-ai-privacy-sort]");
+ await privacy.locator('[data-ai-privacy-item="1"]').click();
+ await privacy.locator('[data-ai-privacy-destination="0"]').click();
  await expect(page.getByRole("status").filter({hasText:"Try again"})).toBeVisible();
- await page.getByRole("button",{name:"The name of your product",exact:true}).click();
+ await privacy.locator('[data-ai-privacy-destination="1"]').click();
+ await privacy.locator('[data-ai-privacy-item="0"]').click();
+ await privacy.locator('[data-ai-privacy-destination="0"]').click();
  await page.getByRole("button",{name:"Continue",exact:true}).click();
  const celebration=page.getByRole("dialog",{name:"AI Quest"});
  await expect(celebration.getByText("You completed your AI challenge.")).toBeVisible();

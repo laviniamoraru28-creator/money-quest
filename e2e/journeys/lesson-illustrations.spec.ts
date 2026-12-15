@@ -4,18 +4,20 @@ import {LOCALES} from '../../src/i18n/config';
 import {LESSON_STRUCTURES} from '../../src/content/curriculum/structures';
 import {createDefaultState} from '../../src/lib/local-progress/state';
 import {moneyExamplesCopy} from '../../src/content/money-examples-copy';
-import {hasExplorerComic} from '../../src/content/explorer-comic-topics';
 
 const images: Record<string, string> = {
  money_basics:'money-basics', needs_wants:'needs-wants', saving:'saving', digital_money:'digital-money',
  currencies:'currencies', scams:'scams', investing_basics:'investing', junior_isa:'junior-isa',
 };
+const builderComicTopics = new Set([
+ 'money_basics','needs_wants','saving','currencies','scams','giving',
+ 'digital_money','investing_basics','junior_isa','long_term_thinking',
+]);
 async function checkLayout(page: Page) {
  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
- // Mutually exclusive: an English Explorer comic topic renders
- // [data-explorer-comic-lesson] instead of [data-lesson-illustration]
- // (see explorer-comic-lessons.spec.ts) — never both.
- const illustration=page.locator('[data-lesson-illustration], [data-explorer-comic-lesson]');
+ // Explorer uses one practical visual introduction. Builder comic topics
+ // use their cinematic scene wrapper. Both remain mutually exclusive.
+ const illustration=page.locator('[data-lesson-illustration], [data-builder-comic-lesson]');
  const box=await illustration.boundingBox();
  expect(box).not.toBeNull();
  expect(box!.x).toBeGreaterThanOrEqual(0);
@@ -149,15 +151,28 @@ for(const locale of LOCALES) for(const band of ['explorer','builder','strategist
    }
    await expect(page.locator('html')).toHaveAttribute('data-image-size','minimal');
    await expect(page.locator('html')).toHaveAttribute('data-focus-mode','true');
-   if (band === 'explorer' && hasExplorerComic(lesson.topicId)) {
-    // Comic topics: the usual illustration+prose panel is replaced
-    // entirely (see explorer-comic-lessons.spec.ts for the full
-    // regression coverage) — just confirm it's gone and nothing
-    // overflows under these same accessibility preferences.
+   if (band === 'explorer') {
+    const intro=page.locator('[data-explorer-practical-intro]');
+    const illustration=page.locator(`[data-lesson-illustration="${lesson.topicId}"]`);
+    await expect(intro).toBeVisible();
+    await expect(illustration).toBeVisible();
+    await expect(page.locator('[data-explorer-comic-lesson], [data-builder-comic-lesson]')).toHaveCount(0);
+    await expect(page.locator('#mission-story p')).toHaveCount(0);
+    const asset=images[lesson.topicId];
+    if(asset) await expect(illustration.locator('img')).toHaveAttribute('src',`/images/money-quest/lessons/${asset}.webp`);
+    else await expect(illustration.locator('svg')).toBeVisible();
+    await expect(illustration.getByRole('img')).toHaveAccessibleName(messages.curriculum[lesson.id].title);
+    await checkLayout(page);
+    if(locale==='en') await page.screenshot({path:test.info().outputPath(`${lesson.topicId}.png`),fullPage:true});
+   } else if (band === 'builder' && builderComicTopics.has(lesson.topicId)) {
+    // Builder uses the owner-supplied four-scene comic. Reduced Motion
+    // exposes all four static panels and they remain essential when
+    // decorative images are minimized.
     await expect(page.locator('[data-lesson-illustration]')).toHaveCount(0);
-    const comic=page.locator(`[data-explorer-comic-lesson="${lesson.topicId}"]`);
+    const comic=page.locator(`[data-builder-comic-lesson="${lesson.topicId}"]`);
     await expect(comic).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+    await expect(comic.locator('[data-builder-comic-scene]')).toHaveCount(4);
+    await checkLayout(page);
    } else {
     const illustration=page.locator(`[data-lesson-illustration="${lesson.topicId}"]`);
     await expect(illustration).toBeVisible();
@@ -166,7 +181,6 @@ for(const locale of LOCALES) for(const band of ['explorer','builder','strategist
     else await expect(illustration.locator('svg')).toBeVisible();
     await expect(illustration.getByRole('img')).toHaveAccessibleName(messages.curriculum[lesson.id].title);
     await checkLayout(page);
-    if(locale==='en' && band==='explorer') await page.screenshot({path:test.info().outputPath(`${lesson.topicId}.png`),fullPage:true});
    }
   }
   expect(errors).toEqual([]);

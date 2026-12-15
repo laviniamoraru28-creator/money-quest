@@ -5,23 +5,22 @@ import {createDefaultState as createLocalProgressDefault} from '../../src/lib/lo
 import {LQ_TEAM_CONFLICT_SPOT_ITEM_IDS,LQ_PRESSURE_TEST_ITEMS,LQ_PRESSURE_TEST_BUCKET_KEYS} from '../../src/content/leadership-quest/structures';
 const messages=JSON.parse(readFileSync('messages/en.json','utf8'));
 
-/** Explorer (6-8) sees fewer simultaneous options in Leadership Quest's
- * branching missions than Builder/Strategist - same existing choices/
- * items/text, just fewer of them at once (brief: "avoid abstract...
- * children should learn through actions", minimal complexity for this
- * band). Builder/Strategist are unaffected (see leadership-retry.spec.ts,
- * which never sets an ageBand and so exercises the unchanged default path). */
-test('Explorer sees only 2 of the 4 existing choices in a mission-choice event', async ({page}) => {
+/** Explorer uses a visual role-play scene with observable team reactions.
+ * Builder and Strategist keep the full text-supported decision. */
+test('Explorer combines ideas through a visual team role-play', async ({page}) => {
  await page.addInitScript((localProgress) => {
   localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
  }, {...createLocalProgressDefault(), ageBand: 'explorer'});
  await page.goto('/en/leadership-quest/missions/everyone-has-an-idea');
  const choices = messages.leadershipQuest.missions['everyone-has-an-idea'].events['everyone-has-an-idea-choice'].choices as {key: string; label: string}[];
  expect(choices.length).toBeGreaterThanOrEqual(4);
- await expect(page.getByRole('button', {name: choices[0]!.label, exact: true})).toBeVisible();
- await expect(page.getByRole('button', {name: choices[1]!.label, exact: true})).toBeVisible();
- await expect(page.getByRole('button', {name: choices[2]!.label, exact: true})).toHaveCount(0);
- await expect(page.getByRole('button', {name: choices[3]!.label, exact: true})).toHaveCount(0);
+ const combine = choices.find(choice => choice.key === 'combine-both-ideas')!;
+ const decideTogether = choices.find(choice => choice.key === 'let-them-decide-together')!;
+ await expect(page.getByRole('button', {name: combine.label, exact: true})).toBeVisible();
+ await expect(page.getByRole('button', {name: decideTogether.label, exact: true})).toBeVisible();
+ await page.getByRole('button', {name: combine.label, exact: true}).click();
+ await expect(page.locator('[data-explorer-leadership-reaction]')).toBeVisible();
+ await expect(page.locator('[data-explorer-leadership-decision="everyone-has-an-idea-choice"] .answer-label')).toHaveCount(2);
 });
 
 test('Explorer skips the missing-task investigate step and goes straight to the decision', async ({page}) => {
@@ -31,7 +30,10 @@ test('Explorer skips the missing-task investigate step and goes straight to the 
  await page.goto('/en/leadership-quest/missions/missing-task');
  await expect(page.getByText(messages.leadershipQuest.missions['missing-task'].investigateLabel, {exact: true})).toHaveCount(0);
  const choices = messages.leadershipQuest.missions['missing-task'].events['missing-task-choice'].choices as {key: string; label: string}[];
- await expect(page.getByRole('button', {name: choices[0]!.label, exact: true})).toBeVisible();
+ const ask = choices.find(choice => choice.key === 'ask-what-happened')!;
+ await expect(page.getByRole('button', {name: ask.label, exact: true})).toBeVisible();
+ await page.getByRole('button', {name: ask.label, exact: true}).click();
+ await expect(page.locator('[data-explorer-leadership-reaction]')).toBeVisible();
 });
 
 test('Explorer sees 3 of the 5 existing items for Spot the Problem (both true answers kept)', async ({page}) => {
@@ -67,18 +69,19 @@ test('Explorer sees 1 item per bucket for Put It in Order (3 of the 5 existing i
  await expect(page.getByRole('button', {name: 'Continue', exact: true})).toBeVisible();
 });
 
-test('Explorer\'s reduced mission-choice view has no accessibility violations and fits a 320px mobile screen', async ({page}) => {
+test('Explorer visual role-play has no accessibility violations and fits a 320px mobile screen', async ({page}) => {
  await page.setViewportSize({width: 320, height: 760});
  await page.addInitScript((localProgress) => {
   localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
  }, {...createLocalProgressDefault(), ageBand: 'explorer'});
  await page.goto('/en/leadership-quest/missions/everyone-has-an-idea');
  const choices = messages.leadershipQuest.missions['everyone-has-an-idea'].events['everyone-has-an-idea-choice'].choices as {key: string; label: string}[];
- await expect(page.getByRole('button', {name: choices[0]!.label, exact: true})).toBeVisible();
+ const combine = choices.find(choice => choice.key === 'combine-both-ideas')!;
+ await expect(page.getByRole('button', {name: combine.label, exact: true})).toBeVisible();
  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
  const accessibility = await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
  expect(accessibility.violations).toEqual([]);
- const firstChoice = page.getByRole('button', {name: choices[0]!.label, exact: true});
+ const firstChoice = page.getByRole('button', {name: combine.label, exact: true});
  await firstChoice.focus();
  await expect(firstChoice).toBeFocused();
 });
