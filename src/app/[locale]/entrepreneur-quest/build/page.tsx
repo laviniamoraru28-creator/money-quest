@@ -32,6 +32,7 @@ import { EntrepreneurQuestLogo } from "@/components/entrepreneur-quest/Entrepren
 import { CategorySelect } from "@/components/entrepreneur-quest/CategorySelect";
 import { BarRow } from "@/components/entrepreneur-quest/BarRow";
 import { ExplorerBusinessReflection } from "@/components/explorer/ExplorerBusinessReflection";
+import { ExplorerPitchReflection } from "@/components/explorer/ExplorerPitchReflection";
 import type { ExplorerReflectionStage } from "@/content/explorer-business-reflection";
 import type { Locale } from "@/i18n/config";
 
@@ -317,18 +318,34 @@ export default function EntrepreneurQuestBuildPage() {
           )}
 
           {stage.id === "create-your-final-pitch" && (
-            <PitchHandoffStage
-              whyChooseUs={state.business.whyChooseUs}
-              nextStep={state.business.nextStep}
-              onChangeWhyChooseUs={(value) => updateBusinessField("whyChooseUs", value)}
-              onChangeNextStep={(value) => updateBusinessField("nextStep", value)}
-              onFinish={() => {
-                completeStage(stage.id);
-                completePitch();
-                awardBadge(EQ_BADGE_IDS.youngFounder);
-                router.push("/entrepreneur-quest/pitch");
-              }}
-            />
+            progressState.ageBand === "explorer" ? (
+              <ExplorerPitchReflection
+                locale={uiLocale as Locale}
+                whyChooseUs={state.business.whyChooseUs}
+                nextStep={state.business.nextStep}
+                onChangeWhyChooseUs={(value) => updateBusinessField("whyChooseUs", value)}
+                onChangeNextStep={(value) => updateBusinessField("nextStep", value)}
+                onFinish={() => {
+                  completeStage(stage.id);
+                  completePitch();
+                  awardBadge(EQ_BADGE_IDS.youngFounder);
+                  router.push("/entrepreneur-quest/pitch");
+                }}
+              />
+            ) : (
+              <PitchHandoffStage
+                whyChooseUs={state.business.whyChooseUs}
+                nextStep={state.business.nextStep}
+                onChangeWhyChooseUs={(value) => updateBusinessField("whyChooseUs", value)}
+                onChangeNextStep={(value) => updateBusinessField("nextStep", value)}
+                onFinish={() => {
+                  completeStage(stage.id);
+                  completePitch();
+                  awardBadge(EQ_BADGE_IDS.youngFounder);
+                  router.push("/entrepreneur-quest/pitch");
+                }}
+              />
+            )
           )}
         </Card>
       </main>
