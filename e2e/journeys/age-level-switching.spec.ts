@@ -82,11 +82,33 @@ test('homepage level cards replace the previously selected age band', async ({pa
   for(const [label,band] of [[/Builder Ages 9-11/,"builder"],[/Strategist Ages 12-14/,"strategist"]] as const){
     await page.goto("/en");
     await page.getByRole("link",{name:label}).click();
-    await page.getByRole("button",{name:"Avatar 2",exact:true}).click();
-    await page.getByRole("button",{name:"Enter the world",exact:true}).click();
-    await page.getByRole("button",{name:"World map",exact:true}).click();
-    await page.getByRole("button",{name:"Money Quest",exact:true}).click();
-    await page.getByRole("link",{name:"Start adventure",exact:true}).click();
+
+    // Owner-approved simplification (issue #79): a returning visitor (the
+    // second iteration here, now that Builder has already been entered
+    // once) takes the fast path straight to the map, and a quest already
+    // visited (Money Quest, from the first iteration) renders as a direct
+    // link rather than a button into its intro screen - see Adventure.tsx.
+    // Only the first iteration sees the avatar/enter ceremony at all.
+    const map = page.getByRole("main",{name:"World map"});
+    const avatar2 = page.getByRole("button",{name:"Avatar 2",exact:true});
+    await map.or(avatar2).first().waitFor();
+    if (await avatar2.isVisible()) {
+      await avatar2.click();
+      await page.getByRole("button",{name:"Enter the world",exact:true}).click();
+      await page.getByRole("button",{name:"World map",exact:true}).click();
+    }
+    await map.waitFor();
+
+    const moneyButton = map.getByRole("button",{name:"Money Quest",exact:true});
+    const moneyLink = map.getByRole("link",{name:"Money Quest",exact:true});
+    await moneyButton.or(moneyLink).first().waitFor();
+    if (await moneyButton.isVisible()) {
+      await moneyButton.click();
+      await page.getByRole("link",{name:"Start adventure",exact:true}).click();
+    } else {
+      await moneyLink.click();
+    }
+
     await page.getByRole("link",{name:/Coin Cove/}).click();
     await expect(page.locator(`main a[href$="/${band}-money_basics-l1"]`)).toBeVisible();
   }

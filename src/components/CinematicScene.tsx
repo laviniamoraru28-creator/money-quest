@@ -9,6 +9,7 @@ export function CinematicScene({
   className,
   controls = true,
   autoplay = false,
+  allowAutoplay = true,
 }: {
   src: string;
   mobile?: string;
@@ -16,6 +17,11 @@ export function CinematicScene({
   className?: string;
   controls?: boolean;
   autoplay?: boolean;
+  /** False makes this scene poster-first and fully opt-in to play, overriding
+   * every other autoplay trigger below (the `autoplay` prop, cinematic
+   * presentation mode, no controls, a mobile source) - for a scene whose
+   * caller never wants it to seize attention on its own, first visit or not. */
+  allowAutoplay?: boolean;
 }) {
   const element = useRef<HTMLVideoElement>(null);
   const [visible, setVisible] = useState(true);
@@ -58,7 +64,7 @@ export function CinematicScene({
       className={className}
       muted
       autoPlay={
-        visible && (autoplay || prefs.presentation === "cinematic" || !controls || !!mobile)
+        allowAutoplay && visible && (autoplay || prefs.presentation === "cinematic" || !controls || !!mobile)
       }
       playsInline
       controls={controls}
