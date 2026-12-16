@@ -38,6 +38,7 @@ This checklist does not replace `docs/namecheap-ssh-deploy.md` (the deployment m
 
 - [ ] Zero new axe violations (`wcag2a`/`wcag2aa`/`wcag21aa`) on any new or changed page.
 - [ ] `validate-translations.ts` reports 100% coverage across all 9 locales for every new string.
+- [ ] LOC-01 (`IMPLEMENTATION-TRACKER.md`): the comprehensive linguistic/localization review across all 9 languages has run and its acceptance criteria are met - 100% key coverage above proves every string *exists* per locale, not that its wording is natural, idiomatic or culturally accurate; this is the separate, human/bilingual-reviewed gate for that.
 - [ ] Mobile viewport (320–375px) checked for new UI — no horizontal scroll, no clipped/overflowing labels (directly relevant if this release includes any part of NAV-02/04/05's bottom navigation).
 - [ ] Any new disabled/unsupported-feature state follows `ReadAloudButton.tsx`'s "hide, don't grey out" pattern (`TECHNICAL-CONTRACTS.md` §10) — not `PageReadAloud.tsx`'s older, inconsistent pattern.
 
