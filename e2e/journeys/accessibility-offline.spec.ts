@@ -80,3 +80,43 @@ test("offline download covers unvisited books and leadership, with removable loc
   await page.locator('button[data-settings-trigger][aria-label="Settings"]').click();await page.getByText("Use without internet",{exact:true}).click();await page.getByRole("button",{name:"Remove offline copy",exact:true}).click();
   await expect(page.getByRole("status").filter({hasText:"Offline copies removed"})).toBeVisible();await context.setOffline(false);
 });
+
+test("a combination of accessibility settings stays enforced across real in-app navigation, not just reload",async({page})=>{
+  // settings-panel.spec.ts already proves these persist to localStorage
+  // and survive a reload; this proves the DOM-level enforcement
+  // (the actual visual/behavioural effect, not just the stored value)
+  // keeps holding as the child navigates between real pages via normal
+  // in-app links - Inclusive Learning & Neurodiversity Standard INC-09
+  // ("reuse existing accessibility state") and INC-03/04 are only
+  // actually met if this is true on every route, not only the one
+  // where the setting was changed.
+  await page.goto("/en");
+  await page.locator('button[data-settings-trigger][aria-label="Settings"]').click();
+  await page.getByRole("checkbox",{name:"Reduced motion",exact:true}).check();
+  await page.getByRole("checkbox",{name:"Focus mode",exact:true}).check();
+  await page.getByRole("checkbox",{name:"High contrast",exact:true}).check();
+  await page.getByRole("combobox",{name:"Image size",exact:true}).selectOption("minimal");
+  const html=page.locator("html");
+  const checkEnforced=async()=>{
+    await expect(html).toHaveAttribute("data-reduced-motion","true");
+    await expect(html).toHaveAttribute("data-focus-mode","true");
+    await expect(html).toHaveAttribute("data-high-contrast","true");
+    await expect(html).toHaveAttribute("data-image-size","minimal");
+  };
+  await checkEnforced();
+  await page.goto("/en/entrepreneur-quest");
+  await checkEnforced();
+  // Navigate via the nav drawer's "Home" link - a client-side <Link>,
+  // not page.goto - so this hop exercises real SPA navigation, the
+  // actual thing INC-09 depends on (page.goto always re-hydrates from
+  // scratch, which would pass even if SPA navigation itself were broken).
+  await page.getByRole("button",{name:"Menu",exact:true}).click();
+  await page.getByRole("link",{name:"Home",exact:true}).click();
+  await expect(page).toHaveURL(/\/en\/?$/);
+  await checkEnforced();
+  await page.goto("/en/leadership-quest");
+  await checkEnforced();
+  // And the combination survives a reload on this third, different page too.
+  await page.reload();
+  await checkEnforced();
+});
