@@ -11,6 +11,7 @@ import {givingLessonCopy} from '../../src/content/explorer-giving-lesson';
 import {getActivityHref,getWorldCatalog} from '../../src/content/catalog';
 import {WORLDS} from '../../src/content/worlds';
 import {nextActivityCopy,romanianExplorerCopy} from '../../src/i18n/explorer-copy';
+import {LOCALES,type Locale} from '../../src/i18n/config';
 
 const messages=JSON.parse(readFileSync('messages/en.json','utf8'));
 async function solveRound(page:Page,round:GameRound,copy=messages){
@@ -55,7 +56,12 @@ async function solveRound(page:Page,round:GameRound,copy=messages){
 /** Every Explorer lesson runs its own picture-first interactive flow
  * instead of a single quiz radio; this drives each topic's exact
  * activity sequence (verified directly against the running app). */
-async function completeExplorerLesson(page:Page,topicId:string,locale:"en"|"ro"="en"){
+async function completeExplorerLesson(
+ page:Page,
+ topicId:string,
+ locale:Locale="en",
+ givingRecipient?:"shelter"|"foodbank",
+){
  const next=locale==='ro'?'Continuă':'Continue';
  const button=(name:string)=>page.getByRole('button',{name,exact:true});
  const sort=async (pairs:[string,string][])=>{
@@ -141,11 +147,155 @@ async function completeExplorerLesson(page:Page,topicId:string,locale:"en"|"ro"=
   }
   case 'giving':{
    const c=givingLessonCopy[locale];
-   await sort([[c.coinLabel,c.giveBox],...[1,2,3,4].map((): [string,string]=>[c.coinLabel,c.keepBox])]);
-   const shelter = locale === 'en';
-   await button(shelter ? c.cause1 : c.cause2).click();
+   const stage=page.locator('[data-explorer-picture-sort]');
+   for(const [item,destination] of [[c.coinLabel,c.giveBox],...[1,2,3,4].map((): [string,string]=>[c.coinLabel,c.keepBox])] as [string,string][]){
+    await stage.getByRole('button',{name:item,exact:true}).first().click();
+    await stage.getByRole('button',{name:new RegExp('^'+destination+' [0-9]+
+   const send = transfer.getByRole('button',{name:c.sendChoice,exact:true});
+   await send.click();
+   await expect(send).toBeDisabled();
+   await expect(transfer.getByRole('status')).toContainText(c.success);
+   break;
+  }
+  case 'digital_money':
+   await completeDigitalMoneyPractice();break;
+  case 'investing_basics':{
+   const scene = page.locator('[data-investment-practice]');
+   for (const value of [3,4,2]) {
+    await expect(scene.locator('[data-practice-value]')).toHaveAttribute('data-practice-value',String(value));
+    await scene.locator('[data-investment-next]').click();
+   }
+   break;
+  }
+  case 'junior_isa':
+   await expect(page.locator('[data-family-deposit]')).toHaveCount(0);
+   await page.locator('[data-invite-adult]').click();
+   await page.locator('[data-family-deposit]').click();
+   break;
+  default:
+   throw new Error(`No Explorer completion dispatcher for topic ${topicId}`);
+ }
+}
+
+for(const band of ['explorer','strategist'] as const)test(`${band}: complete every core lesson and standard game through the controls`,async({page})=>{
+ test.setTimeout(600000);
+ const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
+ await page.goto('/en/play');
+ await page.getByRole('button',{name:band==='explorer'?/Explorer.*6-8/:/Strategist.*12-14/}).click();
+ const expectedIds:string[]=[];
+ for(const lesson of LESSON_STRUCTURES.filter(item=>item.ageBand===band)){
+  await test.step(lesson.id,async()=>{
+   await page.goto(`/en/play/world/${lesson.worldId}/lesson/${lesson.id}`);
+   if(band==='explorer')await completeExplorerLesson(page,lesson.topicId);
+   else{
+    await page.getByRole('radio',{name:messages.curriculum[lesson.id].quiz.correctAnswer,exact:true}).check();
+    await page.getByRole('button',{name:messages.lesson.checkMyAnswer,exact:true}).click();
+   }
+   if (band === 'explorer') {
+    await expect(page.locator('#mission-result')).toBeVisible();
+    await expect.poll(() => page.evaluate(() =>
+     JSON.parse(localStorage.getItem('moneyquest_local_progress_v1')!).completedActivityIds as string[]
+    )).toContain(lesson.id);
+   } else {
+    await expect(page.getByText(messages.activityGuide.lessonComplete,{exact:true})).toBeVisible();
+   }
+   expectedIds.push(lesson.id);
+  });
+ }
+ for(const structure of GAME_STRUCTURES.filter(item=>item.variants.some(variant=>variant.ageBand===band&&variant.difficulty==='standard'))){
+  await test.step(structure.key,async()=>{
+   const id=`game-${band}-${structure.key}`;
+   const variant=getVariant(buildGameConfigFromStructure(structure,messages.games[structure.key]),band,'standard')!;
+   await page.goto(`/en/play/world/${structure.worldId}/game/${id}`);
+   for(let i=0;i<variant.rounds.length;i++){
+    const round=variant.rounds[i]!;
+    await expect(page.getByText(round.prompt,{exact:true})).toBeVisible();
+    await solveRound(page,round);
+    if(i<variant.rounds.length-1){
+     await expect(page.getByText(round.explanation,{exact:true})).toBeVisible();
+     await page.getByRole('button',{name:messages.game.nextRound,exact:true}).click();
+    }
+   }
+   await expect(page.getByRole('heading',{name:messages.game.questComplete,exact:true})).toBeVisible();
+   expectedIds.push(id);
+  });
+ }
+ await page.reload();
+ const progress=await page.evaluate(()=>JSON.parse(localStorage.getItem('moneyquest_local_progress_v1')!));
+ expect(progress.completedActivityIds.slice().sort()).toEqual(expectedIds.slice().sort());
+ expect(new Set(progress.completedActivityIds).size).toBe(expectedIds.length);
+ expect(progress.xpTotal).toBeGreaterThan(0);
+ expect(errors).toEqual([]);
+});
+
+for(const locale of ['ro','en'] as const)test(`${locale}: Explorer follows the full mobile learning route in order`,async({page},info)=>{
+ test.skip(info.project.name!=='mobile-chrome','runs one Android-sized browser per language');
+ test.setTimeout(600_000);
+ const copy=JSON.parse(readFileSync(`messages/${locale}.json`,'utf8'));
+ const progress=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('moneyquest_local_progress_v1')!));
+ const itinerary=WORLDS.flatMap(world=>getWorldCatalog(world.id,'explorer',key=>key));
+ await page.goto(`/${locale}`);
+ await page.getByRole('link',{name:new RegExp(locale==='ro'?romanianExplorerCopy.play.earlyLearner:copy.play.earlyLearner)}).click();
+ await page.getByRole("button",{name:"Avatar 1",exact:true}).click();
+ await page.getByRole("button",{name:cinematicCopy[locale][1],exact:true}).click();
+ await page.getByRole("button",{name:cinematicCopy[locale][2],exact:true}).click();
+ await page.getByRole("button",{name:"Money Quest",exact:true}).click();
+ await page.getByRole("link",{name:cinematicCopy[locale][3],exact:true}).click();
+ await page.getByRole('link',{name:/Coin Cove/}).click();
+ await page.locator(`main a[href$="${itinerary[0]!.id}"]`).click();
+ const expected:string[]=[];
+ for(const entry of itinerary){
+  await test.step(entry.id,async()=>{
+   await expect(page).toHaveURL(new RegExp(getActivityHref(entry.worldId,entry)+'$'));
+   if(entry.activityType==='lesson')await completeExplorerLesson(page,entry.topicId,locale);
+   else {
+    const key=entry.id.slice('game-explorer-'.length);
+    const structure=GAME_STRUCTURES.find(game=>game.key===key)!;
+    const variant=getVariant(buildGameConfigFromStructure(structure,copy.games[key]),'explorer','standard')!;
+    for(const [index,round] of variant.rounds.entries()){
+     await expect(page.getByText(round.prompt,{exact:true})).toBeVisible();
+     await solveRound(page,round,copy);
+     if(index<variant.rounds.length-1)await page.getByRole('button',{name:copy.game.nextRound,exact:true}).click();
+    }
+   }
+   expected.push(entry.id);
+   await expect.poll(async()=> (await progress()).completedActivityIds).toEqual(expected);
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+   if(entry!==itinerary.at(-1))await page.getByRole('button',{name:nextActivityCopy[locale],exact:true}).click();
+  });
+ }
+ const saved=await progress();
+ await page.reload();
+ expect(await progress()).toEqual(saved);
+});
+
+for (const [index,locale] of LOCALES.entries()) {
+ test(`Explorer donation in ${locale} preserves the recipient and awards once on replay`, async ({page}) => {
+  const recipient=index%2===0?'shelter':'foodbank';
+  const lesson = LESSON_STRUCTURES.find(item => item.ageBand === 'explorer' && item.topicId === 'giving')!;
+  await page.addInitScript(() => {
+   if (!localStorage.getItem('moneyquest_local_progress_v1')) {
+    localStorage.setItem('moneyquest_local_progress_v1',JSON.stringify({ageBand:'explorer'}));
+   }
+  });
+  await page.goto(`/${locale}/play/world/${lesson.worldId}/lesson/${lesson.id}`);
+  const wallet = () => page.evaluate(() => JSON.parse(localStorage.getItem('moneyquest_local_progress_v1')!).walletBalanceMinorUnits ?? 0);
+  const before = await wallet();
+  await completeExplorerLesson(page,'giving',locale,recipient);
+  await expect.poll(wallet).toBeGreaterThan(before);
+  const earned = await wallet();
+  await page.reload();
+  await completeExplorerLesson(page,'giving',locale,recipient);
+  expect(await wallet()).toBe(earned);
+ });
+}
+)}).click();
+   }
+   await stage.getByRole('button',{name:c.next,exact:true}).click();
+   const recipient=givingRecipient??(locale==='en'?'shelter':'foodbank');
+   await button(recipient==='shelter'?c.cause1:c.cause2).click();
    const transfer = page.locator('[data-gift-recipient]');
-   await expect(transfer).toHaveAttribute('data-gift-recipient',shelter ? 'shelter' : 'foodbank');
+   await expect(transfer).toHaveAttribute('data-gift-recipient',recipient);
    const send = transfer.getByRole('button',{name:c.sendChoice,exact:true});
    await send.click();
    await expect(send).toBeDisabled();
