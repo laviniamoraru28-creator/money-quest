@@ -343,6 +343,18 @@
       "buffer_channel_id": "6afa20c0ece6dfde5fd8b514",
       "buffer_org_id": "6afa203649dfc7619b889215",
       "due_at": "2026-12-15T15:00:03+00:00"
+    },
+    {
+      "run": "2026-12-17-mq-a-003",
+      "topic_id": "MQ-A-003",
+      "video_id": "MQ-A-003",
+      "category": "activity",
+      "series": "shorts",
+      "hook": "Four pots. One pocket-money plan.",
+      "status": "rendered",
+      "rendered_at": "2026-12-17T00:55:46+00:00",
+      "duration": 15.88,
+      "video_url": "https://github.com/laviniamoraru28-creator/money-quest/releases/download/tiktok-2026-12-17-mq-a-003/video.mp4"
     }
   ]
 }
