@@ -39,4 +39,3 @@ export function MoneyExamples() {
     <p className="mt-4 text-sm text-ink/70">{copy.illustration}</p>
   </section>;
 }
-
