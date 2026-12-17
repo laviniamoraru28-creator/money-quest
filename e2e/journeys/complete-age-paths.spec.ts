@@ -150,7 +150,13 @@ async function completeExplorerLesson(
    const stage=page.locator('[data-explorer-picture-sort]');
    for(const [item,destination] of [[c.coinLabel,c.giveBox],...[1,2,3,4].map((): [string,string]=>[c.coinLabel,c.keepBox])] as [string,string][]){
     await stage.getByRole('button',{name:item,exact:true}).first().click();
-    await stage.getByRole('button',{name:new RegExp('^'+destination+' [0-9]+
+    await stage.getByRole('button',{name:new RegExp('^'+destination+' [0-9]+$')}).click();
+   }
+   await stage.getByRole('button',{name:c.next,exact:true}).click();
+   const recipient=givingRecipient??(locale==='en'?'shelter':'foodbank');
+   await button(recipient==='shelter'?c.cause1:c.cause2).click();
+   const transfer = page.locator('[data-gift-recipient]');
+   await expect(transfer).toHaveAttribute('data-gift-recipient',recipient);
    const send = transfer.getByRole('button',{name:c.sendChoice,exact:true});
    await send.click();
    await expect(send).toBeDisabled();
