@@ -119,7 +119,7 @@ export default function LeadershipQuestMissionPage() {
   const currentEventId = allEventsAnswered ? undefined : mission.eventIds[eventStepIndex];
   const isFirstStep = eventStepIndex === 0;
   const isExplorer = progressState.ageBand === "explorer";
-  const isPracticalExplorerMission = isExplorer && ["everyone-has-an-idea", "missing-task", "big-mistake", "angry-customer", "better-idea", "team-conflict"].includes(mission.id);
+  const isPracticalExplorerMission = isExplorer && ["everyone-has-an-idea", "missing-task", "big-mistake", "angry-customer", "better-idea", "team-conflict", "motivation-problem"].includes(mission.id);
 
   const title = t(`leadershipQuest.missions.${mission.id}.title`);
   const dialogueLines = isFirstStep && !allEventsAnswered ? (t.raw(`leadershipQuest.missions.${mission.id}.dialogue`) as { character: string; text: string }[]) : undefined;
@@ -353,6 +353,26 @@ function MissionEventBody({
         uiLocale={uiLocale}
         isResolved={isResolved}
         onComplete={() => onEffect(eventId, "find-common-ground")}
+      />
+    );
+  }
+
+  if (isExplorer && eventId === "motivation-problem-spot") {
+    return (
+      <ExplorerNoticeLowEnergy
+        uiLocale={uiLocale}
+        isResolved={isResolved}
+        onComplete={() => onEffect(eventId, "completed")}
+      />
+    );
+  }
+
+  if (isExplorer && eventId === "motivation-problem-choice") {
+    return (
+      <ExplorerRestoreTeamEnergy
+        uiLocale={uiLocale}
+        isResolved={isResolved}
+        onComplete={() => onEffect(eventId, "check-in-with-each-person")}
       />
     );
   }
@@ -1056,6 +1076,164 @@ function ExplorerResolveConflict({
       <div role="status" aria-live="polite" className="min-h-12 text-3xl">
         <span aria-hidden="true">{isResolved ? "🙂 · 🤝 · 🙂 · ✨" : needsRetry ? "🙂 · 😟 · ↻" : heard.length === 2 ? "🙂 · 🙂 · 🤝" : heard.length === 1 ? "👂 · 🤔" : "👀"}</span>
         <span className="sr-only">{isResolved ? commonLabel : needsRetry ? t("common.tryAgain") : ""}</span>
+      </div>
+    </section>
+  );
+}
+
+function ExplorerNoticeLowEnergy({
+  uiLocale,
+  isResolved,
+  onComplete,
+}: {
+  uiLocale: string;
+  isResolved: boolean;
+  onComplete: () => void;
+}) {
+  const t = useTranslations();
+  const [signals, setSignals] = useState<string[]>([]);
+  const situation = t("leadershipQuest.missions.motivation-problem.spotScenario");
+  const goalLabel = t("leadershipQuest.spotItems.motivationProblem.unclear-goal");
+  const ignoredLabel = t("leadershipQuest.spotItems.motivationProblem.feeling-ignored");
+  const checkLabel = t("leadershipQuest.missions.motivation-problem.outro");
+
+  function notice(signal: string) {
+    setSignals((current) => current.includes(signal) ? current : [...current, signal]);
+  }
+
+  return (
+    <section data-notice-low-energy className="space-y-4 rounded-xl bg-white p-4 text-center">
+      <ReadAloudButton text={situation} uiLocale={uiLocale} />
+
+      <div aria-hidden="true" className="text-4xl">
+        {isResolved ? "🧒 👀 · 🧑 😌 · ✨" : "🎯❓ · 🧑 😟 💡"}
+      </div>
+
+      {!isResolved && (
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            data-energy-signal="goal"
+            aria-label={goalLabel}
+            aria-pressed={signals.includes("goal")}
+            className="min-h-24 rounded-xl border-2 border-sun/70 bg-sun/10 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            onClick={() => notice("goal")}
+          >
+            <span aria-hidden="true">🎯 ❓</span>
+          </button>
+          <button
+            type="button"
+            data-energy-signal="ignored"
+            aria-label={ignoredLabel}
+            aria-pressed={signals.includes("ignored")}
+            className="min-h-24 rounded-xl border-2 border-sun/70 bg-sun/10 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            onClick={() => notice("ignored")}
+          >
+            <span aria-hidden="true">🧑 💡 · 😟</span>
+          </button>
+        </div>
+      )}
+
+      {signals.length === 2 && !isResolved && (
+        <button
+          type="button"
+          data-check-low-energy
+          aria-label={checkLabel}
+          className="min-h-24 w-full rounded-xl border-2 border-teal bg-teal/10 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+          onClick={onComplete}
+        >
+          <span aria-hidden="true">🧒 → 🧑 ❓</span>
+        </button>
+      )}
+
+      <div role="status" aria-live="polite" className="min-h-12 text-3xl">
+        <span aria-hidden="true">{isResolved ? "👀 · 🤝 · ✨" : signals.length === 2 ? "👀 · 👀 · 🤝" : signals.length === 1 ? "👀" : "🔎"}</span>
+        <span className="sr-only">{isResolved ? checkLabel : ""}</span>
+      </div>
+    </section>
+  );
+}
+
+function ExplorerRestoreTeamEnergy({
+  uiLocale,
+  isResolved,
+  onComplete,
+}: {
+  uiLocale: string;
+  isResolved: boolean;
+  onComplete: () => void;
+}) {
+  const t = useTranslations();
+  const [checkedIn, setCheckedIn] = useState(false);
+  const [rested, setRested] = useState(false);
+  const [needsRetry, setNeedsRetry] = useState(false);
+  const situation = t("leadershipQuest.missions.motivation-problem.events.motivation-problem-choice.situation");
+  const choices = t.raw("leadershipQuest.missions.motivation-problem.events.motivation-problem-choice.choices") as MissionRound["choices"];
+  const checkLabel = choices.find((choice) => choice.key === "check-in-with-each-person")!.label;
+  const pushLabel = choices.find((choice) => choice.key === "push-through-and-keep-going")!.label;
+  const breakLabel = choices.find((choice) => choice.key === "take-a-short-break")!.label;
+
+  return (
+    <section data-restore-team-energy className="space-y-4 rounded-xl bg-white p-4 text-center">
+      <ReadAloudButton text={situation} uiLocale={uiLocale} />
+
+      <div aria-hidden="true" className="text-4xl">
+        {isResolved ? "🧒 🤝 🧑 · 🔋✨" : rested ? "🧑 😌 · 🔋" : checkedIn ? "🧒 👂 · 🧑 😟" : "🧑 😫 · 🪫"}
+      </div>
+
+      {!checkedIn && !isResolved && (
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            data-energy-choice="push"
+            aria-label={pushLabel}
+            className="min-h-24 rounded-xl border-2 border-coral/40 bg-coral/5 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            onClick={() => setNeedsRetry(true)}
+          >
+            <span aria-hidden="true">🧒 👉 · 🧑 📦</span>
+          </button>
+          <button
+            type="button"
+            data-energy-choice="check"
+            aria-label={checkLabel}
+            className="min-h-24 rounded-xl border-2 border-teal bg-teal/10 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            onClick={() => {
+              setNeedsRetry(false);
+              setCheckedIn(true);
+            }}
+          >
+            <span aria-hidden="true">🧒 👂 🧑</span>
+          </button>
+        </div>
+      )}
+
+      {checkedIn && !rested && !isResolved && (
+        <button
+          type="button"
+          data-give-team-break
+          aria-label={breakLabel}
+          className="min-h-24 w-full rounded-xl border-2 border-teal bg-teal/10 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+          onClick={() => setRested(true)}
+        >
+          <span aria-hidden="true">🧑 🪑 ☀️</span>
+        </button>
+      )}
+
+      {rested && !isResolved && (
+        <button
+          type="button"
+          data-restart-together
+          aria-label={checkLabel}
+          className="min-h-24 w-full rounded-xl border-2 border-teal bg-teal/10 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+          onClick={onComplete}
+        >
+          <span aria-hidden="true">🧒 📦 + 🧑 📦 → ✅</span>
+        </button>
+      )}
+
+      <div role="status" aria-live="polite" className="min-h-12 text-3xl">
+        <span aria-hidden="true">{isResolved ? "🙂 · 🙂 · 🔋✨" : needsRetry ? "😫 · 🪫 · ↻" : rested ? "🙂 · 🔋" : checkedIn ? "👂 · 🤔" : "👀"}</span>
+        <span className="sr-only">{isResolved ? checkLabel : needsRetry ? t("common.tryAgain") : ""}</span>
       </div>
     </section>
   );
