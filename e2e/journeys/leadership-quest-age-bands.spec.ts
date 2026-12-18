@@ -244,6 +244,55 @@ test('Builder keeps the original Team Conflict spot mechanic', async ({page}) =>
  await expect(page.locator('[data-resolve-conflict]')).toHaveCount(0);
 });
 
+for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
+ test(`${locale}: Explorer notices low-energy signals, checks in, rests and restarts together`, async ({page}) => {
+  await page.setViewportSize({width: 320, height: 760});
+  await page.addInitScript(({localProgress}) => {
+   localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
+   localStorage.setItem('moneyquest_accessibility_prefs_v1', JSON.stringify({reducedMotion:true,focusMode:false}));
+  }, {localProgress: {...createLocalProgressDefault(), ageBand: 'explorer'}});
+  await page.goto(`/${locale}/leadership-quest/missions/motivation-problem`);
+  const notice = page.locator('[data-notice-low-energy]');
+  await expect(notice).toBeVisible();
+  await expect(notice.locator('.answer-label')).toHaveCount(0);
+  await expect(page.locator('[data-leadership-player-avatar] video')).toHaveCount(0);
+
+  await notice.locator('[data-energy-signal="goal"]').press('Enter');
+  await notice.locator('[data-energy-signal="ignored"]').press('Enter');
+  await notice.locator('[data-check-low-energy]').click();
+  await expect(notice.getByRole('status')).toContainText('✨');
+  await page.locator('[data-continue-event="motivation-problem-spot"]').click();
+
+  const restore = page.locator('[data-restore-team-energy]');
+  await expect(restore).toBeVisible();
+  await restore.locator('[data-energy-choice="push"]').press('Enter');
+  await expect(restore.getByRole('status')).toContainText('🪫');
+  await restore.locator('[data-energy-choice="check"]').press('Enter');
+  await restore.locator('[data-give-team-break]').click();
+  await restore.locator('[data-restart-together]').click();
+  await expect(restore.getByRole('status')).toContainText('✨');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+
+  await page.reload();
+  await expect(notice.getByRole('status')).toContainText('✨');
+  await expect(notice.locator('[data-energy-signal]')).toHaveCount(0);
+  await page.locator('[data-continue-event="motivation-problem-spot"]').click();
+  await expect(restore.getByRole('status')).toContainText('✨');
+  await expect(restore.locator('[data-energy-choice]')).toHaveCount(0);
+ });
+}
+
+test('Builder keeps the original Motivation Problem spot mechanic', async ({page}) => {
+ await page.addInitScript((localProgress) => {
+  localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
+ }, {...createLocalProgressDefault(), ageBand: 'builder'});
+ await page.goto('/en/leadership-quest/missions/motivation-problem');
+ const items = messages.leadershipQuest.spotItems.motivationProblem;
+ for (const label of Object.values(items)) await expect(page.getByRole('button', {name: label as string, exact: true})).toBeVisible();
+ await expect(page.locator('[data-notice-low-energy]')).toHaveCount(0);
+ await expect(page.locator('[data-restore-team-energy]')).toHaveCount(0);
+});
+
 test('Explorer sees 1 item per bucket for Put It in Order (3 of the 5 existing items)', async ({page}) => {
  await page.addInitScript((localProgress) => {
   localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
