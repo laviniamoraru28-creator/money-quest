@@ -119,7 +119,7 @@ export default function LeadershipQuestMissionPage() {
   const currentEventId = allEventsAnswered ? undefined : mission.eventIds[eventStepIndex];
   const isFirstStep = eventStepIndex === 0;
   const isExplorer = progressState.ageBand === "explorer";
-  const isPracticalExplorerMission = isExplorer && ["everyone-has-an-idea", "missing-task", "big-mistake", "angry-customer", "better-idea", "team-conflict", "motivation-problem"].includes(mission.id);
+  const isPracticalExplorerMission = isExplorer && ["everyone-has-an-idea", "missing-task", "big-mistake", "angry-customer", "better-idea", "team-conflict", "motivation-problem", "the-deadline"].includes(mission.id);
 
   const title = t(`leadershipQuest.missions.${mission.id}.title`);
   const dialogueLines = isFirstStep && !allEventsAnswered ? (t.raw(`leadershipQuest.missions.${mission.id}.dialogue`) as { character: string; text: string }[]) : undefined;
@@ -373,6 +373,26 @@ function MissionEventBody({
         uiLocale={uiLocale}
         isResolved={isResolved}
         onComplete={() => onEffect(eventId, "check-in-with-each-person")}
+      />
+    );
+  }
+
+  if (isExplorer && eventId === "the-deadline-allocate") {
+    return (
+      <ExplorerProtectDeadlinePriorities
+        uiLocale={uiLocale}
+        isResolved={isResolved}
+        onComplete={() => onEffect(eventId, "completed")}
+      />
+    );
+  }
+
+  if (isExplorer && eventId === "the-deadline-choice") {
+    return (
+      <ExplorerShareDeadlinePlan
+        uiLocale={uiLocale}
+        isResolved={isResolved}
+        onComplete={() => onEffect(eventId, "ask-the-team-what-to-cut")}
       />
     );
   }
@@ -1234,6 +1254,187 @@ function ExplorerRestoreTeamEnergy({
       <div role="status" aria-live="polite" className="min-h-12 text-3xl">
         <span aria-hidden="true">{isResolved ? "🙂 · 🙂 · 🔋✨" : needsRetry ? "😫 · 🪫 · ↻" : rested ? "🙂 · 🔋" : checkedIn ? "👂 · 🤔" : "👀"}</span>
         <span className="sr-only">{isResolved ? checkLabel : needsRetry ? t("common.tryAgain") : ""}</span>
+      </div>
+    </section>
+  );
+}
+
+const EXPLORER_DEADLINE_TASKS = [
+  { key: "finish-the-main-feature", icon: "🏗️" },
+  { key: "fix-the-known-problem", icon: "🔧" },
+  { key: "polish-the-design", icon: "🎨" },
+  { key: "write-the-instructions", icon: "📝" },
+  { key: "extra-nice-to-have", icon: "✨" },
+] as const;
+
+function ExplorerProtectDeadlinePriorities({
+  uiLocale,
+  isResolved,
+  onComplete,
+}: {
+  uiLocale: string;
+  isResolved: boolean;
+  onComplete: () => void;
+}) {
+  const t = useTranslations();
+  const [selectedTasks, setSelectedTasks] = useState<string[]>([]);
+  const [needsRetry, setNeedsRetry] = useState(false);
+  const situation = t("leadershipQuest.missions.the-deadline.alertText");
+  const confirmLabel = t("leadershipQuest.missions.the-deadline.outro");
+
+  function toggleTask(taskKey: string) {
+    setNeedsRetry(false);
+    setSelectedTasks((current) => {
+      if (current.includes(taskKey)) return current.filter((key) => key !== taskKey);
+      if (current.length >= 2) return [...current.slice(-1), taskKey];
+      return [...current, taskKey];
+    });
+  }
+
+  function checkPriorities() {
+    const protectsProject = selectedTasks.includes("finish-the-main-feature") && selectedTasks.includes("fix-the-known-problem");
+    if (protectsProject) {
+      onComplete();
+      return;
+    }
+    setNeedsRetry(true);
+    setSelectedTasks([]);
+  }
+
+  return (
+    <section data-protect-deadline className="space-y-4 rounded-xl bg-white p-4 text-center">
+      <ReadAloudButton text={situation} uiLocale={uiLocale} />
+
+      <div aria-hidden="true" className="text-4xl">
+        {isResolved ? "🏗️✅ · 🔧✅ · ⏳" : needsRetry ? "🏗️❌ · 🔧❌ · ⏰" : "⏳ ⏳ · 📋"}
+      </div>
+
+      {!isResolved && (
+        <div className="grid grid-cols-2 gap-3">
+          {EXPLORER_DEADLINE_TASKS.map((task) => {
+            const isSelected = selectedTasks.includes(task.key);
+            return (
+              <button
+                key={task.key}
+                type="button"
+                data-deadline-task={task.key}
+                aria-label={t(`leadershipQuest.missions.the-deadline.tasks.${task.key}`)}
+                aria-pressed={isSelected}
+                className={[
+                  "min-h-24 min-w-0 rounded-xl border-2 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal",
+                  isSelected ? "border-teal bg-teal/15" : "border-sun/70 bg-sun/10",
+                ].join(" ")}
+                onClick={() => toggleTask(task.key)}
+              >
+                <span aria-hidden="true">{task.icon}{isSelected ? " ⏳" : ""}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {selectedTasks.length === 2 && !isResolved && (
+        <button
+          type="button"
+          data-check-deadline-priorities
+          aria-label={confirmLabel}
+          className="min-h-24 w-full rounded-xl border-2 border-teal bg-teal/10 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+          onClick={checkPriorities}
+        >
+          <span aria-hidden="true">⏳ ⏳ → 🚀</span>
+        </button>
+      )}
+
+      <div role="status" aria-live="polite" className="min-h-12 text-3xl">
+        <span aria-hidden="true">{isResolved ? "🏗️ · 🔧 · ✅ · ✨" : needsRetry ? "🧱💥 · ⏰ · ↻" : selectedTasks.length === 2 ? "⏳ · ⏳ · 🤔" : "👀"}</span>
+        <span className="sr-only">{isResolved ? confirmLabel : needsRetry ? t("common.tryAgain") : ""}</span>
+      </div>
+    </section>
+  );
+}
+
+function ExplorerShareDeadlinePlan({
+  uiLocale,
+  isResolved,
+  onComplete,
+}: {
+  uiLocale: string;
+  isResolved: boolean;
+  onComplete: () => void;
+}) {
+  const t = useTranslations();
+  const [consulted, setConsulted] = useState<string[]>([]);
+  const [needsRetry, setNeedsRetry] = useState(false);
+  const situation = t("leadershipQuest.missions.the-deadline.events.the-deadline-choice.situation");
+  const choices = t.raw("leadershipQuest.missions.the-deadline.events.the-deadline-choice.choices") as MissionRound["choices"];
+  const tellLabel = choices.find((choice) => choice.key === "just-tell-people-what-to-drop")!.label;
+  const askLabel = choices.find((choice) => choice.key === "ask-the-team-what-to-cut")!.label;
+
+  function consultTeammate(teammate: string) {
+    setNeedsRetry(false);
+    setConsulted((current) => current.includes(teammate) ? current : [...current, teammate]);
+  }
+
+  return (
+    <section data-share-deadline-plan className="space-y-4 rounded-xl bg-white p-4 text-center">
+      <ReadAloudButton text={situation} uiLocale={uiLocale} />
+
+      <div aria-hidden="true" className="text-4xl">
+        {isResolved ? "🧒 🤝 🧑 🧑 · 📋✅" : "🧒 · 📋 · 🧑 🧑"}
+      </div>
+
+      {!isResolved && (
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            data-consult-deadline-teammate="one"
+            aria-label={askLabel}
+            aria-pressed={consulted.includes("one")}
+            className="min-h-24 rounded-xl border-2 border-teal bg-teal/10 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            onClick={() => consultTeammate("one")}
+          >
+            <span aria-hidden="true">🧒 👂 🧑</span>
+          </button>
+          <button
+            type="button"
+            data-consult-deadline-teammate="two"
+            aria-label={askLabel}
+            aria-pressed={consulted.includes("two")}
+            className="min-h-24 rounded-xl border-2 border-teal bg-teal/10 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            onClick={() => consultTeammate("two")}
+          >
+            <span aria-hidden="true">🧑 🧒 👂</span>
+          </button>
+        </div>
+      )}
+
+      {consulted.length < 2 && !isResolved && (
+        <button
+          type="button"
+          data-order-deadline-team
+          aria-label={tellLabel}
+          className="min-h-20 w-full rounded-xl border-2 border-coral/40 bg-coral/5 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+          onClick={() => setNeedsRetry(true)}
+        >
+          <span aria-hidden="true">🧒 👉 · 🧑 😟 · 🧑 😟</span>
+        </button>
+      )}
+
+      {consulted.length === 2 && !isResolved && (
+        <button
+          type="button"
+          data-build-shared-deadline-plan
+          aria-label={askLabel}
+          className="min-h-24 w-full rounded-xl border-2 border-teal bg-teal/10 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+          onClick={onComplete}
+        >
+          <span aria-hidden="true">🧒 + 🧑 + 🧑 → 📋✅</span>
+        </button>
+      )}
+
+      <div role="status" aria-live="polite" className="min-h-12 text-3xl">
+        <span aria-hidden="true">{isResolved ? "🙂 · 🙂 · 🙂 · ✨" : needsRetry ? "😟 · 😟 · ↻" : consulted.length === 2 ? "👂 · 👂 · 🤝" : consulted.length === 1 ? "👂 · 🤔" : "👀"}</span>
+        <span className="sr-only">{isResolved ? askLabel : needsRetry ? t("common.tryAgain") : ""}</span>
       </div>
     </section>
   );
