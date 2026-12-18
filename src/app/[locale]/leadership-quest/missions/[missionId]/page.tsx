@@ -119,7 +119,7 @@ export default function LeadershipQuestMissionPage() {
   const currentEventId = allEventsAnswered ? undefined : mission.eventIds[eventStepIndex];
   const isFirstStep = eventStepIndex === 0;
   const isExplorer = progressState.ageBand === "explorer";
-  const isPracticalExplorerMission = isExplorer && ["everyone-has-an-idea", "missing-task", "big-mistake", "angry-customer", "better-idea"].includes(mission.id);
+  const isPracticalExplorerMission = isExplorer && ["everyone-has-an-idea", "missing-task", "big-mistake", "angry-customer", "better-idea", "team-conflict"].includes(mission.id);
 
   const title = t(`leadershipQuest.missions.${mission.id}.title`);
   const dialogueLines = isFirstStep && !allEventsAnswered ? (t.raw(`leadershipQuest.missions.${mission.id}.dialogue`) as { character: string; text: string }[]) : undefined;
@@ -187,7 +187,7 @@ export default function LeadershipQuestMissionPage() {
                     ))}
                   </div>
                 )}
-                <Button variant="quest-primary" className="mt-sm w-full" onClick={() => setEventStepIndex((i) => i + 1)}>
+                <Button data-continue-event={currentEventId} variant="quest-primary" className="mt-sm w-full" onClick={() => setEventStepIndex((i) => i + 1)}>
                   {t("leadershipQuest.continueButton")}
                 </Button>
               </>
@@ -333,6 +333,26 @@ function MissionEventBody({
         uiLocale={uiLocale}
         isResolved={isResolved}
         onComplete={() => onEffect(eventId, "combine-ideas")}
+      />
+    );
+  }
+
+  if (isExplorer && eventId === "team-conflict-spot") {
+    return (
+      <ExplorerNoticeConflict
+        uiLocale={uiLocale}
+        isResolved={isResolved}
+        onComplete={() => onEffect(eventId, "completed")}
+      />
+    );
+  }
+
+  if (isExplorer && eventId === "team-conflict-choice") {
+    return (
+      <ExplorerResolveConflict
+        uiLocale={uiLocale}
+        isResolved={isResolved}
+        onComplete={() => onEffect(eventId, "find-common-ground")}
       />
     );
   }
@@ -875,6 +895,167 @@ function ExplorerBuildBetterIdea({
       <div role="status" aria-live="polite" className="min-h-12 text-3xl">
         <span aria-hidden="true">{isResolved ? "🙂 · 🙂 · 🏗️✨" : needsRetry ? "🏗️💥 · 😟 · ↻" : testedTeamIdea ? "🙂 · 🙂 · 🤝" : "👀"}</span>
         <span className="sr-only">{isResolved ? combineLabel : needsRetry ? t("common.tryAgain") : ""}</span>
+      </div>
+    </section>
+  );
+}
+
+function ExplorerNoticeConflict({
+  uiLocale,
+  isResolved,
+  onComplete,
+}: {
+  uiLocale: string;
+  isResolved: boolean;
+  onComplete: () => void;
+}) {
+  const t = useTranslations();
+  const [signals, setSignals] = useState<string[]>([]);
+  const situation = t("leadershipQuest.missions.team-conflict.spotScenario");
+  const yellLabel = t("leadershipQuest.spotItems.teamConflict.you-never-listen-to-me");
+  const blameLabel = t("leadershipQuest.spotItems.teamConflict.youre-doing-this-on-purpose");
+  const pauseLabel = t("leadershipQuest.missions.team-conflict.outro");
+
+  function notice(signal: string) {
+    setSignals((current) => current.includes(signal) ? current : [...current, signal]);
+  }
+
+  return (
+    <section data-notice-conflict className="space-y-4 rounded-xl bg-white p-4 text-center">
+      <ReadAloudButton text={situation} uiLocale={uiLocale} />
+
+      <div aria-hidden="true" className="text-4xl">
+        {isResolved ? "🧑 😌 · 🧑 😌 · ✋" : "🧑 😠 🗯️ · 👉 · 🧑 😠"}
+      </div>
+
+      {!isResolved && (
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            data-conflict-signal="yell"
+            aria-label={yellLabel}
+            aria-pressed={signals.includes("yell")}
+            className="min-h-24 rounded-xl border-2 border-coral/40 bg-coral/5 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            onClick={() => notice("yell")}
+          >
+            <span aria-hidden="true">😠 🗯️</span>
+          </button>
+          <button
+            type="button"
+            data-conflict-signal="blame"
+            aria-label={blameLabel}
+            aria-pressed={signals.includes("blame")}
+            className="min-h-24 rounded-xl border-2 border-coral/40 bg-coral/5 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            onClick={() => notice("blame")}
+          >
+            <span aria-hidden="true">👉 😠</span>
+          </button>
+        </div>
+      )}
+
+      {signals.length === 2 && !isResolved && (
+        <button
+          type="button"
+          data-pause-conflict
+          aria-label={pauseLabel}
+          className="min-h-24 w-full rounded-xl border-2 border-teal bg-teal/10 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+          onClick={onComplete}
+        >
+          <span aria-hidden="true">🧒 ✋ 🧑 🧑</span>
+        </button>
+      )}
+
+      <div role="status" aria-live="polite" className="min-h-12 text-3xl">
+        <span aria-hidden="true">{isResolved ? "😌 · 😌 · ✨" : signals.length === 2 ? "👀 · 👀 · ✋" : signals.length === 1 ? "👀" : "🔎"}</span>
+        <span className="sr-only">{isResolved ? pauseLabel : ""}</span>
+      </div>
+    </section>
+  );
+}
+
+function ExplorerResolveConflict({
+  uiLocale,
+  isResolved,
+  onComplete,
+}: {
+  uiLocale: string;
+  isResolved: boolean;
+  onComplete: () => void;
+}) {
+  const t = useTranslations();
+  const [heard, setHeard] = useState<string[]>([]);
+  const [needsRetry, setNeedsRetry] = useState(false);
+  const situation = t("leadershipQuest.missions.team-conflict.events.team-conflict-choice.situation");
+  const choices = t.raw("leadershipQuest.missions.team-conflict.events.team-conflict-choice.choices") as MissionRound["choices"];
+  const hearLabel = choices.find((choice) => choice.key === "hear-both-sides")!.label;
+  const pickLabel = choices.find((choice) => choice.key === "pick-a-side")!.label;
+  const commonLabel = choices.find((choice) => choice.key === "find-common-ground")!.label;
+
+  function hearSide(side: string) {
+    setNeedsRetry(false);
+    setHeard((current) => current.includes(side) ? current : [...current, side]);
+  }
+
+  return (
+    <section data-resolve-conflict className="space-y-4 rounded-xl bg-white p-4 text-center">
+      <ReadAloudButton text={situation} uiLocale={uiLocale} />
+
+      <div aria-hidden="true" className="text-4xl">
+        {isResolved ? "🧑 🤝 🧑 · 🧒" : "🧑 😟 · 🧒 · 🧑 😟"}
+      </div>
+
+      {!isResolved && (
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            data-hear-side="priya"
+            aria-label={hearLabel}
+            aria-pressed={heard.includes("priya")}
+            className="min-h-24 rounded-xl border-2 border-teal bg-teal/10 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            onClick={() => hearSide("priya")}
+          >
+            <span aria-hidden="true">🧒 👂 🧑</span>
+          </button>
+          <button
+            type="button"
+            data-hear-side="theo"
+            aria-label={hearLabel}
+            aria-pressed={heard.includes("theo")}
+            className="min-h-24 rounded-xl border-2 border-teal bg-teal/10 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            onClick={() => hearSide("theo")}
+          >
+            <span aria-hidden="true">🧑 🧒 👂</span>
+          </button>
+        </div>
+      )}
+
+      {heard.length < 2 && !isResolved && (
+        <button
+          type="button"
+          data-pick-conflict-side
+          aria-label={pickLabel}
+          className="min-h-20 w-full rounded-xl border-2 border-coral/40 bg-coral/5 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+          onClick={() => setNeedsRetry(true)}
+        >
+          <span aria-hidden="true">🧒 👉 🧑 · 🧑 😟</span>
+        </button>
+      )}
+
+      {heard.length === 2 && !isResolved && (
+        <button
+          type="button"
+          data-find-common-ground
+          aria-label={commonLabel}
+          className="min-h-24 w-full rounded-xl border-2 border-teal bg-teal/10 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+          onClick={onComplete}
+        >
+          <span aria-hidden="true">🧑 🤝 🧑</span>
+        </button>
+      )}
+
+      <div role="status" aria-live="polite" className="min-h-12 text-3xl">
+        <span aria-hidden="true">{isResolved ? "🙂 · 🤝 · 🙂 · ✨" : needsRetry ? "🙂 · 😟 · ↻" : heard.length === 2 ? "🙂 · 🙂 · 🤝" : heard.length === 1 ? "👂 · 🤔" : "👀"}</span>
+        <span className="sr-only">{isResolved ? commonLabel : needsRetry ? t("common.tryAgain") : ""}</span>
       </div>
     </section>
   );
