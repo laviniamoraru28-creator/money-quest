@@ -118,6 +118,8 @@ export default function LeadershipQuestMissionPage() {
   const isDone = allEventsAnswered && !showUhOh;
   const currentEventId = allEventsAnswered ? undefined : mission.eventIds[eventStepIndex];
   const isFirstStep = eventStepIndex === 0;
+  const isExplorer = progressState.ageBand === "explorer";
+  const isPracticalExplorerInclusion = isExplorer && mission.id === "everyone-has-an-idea";
 
   const title = t(`leadershipQuest.missions.${mission.id}.title`);
   const dialogueLines = isFirstStep && !allEventsAnswered ? (t.raw(`leadershipQuest.missions.${mission.id}.dialogue`) as { character: string; text: string }[]) : undefined;
@@ -145,8 +147,8 @@ export default function LeadershipQuestMissionPage() {
           )}
           <MissionScene
             title={title}
-            alertText={alertText}
-            dialogueLines={dialogueLines?.map((line) => ({ characterId: line.character as LQCharacterId, text: line.text }))}
+            alertText={isPracticalExplorerInclusion ? undefined : alertText}
+            dialogueLines={isPracticalExplorerInclusion ? undefined : dialogueLines?.map((line) => ({ characterId: line.character as LQCharacterId, text: line.text }))}
           >
             {!allEventsAnswered && currentEventId && (
               <MissionEventBody
@@ -157,7 +159,7 @@ export default function LeadershipQuestMissionPage() {
                 setRevealedClueIds={setRevealedClueIds}
                 currencyCode={progressState.currencyCode}
                 uiLocale={uiLocale}
-                isExplorer={progressState.ageBand === "explorer"}
+                isExplorer={isExplorer}
                 isResolved={state.leadershipChoices[currentEventId] !== undefined}
                 dominantTag={deriveDominantTag(state.reflectionHistory)}
                 onEffect={handleEventEffect}
@@ -284,6 +286,16 @@ function MissionEventBody({
   </>;
   if (!mission) return null;
   const kind = roundKindForEvent(eventId);
+
+  if (isExplorer && eventId === "everyone-has-an-idea-choice") {
+    return (
+      <ExplorerIncludeEveryIdea
+        uiLocale={uiLocale}
+        isResolved={isResolved}
+        onComplete={() => onEffect(eventId, "combine-both-ideas")}
+      />
+    );
+  }
 
   if (kind === "match" && mission.matchPairs) {
     const round: MatchRound = {
@@ -450,6 +462,93 @@ function MissionEventBody({
         isResolved={isResolved}
       />
     </div>
+  );
+}
+
+function ExplorerIncludeEveryIdea({
+  uiLocale,
+  isResolved,
+  onComplete,
+}: {
+  uiLocale: string;
+  isResolved: boolean;
+  onComplete: () => void;
+}) {
+  const t = useTranslations();
+  const [selected, setSelected] = useState<string[]>([]);
+  const [needsRetry, setNeedsRetry] = useState(false);
+  const people = [
+    { id: "nadia", avatar: "👧🏽", idea: "🎨" },
+    { id: "oren", avatar: "🧒🏻", idea: "🌱" },
+  ] as const;
+  const situation = t("leadershipQuest.missions.everyone-has-an-idea.events.everyone-has-an-idea-choice.situation");
+  const choices = t.raw("leadershipQuest.missions.everyone-has-an-idea.events.everyone-has-an-idea-choice.choices") as MissionRound["choices"];
+  const includeBoth = choices.find((choice) => choice.key === "combine-both-ideas")!.label;
+
+  function toggleIdea(id: string) {
+    if (isResolved) return;
+    setSelected((current) => current.includes(id) ? current.filter((candidate) => candidate !== id) : [...current, id]);
+    setNeedsRetry(false);
+  }
+
+  function sharePlan() {
+    if (selected.length < people.length) {
+      setNeedsRetry(true);
+      return;
+    }
+    setNeedsRetry(false);
+    onComplete();
+  }
+
+  return (
+    <section data-include-every-idea className="space-y-4 rounded-xl bg-white p-4 text-center">
+      <ReadAloudButton text={situation} uiLocale={uiLocale} />
+      <div className="grid grid-cols-2 gap-3">
+        {people.map((person) => {
+          const included = isResolved || selected.includes(person.id);
+          const name = t(`leadershipQuest.characters.${person.id}.name`);
+          return (
+            <button
+              key={person.id}
+              type="button"
+              data-idea-person={person.id}
+              aria-label={`${name}: ${person.idea}`}
+              aria-pressed={included}
+              disabled={isResolved}
+              className={[
+                "min-h-24 rounded-xl border-2 p-3 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal",
+                included ? "border-teal bg-teal/10" : "border-ink/20 bg-fog",
+              ].join(" ")}
+              onClick={() => toggleIdea(person.id)}
+            >
+              <span aria-hidden="true">{person.avatar} {person.idea} {included ? "✓" : ""}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div aria-hidden="true" className="text-3xl">{isResolved ? "🎨 + 🌱 → 🤝 → ✨" : "🎨 + 🌱 → 🤝"}</div>
+
+      {!isResolved && (
+        <button
+          type="button"
+          data-share-ideas
+          aria-label={includeBoth}
+          disabled={selected.length === 0}
+          className="min-h-20 w-full rounded-xl border-2 border-teal bg-teal/10 text-4xl disabled:cursor-not-allowed disabled:opacity-40"
+          onClick={sharePlan}
+        >
+          <span aria-hidden="true">🤝</span>
+        </button>
+      )}
+
+      <div role="status" aria-live="polite" className="min-h-10 text-3xl">
+        <span aria-hidden="true">
+          {isResolved ? "🙂 🎨 · 🙂 🌱 · ✨" : needsRetry ? "🙂 · 😟 · ↻" : selected.length === 0 ? "👀" : selected.length === 1 ? "🙂 · 🤔" : "🙂 · 🙂 · 🤝"}
+        </span>
+        <span className="sr-only">{isResolved ? includeBoth : needsRetry ? t("common.tryAgain") : ""}</span>
+      </div>
+    </section>
   );
 }
 
