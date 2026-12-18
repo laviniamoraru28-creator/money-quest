@@ -158,6 +158,43 @@ test('Builder keeps all Angry Customer decision trade-offs', async ({page}) => {
  await expect(page.locator('[data-calm-customer]')).toHaveCount(0);
 });
 
+for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
+ test(`${locale}: Explorer sees the original plan fail, tests a teammate idea and builds together`, async ({page}) => {
+  await page.setViewportSize({width: 320, height: 760});
+  await page.addInitScript(({localProgress}) => {
+   localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
+   localStorage.setItem('moneyquest_accessibility_prefs_v1', JSON.stringify({reducedMotion:true,focusMode:false}));
+  }, {localProgress: {...createLocalProgressDefault(), ageBand: 'explorer'}});
+  await page.goto(`/${locale}/leadership-quest/missions/better-idea`);
+  const scene = page.locator('[data-build-better-idea]');
+  await expect(scene).toBeVisible();
+  await expect(scene.locator('.answer-label')).toHaveCount(0);
+  await expect(page.locator('[data-leadership-player-avatar] video')).toHaveCount(0);
+
+  await scene.locator('[data-idea-plan="original"]').press('Enter');
+  await expect(scene.getByRole('status')).toContainText('💥');
+  await scene.locator('[data-idea-plan="team"]').press('Enter');
+  await scene.locator('[data-combine-better-idea]').click();
+  await expect(scene.getByRole('status')).toContainText('✨');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+
+  await page.reload();
+  await expect(scene.getByRole('status')).toContainText('✨');
+  await expect(scene.locator('[data-idea-plan]')).toHaveCount(0);
+  await expect(scene.locator('[data-combine-better-idea]')).toHaveCount(0);
+ });
+}
+
+test('Builder keeps all Better Idea decision trade-offs', async ({page}) => {
+ await page.addInitScript((localProgress) => {
+  localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
+ }, {...createLocalProgressDefault(), ageBand: 'builder'});
+ await page.goto('/en/leadership-quest/missions/better-idea');
+ const choices = messages.leadershipQuest.missions['better-idea'].events['better-idea-choice'].choices as {key: string; label: string}[];
+ for (const choice of choices) await expect(page.getByRole('button', {name: choice.label, exact: true})).toBeVisible();
+ await expect(page.locator('[data-build-better-idea]')).toHaveCount(0);
+});
+
 test('Explorer sees 3 of the 5 existing items for Spot the Problem (both true answers kept)', async ({page}) => {
  await page.addInitScript((localProgress) => {
   localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
