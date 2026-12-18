@@ -48,14 +48,41 @@ test('Builder keeps the four meaningful decision trade-offs', async ({page}) => 
  await expect(page.locator('[data-include-every-idea]')).toHaveCount(0);
 });
 
-test('Explorer skips the missing-task investigate step and goes straight to the decision', async ({page}) => {
+for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
+ test(`${locale}: Explorer checks on the teammate, sees overload, retries and shares the missing task`, async ({page}) => {
+  await page.setViewportSize({width: 320, height: 760});
+  await page.addInitScript(({localProgress}) => {
+   localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
+   localStorage.setItem('moneyquest_accessibility_prefs_v1', JSON.stringify({reducedMotion:true,focusMode:false}));
+  }, {localProgress: {...createLocalProgressDefault(), ageBand: 'explorer'}});
+  await page.goto(`/${locale}/leadership-quest/missions/missing-task`);
+  const scene = page.locator('[data-share-missing-task]');
+  await expect(scene).toBeVisible();
+  await expect(scene.locator('.answer-label')).toHaveCount(0);
+  await expect(page.locator('[data-leadership-player-avatar] video')).toHaveCount(0);
+
+  await scene.locator('[data-check-teammate]').press('Enter');
+  await scene.locator('[data-task-choice="alone"]').press('Enter');
+  await expect(scene.getByRole('status')).toContainText('😫');
+  await scene.locator('[data-task-choice="together"]').click();
+  await expect(scene.getByRole('status')).toContainText('✨');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+
+  await page.reload();
+  await expect(scene.getByRole('status')).toContainText('✨');
+  await expect(scene.locator('[data-task-choice]')).toHaveCount(0);
+ });
+}
+
+test('Builder keeps the missing-task investigation and decision choices', async ({page}) => {
  await page.addInitScript((localProgress) => {
   localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
- }, {...createLocalProgressDefault(), ageBand: 'explorer'});
+ }, {...createLocalProgressDefault(), ageBand: 'builder'});
  await page.goto('/en/leadership-quest/missions/missing-task');
- await expect(page.getByText(messages.leadershipQuest.missions['missing-task'].investigateLabel, {exact: true})).toHaveCount(0);
+ await expect(page.getByText(messages.leadershipQuest.missions['missing-task'].investigateLabel, {exact: true})).toBeVisible();
  const choices = messages.leadershipQuest.missions['missing-task'].events['missing-task-choice'].choices as {key: string; label: string}[];
- await expect(page.getByRole('button', {name: choices[0]!.label, exact: true})).toBeVisible();
+ for (const choice of choices) await expect(page.getByRole('button', {name: choice.label, exact: true})).toBeVisible();
+ await expect(page.locator('[data-share-missing-task]')).toHaveCount(0);
 });
 
 test('Explorer sees 3 of the 5 existing items for Spot the Problem (both true answers kept)', async ({page}) => {
