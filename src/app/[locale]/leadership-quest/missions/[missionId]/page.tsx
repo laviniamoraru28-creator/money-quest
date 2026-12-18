@@ -119,7 +119,7 @@ export default function LeadershipQuestMissionPage() {
   const currentEventId = allEventsAnswered ? undefined : mission.eventIds[eventStepIndex];
   const isFirstStep = eventStepIndex === 0;
   const isExplorer = progressState.ageBand === "explorer";
-  const isPracticalExplorerInclusion = isExplorer && mission.id === "everyone-has-an-idea";
+  const isPracticalExplorerMission = isExplorer && (mission.id === "everyone-has-an-idea" || mission.id === "missing-task");
 
   const title = t(`leadershipQuest.missions.${mission.id}.title`);
   const dialogueLines = isFirstStep && !allEventsAnswered ? (t.raw(`leadershipQuest.missions.${mission.id}.dialogue`) as { character: string; text: string }[]) : undefined;
@@ -147,8 +147,8 @@ export default function LeadershipQuestMissionPage() {
           )}
           <MissionScene
             title={title}
-            alertText={isPracticalExplorerInclusion ? undefined : alertText}
-            dialogueLines={isPracticalExplorerInclusion ? undefined : dialogueLines?.map((line) => ({ characterId: line.character as LQCharacterId, text: line.text }))}
+            alertText={isPracticalExplorerMission ? undefined : alertText}
+            dialogueLines={isPracticalExplorerMission ? undefined : dialogueLines?.map((line) => ({ characterId: line.character as LQCharacterId, text: line.text }))}
           >
             {!allEventsAnswered && currentEventId && (
               <MissionEventBody
@@ -293,6 +293,16 @@ function MissionEventBody({
         uiLocale={uiLocale}
         isResolved={isResolved}
         onComplete={() => onEffect(eventId, "combine-both-ideas")}
+      />
+    );
+  }
+
+  if (isExplorer && eventId === "missing-task-choice") {
+    return (
+      <ExplorerShareMissingTask
+        uiLocale={uiLocale}
+        isResolved={isResolved}
+        onComplete={() => onEffect(eventId, "ask-what-happened")}
       />
     );
   }
@@ -547,6 +557,79 @@ function ExplorerIncludeEveryIdea({
           {isResolved ? "🙂 🎨 · 🙂 🌱 · ✨" : needsRetry ? "🙂 · 😟 · ↻" : selected.length === 0 ? "👀" : selected.length === 1 ? "🙂 · 🤔" : "🙂 · 🙂 · 🤝"}
         </span>
         <span className="sr-only">{isResolved ? includeBoth : needsRetry ? t("common.tryAgain") : ""}</span>
+      </div>
+    </section>
+  );
+}
+
+function ExplorerShareMissingTask({
+  uiLocale,
+  isResolved,
+  onComplete,
+}: {
+  uiLocale: string;
+  isResolved: boolean;
+  onComplete: () => void;
+}) {
+  const t = useTranslations();
+  const [checkedIn, setCheckedIn] = useState(false);
+  const [needsRetry, setNeedsRetry] = useState(false);
+  const situation = t("leadershipQuest.missions.missing-task.events.missing-task-choice.situation");
+  const choices = t.raw("leadershipQuest.missions.missing-task.events.missing-task-choice.choices") as MissionRound["choices"];
+  const checkInLabel = choices.find((choice) => choice.key === "ask-what-happened")!.label;
+  const workAloneLabel = choices.find((choice) => choice.key === "do-it-yourself-quietly")!.label;
+
+  function workTogether() {
+    setNeedsRetry(false);
+    onComplete();
+  }
+
+  return (
+    <section data-share-missing-task className="space-y-4 rounded-xl bg-white p-4 text-center">
+      <ReadAloudButton text={situation} uiLocale={uiLocale} />
+
+      <div aria-hidden="true" className="text-4xl">
+        {isResolved ? "🧒 📦 · 🧑 📦 → ✅" : checkedIn ? "🧑 😟 · 📦 ❓" : "🧒 ✅ · 🧑 ❓"}
+      </div>
+
+      {!checkedIn && !isResolved && (
+        <button
+          type="button"
+          data-check-teammate
+          aria-label={checkInLabel}
+          className="min-h-24 w-full rounded-xl border-2 border-teal bg-teal/10 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+          onClick={() => setCheckedIn(true)}
+        >
+          <span aria-hidden="true">🧒 → 🧑 ❓</span>
+        </button>
+      )}
+
+      {checkedIn && !isResolved && (
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            data-task-choice="together"
+            aria-label={checkInLabel}
+            className="min-h-24 rounded-xl border-2 border-teal bg-teal/10 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            onClick={workTogether}
+          >
+            <span aria-hidden="true">🧒 🤝 🧑</span>
+          </button>
+          <button
+            type="button"
+            data-task-choice="alone"
+            aria-label={workAloneLabel}
+            className="min-h-24 rounded-xl border-2 border-ink/20 bg-fog text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            onClick={() => setNeedsRetry(true)}
+          >
+            <span aria-hidden="true">🧒 📦📦</span>
+          </button>
+        </div>
+      )}
+
+      <div role="status" aria-live="polite" className="min-h-12 text-3xl">
+        <span aria-hidden="true">{isResolved ? "🙂 📦 · 🙂 📦 · ✨" : needsRetry ? "😫 📦📦 · 😟 · ↻" : checkedIn ? "🤔" : "👀"}</span>
+        <span className="sr-only">{isResolved ? checkInLabel : needsRetry ? t("common.tryAgain") : ""}</span>
       </div>
     </section>
   );
