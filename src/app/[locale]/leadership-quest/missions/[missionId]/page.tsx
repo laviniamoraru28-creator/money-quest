@@ -119,7 +119,7 @@ export default function LeadershipQuestMissionPage() {
   const currentEventId = allEventsAnswered ? undefined : mission.eventIds[eventStepIndex];
   const isFirstStep = eventStepIndex === 0;
   const isExplorer = progressState.ageBand === "explorer";
-  const isPracticalExplorerMission = isExplorer && (mission.id === "everyone-has-an-idea" || mission.id === "missing-task");
+  const isPracticalExplorerMission = isExplorer && ["everyone-has-an-idea", "missing-task", "big-mistake"].includes(mission.id);
 
   const title = t(`leadershipQuest.missions.${mission.id}.title`);
   const dialogueLines = isFirstStep && !allEventsAnswered ? (t.raw(`leadershipQuest.missions.${mission.id}.dialogue`) as { character: string; text: string }[]) : undefined;
@@ -303,6 +303,16 @@ function MissionEventBody({
         uiLocale={uiLocale}
         isResolved={isResolved}
         onComplete={() => onEffect(eventId, "ask-what-happened")}
+      />
+    );
+  }
+
+  if (isExplorer && eventId === "big-mistake-choice") {
+    return (
+      <ExplorerRepairMistake
+        uiLocale={uiLocale}
+        isResolved={isResolved}
+        onComplete={() => onEffect(eventId, "talk-privately")}
       />
     );
   }
@@ -630,6 +640,77 @@ function ExplorerShareMissingTask({
       <div role="status" aria-live="polite" className="min-h-12 text-3xl">
         <span aria-hidden="true">{isResolved ? "🙂 📦 · 🙂 📦 · ✨" : needsRetry ? "😫 📦📦 · 😟 · ↻" : checkedIn ? "🤔" : "👀"}</span>
         <span className="sr-only">{isResolved ? checkInLabel : needsRetry ? t("common.tryAgain") : ""}</span>
+      </div>
+    </section>
+  );
+}
+
+function ExplorerRepairMistake({
+  uiLocale,
+  isResolved,
+  onComplete,
+}: {
+  uiLocale: string;
+  isResolved: boolean;
+  onComplete: () => void;
+}) {
+  const t = useTranslations();
+  const [checkedIn, setCheckedIn] = useState(false);
+  const [needsRetry, setNeedsRetry] = useState(false);
+  const situation = t("leadershipQuest.missions.big-mistake.events.big-mistake-choice.situation");
+  const choices = t.raw("leadershipQuest.missions.big-mistake.events.big-mistake-choice.choices") as MissionRound["choices"];
+  const blameLabel = choices.find((choice) => choice.key === "blame-publicly")!.label;
+  const repairLabel = choices.find((choice) => choice.key === "talk-privately")!.label;
+
+  return (
+    <section data-repair-mistake className="space-y-4 rounded-xl bg-white p-4 text-center">
+      <ReadAloudButton text={situation} uiLocale={uiLocale} />
+
+      <div aria-hidden="true" className="text-4xl">
+        {isResolved ? "🧒 🤝 🧑 · 🧱✨" : checkedIn ? "🧒 🤝 🧑 · 🧱💥" : "🧑 😟 · 🧱💥"}
+      </div>
+
+      {!checkedIn && !isResolved && (
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            data-mistake-choice="blame"
+            aria-label={blameLabel}
+            className="min-h-24 rounded-xl border-2 border-coral/40 bg-coral/5 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            onClick={() => setNeedsRetry(true)}
+          >
+            <span aria-hidden="true">🧒 👉 🧑</span>
+          </button>
+          <button
+            type="button"
+            data-mistake-choice="private"
+            aria-label={repairLabel}
+            className="min-h-24 rounded-xl border-2 border-teal bg-teal/10 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            onClick={() => {
+              setNeedsRetry(false);
+              setCheckedIn(true);
+            }}
+          >
+            <span aria-hidden="true">🧒 🤲 🧑</span>
+          </button>
+        </div>
+      )}
+
+      {checkedIn && !isResolved && (
+        <button
+          type="button"
+          data-rebuild-together
+          aria-label={repairLabel}
+          className="min-h-24 w-full rounded-xl border-2 border-teal bg-teal/10 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+          onClick={onComplete}
+        >
+          <span aria-hidden="true">🧒 🧱 + 🧑 🧱 → ✨</span>
+        </button>
+      )}
+
+      <div role="status" aria-live="polite" className="min-h-12 text-3xl">
+        <span aria-hidden="true">{isResolved ? "🙂 · 🙂 · 🧱✨" : needsRetry ? "😠 👉 · 😨 · 🧱💥 · ↻" : checkedIn ? "🙂 🤝 🙂" : "👀"}</span>
+        <span className="sr-only">{isResolved ? repairLabel : needsRetry ? t("common.tryAgain") : ""}</span>
       </div>
     </section>
   );
