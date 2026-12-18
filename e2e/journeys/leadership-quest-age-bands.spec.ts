@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {test,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import {createDefaultState as createLocalProgressDefault} from '../../src/lib/local-progress/state';
-import {LQ_TEAM_CONFLICT_SPOT_ITEM_IDS,LQ_PRESSURE_TEST_ITEMS,LQ_PRESSURE_TEST_BUCKET_KEYS} from '../../src/content/leadership-quest/structures';
+import {LQ_PRESSURE_TEST_ITEMS,LQ_PRESSURE_TEST_BUCKET_KEYS} from '../../src/content/leadership-quest/structures';
 const messages=JSON.parse(readFileSync('messages/en.json','utf8'));
 
 /** Explorer learns inclusion by assembling a shared plan with two virtual
@@ -195,21 +195,53 @@ test('Builder keeps all Better Idea decision trade-offs', async ({page}) => {
  await expect(page.locator('[data-build-better-idea]')).toHaveCount(0);
 });
 
-test('Explorer sees 3 of the 5 existing items for Spot the Problem (both true answers kept)', async ({page}) => {
+for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
+ test(`${locale}: Explorer notices conflict, hears both teammates and builds common ground`, async ({page}) => {
+  await page.setViewportSize({width: 320, height: 760});
+  await page.addInitScript(({localProgress}) => {
+   localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
+   localStorage.setItem('moneyquest_accessibility_prefs_v1', JSON.stringify({reducedMotion:true,focusMode:false}));
+  }, {localProgress: {...createLocalProgressDefault(), ageBand: 'explorer'}});
+  await page.goto(`/${locale}/leadership-quest/missions/team-conflict`);
+  const notice = page.locator('[data-notice-conflict]');
+  await expect(notice).toBeVisible();
+  await expect(notice.locator('.answer-label')).toHaveCount(0);
+  await expect(page.locator('[data-leadership-player-avatar] video')).toHaveCount(0);
+
+  await notice.locator('[data-conflict-signal="yell"]').press('Enter');
+  await notice.locator('[data-conflict-signal="blame"]').press('Enter');
+  await notice.locator('[data-pause-conflict]').click();
+  await expect(notice.getByRole('status')).toContainText('✨');
+  await page.locator('[data-continue-event="team-conflict-spot"]').click();
+
+  const resolve = page.locator('[data-resolve-conflict]');
+  await expect(resolve).toBeVisible();
+  await resolve.locator('[data-pick-conflict-side]').press('Enter');
+  await expect(resolve.getByRole('status')).toContainText('😟');
+  await resolve.locator('[data-hear-side="priya"]').press('Enter');
+  await resolve.locator('[data-hear-side="theo"]').press('Enter');
+  await resolve.locator('[data-find-common-ground]').click();
+  await expect(resolve.getByRole('status')).toContainText('✨');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+
+  await page.reload();
+  await expect(notice.getByRole('status')).toContainText('✨');
+  await expect(notice.locator('[data-conflict-signal]')).toHaveCount(0);
+  await page.locator('[data-continue-event="team-conflict-spot"]').click();
+  await expect(resolve.getByRole('status')).toContainText('✨');
+  await expect(resolve.locator('[data-hear-side]')).toHaveCount(0);
+ });
+}
+
+test('Builder keeps the original Team Conflict spot mechanic', async ({page}) => {
  await page.addInitScript((localProgress) => {
   localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
- }, {...createLocalProgressDefault(), ageBand: 'explorer'});
+ }, {...createLocalProgressDefault(), ageBand: 'builder'});
  await page.goto('/en/leadership-quest/missions/team-conflict');
  const items = messages.leadershipQuest.spotItems.teamConflict;
- const suspicious = LQ_TEAM_CONFLICT_SPOT_ITEM_IDS.filter((item) => item.isSuspicious);
- for (const item of suspicious) await expect(page.getByRole('button', {name: items[item.id], exact: true})).toBeVisible();
- const neutralShown = LQ_TEAM_CONFLICT_SPOT_ITEM_IDS.filter((item) => !item.isSuspicious);
- let visibleNeutralCount = 0;
- for (const item of neutralShown) if (await page.getByRole('button', {name: items[item.id], exact: true}).count() > 0) visibleNeutralCount++;
- expect(visibleNeutralCount).toBe(1);
- for (const item of suspicious) await page.getByRole('button', {name: items[item.id], exact: true}).click();
- await page.getByRole('button', {name: messages.game.checkWhatIFound, exact: true}).click();
- await expect(page.getByRole('button', {name: 'Continue', exact: true})).toBeVisible();
+ for (const label of Object.values(items)) await expect(page.getByRole('button', {name: label as string, exact: true})).toBeVisible();
+ await expect(page.locator('[data-notice-conflict]')).toHaveCount(0);
+ await expect(page.locator('[data-resolve-conflict]')).toHaveCount(0);
 });
 
 test('Explorer sees 1 item per bucket for Put It in Order (3 of the 5 existing items)', async ({page}) => {
