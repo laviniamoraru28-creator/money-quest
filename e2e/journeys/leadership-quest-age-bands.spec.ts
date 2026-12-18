@@ -293,6 +293,59 @@ test('Builder keeps the original Motivation Problem spot mechanic', async ({page
  await expect(page.locator('[data-restore-team-energy]')).toHaveCount(0);
 });
 
+for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
+ test(`${locale}: Explorer protects deadline priorities, consults teammates and shares the plan`, async ({page}) => {
+  await page.setViewportSize({width: 320, height: 760});
+  await page.addInitScript(({localProgress}) => {
+   localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
+   localStorage.setItem('moneyquest_accessibility_prefs_v1', JSON.stringify({reducedMotion:true,focusMode:false}));
+  }, {localProgress: {...createLocalProgressDefault(), ageBand: 'explorer'}});
+  await page.goto(`/${locale}/leadership-quest/missions/the-deadline`);
+  const priorities = page.locator('[data-protect-deadline]');
+  await expect(priorities).toBeVisible();
+  await expect(priorities.locator('.answer-label')).toHaveCount(0);
+  await expect(page.locator('[data-leadership-player-avatar] video')).toHaveCount(0);
+
+  await priorities.locator('[data-deadline-task="polish-the-design"]').press('Enter');
+  await priorities.locator('[data-deadline-task="extra-nice-to-have"]').press('Enter');
+  await priorities.locator('[data-check-deadline-priorities]').click();
+  await expect(priorities.getByRole('status')).toContainText('↻');
+  await priorities.locator('[data-deadline-task="finish-the-main-feature"]').press('Enter');
+  await priorities.locator('[data-deadline-task="fix-the-known-problem"]').press('Enter');
+  await priorities.locator('[data-check-deadline-priorities]').click();
+  await expect(priorities.getByRole('status')).toContainText('✨');
+  await page.locator('[data-continue-event="the-deadline-allocate"]').click();
+
+  const sharedPlan = page.locator('[data-share-deadline-plan]');
+  await expect(sharedPlan).toBeVisible();
+  await sharedPlan.locator('[data-order-deadline-team]').press('Enter');
+  await expect(sharedPlan.getByRole('status')).toContainText('😟');
+  await sharedPlan.locator('[data-consult-deadline-teammate="one"]').press('Enter');
+  await sharedPlan.locator('[data-consult-deadline-teammate="two"]').press('Enter');
+  await sharedPlan.locator('[data-build-shared-deadline-plan]').click();
+  await expect(sharedPlan.getByRole('status')).toContainText('✨');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+
+  await page.reload();
+  await expect(priorities.getByRole('status')).toContainText('✨');
+  await expect(priorities.locator('[data-deadline-task]')).toHaveCount(0);
+  await page.locator('[data-continue-event="the-deadline-allocate"]').click();
+  await expect(sharedPlan.getByRole('status')).toContainText('✨');
+  await expect(sharedPlan.locator('[data-consult-deadline-teammate]')).toHaveCount(0);
+ });
+}
+
+test('Builder keeps the original Deadline allocation mechanic and decision choices', async ({page}) => {
+ await page.addInitScript((localProgress) => {
+  localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
+ }, {...createLocalProgressDefault(), ageBand: 'builder'});
+ await page.goto('/en/leadership-quest/missions/the-deadline');
+ await expect(page.getByText(messages.leadershipQuest.missions['the-deadline'].tasks['finish-the-main-feature'], {exact: true})).toBeVisible();
+ await expect(page.getByText(messages.leadershipQuest.missions['the-deadline'].tasks['fix-the-known-problem'], {exact: true})).toBeVisible();
+ await expect(page.locator('[data-protect-deadline]')).toHaveCount(0);
+ await expect(page.locator('[data-share-deadline-plan]')).toHaveCount(0);
+});
+
 test('Explorer sees 1 item per bucket for Put It in Order (3 of the 5 existing items)', async ({page}) => {
  await page.addInitScript((localProgress) => {
   localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
