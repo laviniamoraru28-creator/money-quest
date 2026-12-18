@@ -119,7 +119,7 @@ export default function LeadershipQuestMissionPage() {
   const currentEventId = allEventsAnswered ? undefined : mission.eventIds[eventStepIndex];
   const isFirstStep = eventStepIndex === 0;
   const isExplorer = progressState.ageBand === "explorer";
-  const isPracticalExplorerMission = isExplorer && ["everyone-has-an-idea", "missing-task", "big-mistake"].includes(mission.id);
+  const isPracticalExplorerMission = isExplorer && ["everyone-has-an-idea", "missing-task", "big-mistake", "angry-customer"].includes(mission.id);
 
   const title = t(`leadershipQuest.missions.${mission.id}.title`);
   const dialogueLines = isFirstStep && !allEventsAnswered ? (t.raw(`leadershipQuest.missions.${mission.id}.dialogue`) as { character: string; text: string }[]) : undefined;
@@ -313,6 +313,16 @@ function MissionEventBody({
         uiLocale={uiLocale}
         isResolved={isResolved}
         onComplete={() => onEffect(eventId, "talk-privately")}
+      />
+    );
+  }
+
+  if (isExplorer && eventId === "angry-customer-choice") {
+    return (
+      <ExplorerCalmCustomer
+        uiLocale={uiLocale}
+        isResolved={isResolved}
+        onComplete={() => onEffect(eventId, "apologise-and-fix-it")}
       />
     );
   }
@@ -711,6 +721,78 @@ function ExplorerRepairMistake({
       <div role="status" aria-live="polite" className="min-h-12 text-3xl">
         <span aria-hidden="true">{isResolved ? "🙂 · 🙂 · 🧱✨" : needsRetry ? "😠 👉 · 😨 · 🧱💥 · ↻" : checkedIn ? "🙂 🤝 🙂" : "👀"}</span>
         <span className="sr-only">{isResolved ? repairLabel : needsRetry ? t("common.tryAgain") : ""}</span>
+      </div>
+    </section>
+  );
+}
+
+function ExplorerCalmCustomer({
+  uiLocale,
+  isResolved,
+  onComplete,
+}: {
+  uiLocale: string;
+  isResolved: boolean;
+  onComplete: () => void;
+}) {
+  const t = useTranslations();
+  const [listened, setListened] = useState(false);
+  const [needsRetry, setNeedsRetry] = useState(false);
+  const situation = t("leadershipQuest.missions.angry-customer.events.angry-customer-choice.situation");
+  const choices = t.raw("leadershipQuest.missions.angry-customer.events.angry-customer-choice.choices") as MissionRound["choices"];
+  const listenLabel = choices.find((choice) => choice.key === "listen-first")!.label;
+  const argueLabel = choices.find((choice) => choice.key === "explain-why-you-were-right")!.label;
+  const fixLabel = choices.find((choice) => choice.key === "apologise-and-fix-it")!.label;
+
+  return (
+    <section data-calm-customer className="space-y-4 rounded-xl bg-white p-4 text-center">
+      <ReadAloudButton text={situation} uiLocale={uiLocale} />
+
+      <div aria-hidden="true" className="text-4xl">
+        {isResolved ? "🧒 🤲 📦✨ · 🧑 🙂" : listened ? "🧒 👂 · 🧑 😌 · 📦💥" : "🧑 😠 · 📦💥"}
+      </div>
+
+      {!listened && !isResolved && (
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            data-customer-choice="argue"
+            aria-label={argueLabel}
+            className="min-h-24 rounded-xl border-2 border-coral/40 bg-coral/5 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            onClick={() => setNeedsRetry(true)}
+          >
+            <span aria-hidden="true">🧒 🗯️ 🧑</span>
+          </button>
+          <button
+            type="button"
+            data-customer-choice="listen"
+            aria-label={listenLabel}
+            className="min-h-24 rounded-xl border-2 border-teal bg-teal/10 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            onClick={() => {
+              setNeedsRetry(false);
+              setListened(true);
+            }}
+          >
+            <span aria-hidden="true">🧒 👂 🧑</span>
+          </button>
+        </div>
+      )}
+
+      {listened && !isResolved && (
+        <button
+          type="button"
+          data-fix-customer-item
+          aria-label={fixLabel}
+          className="min-h-24 w-full rounded-xl border-2 border-teal bg-teal/10 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+          onClick={onComplete}
+        >
+          <span aria-hidden="true">🧒 🤲 📦✨</span>
+        </button>
+      )}
+
+      <div role="status" aria-live="polite" className="min-h-12 text-3xl">
+        <span aria-hidden="true">{isResolved ? "🙂 · 📦✨" : needsRetry ? "😡 · 📦💥 · ↻" : listened ? "😌 · 👂" : "👀"}</span>
+        <span className="sr-only">{isResolved ? fixLabel : needsRetry ? t("common.tryAgain") : ""}</span>
       </div>
     </section>
   );
