@@ -85,6 +85,42 @@ test('Builder keeps the missing-task investigation and decision choices', async 
  await expect(page.locator('[data-share-missing-task]')).toHaveCount(0);
 });
 
+for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
+ test(`${locale}: Explorer sees blame fail, checks in privately and repairs the project together`, async ({page}) => {
+  await page.setViewportSize({width: 320, height: 760});
+  await page.addInitScript(({localProgress}) => {
+   localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
+   localStorage.setItem('moneyquest_accessibility_prefs_v1', JSON.stringify({reducedMotion:true,focusMode:false}));
+  }, {localProgress: {...createLocalProgressDefault(), ageBand: 'explorer'}});
+  await page.goto(`/${locale}/leadership-quest/missions/big-mistake`);
+  const scene = page.locator('[data-repair-mistake]');
+  await expect(scene).toBeVisible();
+  await expect(scene.locator('.answer-label')).toHaveCount(0);
+  await expect(page.locator('[data-leadership-player-avatar] video')).toHaveCount(0);
+
+  await scene.locator('[data-mistake-choice="blame"]').press('Enter');
+  await expect(scene.getByRole('status')).toContainText('😨');
+  await scene.locator('[data-mistake-choice="private"]').press('Enter');
+  await scene.locator('[data-rebuild-together]').click();
+  await expect(scene.getByRole('status')).toContainText('✨');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+
+  await page.reload();
+  await expect(scene.getByRole('status')).toContainText('✨');
+  await expect(scene.locator('[data-mistake-choice]')).toHaveCount(0);
+ });
+}
+
+test('Builder keeps all Big Mistake decision trade-offs', async ({page}) => {
+ await page.addInitScript((localProgress) => {
+  localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
+ }, {...createLocalProgressDefault(), ageBand: 'builder'});
+ await page.goto('/en/leadership-quest/missions/big-mistake');
+ const choices = messages.leadershipQuest.missions['big-mistake'].events['big-mistake-choice'].choices as {key: string; label: string}[];
+ for (const choice of choices) await expect(page.getByRole('button', {name: choice.label, exact: true})).toBeVisible();
+ await expect(page.locator('[data-repair-mistake]')).toHaveCount(0);
+});
+
 test('Explorer sees 3 of the 5 existing items for Spot the Problem (both true answers kept)', async ({page}) => {
  await page.addInitScript((localProgress) => {
   localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
