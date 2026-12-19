@@ -506,6 +506,67 @@ test('Builder keeps all original Pressure Test sort items and buckets', async ({
  await expect(page.locator('[data-share-pressure]')).toHaveCount(0);
 });
 
+for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
+ const localeMessages=JSON.parse(readFileSync(`messages/${locale}.json`,'utf8'));
+ test(`${locale}: Explorer coordinates, trusts and celebrates the final project`, async ({page}) => {
+  await page.setViewportSize({width: 320, height: 760});
+  await page.addInitScript(({localProgress}) => {
+   localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
+   localStorage.setItem('moneyquest_accessibility_prefs_v1', JSON.stringify({reducedMotion:true,focusMode:false}));
+  }, {localProgress: {...createLocalProgressDefault(), ageBand: 'explorer'}});
+  await page.goto(`/${locale}/leadership-quest/missions/final-challenge`);
+  const project = page.locator('[data-final-project]');
+  await expect(project).toBeVisible();
+  await expect(project.locator('.answer-label')).toHaveCount(0);
+  await expect(page.locator('[data-leadership-player-avatar] video')).toHaveCount(0);
+
+  await project.locator('[data-final-step="present-it-to-people"]').press('Enter');
+  await expect(project.getByRole('status')).toContainText('↻');
+  for (const taskId of ['come-up-with-the-idea','keep-everyone-on-track','build-the-thing','present-it-to-people']) {
+   await project.locator(`[data-final-step="${taskId}"]`).press('Enter');
+  }
+  await expect(project.getByRole('status')).toContainText('✨');
+
+  await page.reload();
+  await expect(project.getByRole('status')).toContainText('✨');
+  await expect(project.locator('[data-final-step]')).toHaveCount(0);
+  await page.locator('[data-continue-event="final-challenge-match"]').click();
+
+  const trust = page.locator('[data-final-decision="final-challenge-choice-1"]');
+  await expect(trust).toBeVisible();
+  await trust.locator('[data-final-choice="double-check-everything-yourself"]').press('Enter');
+  await expect(trust.getByRole('status')).toContainText('😣');
+  await trust.locator('[data-final-choice="ask-for-a-quick-check-in"]').press('Enter');
+  await expect(trust.getByRole('status')).toContainText('✨');
+
+  await page.reload();
+  await page.locator('[data-continue-event="final-challenge-match"]').click();
+  await expect(trust.getByRole('status')).toContainText('✨');
+  await expect(trust.locator('[data-final-choice]')).toHaveCount(0);
+  await page.locator('[data-continue-event="final-challenge-choice-1"]').click();
+
+  const celebrate = page.locator('[data-final-decision="final-challenge-choice-2"]');
+  await expect(celebrate).toBeVisible();
+  await celebrate.locator('[data-final-choice="immediately-plan-the-next-project"]').press('Enter');
+  await expect(celebrate.getByRole('status')).toContainText('😴');
+  await celebrate.locator('[data-final-choice="celebrate-what-the-team-achieved"]').press('Enter');
+  await expect(celebrate.getByRole('status')).toContainText('✨');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+  await page.locator('[data-continue-event="final-challenge-choice-2"]').click();
+  await expect(page.getByRole('button', {name: localeMessages.leadershipQuest.finishMissionButton, exact:true})).toBeVisible();
+ });
+}
+
+test('Builder keeps the original Final Challenge match and decisions', async ({page}) => {
+ await page.addInitScript((localProgress) => {
+  localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
+ }, {...createLocalProgressDefault(), ageBand: 'builder'});
+ await page.goto('/en/leadership-quest/missions/final-challenge');
+ await expect(page.getByRole('button', {name: messages.leadershipQuest.missions['final-challenge'].tasks['come-up-with-the-idea'], exact:true})).toBeVisible();
+ await expect(page.locator('[data-final-project]')).toHaveCount(0);
+ await expect(page.locator('[data-final-decision]')).toHaveCount(0);
+});
+
 test('Explorer\'s visual inclusion activity has no accessibility violations and fits a 320px mobile screen', async ({page}) => {
  await page.setViewportSize({width: 320, height: 760});
  await page.addInitScript((localProgress) => {
