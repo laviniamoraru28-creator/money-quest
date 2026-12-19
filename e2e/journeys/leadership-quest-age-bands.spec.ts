@@ -53,6 +53,55 @@ test('Builder keeps the original Meet Your Team text match and reflection', asyn
  await expect(page.locator('[data-team-feeling]')).toHaveCount(0);
 });
 
+for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
+ test(`${locale}: Explorer assigns every teammate on the first shared project`, async ({page}) => {
+  await page.setViewportSize({width: 320, height: 760});
+  await page.addInitScript(({localProgress}) => {
+   localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
+   localStorage.setItem('moneyquest_accessibility_prefs_v1', JSON.stringify({reducedMotion:true,focusMode:false}));
+  }, {localProgress: {...createLocalProgressDefault(), ageBand: 'explorer'}});
+  await page.goto(`/${locale}/leadership-quest/missions/first-challenge`);
+  const project = page.locator('[data-first-project]');
+  await expect(project).toBeVisible();
+  await expect(project.locator('.answer-label')).toHaveCount(0);
+  await expect(page.locator('[data-leadership-player-avatar] video')).toHaveCount(0);
+
+  await project.locator('[data-project-person="nadia"]').press('Enter');
+  await project.locator('[data-project-task="build-the-display"]').press('Enter');
+  await expect(project.getByRole('status')).toContainText('😕');
+
+  const assignments = [
+   ['nadia','design-the-poster'],
+   ['oren','build-the-display'],
+   ['priya','explain-it-to-visitors'],
+   ['theo','make-the-plan'],
+  ] as const;
+  for (const [person, task] of assignments) {
+   await project.locator(`[data-project-person="${person}"]`).press('Enter');
+   await project.locator(`[data-project-task="${task}"]`).press('Enter');
+  }
+  await expect(project.getByRole('status')).toContainText('✨');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+  await page.locator('[data-continue-event="first-challenge-match"]').click();
+  await expect(page.getByRole('button', {name: messages.leadershipQuest.finishMissionButton, exact:true})).toBeVisible();
+
+  await page.reload();
+  await expect(project.getByRole('status')).toContainText('✨');
+  await expect(project.locator('[data-project-person]')).toHaveCount(0);
+  await expect(project.locator('[data-project-task]')).toHaveCount(0);
+ });
+}
+
+test('Builder keeps the original First Challenge text match', async ({page}) => {
+ await page.addInitScript((localProgress) => {
+  localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
+ }, {...createLocalProgressDefault(), ageBand: 'builder'});
+ await page.goto('/en/leadership-quest/missions/first-challenge');
+ await expect(page.getByRole('button', {name: messages.leadershipQuest.missions['first-challenge'].tasks['design-the-poster'], exact:true})).toBeVisible();
+ await expect(page.getByRole('button', {name: messages.leadershipQuest.characters.nadia.name, exact:true})).toBeVisible();
+ await expect(page.locator('[data-first-project]')).toHaveCount(0);
+});
+
 /** Explorer learns inclusion by assembling a shared plan with two virtual
  * teammates. It is a practical visual action, while Builder/Strategist keep
  * the existing decision trade-offs (covered below and in leadership-retry). */
