@@ -54,6 +54,7 @@ test('Builder keeps the original Meet Your Team text match and reflection', asyn
 });
 
 for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
+ const localeMessages=JSON.parse(readFileSync(`messages/${locale}.json`,'utf8'));
  test(`${locale}: Explorer assigns every teammate on the first shared project`, async ({page}) => {
   await page.setViewportSize({width: 320, height: 760});
   await page.addInitScript(({localProgress}) => {
@@ -83,7 +84,7 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   await expect(project.getByRole('status')).toContainText('✨');
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
   await page.locator('[data-continue-event="first-challenge-match"]').click();
-  await expect(page.getByRole('button', {name: messages.leadershipQuest.finishMissionButton, exact:true})).toBeVisible();
+  await expect(page.getByRole('button', {name: localeMessages.leadershipQuest.finishMissionButton, exact:true})).toBeVisible();
 
   await page.reload();
   await expect(project.getByRole('status')).toContainText('✨');
