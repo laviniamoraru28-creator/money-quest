@@ -119,7 +119,7 @@ export default function LeadershipQuestMissionPage() {
   const currentEventId = allEventsAnswered ? undefined : mission.eventIds[eventStepIndex];
   const isFirstStep = eventStepIndex === 0;
   const isExplorer = progressState.ageBand === "explorer";
-  const isPracticalExplorerMission = isExplorer && ["meet-your-team", "first-challenge", "everyone-has-an-idea", "missing-task", "big-mistake", "angry-customer", "better-idea", "team-conflict", "motivation-problem", "the-deadline", "pressure-test"].includes(mission.id);
+  const isPracticalExplorerMission = isExplorer && ["meet-your-team", "first-challenge", "everyone-has-an-idea", "missing-task", "big-mistake", "angry-customer", "better-idea", "team-conflict", "motivation-problem", "the-deadline", "pressure-test", "final-challenge"].includes(mission.id);
 
   const title = t(`leadershipQuest.missions.${mission.id}.title`);
   const dialogueLines = isFirstStep && !allEventsAnswered ? (t.raw(`leadershipQuest.missions.${mission.id}.dialogue`) as { character: string; text: string }[]) : undefined;
@@ -161,6 +161,7 @@ export default function LeadershipQuestMissionPage() {
                 uiLocale={uiLocale}
                 isExplorer={isExplorer}
                 isResolved={state.leadershipChoices[currentEventId] !== undefined}
+                resolvedChoiceKey={state.leadershipChoices[currentEventId]}
                 dominantTag={deriveDominantTag(state.reflectionHistory)}
                 onEffect={handleEventEffect}
               />
@@ -261,6 +262,7 @@ function MissionEventBody({
   uiLocale,
   isExplorer,
   isResolved,
+  resolvedChoiceKey,
   dominantTag,
   onEffect,
 }: {
@@ -272,6 +274,7 @@ function MissionEventBody({
   uiLocale: string;
   isExplorer: boolean;
   isResolved: boolean;
+  resolvedChoiceKey?: string;
   dominantTag: LQArchetypeId | null;
   onEffect: (eventId: string, choiceKey: string) => void;
 }) {
@@ -448,6 +451,48 @@ function MissionEventBody({
         uiLocale={uiLocale}
         isResolved={isResolved}
         onComplete={() => onEffect(eventId, "ask-the-team-for-help")}
+      />
+    );
+  }
+
+  if (isExplorer && eventId === "final-challenge-match") {
+    return (
+      <ExplorerCoordinateFinalProject
+        uiLocale={uiLocale}
+        isResolved={isResolved}
+        onComplete={() => onEffect(eventId, "completed")}
+      />
+    );
+  }
+
+  if (isExplorer && eventId === "final-challenge-choice-1") {
+    return (
+      <ExplorerFinalDecision
+        eventId={eventId}
+        uiLocale={uiLocale}
+        isResolved={isResolved}
+        resolvedChoiceKey={resolvedChoiceKey}
+        acceptedChoiceKeys={["trust-the-team-to-handle-it", "ask-for-a-quick-check-in"]}
+        choiceIcons={["🤝", "👀", "🔄"]}
+        successIcon="🤝✨"
+        retryIcon="🧒😣 · 👀 · ↻"
+        onComplete={(choiceKey) => onEffect(eventId, choiceKey)}
+      />
+    );
+  }
+
+  if (isExplorer && eventId === "final-challenge-choice-2") {
+    return (
+      <ExplorerFinalDecision
+        eventId={eventId}
+        uiLocale={uiLocale}
+        isResolved={isResolved}
+        resolvedChoiceKey={resolvedChoiceKey}
+        acceptedChoiceKeys={["celebrate-what-the-team-achieved", "thank-each-person-individually"]}
+        choiceIcons={["🎉", "📋", "💛"]}
+        successIcon="👧🏽 · 🧒🏻 · 👧🏾 · 🧒🏼 · ✨"
+        retryIcon="😴 · 📋 · ↻"
+        onComplete={(choiceKey) => onEffect(eventId, choiceKey)}
       />
     );
   }
@@ -866,6 +911,154 @@ function ExplorerBuildFirstProject({
           {isResolved ? "🎨 · 🛠️ · 💬 · 📋 · ✨" : needsRetry ? "😕 · ↻" : `${"✅ ".repeat(assignedPeople.length)}👀`}
         </span>
         <span className="sr-only">{isResolved ? t("leadershipQuest.missions.first-challenge.outro") : needsRetry ? t("common.tryAgain") : ""}</span>
+      </div>
+    </section>
+  );
+}
+
+const EXPLORER_FINAL_PROJECT_SEQUENCE = [
+  { characterId: "nadia", taskId: "come-up-with-the-idea", avatar: "👧🏽", taskIcon: "🎨" },
+  { characterId: "theo", taskId: "keep-everyone-on-track", avatar: "🧒🏼", taskIcon: "📋" },
+  { characterId: "oren", taskId: "build-the-thing", avatar: "🧒🏻", taskIcon: "🛠️" },
+  { characterId: "priya", taskId: "present-it-to-people", avatar: "👧🏾", taskIcon: "💬" },
+] as const;
+
+function ExplorerCoordinateFinalProject({
+  uiLocale,
+  isResolved,
+  onComplete,
+}: {
+  uiLocale: string;
+  isResolved: boolean;
+  onComplete: () => void;
+}) {
+  const t = useTranslations();
+  const [completedSteps, setCompletedSteps] = useState(0);
+  const [needsRetry, setNeedsRetry] = useState(false);
+  const narration = [
+    t("leadershipQuest.missions.final-challenge.alertText"),
+    ...EXPLORER_FINAL_PROJECT_SEQUENCE.map((step) => t(`leadershipQuest.missions.final-challenge.tasks.${step.taskId}`)),
+  ].join(". ");
+
+  function chooseStep(taskId: string) {
+    const expected = EXPLORER_FINAL_PROJECT_SEQUENCE[completedSteps];
+    if (!expected || expected.taskId !== taskId) {
+      setCompletedSteps(0);
+      setNeedsRetry(true);
+      return;
+    }
+    const nextStep = completedSteps + 1;
+    setCompletedSteps(nextStep);
+    setNeedsRetry(false);
+    if (nextStep === EXPLORER_FINAL_PROJECT_SEQUENCE.length) onComplete();
+  }
+
+  return (
+    <section data-final-project className="space-y-4 rounded-xl bg-white p-4 text-center">
+      <ReadAloudButton text={narration} uiLocale={uiLocale} />
+
+      <div aria-hidden="true" className="min-h-20 text-4xl">
+        {isResolved
+          ? "🎨 → 📋 → 🛠️ → 💬 → ✨"
+          : needsRetry
+            ? "🧩 · 😕 · ↻"
+            : `${"✅ ".repeat(completedSteps)}${EXPLORER_FINAL_PROJECT_SEQUENCE[completedSteps]?.taskIcon ?? "✨"}`}
+      </div>
+
+      {!isResolved && (
+        <div className="grid grid-cols-2 gap-3">
+          {EXPLORER_FINAL_PROJECT_SEQUENCE.map((step, index) => (
+            <button
+              key={step.taskId}
+              type="button"
+              data-final-step={step.taskId}
+              aria-label={`${t(`leadershipQuest.characters.${step.characterId}.name`)}: ${t(`leadershipQuest.missions.final-challenge.tasks.${step.taskId}`)}`}
+              disabled={index < completedSteps}
+              className="min-h-24 rounded-xl border-2 border-teal/60 bg-teal/5 text-4xl disabled:opacity-40 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+              onClick={() => chooseStep(step.taskId)}
+            >
+              <span aria-hidden="true">{step.avatar} {step.taskIcon}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div role="status" aria-live="polite" className="min-h-12 text-3xl">
+        <span aria-hidden="true">{isResolved ? "👧🏽 · 🧒🏼 · 🧒🏻 · 👧🏾 · ✨" : needsRetry ? "😕 · ↻" : ""}</span>
+        <span className="sr-only">{isResolved ? t("leadershipQuest.missions.final-challenge.outro") : needsRetry ? t("common.tryAgain") : ""}</span>
+      </div>
+    </section>
+  );
+}
+
+function ExplorerFinalDecision({
+  eventId,
+  uiLocale,
+  isResolved,
+  resolvedChoiceKey,
+  acceptedChoiceKeys,
+  choiceIcons,
+  successIcon,
+  retryIcon,
+  onComplete,
+}: {
+  eventId: "final-challenge-choice-1" | "final-challenge-choice-2";
+  uiLocale: string;
+  isResolved: boolean;
+  resolvedChoiceKey?: string;
+  acceptedChoiceKeys: string[];
+  choiceIcons: string[];
+  successIcon: string;
+  retryIcon: string;
+  onComplete: (choiceKey: string) => void;
+}) {
+  const t = useTranslations();
+  const [retryChoiceKey, setRetryChoiceKey] = useState<string | null>(null);
+  const namespace = `leadershipQuest.missions.final-challenge.events.${eventId}`;
+  const choices = t.raw(`${namespace}.choices`) as Array<{ key: string; label: string; consequence: string }>;
+  const situation = eventId === "final-challenge-choice-1"
+    ? t(`${namespace}.situationByTag.none`)
+    : t(`${namespace}.situation`);
+  const resolvedChoice = choices.find((choice) => choice.key === resolvedChoiceKey);
+  const retryChoice = choices.find((choice) => choice.key === retryChoiceKey);
+
+  function choose(choiceKey: string) {
+    if (acceptedChoiceKeys.includes(choiceKey)) {
+      setRetryChoiceKey(null);
+      onComplete(choiceKey);
+      return;
+    }
+    setRetryChoiceKey(choiceKey);
+  }
+
+  return (
+    <section data-final-decision={eventId} className="space-y-4 rounded-xl bg-white p-4 text-center">
+      <ReadAloudButton text={[situation, ...choices.flatMap((choice) => [choice.label, choice.consequence])].join(". ")} uiLocale={uiLocale} />
+
+      <div aria-hidden="true" className="min-h-20 text-4xl">
+        {isResolved ? successIcon : retryChoiceKey ? retryIcon : eventId === "final-challenge-choice-1" ? "👥 · 🤔" : "🏗️ · ✨ · 🤔"}
+      </div>
+
+      {!isResolved && (
+        <div className="grid grid-cols-3 gap-2">
+          {choices.map((choice, index) => (
+            <button
+              key={choice.key}
+              type="button"
+              data-final-choice={choice.key}
+              aria-label={choice.label}
+              className="min-h-24 min-w-0 rounded-xl border-2 border-sun/70 bg-sun/10 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+              onClick={() => choose(choice.key)}
+            >
+              <span aria-hidden="true">{choiceIcons[index]}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div role="status" aria-live="polite" className="min-h-12 text-3xl">
+        <span aria-hidden="true">{isResolved ? successIcon : retryChoiceKey ? retryIcon : ""}</span>
+        <span className="sr-only">{isResolved ? resolvedChoice?.consequence : retryChoice?.consequence}</span>
       </div>
     </section>
   );
