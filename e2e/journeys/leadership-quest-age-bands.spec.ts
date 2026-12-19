@@ -5,6 +5,54 @@ import {createDefaultState as createLocalProgressDefault} from '../../src/lib/lo
 import {LQ_PRESSURE_TEST_ITEMS,LQ_PRESSURE_TEST_BUCKET_KEYS} from '../../src/content/leadership-quest/structures';
 const messages=JSON.parse(readFileSync('messages/en.json','utf8'));
 
+for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
+ test(`${locale}: Explorer assigns visual team roles, retries and shares a feeling`, async ({page}) => {
+  await page.setViewportSize({width: 320, height: 760});
+  await page.addInitScript(({localProgress}) => {
+   localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
+   localStorage.setItem('moneyquest_accessibility_prefs_v1', JSON.stringify({reducedMotion:true,focusMode:false}));
+  }, {localProgress: {...createLocalProgressDefault(), ageBand: 'explorer'}});
+  await page.goto(`/${locale}/leadership-quest/missions/meet-your-team`);
+  const roles = page.locator('[data-meet-team]');
+  await expect(roles).toBeVisible();
+  await expect(roles.locator('.answer-label')).toHaveCount(0);
+  await expect(page.locator('[data-leadership-player-avatar] video')).toHaveCount(0);
+
+  await roles.locator('[data-team-role="fix-something-broken"]').press('Enter');
+  await expect(roles.getByRole('status')).toContainText('😕');
+  for (const taskId of ['come-up-with-ideas','fix-something-broken','talk-to-a-visitor','keep-track-of-the-plan']) {
+   await roles.locator(`[data-team-role="${taskId}"]`).press('Enter');
+  }
+  await expect(roles.getByRole('status')).toContainText('✨');
+  await expect(page.getByText(messages.leadershipQuest.characters.nadia.personality, {exact:true})).toHaveCount(0);
+  await page.locator('[data-continue-event="meet-your-team-match"]').click();
+
+  const feeling = page.locator('[data-team-feeling]');
+  await expect(feeling).toBeVisible();
+  await feeling.locator('[data-team-feeling-choice="nervous-but-ready"]').press('Enter');
+  await expect(feeling.getByRole('status')).toContainText('✨');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+
+  await page.reload();
+  await expect(roles.getByRole('status')).toContainText('✨');
+  await expect(roles.locator('[data-team-role]')).toHaveCount(0);
+  await page.locator('[data-continue-event="meet-your-team-match"]').click();
+  await expect(feeling.getByRole('status')).toContainText('✨');
+  await expect(feeling.locator('[data-team-feeling-choice]')).toHaveCount(0);
+ });
+}
+
+test('Builder keeps the original Meet Your Team text match and reflection', async ({page}) => {
+ await page.addInitScript((localProgress) => {
+  localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
+ }, {...createLocalProgressDefault(), ageBand: 'builder'});
+ await page.goto('/en/leadership-quest/missions/meet-your-team');
+ await expect(page.getByRole('button', {name: messages.leadershipQuest.missions['meet-your-team'].tasks['come-up-with-ideas'], exact:true})).toBeVisible();
+ await expect(page.getByRole('button', {name: messages.leadershipQuest.characters.nadia.name, exact:true})).toBeVisible();
+ await expect(page.locator('[data-meet-team]')).toHaveCount(0);
+ await expect(page.locator('[data-team-feeling]')).toHaveCount(0);
+});
+
 /** Explorer learns inclusion by assembling a shared plan with two virtual
  * teammates. It is a practical visual action, while Builder/Strategist keep
  * the existing decision trade-offs (covered below and in leadership-retry). */
