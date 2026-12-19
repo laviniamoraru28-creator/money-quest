@@ -126,7 +126,7 @@ export default function LeadershipQuestMissionPage() {
   const alertText = isFirstStep && !allEventsAnswered ? t(`leadershipQuest.missions.${mission.id}.alertText`) : undefined;
 
   return (
-    <div className="min-h-screen bg-fog px-sm py-lg">
+    <div className="min-h-screen bg-fog px-sm pt-lg pb-[9rem] sm:pb-lg">
       <main id="main-content" tabIndex={-1} className="mx-auto max-w-[700px]">
         <Link
           href="/leadership-quest"
