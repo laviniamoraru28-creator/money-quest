@@ -119,7 +119,7 @@ export default function LeadershipQuestMissionPage() {
   const currentEventId = allEventsAnswered ? undefined : mission.eventIds[eventStepIndex];
   const isFirstStep = eventStepIndex === 0;
   const isExplorer = progressState.ageBand === "explorer";
-  const isPracticalExplorerMission = isExplorer && ["everyone-has-an-idea", "missing-task", "big-mistake", "angry-customer", "better-idea", "team-conflict", "motivation-problem", "the-deadline", "pressure-test"].includes(mission.id);
+  const isPracticalExplorerMission = isExplorer && ["meet-your-team", "everyone-has-an-idea", "missing-task", "big-mistake", "angry-customer", "better-idea", "team-conflict", "motivation-problem", "the-deadline", "pressure-test"].includes(mission.id);
 
   const title = t(`leadershipQuest.missions.${mission.id}.title`);
   const dialogueLines = isFirstStep && !allEventsAnswered ? (t.raw(`leadershipQuest.missions.${mission.id}.dialogue`) as { character: string; text: string }[]) : undefined;
@@ -168,12 +168,12 @@ export default function LeadershipQuestMissionPage() {
 
             {!allEventsAnswered && currentEventId && state.leadershipChoices[currentEventId] !== undefined && (
               <>
-                {roundKindForEvent(currentEventId) !== "mission" && (
+                {roundKindForEvent(currentEventId) !== "mission" && !isPracticalExplorerMission && (
                   <p className="mt-sm rounded-md border border-teal/30 bg-teal/5 p-sm text-sm text-ink/80">
                     {t(`leadershipQuest.missions.${mission.id}.outro`)}
                   </p>
                 )}
-                {mission.id === "meet-your-team" && currentEventId === "meet-your-team-match" && (
+                {mission.id === "meet-your-team" && currentEventId === "meet-your-team-match" && !isExplorer && (
                   <div className="mt-sm grid gap-2xs sm:grid-cols-2">
                     {LQ_CHARACTER_IDS.map((characterId) => (
                       <div key={characterId} className="rounded-md border border-ink/10 bg-white p-sm">
@@ -286,6 +286,26 @@ function MissionEventBody({
   </>;
   if (!mission) return null;
   const kind = roundKindForEvent(eventId);
+
+  if (isExplorer && eventId === "meet-your-team-match") {
+    return (
+      <ExplorerMeetTeam
+        uiLocale={uiLocale}
+        isResolved={isResolved}
+        onComplete={() => onEffect(eventId, "completed")}
+      />
+    );
+  }
+
+  if (isExplorer && eventId === "meet-your-team-reflection") {
+    return (
+      <ExplorerTeamFeeling
+        uiLocale={uiLocale}
+        isResolved={isResolved}
+        onComplete={(choiceKey) => onEffect(eventId, choiceKey)}
+      />
+    );
+  }
 
   if (isExplorer && eventId === "everyone-has-an-idea-choice") {
     return (
@@ -582,6 +602,146 @@ function MissionEventBody({
         isResolved={isResolved}
       />
     </div>
+  );
+}
+
+const EXPLORER_TEAM_ROLES = [
+  { characterId: "nadia", taskId: "come-up-with-ideas", avatar: "👧🏽", roleIcon: "🎨" },
+  { characterId: "oren", taskId: "fix-something-broken", avatar: "🧒🏻", roleIcon: "🛠️" },
+  { characterId: "priya", taskId: "talk-to-a-visitor", avatar: "👧🏾", roleIcon: "💬" },
+  { characterId: "theo", taskId: "keep-track-of-the-plan", avatar: "🧒🏼", roleIcon: "📋" },
+] as const;
+
+function ExplorerMeetTeam({
+  uiLocale,
+  isResolved,
+  onComplete,
+}: {
+  uiLocale: string;
+  isResolved: boolean;
+  onComplete: () => void;
+}) {
+  const t = useTranslations();
+  const [assignedCount, setAssignedCount] = useState(0);
+  const [wrongRole, setWrongRole] = useState<string | null>(null);
+  const current = EXPLORER_TEAM_ROLES[assignedCount];
+  const narration = current
+    ? [
+      t(`leadershipQuest.characters.${current.characterId}.name`),
+      t(`leadershipQuest.characters.${current.characterId}.strength`),
+      ...EXPLORER_TEAM_ROLES.map((role) => t(`leadershipQuest.missions.meet-your-team.tasks.${role.taskId}`)),
+    ].join(". ")
+    : t("leadershipQuest.missions.meet-your-team.outro");
+
+  function assignRole(taskId: string) {
+    if (!current) return;
+    if (taskId !== current.taskId) {
+      setWrongRole(taskId);
+      return;
+    }
+    setWrongRole(null);
+    const nextCount = assignedCount + 1;
+    setAssignedCount(nextCount);
+    if (nextCount === EXPLORER_TEAM_ROLES.length) onComplete();
+  }
+
+  return (
+    <section data-meet-team className="space-y-4 rounded-xl bg-white p-4 text-center">
+      <ReadAloudButton text={narration} uiLocale={uiLocale} />
+
+      <div aria-hidden="true" className="flex min-h-24 items-center justify-center gap-2 text-4xl">
+        {isResolved ? (
+          EXPLORER_TEAM_ROLES.map((person) => <span key={person.characterId}>{person.avatar}{person.roleIcon}</span>)
+        ) : current ? (
+          <>
+            <span className="motion-safe:animate-bounce">{current.avatar}</span>
+            <span>{wrongRole ? "😕" : "👋"}</span>
+            <span>❓</span>
+          </>
+        ) : null}
+      </div>
+
+      {!isResolved && current && (
+        <div className="grid grid-cols-2 gap-3">
+          {EXPLORER_TEAM_ROLES.map((role) => (
+            <button
+              key={role.taskId}
+              type="button"
+              data-team-role={role.taskId}
+              aria-label={`${t(`leadershipQuest.characters.${current.characterId}.name`)}: ${t(`leadershipQuest.missions.meet-your-team.tasks.${role.taskId}`)}`}
+              className={[
+                "min-h-24 rounded-xl border-2 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal",
+                wrongRole === role.taskId ? "border-coral bg-coral/10" : "border-teal/60 bg-teal/5",
+              ].join(" ")}
+              onClick={() => assignRole(role.taskId)}
+            >
+              <span aria-hidden="true">{role.roleIcon}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div role="status" aria-live="polite" className="min-h-12 text-3xl">
+        <span aria-hidden="true">
+          {isResolved ? "🙂 · 🙂 · 🙂 · 🙂 · ✨" : wrongRole ? "😕 · ↻" : `${"✅ ".repeat(assignedCount)}👀`}
+        </span>
+        <span className="sr-only">{isResolved ? t("leadershipQuest.missions.meet-your-team.outro") : wrongRole ? t("common.tryAgain") : ""}</span>
+      </div>
+    </section>
+  );
+}
+
+function ExplorerTeamFeeling({
+  uiLocale,
+  isResolved,
+  onComplete,
+}: {
+  uiLocale: string;
+  isResolved: boolean;
+  onComplete: (choiceKey: string) => void;
+}) {
+  const t = useTranslations();
+  const choices = t.raw("leadershipQuest.missions.meet-your-team.events.meet-your-team-reflection.choices") as MissionRound["choices"];
+  const feelingIcons: Record<string, string> = {
+    excited: "😄",
+    "nervous-but-ready": "😬 👍",
+    "not-sure-yet": "🤔",
+  };
+  const narration = [
+    t("leadershipQuest.missions.meet-your-team.events.meet-your-team-reflection.situation"),
+    ...choices.map((choice) => choice.label),
+  ].join(". ");
+
+  return (
+    <section data-team-feeling className="space-y-4 rounded-xl bg-white p-4 text-center">
+      <ReadAloudButton text={narration} uiLocale={uiLocale} />
+
+      <div aria-hidden="true" className="text-4xl">
+        {isResolved ? "🧒 🤝 👧🏽 🧒🏻 👧🏾 🧒🏼" : "👧🏽 🧒🏻 👧🏾 🧒🏼 · 💛"}
+      </div>
+
+      {!isResolved && (
+        <div className="grid grid-cols-3 gap-3">
+          {choices.map((choice) => (
+            <button
+              key={choice.key}
+              type="button"
+              data-team-feeling-choice={choice.key}
+              aria-label={choice.label}
+              className="min-h-24 min-w-0 rounded-xl border-2 border-teal bg-teal/5 text-3xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+              onClick={() => onComplete(choice.key)}
+            >
+              <span aria-hidden="true">{feelingIcons[choice.key]}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div role="status" aria-live="polite" className="min-h-12 text-3xl">
+        <span aria-hidden="true">{isResolved ? "🙂 · 🙂 · 🙂 · 🙂 · 🙂 · ✨" : "👀"}</span>
+        <span className="sr-only">{isResolved ? t("leadershipQuest.missions.meet-your-team.outro") : ""}</span>
+      </div>
+    </section>
   );
 }
 
