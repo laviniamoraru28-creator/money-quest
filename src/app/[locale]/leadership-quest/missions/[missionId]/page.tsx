@@ -187,7 +187,12 @@ export default function LeadershipQuestMissionPage() {
                     ))}
                   </div>
                 )}
-                <Button data-continue-event={currentEventId} variant="quest-primary" className="mt-sm w-full" onClick={() => setEventStepIndex((i) => i + 1)}>
+                <Button
+                  data-continue-event={currentEventId}
+                  variant="quest-primary"
+                  className="fixed inset-x-sm bottom-[8rem] z-50 mt-sm w-auto shadow-lg sm:static sm:w-full sm:shadow-none"
+                  onClick={() => setEventStepIndex((i) => i + 1)}
+                >
                   {t("leadershipQuest.continueButton")}
                 </Button>
               </>
