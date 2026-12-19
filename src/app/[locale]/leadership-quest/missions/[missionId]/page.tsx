@@ -119,7 +119,7 @@ export default function LeadershipQuestMissionPage() {
   const currentEventId = allEventsAnswered ? undefined : mission.eventIds[eventStepIndex];
   const isFirstStep = eventStepIndex === 0;
   const isExplorer = progressState.ageBand === "explorer";
-  const isPracticalExplorerMission = isExplorer && ["everyone-has-an-idea", "missing-task", "big-mistake", "angry-customer", "better-idea", "team-conflict", "motivation-problem", "the-deadline"].includes(mission.id);
+  const isPracticalExplorerMission = isExplorer && ["everyone-has-an-idea", "missing-task", "big-mistake", "angry-customer", "better-idea", "team-conflict", "motivation-problem", "the-deadline", "pressure-test"].includes(mission.id);
 
   const title = t(`leadershipQuest.missions.${mission.id}.title`);
   const dialogueLines = isFirstStep && !allEventsAnswered ? (t.raw(`leadershipQuest.missions.${mission.id}.dialogue`) as { character: string; text: string }[]) : undefined;
@@ -393,6 +393,26 @@ function MissionEventBody({
         uiLocale={uiLocale}
         isResolved={isResolved}
         onComplete={() => onEffect(eventId, "ask-the-team-what-to-cut")}
+      />
+    );
+  }
+
+  if (isExplorer && eventId === "pressure-test-sort") {
+    return (
+      <ExplorerTriagePressure
+        uiLocale={uiLocale}
+        isResolved={isResolved}
+        onComplete={() => onEffect(eventId, "completed")}
+      />
+    );
+  }
+
+  if (isExplorer && eventId === "pressure-test-reflection") {
+    return (
+      <ExplorerSharePressure
+        uiLocale={uiLocale}
+        isResolved={isResolved}
+        onComplete={() => onEffect(eventId, "ask-the-team-for-help")}
       />
     );
   }
@@ -1435,6 +1455,197 @@ function ExplorerShareDeadlinePlan({
       <div role="status" aria-live="polite" className="min-h-12 text-3xl">
         <span aria-hidden="true">{isResolved ? "🙂 · 🙂 · 🙂 · ✨" : needsRetry ? "😟 · 😟 · ↻" : consulted.length === 2 ? "👂 · 👂 · 🤝" : consulted.length === 1 ? "👂 · 🤔" : "👀"}</span>
         <span className="sr-only">{isResolved ? askLabel : needsRetry ? t("common.tryAgain") : ""}</span>
+      </div>
+    </section>
+  );
+}
+
+const EXPLORER_PRESSURE_ITEMS = [
+  { key: "a-teammate-is-stuck-and-blocked", icon: "🧑 🛑" },
+  { key: "the-customer-is-waiting-for-an-answer", icon: "🙋 ⏳" },
+  { key: "a-small-typo-in-the-document", icon: "📝 🔤" },
+] as const;
+
+function ExplorerTriagePressure({
+  uiLocale,
+  isResolved,
+  onComplete,
+}: {
+  uiLocale: string;
+  isResolved: boolean;
+  onComplete: () => void;
+}) {
+  const t = useTranslations();
+  const [order, setOrder] = useState<string[]>([]);
+  const [needsRetry, setNeedsRetry] = useState(false);
+  const situation = t("leadershipQuest.missions.pressure-test.alertText");
+  const confirmLabel = t("leadershipQuest.missions.pressure-test.outro");
+
+  function addToOrder(itemKey: string) {
+    setNeedsRetry(false);
+    setOrder((current) => current.includes(itemKey) ? current : [...current, itemKey]);
+  }
+
+  function checkOrder() {
+    const typoCanWait = order[2] === "a-small-typo-in-the-document";
+    if (typoCanWait) {
+      onComplete();
+      return;
+    }
+    setNeedsRetry(true);
+    setOrder([]);
+  }
+
+  return (
+    <section data-triage-pressure className="space-y-4 rounded-xl bg-white p-4 text-center">
+      <ReadAloudButton text={situation} uiLocale={uiLocale} />
+
+      <div aria-hidden="true" className="text-4xl">
+        {isResolved ? "🧑✅ · 🙋✅ · 📝⏸️" : needsRetry ? "📝 · 🧑😟 · 🙋😟" : "🚨 · 📋 · ⏳"}
+      </div>
+
+      {!isResolved && (
+        <div className="grid grid-cols-2 gap-3">
+          {EXPLORER_PRESSURE_ITEMS.map((item) => {
+            const position = order.indexOf(item.key);
+            return (
+              <button
+                key={item.key}
+                type="button"
+                data-pressure-item={item.key}
+                aria-label={t(`leadershipQuest.missions.pressure-test.problems.${item.key}`)}
+                aria-pressed={position >= 0}
+                className={[
+                  "min-h-24 min-w-0 rounded-xl border-2 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal",
+                  position >= 0 ? "border-teal bg-teal/15" : "border-sun/70 bg-sun/10",
+                ].join(" ")}
+                onClick={() => addToOrder(item.key)}
+              >
+                <span aria-hidden="true">{item.icon}{position >= 0 ? ` · ${position + 1}` : ""}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {order.length === EXPLORER_PRESSURE_ITEMS.length && !isResolved && (
+        <button
+          type="button"
+          data-check-pressure-order
+          aria-label={confirmLabel}
+          className="min-h-24 w-full rounded-xl border-2 border-teal bg-teal/10 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+          onClick={checkOrder}
+        >
+          <span aria-hidden="true">1 · 2 · 3 → ✅</span>
+        </button>
+      )}
+
+      <div role="status" aria-live="polite" className="min-h-12 text-3xl">
+        <span aria-hidden="true">{isResolved ? "🧑🙂 · 🙋🙂 · 📝⏸️ · ✨" : needsRetry ? "😟 · 😟 · ↻" : order.length === 3 ? "1 · 2 · 3 · 🤔" : "👀"}</span>
+        <span className="sr-only">{isResolved ? confirmLabel : needsRetry ? t("common.tryAgain") : ""}</span>
+      </div>
+    </section>
+  );
+}
+
+function ExplorerSharePressure({
+  uiLocale,
+  isResolved,
+  onComplete,
+}: {
+  uiLocale: string;
+  isResolved: boolean;
+  onComplete: () => void;
+}) {
+  const t = useTranslations();
+  const [paused, setPaused] = useState(false);
+  const [helpers, setHelpers] = useState<string[]>([]);
+  const [needsRetry, setNeedsRetry] = useState(false);
+  const situation = t("leadershipQuest.missions.pressure-test.events.pressure-test-reflection.situation");
+  const choices = t.raw("leadershipQuest.missions.pressure-test.events.pressure-test-reflection.choices") as MissionRound["choices"];
+  const calmLabel = choices.find((choice) => choice.key === "stay-calm-and-work-the-list")!.label;
+  const panicLabel = choices.find((choice) => choice.key === "panic-a-little-but-push-through")!.label;
+  const helpLabel = choices.find((choice) => choice.key === "ask-the-team-for-help")!.label;
+
+  function inviteHelper(helper: string) {
+    setNeedsRetry(false);
+    setHelpers((current) => current.includes(helper) ? current : [...current, helper]);
+  }
+
+  return (
+    <section data-share-pressure className="space-y-4 rounded-xl bg-white p-4 text-center">
+      <ReadAloudButton text={situation} uiLocale={uiLocale} />
+
+      <div aria-hidden="true" className="text-4xl">
+        {isResolved ? "🧒 🤝 🧑 🧑 · 📋✅" : paused ? "🧒 😌 · 📋" : "🧒 😰 · 🚨"}
+      </div>
+
+      {!paused && !isResolved && (
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            data-push-through-pressure
+            aria-label={panicLabel}
+            className="min-h-24 rounded-xl border-2 border-coral/40 bg-coral/5 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            onClick={() => setNeedsRetry(true)}
+          >
+            <span aria-hidden="true">😰 🏃 💥</span>
+          </button>
+          <button
+            type="button"
+            data-pause-pressure
+            aria-label={calmLabel}
+            className="min-h-24 rounded-xl border-2 border-teal bg-teal/10 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            onClick={() => {
+              setNeedsRetry(false);
+              setPaused(true);
+            }}
+          >
+            <span aria-hidden="true">✋ · 😮‍💨 · 📋</span>
+          </button>
+        </div>
+      )}
+
+      {paused && !isResolved && (
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            data-pressure-helper="one"
+            aria-label={helpLabel}
+            aria-pressed={helpers.includes("one")}
+            className="min-h-24 rounded-xl border-2 border-teal bg-teal/10 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            onClick={() => inviteHelper("one")}
+          >
+            <span aria-hidden="true">🧒 → 🧑 🤝</span>
+          </button>
+          <button
+            type="button"
+            data-pressure-helper="two"
+            aria-label={helpLabel}
+            aria-pressed={helpers.includes("two")}
+            className="min-h-24 rounded-xl border-2 border-teal bg-teal/10 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            onClick={() => inviteHelper("two")}
+          >
+            <span aria-hidden="true">🤝 🧑 ← 🧒</span>
+          </button>
+        </div>
+      )}
+
+      {helpers.length === 2 && !isResolved && (
+        <button
+          type="button"
+          data-restart-pressure-together
+          aria-label={helpLabel}
+          className="min-h-24 w-full rounded-xl border-2 border-teal bg-teal/10 text-4xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+          onClick={onComplete}
+        >
+          <span aria-hidden="true">🧒 + 🧑 + 🧑 → 📋✅</span>
+        </button>
+      )}
+
+      <div role="status" aria-live="polite" className="min-h-12 text-3xl">
+        <span aria-hidden="true">{isResolved ? "🙂 · 🙂 · 🙂 · ✨" : needsRetry ? "😰 · 💥 · ↻" : helpers.length === 2 ? "🤝 · 🤝 · 📋" : paused ? "😌 · 👀" : "👀"}</span>
+        <span className="sr-only">{isResolved ? helpLabel : needsRetry ? t("common.tryAgain") : ""}</span>
       </div>
     </section>
   );
