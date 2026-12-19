@@ -346,20 +346,66 @@ test('Builder keeps the original Deadline allocation mechanic and decision choic
  await expect(page.locator('[data-share-deadline-plan]')).toHaveCount(0);
 });
 
-test('Explorer sees 1 item per bucket for Put It in Order (3 of the 5 existing items)', async ({page}) => {
+for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
+ test(`${locale}: Explorer triages pressure, pauses, invites help and restarts together`, async ({page}) => {
+  await page.setViewportSize({width: 320, height: 760});
+  await page.addInitScript(({localProgress}) => {
+   localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
+   localStorage.setItem('moneyquest_accessibility_prefs_v1', JSON.stringify({reducedMotion:true,focusMode:false}));
+  }, {localProgress: {...createLocalProgressDefault(), ageBand: 'explorer'}});
+  await page.goto(`/${locale}/leadership-quest/missions/pressure-test`);
+  const triage = page.locator('[data-triage-pressure]');
+  await expect(triage).toBeVisible();
+  await expect(triage.locator('.answer-label')).toHaveCount(0);
+  await expect(page.locator('[data-leadership-player-avatar] video')).toHaveCount(0);
+
+  await triage.locator('[data-pressure-item="a-small-typo-in-the-document"]').press('Enter');
+  await triage.locator('[data-pressure-item="a-teammate-is-stuck-and-blocked"]').press('Enter');
+  await triage.locator('[data-pressure-item="the-customer-is-waiting-for-an-answer"]').press('Enter');
+  await triage.locator('[data-check-pressure-order]').click();
+  await expect(triage.getByRole('status')).toContainText('↻');
+  await triage.locator('[data-pressure-item="a-teammate-is-stuck-and-blocked"]').press('Enter');
+  await triage.locator('[data-pressure-item="the-customer-is-waiting-for-an-answer"]').press('Enter');
+  await triage.locator('[data-pressure-item="a-small-typo-in-the-document"]').press('Enter');
+  await triage.locator('[data-check-pressure-order]').click();
+  await expect(triage.getByRole('status')).toContainText('✨');
+  await page.locator('[data-continue-event="pressure-test-sort"]').click();
+
+  const share = page.locator('[data-share-pressure]');
+  await expect(share).toBeVisible();
+  await share.locator('[data-push-through-pressure]').press('Enter');
+  await expect(share.getByRole('status')).toContainText('💥');
+  await share.locator('[data-pause-pressure]').press('Enter');
+  await share.locator('[data-pressure-helper="one"]').press('Enter');
+  await share.locator('[data-pressure-helper="two"]').press('Enter');
+  await share.locator('[data-restart-pressure-together]').click();
+  await expect(share.getByRole('status')).toContainText('✨');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+
+  await page.reload();
+  await expect(triage.getByRole('status')).toContainText('✨');
+  await expect(triage.locator('[data-pressure-item]')).toHaveCount(0);
+  await page.locator('[data-continue-event="pressure-test-sort"]').click();
+  await expect(share.getByRole('status')).toContainText('✨');
+  await expect(share.locator('[data-pressure-helper]')).toHaveCount(0);
+ });
+}
+
+test('Builder keeps all original Pressure Test sort items and buckets', async ({page}) => {
  await page.addInitScript((localProgress) => {
   localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
- }, {...createLocalProgressDefault(), ageBand: 'explorer'});
+ }, {...createLocalProgressDefault(), ageBand: 'builder'});
  await page.goto('/en/leadership-quest/missions/pressure-test');
  const copy = messages.leadershipQuest.missions['pressure-test'];
  const group = page.getByRole('group', {name: messages.game.itemsToSort, exact: true});
- for (const bucketKey of LQ_PRESSURE_TEST_BUCKET_KEYS) {
-  const item = LQ_PRESSURE_TEST_ITEMS.find((candidate) => candidate.correctBucketKey === bucketKey)!;
-  await group.getByRole('button', {name: copy.problems[item.id], exact: true}).click();
-  await page.getByRole('button', {name: copy.buckets[item.correctBucketKey], exact: true}).click();
+ for (const item of LQ_PRESSURE_TEST_ITEMS) {
+  await expect(group.getByRole('button', {name: copy.problems[item.id], exact: true})).toBeVisible();
  }
- await page.getByRole('button', {name: messages.game.checkMySorting, exact: true}).click();
- await expect(page.getByRole('button', {name: 'Continue', exact: true})).toBeVisible();
+ for (const bucketKey of LQ_PRESSURE_TEST_BUCKET_KEYS) {
+  await expect(page.getByRole('button', {name: copy.buckets[bucketKey], exact: true})).toBeVisible();
+ }
+ await expect(page.locator('[data-triage-pressure]')).toHaveCount(0);
+ await expect(page.locator('[data-share-pressure]')).toHaveCount(0);
 });
 
 test('Explorer\'s visual inclusion activity has no accessibility violations and fits a 320px mobile screen', async ({page}) => {
