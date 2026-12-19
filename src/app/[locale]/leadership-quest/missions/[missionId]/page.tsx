@@ -119,7 +119,7 @@ export default function LeadershipQuestMissionPage() {
   const currentEventId = allEventsAnswered ? undefined : mission.eventIds[eventStepIndex];
   const isFirstStep = eventStepIndex === 0;
   const isExplorer = progressState.ageBand === "explorer";
-  const isPracticalExplorerMission = isExplorer && ["meet-your-team", "everyone-has-an-idea", "missing-task", "big-mistake", "angry-customer", "better-idea", "team-conflict", "motivation-problem", "the-deadline", "pressure-test"].includes(mission.id);
+  const isPracticalExplorerMission = isExplorer && ["meet-your-team", "first-challenge", "everyone-has-an-idea", "missing-task", "big-mistake", "angry-customer", "better-idea", "team-conflict", "motivation-problem", "the-deadline", "pressure-test"].includes(mission.id);
 
   const title = t(`leadershipQuest.missions.${mission.id}.title`);
   const dialogueLines = isFirstStep && !allEventsAnswered ? (t.raw(`leadershipQuest.missions.${mission.id}.dialogue`) as { character: string; text: string }[]) : undefined;
@@ -308,6 +308,16 @@ function MissionEventBody({
         uiLocale={uiLocale}
         isResolved={isResolved}
         onComplete={(choiceKey) => onEffect(eventId, choiceKey)}
+      />
+    );
+  }
+
+  if (isExplorer && eventId === "first-challenge-match") {
+    return (
+      <ExplorerBuildFirstProject
+        uiLocale={uiLocale}
+        isResolved={isResolved}
+        onComplete={() => onEffect(eventId, "completed")}
       />
     );
   }
@@ -745,6 +755,117 @@ function ExplorerTeamFeeling({
       <div role="status" aria-live="polite" className="min-h-12 text-3xl">
         <span aria-hidden="true">{isResolved ? "🙂 · 🙂 · 🙂 · 🙂 · 🙂 · ✨" : "👀"}</span>
         <span className="sr-only">{isResolved ? t("leadershipQuest.missions.meet-your-team.outro") : ""}</span>
+      </div>
+    </section>
+  );
+}
+
+const EXPLORER_FIRST_PROJECT_ROLES = [
+  { characterId: "nadia", taskId: "design-the-poster", avatar: "👧🏽", taskIcon: "🎨" },
+  { characterId: "oren", taskId: "build-the-display", avatar: "🧒🏻", taskIcon: "🛠️" },
+  { characterId: "priya", taskId: "explain-it-to-visitors", avatar: "👧🏾", taskIcon: "💬" },
+  { characterId: "theo", taskId: "make-the-plan", avatar: "🧒🏼", taskIcon: "📋" },
+] as const;
+
+function ExplorerBuildFirstProject({
+  uiLocale,
+  isResolved,
+  onComplete,
+}: {
+  uiLocale: string;
+  isResolved: boolean;
+  onComplete: () => void;
+}) {
+  const t = useTranslations();
+  const [selectedPerson, setSelectedPerson] = useState<string | null>(null);
+  const [assignedPeople, setAssignedPeople] = useState<string[]>([]);
+  const [needsRetry, setNeedsRetry] = useState(false);
+  const selectedRole = EXPLORER_FIRST_PROJECT_ROLES.find((role) => role.characterId === selectedPerson);
+  const narration = [
+    t("leadershipQuest.missions.first-challenge.alertText"),
+    ...EXPLORER_FIRST_PROJECT_ROLES.map((role) => t(`leadershipQuest.missions.first-challenge.tasks.${role.taskId}`)),
+  ].join(". ");
+
+  function choosePerson(characterId: string) {
+    if (assignedPeople.includes(characterId)) return;
+    setSelectedPerson(characterId);
+    setNeedsRetry(false);
+  }
+
+  function assignTask(taskId: string) {
+    if (!selectedRole) return;
+    if (selectedRole.taskId !== taskId) {
+      setNeedsRetry(true);
+      setSelectedPerson(null);
+      return;
+    }
+    const nextAssigned = [...assignedPeople, selectedRole.characterId];
+    setAssignedPeople(nextAssigned);
+    setSelectedPerson(null);
+    setNeedsRetry(false);
+    if (nextAssigned.length === EXPLORER_FIRST_PROJECT_ROLES.length) onComplete();
+  }
+
+  return (
+    <section data-first-project className="space-y-4 rounded-xl bg-white p-4 text-center">
+      <ReadAloudButton text={narration} uiLocale={uiLocale} />
+
+      <div aria-hidden="true" className="min-h-20 text-4xl">
+        {isResolved
+          ? EXPLORER_FIRST_PROJECT_ROLES.map((role) => <span key={role.characterId}>{role.avatar}{role.taskIcon} </span>)
+          : selectedRole
+            ? <span>{selectedRole.avatar} → ❓</span>
+            : <span>{needsRetry ? "😕 · ↻" : "🏗️ · 👀"}</span>}
+      </div>
+
+      {!isResolved && (
+        <>
+          <div className="grid grid-cols-4 gap-2">
+            {EXPLORER_FIRST_PROJECT_ROLES.map((role) => (
+              <button
+                key={role.characterId}
+                type="button"
+                data-project-person={role.characterId}
+                aria-label={t(`leadershipQuest.characters.${role.characterId}.name`)}
+                aria-pressed={selectedPerson === role.characterId}
+                disabled={assignedPeople.includes(role.characterId)}
+                className={[
+                  "min-h-20 min-w-0 rounded-xl border-2 text-3xl disabled:opacity-40 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal",
+                  selectedPerson === role.characterId ? "border-teal bg-teal/15" : "border-teal/60 bg-teal/5",
+                ].join(" ")}
+                onClick={() => choosePerson(role.characterId)}
+              >
+                <span aria-hidden="true">{role.avatar}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            {EXPLORER_FIRST_PROJECT_ROLES.map((role) => {
+              const isAssigned = assignedPeople.includes(role.characterId);
+              return (
+                <button
+                  key={role.taskId}
+                  type="button"
+                  data-project-task={role.taskId}
+                  aria-label={t(`leadershipQuest.missions.first-challenge.tasks.${role.taskId}`)}
+                  disabled={!selectedRole || isAssigned}
+                  className="min-h-24 rounded-xl border-2 border-sun/70 bg-sun/10 text-4xl disabled:opacity-40 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                  onClick={() => assignTask(role.taskId)}
+                >
+                  <span aria-hidden="true">{isAssigned ? `${role.avatar} ${role.taskIcon} ✅` : role.taskIcon}</span>
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
+
+      <div role="status" aria-live="polite" className="min-h-12 text-3xl">
+        <span aria-hidden="true">
+          {isResolved ? "🎨 · 🛠️ · 💬 · 📋 · ✨" : needsRetry ? "😕 · ↻" : `${"✅ ".repeat(assignedPeople.length)}👀`}
+        </span>
+        <span className="sr-only">{isResolved ? t("leadershipQuest.missions.first-challenge.outro") : needsRetry ? t("common.tryAgain") : ""}</span>
       </div>
     </section>
   );
