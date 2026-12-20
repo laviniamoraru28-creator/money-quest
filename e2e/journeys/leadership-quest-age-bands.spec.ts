@@ -266,17 +266,28 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   await expect(scene).toBeVisible();
   await expect(scene.locator('.answer-label')).toHaveCount(0);
   await expect(page.locator('[data-leadership-player-avatar] video')).toHaveCount(0);
+  const resourceManager = page.locator('[data-project-teammate="resourceManager"]');
+  await expect(resourceManager).toHaveAttribute('data-emotion','worried');
+  await expect(resourceManager).toHaveAttribute('data-difficulty','broken-build');
+  await expect(resourceManager).toHaveAttribute('data-assisted','false');
+  await expect(resourceManager.locator('[data-project-teammate-state]')).toContainText('💥');
 
   await scene.locator('[data-mistake-choice="blame"]').press('Enter');
   await expect(scene.getByRole('status')).toContainText('😨');
   await scene.locator('[data-mistake-choice="private"]').press('Enter');
   await scene.locator('[data-rebuild-together]').click();
   await expect(scene.getByRole('status')).toContainText('✨');
+  await expect(resourceManager).toHaveAttribute('data-emotion','relieved');
+  await expect(resourceManager).toHaveAttribute('data-difficulty','broken-build');
+  await expect(resourceManager).toHaveAttribute('data-assisted','true');
+  await expect(resourceManager.locator('[data-project-teammate-state]')).toContainText('🤝');
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
 
   await page.reload();
   await expect(scene.getByRole('status')).toContainText('✨');
   await expect(scene.locator('[data-mistake-choice]')).toHaveCount(0);
+  await expect(resourceManager).toHaveAttribute('data-emotion','relieved');
+  await expect(resourceManager).toHaveAttribute('data-assisted','true');
  });
 }
 
@@ -302,18 +313,29 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   await expect(scene).toBeVisible();
   await expect(scene.locator('.answer-label')).toHaveCount(0);
   await expect(page.locator('[data-leadership-player-avatar] video')).toHaveCount(0);
+  const resourceManager = page.locator('[data-project-teammate="resourceManager"]');
+  await expect(resourceManager).toHaveAttribute('data-emotion','worried');
+  await expect(resourceManager).toHaveAttribute('data-difficulty','upset-customer');
+  await expect(resourceManager).toHaveAttribute('data-assisted','false');
+  await expect(resourceManager.locator('[data-project-teammate-state]')).toContainText('🗯️');
 
   await scene.locator('[data-customer-choice="argue"]').press('Enter');
   await expect(scene.getByRole('status')).toContainText('😡');
   await scene.locator('[data-customer-choice="listen"]').press('Enter');
   await scene.locator('[data-fix-customer-item]').click();
   await expect(scene.getByRole('status')).toContainText('✨');
+  await expect(resourceManager).toHaveAttribute('data-emotion','calm');
+  await expect(resourceManager).toHaveAttribute('data-difficulty','upset-customer');
+  await expect(resourceManager).toHaveAttribute('data-assisted','true');
+  await expect(resourceManager.locator('[data-project-teammate-state]')).toContainText('🤝');
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
 
   await page.reload();
   await expect(scene.getByRole('status')).toContainText('✨');
   await expect(scene.locator('[data-customer-choice]')).toHaveCount(0);
   await expect(scene.locator('[data-fix-customer-item]')).toHaveCount(0);
+  await expect(resourceManager).toHaveAttribute('data-emotion','calm');
+  await expect(resourceManager).toHaveAttribute('data-assisted','true');
  });
 }
 
