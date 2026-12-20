@@ -144,6 +144,40 @@ export default function LeadershipQuestMissionPage() {
     }
   }, [addResource, collaborativeLoaded, explorerProject, progressState.ageBand, projectMaterialsName, teamEnergyName]);
 
+  useEffect(() => {
+    if (
+      !collaborativeLoaded ||
+      progressState.ageBand !== "explorer" ||
+      !mission ||
+      !explorerProject ||
+      explorerProject.resources.length < 2
+    ) return;
+    const eventId = mission.eventIds.find(
+      (candidate) =>
+        state.leadershipChoices[candidate] !== undefined &&
+        !explorerProject.decisions.some((decision) => decision.eventId === candidate)
+    );
+    if (!eventId) return;
+    const choiceKey = state.leadershipChoices[eventId];
+    if (choiceKey === undefined) return;
+    const meta = explorerProjectEventMeta(eventId);
+    recordProjectDecision(
+      EXPLORER_LEADERSHIP_PROJECT_ID,
+      eventId,
+      choiceKey,
+      `leadershipQuest.missions.${mission.id}.outro`,
+      eventId === "final-challenge-choice-2" ? 10 : 5,
+      meta
+    );
+  }, [
+    collaborativeLoaded,
+    explorerProject,
+    mission,
+    progressState.ageBand,
+    recordProjectDecision,
+    state.leadershipChoices,
+  ]);
+
   if (!isLoaded || !progressLoaded) {
     return <div className="grid min-h-screen place-items-center bg-fog text-ink/70">{t("common.loading")}</div>;
   }
@@ -173,17 +207,6 @@ export default function LeadershipQuestMissionPage() {
     const tag = LQ_EFFECTS[eventId]?.[choiceKey]?.archetypeTag as LQArchetypeId | undefined;
     if (tag === "the-listener") awardBadge(LQ_BADGE_IDS.goodListener);
     if (tag === "the-problem-solver") awardBadge(LQ_BADGE_IDS.problemSolver);
-    if (progressState.ageBand === "explorer" && explorerProject && !explorerProject.decisions.some((decision) => decision.eventId === eventId)) {
-      const meta = explorerProjectEventMeta(eventId);
-      recordProjectDecision(
-        EXPLORER_LEADERSHIP_PROJECT_ID,
-        eventId,
-        choiceKey,
-        `leadershipQuest.missions.${mission!.id}.outro`,
-        eventId === "final-challenge-choice-2" ? 10 : 5,
-        meta
-      );
-    }
   }
 
   function handleFinishMission() {
