@@ -226,11 +226,19 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   await expect(scene.getByRole('status')).toContainText('😫');
   await scene.locator('[data-task-choice="together"]').click();
   await expect(scene.getByRole('status')).toContainText('✨');
+  const organizer = page.locator('[data-project-teammate="organizer"]');
+  await expect(organizer).toHaveAttribute('data-emotion','relieved');
+  await expect(organizer).toHaveAttribute('data-difficulty','overloaded');
+  await expect(organizer).toHaveAttribute('data-assisted','true');
+  await expect(organizer.locator('[data-project-teammate-state]')).toContainText('🤝');
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
 
   await page.reload();
   await expect(scene.getByRole('status')).toContainText('✨');
   await expect(scene.locator('[data-task-choice]')).toHaveCount(0);
+  await expect(organizer).toHaveAttribute('data-emotion','relieved');
+  await expect(organizer).toHaveAttribute('data-difficulty','overloaded');
+  await expect(organizer).toHaveAttribute('data-assisted','true');
  });
 }
 
@@ -243,6 +251,7 @@ test('Builder keeps the missing-task investigation and decision choices', async 
  const choices = messages.leadershipQuest.missions['missing-task'].events['missing-task-choice'].choices as {key: string; label: string}[];
  for (const choice of choices) await expect(page.getByRole('button', {name: choice.label, exact: true})).toBeVisible();
  await expect(page.locator('[data-share-missing-task]')).toHaveCount(0);
+ await expect(page.locator('[data-explorer-project-status]')).toHaveCount(0);
 });
 
 for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
@@ -372,6 +381,13 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   await notice.locator('[data-conflict-signal="blame"]').press('Enter');
   await notice.locator('[data-pause-conflict]').click();
   await expect(notice.getByRole('status')).toContainText('✨');
+  const organizer = page.locator('[data-project-teammate="organizer"]');
+  const communicator = page.locator('[data-project-teammate="communicator"]');
+  for (const teammate of [organizer,communicator]) {
+   await expect(teammate).toHaveAttribute('data-emotion','upset');
+   await expect(teammate).toHaveAttribute('data-difficulty','disagreement');
+   await expect(teammate).toHaveAttribute('data-assisted','false');
+  }
   await page.locator('[data-continue-event="team-conflict-spot"]').click();
 
   const resolve = page.locator('[data-resolve-conflict]');
@@ -382,6 +398,12 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   await resolve.locator('[data-hear-side="theo"]').press('Enter');
   await resolve.locator('[data-find-common-ground]').click();
   await expect(resolve.getByRole('status')).toContainText('✨');
+  for (const teammate of [organizer,communicator]) {
+   await expect(teammate).toHaveAttribute('data-emotion','calm');
+   await expect(teammate).toHaveAttribute('data-difficulty','disagreement');
+   await expect(teammate).toHaveAttribute('data-assisted','true');
+   await expect(teammate.locator('[data-project-teammate-state]')).toContainText('🤝');
+  }
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
 
   await page.reload();
@@ -390,6 +412,10 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   await page.locator('[data-continue-event="team-conflict-spot"]').click();
   await expect(resolve.getByRole('status')).toContainText('✨');
   await expect(resolve.locator('[data-hear-side]')).toHaveCount(0);
+  for (const teammate of [organizer,communicator]) {
+   await expect(teammate).toHaveAttribute('data-emotion','calm');
+   await expect(teammate).toHaveAttribute('data-assisted','true');
+  }
  });
 }
 
@@ -402,6 +428,7 @@ test('Builder keeps the original Team Conflict spot mechanic', async ({page}) =>
  for (const label of Object.values(items)) await expect(page.getByRole('button', {name: label as string, exact: true})).toBeVisible();
  await expect(page.locator('[data-notice-conflict]')).toHaveCount(0);
  await expect(page.locator('[data-resolve-conflict]')).toHaveCount(0);
+ await expect(page.locator('[data-explorer-project-status]')).toHaveCount(0);
 });
 
 for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
@@ -421,6 +448,11 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   await notice.locator('[data-energy-signal="ignored"]').press('Enter');
   await notice.locator('[data-check-low-energy]').click();
   await expect(notice.getByRole('status')).toContainText('✨');
+  const organizer = page.locator('[data-project-teammate="organizer"]');
+  await expect(organizer).toHaveAttribute('data-emotion','tired');
+  await expect(organizer).toHaveAttribute('data-difficulty','low-energy');
+  await expect(organizer).toHaveAttribute('data-assisted','false');
+  await expect(organizer.locator('[data-project-teammate-state]')).toContainText('🪫');
   await page.locator('[data-continue-event="motivation-problem-spot"]').click();
 
   const restore = page.locator('[data-restore-team-energy]');
@@ -431,6 +463,10 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   await restore.locator('[data-give-team-break]').click();
   await restore.locator('[data-restart-together]').click();
   await expect(restore.getByRole('status')).toContainText('✨');
+  await expect(organizer).toHaveAttribute('data-emotion','energized');
+  await expect(organizer).toHaveAttribute('data-difficulty','low-energy');
+  await expect(organizer).toHaveAttribute('data-assisted','true');
+  await expect(organizer.locator('[data-project-teammate-state]')).toContainText('🔋');
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
 
   await page.reload();
@@ -439,6 +475,8 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   await page.locator('[data-continue-event="motivation-problem-spot"]').click();
   await expect(restore.getByRole('status')).toContainText('✨');
   await expect(restore.locator('[data-energy-choice]')).toHaveCount(0);
+  await expect(organizer).toHaveAttribute('data-emotion','energized');
+  await expect(organizer).toHaveAttribute('data-assisted','true');
  });
 }
 
@@ -451,6 +489,7 @@ test('Builder keeps the original Motivation Problem spot mechanic', async ({page
  for (const label of Object.values(items)) await expect(page.getByRole('button', {name: label as string, exact: true})).toBeVisible();
  await expect(page.locator('[data-notice-low-energy]')).toHaveCount(0);
  await expect(page.locator('[data-restore-team-energy]')).toHaveCount(0);
+ await expect(page.locator('[data-explorer-project-status]')).toHaveCount(0);
 });
 
 for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
