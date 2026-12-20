@@ -44,7 +44,7 @@ export const leadershipAgeScenarioDrafts = [
   {
     missionId: "team-conflict",
     builder: { situation: "Two teammates need the same scissors at once.", action: "Hear both needs, arrange a turn or alternate tool, and check agreement.", consequence: "Both tasks can continue without forcing either teammate to give up.", transfer: "Find a solution that respects both needs." },
-    strategist: { situation: "Two project leads disagree about whether to cut testing to meet a deadline.", action: "Separate positions from interests; negotiate a smaller safe scope and document agreement.", consequence: "Cutting safety checks leaves an unresolved risk; reducing optional scope protects essential work.", transfer: "Identify a non-negotiable constraint and a negotiable trade-off." },
+    strategist: { situation: "Two teams disagree about how to welcome visitors in a shared workshop with one entrance.", action: "Identify what each team needs. Compare a brief timed welcome with a quiet visual welcome, and agree how to test access.", consequence: "The team retains a welcoming start and checks that every visitor can join and follow the instructions.", transfer: "If the welcome display blocks the entrance, revise the setup while keeping both teams’ goals in view." },
   },
   {
     missionId: "motivation-problem",
