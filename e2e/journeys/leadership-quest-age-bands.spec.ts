@@ -4,6 +4,53 @@ import AxeBuilder from '@axe-core/playwright';
 import {createDefaultState as createLocalProgressDefault} from '../../src/lib/local-progress/state';
 import {LQ_PRESSURE_TEST_ITEMS,LQ_PRESSURE_TEST_BUCKET_KEYS} from '../../src/content/leadership-quest/structures';
 const messages=JSON.parse(readFileSync('messages/en.json','utf8'));
+const explorerProjectId='explorer-team-showcase';
+const explorerProjectPriorEventIds=[
+ 'meet-your-team-match','meet-your-team-reflection','first-challenge-match',
+ 'everyone-has-an-idea-choice','missing-task-choice','big-mistake-choice',
+ 'angry-customer-choice','better-idea-choice','team-conflict-spot','team-conflict-choice',
+ 'motivation-problem-spot','motivation-problem-choice','the-deadline-allocate',
+ 'the-deadline-choice','pressure-test-sort','pressure-test-reflection',
+] as const;
+const explorerProjectBeforeFinal={
+ byBand:{
+  explorer:{
+   projects:{
+    [explorerProjectId]:{
+     id:explorerProjectId,
+     name:'Team showcase',
+     createdAt:'2026-12-20T00:00:00.000Z',
+     roles:{
+      leader:{roleId:'leader',holder:'child',teammateName:null},
+      organizer:{roleId:'organizer',holder:'teammate',teammateName:'Theo'},
+      communicator:{roleId:'communicator',holder:'teammate',teammateName:'Priya'},
+      resourceManager:{roleId:'resourceManager',holder:'teammate',teammateName:'Oren'},
+     },
+     teammates:{
+      organizer:{emotionId:null,difficultyId:null,assistanceGiven:false},
+      communicator:{emotionId:null,difficultyId:null,assistanceGiven:false},
+      resourceManager:{emotionId:null,difficultyId:null,assistanceGiven:false},
+     },
+     resources:[
+      {id:'energy',name:'Energy',amount:4},
+      {id:'materials',name:'Materials',amount:4},
+     ],
+     decisions:explorerProjectPriorEventIds.map((eventId,index)=>({
+      id:`prior-${index}`,
+      eventId,
+      choiceKey:'completed',
+      consequenceKey:'leadershipQuest.missions.first-challenge.outro',
+      timestamp:`2026-12-20T00:00:${String(index).padStart(2,'0')}.000Z`,
+      kind:'decision',
+      involvedRoleIds:[],
+     })),
+     progressPercent:80,
+    },
+   },
+   activeProjectId:explorerProjectId,
+  },
+ },
+};
 
 for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
  test(`${locale}: Explorer assigns visual team roles, retries and shares a feeling`, async ({page}) => {
@@ -63,7 +110,14 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   }, {localProgress: {...createLocalProgressDefault(), ageBand: 'explorer'}});
   await page.goto(`/${locale}/leadership-quest/missions/first-challenge`);
   const project = page.locator('[data-first-project]');
+  const projectStatus = page.locator('[data-explorer-project-status]');
   await expect(project).toBeVisible();
+  await expect(projectStatus).toBeVisible();
+  await expect(projectStatus.locator('[data-project-role]')).toHaveCount(4);
+  await expect.poll(() => page.evaluate((projectId) => {
+   const saved=JSON.parse(localStorage.getItem('moneyquest_collaborative_projects_v1') ?? '{}');
+   return saved.byBand?.explorer?.projects?.[projectId]?.resources?.length ?? 0;
+  }, explorerProjectId)).toBe(2);
   await expect(project.locator('.answer-label')).toHaveCount(0);
   await expect(page.locator('[data-leadership-player-avatar] video')).toHaveCount(0);
 
@@ -82,6 +136,12 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
    await project.locator(`[data-project-task="${task}"]`).press('Enter');
   }
   await expect(project.getByRole('status')).toContainText('✨');
+  await expect(projectStatus.getByRole('progressbar')).toHaveAttribute('aria-valuenow','5');
+  await expect.poll(() => page.evaluate((projectId) => {
+   const saved=JSON.parse(localStorage.getItem('moneyquest_collaborative_projects_v1') ?? '{}');
+   const stored=saved.byBand?.explorer?.projects?.[projectId];
+   return {progress:stored?.progressPercent,events:stored?.decisions?.map((entry:{eventId:string})=>entry.eventId)};
+  }, explorerProjectId)).toEqual({progress:5,events:['first-challenge-match']});
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
   await page.locator('[data-continue-event="first-challenge-match"]').click();
   await expect(page.getByRole('button', {name: localeMessages.leadershipQuest.finishMissionButton, exact:true})).toBeVisible();
@@ -90,6 +150,7 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   await expect(project.getByRole('status')).toContainText('✨');
   await expect(project.locator('[data-project-person]')).toHaveCount(0);
   await expect(project.locator('[data-project-task]')).toHaveCount(0);
+  await expect(projectStatus.getByRole('progressbar')).toHaveAttribute('aria-valuenow','5');
  });
 }
 
@@ -101,6 +162,7 @@ test('Builder keeps the original First Challenge text match', async ({page}) => 
  await expect(page.getByRole('button', {name: messages.leadershipQuest.missions['first-challenge'].tasks['design-the-poster'], exact:true})).toBeVisible();
  await expect(page.getByRole('button', {name: messages.leadershipQuest.characters.nadia.name, exact:true})).toBeVisible();
  await expect(page.locator('[data-first-project]')).toHaveCount(0);
+ await expect(page.locator('[data-explorer-project-status]')).toHaveCount(0);
 });
 
 /** Explorer learns inclusion by assembling a shared plan with two virtual
@@ -510,13 +572,16 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
  const localeMessages=JSON.parse(readFileSync(`messages/${locale}.json`,'utf8'));
  test(`${locale}: Explorer coordinates, trusts and celebrates the final project`, async ({page}) => {
   await page.setViewportSize({width: 320, height: 760});
-  await page.addInitScript(({localProgress}) => {
+  await page.addInitScript(({localProgress,collaborativeProject}) => {
    localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
    localStorage.setItem('moneyquest_accessibility_prefs_v1', JSON.stringify({reducedMotion:true,focusMode:false}));
-  }, {localProgress: {...createLocalProgressDefault(), ageBand: 'explorer'}});
+   localStorage.setItem('moneyquest_collaborative_projects_v1', JSON.stringify(collaborativeProject));
+  }, {localProgress: {...createLocalProgressDefault(), ageBand: 'explorer'}, collaborativeProject:explorerProjectBeforeFinal});
   await page.goto(`/${locale}/leadership-quest/missions/final-challenge`);
   const project = page.locator('[data-final-project]');
+  const projectStatus = page.locator('[data-explorer-project-status]');
   await expect(project).toBeVisible();
+  await expect(projectStatus.getByRole('progressbar')).toHaveAttribute('aria-valuenow','80');
   await expect(project.locator('.answer-label')).toHaveCount(0);
   await expect(page.locator('[data-leadership-player-avatar] video')).toHaveCount(0);
 
@@ -538,6 +603,7 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   await expect(trust.getByRole('status')).toContainText('😣');
   await trust.locator('[data-final-choice="ask-for-a-quick-check-in"]').press('Enter');
   await expect(trust.getByRole('status')).toContainText('✨');
+  await expect(projectStatus.getByRole('progressbar')).toHaveAttribute('aria-valuenow','90');
 
   await page.reload();
   await page.locator('[data-continue-event="final-challenge-match"]').click();
@@ -551,6 +617,12 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   await expect(celebrate.getByRole('status')).toContainText('😴');
   await celebrate.locator('[data-final-choice="celebrate-what-the-team-achieved"]').press('Enter');
   await expect(celebrate.getByRole('status')).toContainText('✨');
+  await expect(projectStatus.getByRole('progressbar')).toHaveAttribute('aria-valuenow','100');
+  await expect.poll(() => page.evaluate((projectId) => {
+   const saved=JSON.parse(localStorage.getItem('moneyquest_collaborative_projects_v1') ?? '{}');
+   const stored=saved.byBand?.explorer?.projects?.[projectId];
+   return {progress:stored?.progressPercent,count:stored?.decisions?.length};
+  }, explorerProjectId)).toEqual({progress:100,count:19});
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
   await page.locator('[data-continue-event="final-challenge-choice-2"]').click();
   await expect(page.getByRole('button', {name: localeMessages.leadershipQuest.finishMissionButton, exact:true})).toBeVisible();
@@ -565,6 +637,7 @@ test('Builder keeps the original Final Challenge match and decisions', async ({p
  await expect(page.getByRole('button', {name: messages.leadershipQuest.missions['final-challenge'].tasks['come-up-with-the-idea'], exact:true})).toBeVisible();
  await expect(page.locator('[data-final-project]')).toHaveCount(0);
  await expect(page.locator('[data-final-decision]')).toHaveCount(0);
+ await expect(page.locator('[data-explorer-project-status]')).toHaveCount(0);
 });
 
 test('Explorer\'s visual inclusion activity has no accessibility violations and fits a 320px mobile screen', async ({page}) => {
