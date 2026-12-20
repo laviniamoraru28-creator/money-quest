@@ -40,7 +40,36 @@ import { ReadAloudButton } from "@/components/ui/ReadAloudButton";
 import { explorerSpeechLang } from "@/lib/explorer/speech-lang";
 
 type LQRoundKind = "match" | "spot" | "allocate" | "sort" | "mission";
-const EXPLORER_LEADERSHIP_PROJECT_ID = "explorer-team-showcase";
+const EXPLORER_LEADERSHIP_PROJECTS = [
+  {
+    id: "explorer-community-garden",
+    nameMissionId: "first-challenge",
+    missionIds: ["meet-your-team", "first-challenge", "everyone-has-an-idea", "missing-task"],
+  },
+  {
+    id: "explorer-community-fair",
+    nameMissionId: "better-idea",
+    missionIds: ["big-mistake", "angry-customer", "better-idea", "team-conflict"],
+  },
+  {
+    id: "explorer-accessible-exhibition",
+    nameMissionId: "final-challenge",
+    missionIds: ["motivation-problem", "the-deadline", "pressure-test", "final-challenge"],
+  },
+] as const;
+
+function explorerProjectForMission(missionId: string) {
+  return EXPLORER_LEADERSHIP_PROJECTS.find((project) =>
+    (project.missionIds as readonly string[]).includes(missionId)
+  );
+}
+
+function explorerProjectProgressDelta(projectId: string, eventId: string): number {
+  if (projectId === "explorer-accessible-exhibition") {
+    return eventId === "final-challenge-choice-2" ? 4 : 12;
+  }
+  return 20;
+}
 
 /** Every scoreable event id follows one of 5 naming suffixes, so which
  * mechanic renders it is derived from the id itself rather than a
@@ -239,6 +268,7 @@ function ExplorerPersistentProjectStatus({ project }: { project: CollaborativePr
   return (
     <section
       data-explorer-project-status
+      data-project-id={project.id}
       aria-label={t("leadershipQuest.teamStatus.title")}
       className="mb-sm rounded-xl border-2 border-teal/30 bg-teal/5 p-3"
     >
@@ -306,6 +336,7 @@ export default function LeadershipQuestMissionPage() {
     state: collaborativeState,
     isLoaded: collaborativeLoaded,
     startProject,
+    switchToProject,
     addResource,
     recordDecision: recordProjectDecision,
     setTeammateEmotion,
@@ -317,30 +348,52 @@ export default function LeadershipQuestMissionPage() {
 
   const missionId = params.missionId;
   const mission = getLQMissionById(missionId);
-  const explorerProject = collaborativeState.projects[EXPLORER_LEADERSHIP_PROJECT_ID];
-  const projectName = t("leadershipQuest.missions.final-challenge.title");
+  const explorerProjectDefinition = explorerProjectForMission(missionId);
+  const explorerProjectId = explorerProjectDefinition?.id;
+  const explorerProject = explorerProjectId ? collaborativeState.projects[explorerProjectId] : undefined;
+  const projectName = explorerProjectDefinition
+    ? t(`leadershipQuest.missions.${explorerProjectDefinition.nameMissionId}.title`)
+    : "";
   const teamEnergyName = t("leadershipQuest.teamStatus.energy");
   const projectMaterialsName = t("leadershipQuest.missions.first-challenge.tasks.build-the-display");
 
   useEffect(() => {
-    if (!collaborativeLoaded || progressState.ageBand !== "explorer" || explorerProject) return;
-    startProject(EXPLORER_LEADERSHIP_PROJECT_ID, projectName, "leader", {
+    if (!collaborativeLoaded || progressState.ageBand !== "explorer" || !explorerProjectId || explorerProject) return;
+    startProject(explorerProjectId, projectName, "leader", {
       organizer: t("leadershipQuest.characters.theo.name"),
       communicator: t("leadershipQuest.characters.priya.name"),
       resourceManager: t("leadershipQuest.characters.oren.name"),
     });
-  }, [collaborativeLoaded, explorerProject, progressState.ageBand, projectName, startProject, t]);
+  }, [collaborativeLoaded, explorerProject, explorerProjectId, progressState.ageBand, projectName, startProject, t]);
 
   useEffect(() => {
-    if (!collaborativeLoaded || progressState.ageBand !== "explorer" || !explorerProject) return;
+    if (
+      !collaborativeLoaded ||
+      progressState.ageBand !== "explorer" ||
+      !explorerProject ||
+      !explorerProjectId ||
+      collaborativeState.activeProjectId === explorerProjectId
+    ) return;
+    switchToProject(explorerProjectId);
+  }, [
+    collaborativeLoaded,
+    collaborativeState.activeProjectId,
+    explorerProject,
+    explorerProjectId,
+    progressState.ageBand,
+    switchToProject,
+  ]);
+
+  useEffect(() => {
+    if (!collaborativeLoaded || progressState.ageBand !== "explorer" || !explorerProject || !explorerProjectId) return;
     if (explorerProject.resources.length === 0) {
-      addResource(EXPLORER_LEADERSHIP_PROJECT_ID, teamEnergyName, 4);
+      addResource(explorerProjectId, teamEnergyName, 4);
       return;
     }
     if (explorerProject.resources.length === 1) {
-      addResource(EXPLORER_LEADERSHIP_PROJECT_ID, projectMaterialsName, 4);
+      addResource(explorerProjectId, projectMaterialsName, 4);
     }
-  }, [addResource, collaborativeLoaded, explorerProject, progressState.ageBand, projectMaterialsName, teamEnergyName]);
+  }, [addResource, collaborativeLoaded, explorerProject, explorerProjectId, progressState.ageBand, projectMaterialsName, teamEnergyName]);
 
   useEffect(() => {
     if (
@@ -348,6 +401,7 @@ export default function LeadershipQuestMissionPage() {
       progressState.ageBand !== "explorer" ||
       !mission ||
       !explorerProject ||
+      !explorerProjectId ||
       explorerProject.resources.length < 2
     ) return;
     const eventId = mission.eventIds.find(
@@ -360,16 +414,17 @@ export default function LeadershipQuestMissionPage() {
     if (choiceKey === undefined) return;
     const meta = explorerProjectEventMeta(eventId);
     recordProjectDecision(
-      EXPLORER_LEADERSHIP_PROJECT_ID,
+      explorerProjectId,
       eventId,
       choiceKey,
       `leadershipQuest.missions.${mission.id}.outro`,
-      eventId === "final-challenge-choice-2" ? 10 : 5,
+      explorerProjectProgressDelta(explorerProjectId, eventId),
       meta
     );
   }, [
     collaborativeLoaded,
     explorerProject,
+    explorerProjectId,
     mission,
     progressState.ageBand,
     recordProjectDecision,
@@ -377,27 +432,28 @@ export default function LeadershipQuestMissionPage() {
   ]);
 
   useEffect(() => {
-    if (!collaborativeLoaded || progressState.ageBand !== "explorer" || !explorerProject) return;
+    if (!collaborativeLoaded || progressState.ageBand !== "explorer" || !explorerProject || !explorerProjectId) return;
     const desiredStates = desiredExplorerTeammateStates(explorerProject, missionId);
     for (const desired of desiredStates) {
       const current = explorerProject.teammates[desired.roleId];
       if (!current) continue;
       if (current.emotionId !== desired.emotionId) {
-        setTeammateEmotion(EXPLORER_LEADERSHIP_PROJECT_ID, desired.roleId, desired.emotionId);
+        setTeammateEmotion(explorerProjectId, desired.roleId, desired.emotionId);
         return;
       }
       if (current.difficultyId !== desired.difficultyId) {
-        setTeammateDifficulty(EXPLORER_LEADERSHIP_PROJECT_ID, desired.roleId, desired.difficultyId);
+        setTeammateDifficulty(explorerProjectId, desired.roleId, desired.difficultyId);
         return;
       }
       if (desired.assistanceGiven && !current.assistanceGiven) {
-        giveAssistance(EXPLORER_LEADERSHIP_PROJECT_ID, desired.roleId);
+        giveAssistance(explorerProjectId, desired.roleId);
         return;
       }
     }
   }, [
     collaborativeLoaded,
     explorerProject,
+    explorerProjectId,
     giveAssistance,
     missionId,
     progressState.ageBand,
