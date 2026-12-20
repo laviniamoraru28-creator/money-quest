@@ -361,18 +361,28 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   await expect(scene).toBeVisible();
   await expect(scene.locator('.answer-label')).toHaveCount(0);
   await expect(page.locator('[data-leadership-player-avatar] video')).toHaveCount(0);
+  const communicator = page.locator('[data-project-teammate="communicator"]');
+  await expect(communicator).toHaveAttribute('data-emotion','worried');
+  await expect(communicator).toHaveAttribute('data-difficulty','ignored-idea');
+  await expect(communicator).toHaveAttribute('data-assisted','false');
+  await expect(communicator.locator('[data-project-teammate-state]')).toContainText('💡');
 
   await scene.locator('[data-idea-plan="original"]').press('Enter');
   await expect(scene.getByRole('status')).toContainText('💥');
   await scene.locator('[data-idea-plan="team"]').press('Enter');
   await scene.locator('[data-combine-better-idea]').click();
   await expect(scene.getByRole('status')).toContainText('✨');
+  await expect(communicator).toHaveAttribute('data-emotion','proud');
+  await expect(communicator).toHaveAttribute('data-assisted','true');
+  await expect(communicator.locator('[data-project-teammate-state]')).toContainText('🤝');
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
 
   await page.reload();
   await expect(scene.getByRole('status')).toContainText('✨');
   await expect(scene.locator('[data-idea-plan]')).toHaveCount(0);
   await expect(scene.locator('[data-combine-better-idea]')).toHaveCount(0);
+  await expect(communicator).toHaveAttribute('data-emotion','proud');
+  await expect(communicator).toHaveAttribute('data-assisted','true');
  });
 }
 
@@ -384,6 +394,7 @@ test('Builder keeps all Better Idea decision trade-offs', async ({page}) => {
  const choices = messages.leadershipQuest.missions['better-idea'].events['better-idea-choice'].choices as {key: string; label: string}[];
  for (const choice of choices) await expect(page.getByRole('button', {name: choice.label, exact: true})).toBeVisible();
  await expect(page.locator('[data-build-better-idea]')).toHaveCount(0);
+ await expect(page.locator('[data-explorer-project-status]')).toHaveCount(0);
 });
 
 for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
@@ -526,6 +537,11 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   await expect(priorities).toBeVisible();
   await expect(priorities.locator('.answer-label')).toHaveCount(0);
   await expect(page.locator('[data-leadership-player-avatar] video')).toHaveCount(0);
+  const organizer = page.locator('[data-project-teammate="organizer"]');
+  await expect(organizer).toHaveAttribute('data-emotion','worried');
+  await expect(organizer).toHaveAttribute('data-difficulty','deadline-pressure');
+  await expect(organizer).toHaveAttribute('data-assisted','false');
+  await expect(organizer.locator('[data-project-teammate-state]')).toContainText('⏳');
 
   await priorities.locator('[data-deadline-task="polish-the-design"]').press('Enter');
   await priorities.locator('[data-deadline-task="extra-nice-to-have"]').press('Enter');
@@ -545,6 +561,9 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   await sharedPlan.locator('[data-consult-deadline-teammate="two"]').press('Enter');
   await sharedPlan.locator('[data-build-shared-deadline-plan]').click();
   await expect(sharedPlan.getByRole('status')).toContainText('✨');
+  await expect(organizer).toHaveAttribute('data-emotion','calm');
+  await expect(organizer).toHaveAttribute('data-assisted','true');
+  await expect(organizer.locator('[data-project-teammate-state]')).toContainText('🤝');
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
 
   await page.reload();
@@ -553,6 +572,8 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   await page.locator('[data-continue-event="the-deadline-allocate"]').click();
   await expect(sharedPlan.getByRole('status')).toContainText('✨');
   await expect(sharedPlan.locator('[data-consult-deadline-teammate]')).toHaveCount(0);
+  await expect(organizer).toHaveAttribute('data-emotion','calm');
+  await expect(organizer).toHaveAttribute('data-assisted','true');
  });
 }
 
@@ -565,6 +586,7 @@ test('Builder keeps the original Deadline allocation mechanic and decision choic
  await expect(page.getByText(messages.leadershipQuest.missions['the-deadline'].tasks['fix-the-known-problem'], {exact: true})).toBeVisible();
  await expect(page.locator('[data-protect-deadline]')).toHaveCount(0);
  await expect(page.locator('[data-share-deadline-plan]')).toHaveCount(0);
+ await expect(page.locator('[data-explorer-project-status]')).toHaveCount(0);
 });
 
 for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
@@ -579,6 +601,14 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   await expect(triage).toBeVisible();
   await expect(triage.locator('.answer-label')).toHaveCount(0);
   await expect(page.locator('[data-leadership-player-avatar] video')).toHaveCount(0);
+  const communicator = page.locator('[data-project-teammate="communicator"]');
+  const resourceManager = page.locator('[data-project-teammate="resourceManager"]');
+  for (const teammate of [communicator,resourceManager]) {
+   await expect(teammate).toHaveAttribute('data-emotion','stressed');
+   await expect(teammate).toHaveAttribute('data-difficulty','time-pressure');
+   await expect(teammate).toHaveAttribute('data-assisted','false');
+   await expect(teammate.locator('[data-project-teammate-state]')).toContainText('⏳');
+  }
 
   await triage.locator('[data-pressure-item="a-small-typo-in-the-document"]').press('Enter');
   await triage.locator('[data-pressure-item="a-teammate-is-stuck-and-blocked"]').press('Enter');
@@ -601,6 +631,11 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   await share.locator('[data-pressure-helper="two"]').press('Enter');
   await share.locator('[data-restart-pressure-together]').click();
   await expect(share.getByRole('status')).toContainText('✨');
+  for (const teammate of [communicator,resourceManager]) {
+   await expect(teammate).toHaveAttribute('data-emotion','calm');
+   await expect(teammate).toHaveAttribute('data-assisted','true');
+   await expect(teammate.locator('[data-project-teammate-state]')).toContainText('🤝');
+  }
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
 
   await page.reload();
@@ -609,6 +644,10 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   await page.locator('[data-continue-event="pressure-test-sort"]').click();
   await expect(share.getByRole('status')).toContainText('✨');
   await expect(share.locator('[data-pressure-helper]')).toHaveCount(0);
+  for (const teammate of [communicator,resourceManager]) {
+   await expect(teammate).toHaveAttribute('data-emotion','calm');
+   await expect(teammate).toHaveAttribute('data-assisted','true');
+  }
  });
 }
 
@@ -627,6 +666,7 @@ test('Builder keeps all original Pressure Test sort items and buckets', async ({
  }
  await expect(page.locator('[data-triage-pressure]')).toHaveCount(0);
  await expect(page.locator('[data-share-pressure]')).toHaveCount(0);
+ await expect(page.locator('[data-explorer-project-status]')).toHaveCount(0);
 });
 
 for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
