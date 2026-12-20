@@ -64,6 +64,13 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   await expect(roles).toBeVisible();
   await expect(roles.locator('.answer-label')).toHaveCount(0);
   await expect(page.locator('[data-leadership-player-avatar] video')).toHaveCount(0);
+  const teammates = ['organizer','communicator','resourceManager'].map((role) => page.locator(`[data-project-teammate="${role}"]`));
+  for (const teammate of teammates) {
+   await expect(teammate).toHaveAttribute('data-emotion','unsure');
+   await expect(teammate).toHaveAttribute('data-difficulty','role-unclear');
+   await expect(teammate).toHaveAttribute('data-assisted','false');
+   await expect(teammate.locator('[data-project-teammate-state]')).toContainText('❓');
+  }
 
   await roles.locator('[data-team-role="fix-something-broken"]').press('Enter');
   await expect(roles.getByRole('status')).toContainText('😕');
@@ -71,6 +78,11 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
    await roles.locator(`[data-team-role="${taskId}"]`).press('Enter');
   }
   await expect(roles.getByRole('status')).toContainText('✨');
+  for (const teammate of teammates) {
+   await expect(teammate).toHaveAttribute('data-emotion','ready');
+   await expect(teammate).toHaveAttribute('data-assisted','true');
+   await expect(teammate.locator('[data-project-teammate-state]')).toContainText('🤝');
+  }
   await expect(page.getByText(messages.leadershipQuest.characters.nadia.personality, {exact:true})).toHaveCount(0);
   await page.locator('[data-continue-event="meet-your-team-match"]').click();
 
@@ -86,6 +98,10 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   await page.locator('[data-continue-event="meet-your-team-match"]').click();
   await expect(feeling.getByRole('status')).toContainText('✨');
   await expect(feeling.locator('[data-team-feeling-choice]')).toHaveCount(0);
+  for (const teammate of teammates) {
+   await expect(teammate).toHaveAttribute('data-emotion','ready');
+   await expect(teammate).toHaveAttribute('data-assisted','true');
+  }
  });
 }
 
@@ -98,6 +114,7 @@ test('Builder keeps the original Meet Your Team text match and reflection', asyn
  await expect(page.getByRole('button', {name: messages.leadershipQuest.characters.nadia.name, exact:true})).toBeVisible();
  await expect(page.locator('[data-meet-team]')).toHaveCount(0);
  await expect(page.locator('[data-team-feeling]')).toHaveCount(0);
+ await expect(page.locator('[data-explorer-project-status]')).toHaveCount(0);
 });
 
 for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
@@ -114,6 +131,13 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   await expect(project).toBeVisible();
   await expect(projectStatus).toBeVisible();
   await expect(projectStatus.locator('[data-project-role]')).toHaveCount(4);
+  const teammates = ['organizer','communicator','resourceManager'].map((role) => page.locator(`[data-project-teammate="${role}"]`));
+  for (const teammate of teammates) {
+   await expect(teammate).toHaveAttribute('data-emotion','focused');
+   await expect(teammate).toHaveAttribute('data-difficulty','project-setup');
+   await expect(teammate).toHaveAttribute('data-assisted','false');
+   await expect(teammate.locator('[data-project-teammate-state]')).toContainText('🧩');
+  }
   await expect.poll(() => page.evaluate((projectId) => {
    const saved=JSON.parse(localStorage.getItem('moneyquest_collaborative_projects_v1') ?? '{}');
    return saved.byBand?.explorer?.projects?.[projectId]?.resources?.length ?? 0;
@@ -136,6 +160,11 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
    await project.locator(`[data-project-task="${task}"]`).press('Enter');
   }
   await expect(project.getByRole('status')).toContainText('✨');
+  for (const teammate of teammates) {
+   await expect(teammate).toHaveAttribute('data-emotion','proud');
+   await expect(teammate).toHaveAttribute('data-assisted','true');
+   await expect(teammate.locator('[data-project-teammate-state]')).toContainText('🤝');
+  }
   await expect(projectStatus.getByRole('progressbar')).toHaveAttribute('aria-valuenow','5');
   await expect.poll(() => page.evaluate((projectId) => {
    const saved=JSON.parse(localStorage.getItem('moneyquest_collaborative_projects_v1') ?? '{}');
@@ -151,6 +180,10 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   await expect(project.locator('[data-project-person]')).toHaveCount(0);
   await expect(project.locator('[data-project-task]')).toHaveCount(0);
   await expect(projectStatus.getByRole('progressbar')).toHaveAttribute('aria-valuenow','5');
+  for (const teammate of teammates) {
+   await expect(teammate).toHaveAttribute('data-emotion','proud');
+   await expect(teammate).toHaveAttribute('data-assisted','true');
+  }
  });
 }
 
@@ -180,6 +213,11 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   await expect(scene).toBeVisible();
   await expect(scene.locator('.answer-label')).toHaveCount(0);
   await expect(page.locator('[data-leadership-player-avatar] video')).toHaveCount(0);
+  const resourceManager = page.locator('[data-project-teammate="resourceManager"]');
+  await expect(resourceManager).toHaveAttribute('data-emotion','left-out');
+  await expect(resourceManager).toHaveAttribute('data-difficulty','idea-exclusion');
+  await expect(resourceManager).toHaveAttribute('data-assisted','false');
+  await expect(resourceManager.locator('[data-project-teammate-state]')).toContainText('🚫');
 
   const first = scene.locator('[data-idea-person="nadia"]');
   const second = scene.locator('[data-idea-person="oren"]');
@@ -189,11 +227,16 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   await second.press('Enter');
   await scene.locator('[data-share-ideas]').press('Enter');
   await expect(scene.getByRole('status')).toContainText('✨');
+  await expect(resourceManager).toHaveAttribute('data-emotion','included');
+  await expect(resourceManager).toHaveAttribute('data-assisted','true');
+  await expect(resourceManager.locator('[data-project-teammate-state]')).toContainText('🤝');
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
 
   await page.reload();
   await expect(scene.getByRole('status')).toContainText('✨');
   await expect(scene.locator('[data-share-ideas]')).toHaveCount(0);
+  await expect(resourceManager).toHaveAttribute('data-emotion','included');
+  await expect(resourceManager).toHaveAttribute('data-assisted','true');
  });
 }
 
@@ -206,6 +249,7 @@ test('Builder keeps the four meaningful decision trade-offs', async ({page}) => 
  expect(choices).toHaveLength(4);
  for (const choice of choices) await expect(page.getByRole('button', {name: choice.label, exact: true})).toBeVisible();
  await expect(page.locator('[data-include-every-idea]')).toHaveCount(0);
+ await expect(page.locator('[data-explorer-project-status]')).toHaveCount(0);
 });
 
 for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
@@ -685,6 +729,13 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   await expect(projectStatus.getByRole('progressbar')).toHaveAttribute('aria-valuenow','80');
   await expect(project.locator('.answer-label')).toHaveCount(0);
   await expect(page.locator('[data-leadership-player-avatar] video')).toHaveCount(0);
+  const teammates = ['organizer','communicator','resourceManager'].map((role) => page.locator(`[data-project-teammate="${role}"]`));
+  for (const teammate of teammates) {
+   await expect(teammate).toHaveAttribute('data-emotion','focused');
+   await expect(teammate).toHaveAttribute('data-difficulty','final-coordination');
+   await expect(teammate).toHaveAttribute('data-assisted','false');
+   await expect(teammate.locator('[data-project-teammate-state]')).toContainText('🧭');
+  }
 
   await project.locator('[data-final-step="present-it-to-people"]').press('Enter');
   await expect(project.getByRole('status')).toContainText('↻');
@@ -719,12 +770,25 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   await celebrate.locator('[data-final-choice="celebrate-what-the-team-achieved"]').press('Enter');
   await expect(celebrate.getByRole('status')).toContainText('✨');
   await expect(projectStatus.getByRole('progressbar')).toHaveAttribute('aria-valuenow','100');
+  for (const teammate of teammates) {
+   await expect(teammate).toHaveAttribute('data-emotion','celebrating');
+   await expect(teammate).toHaveAttribute('data-assisted','true');
+   await expect(teammate.locator('[data-project-teammate-state]')).toContainText('🤝');
+  }
   await expect.poll(() => page.evaluate((projectId) => {
    const saved=JSON.parse(localStorage.getItem('moneyquest_collaborative_projects_v1') ?? '{}');
    const stored=saved.byBand?.explorer?.projects?.[projectId];
    return {progress:stored?.progressPercent,count:stored?.decisions?.length};
   }, explorerProjectId)).toEqual({progress:100,count:19});
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+  await page.reload();
+  await page.locator('[data-continue-event="final-challenge-match"]').click();
+  await page.locator('[data-continue-event="final-challenge-choice-1"]').click();
+  await expect(celebrate.getByRole('status')).toContainText('✨');
+  for (const teammate of teammates) {
+   await expect(teammate).toHaveAttribute('data-emotion','celebrating');
+   await expect(teammate).toHaveAttribute('data-assisted','true');
+  }
   await page.locator('[data-continue-event="final-challenge-choice-2"]').click();
   await expect(page.getByRole('button', {name: localeMessages.leadershipQuest.finishMissionButton, exact:true})).toBeVisible();
  });
