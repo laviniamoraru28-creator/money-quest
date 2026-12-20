@@ -1,4 +1,4 @@
-import { entrepreneurProfitActivity } from "../src/content/entrepreneur-quest/age-scenario-drafts";
+import { entrepreneurPricingActivity, entrepreneurProfitActivity } from "../src/content/entrepreneur-quest/age-scenario-drafts";
 import assert from "node:assert/strict";
 import { simulateBusiness } from "../src/content/entrepreneur-quest/financial-simulation";
 
@@ -20,4 +20,26 @@ for (const price of [-1, 0.5, NaN, Infinity]) {
   assert.throws(() => simulateBusiness({...base, price}), RangeError);
 }
 assert.equal(simulateBusiness({...base, demand: 0}).profit, -300);
+const pricing = entrepreneurPricingActivity;
+for (const choice of pricing.builder.choices) {
+  assert.equal(choice.canContinue, choice.price - pricing.builder.unitCost >= pricing.builder.minimumSurplus);
+  assert.ok(choice.feedback.trim());
+}
+assert.deepEqual(pricing.builder.choices.filter(choice => choice.canContinue).map(choice => choice.price), [4, 5]);
+
+const forecasts = pricing.strategist.choices.map(({ price, demand, canContinue, feedback }) => {
+  const inputs = { ...pricing.strategist.inputs, price, demand };
+  const expected = simulateBusiness(inputs);
+  const slow = simulateBusiness({ ...inputs, demand: Math.max(0, demand - pricing.strategist.demandDrop) });
+  assert.equal(canContinue, expected.closingCash >= pricing.strategist.cashTarget);
+  assert.ok(feedback.trim());
+  return [price, expected.profit, expected.closingCash, slow.profit, slow.closingCash];
+});
+assert.deepEqual(forecasts, [
+  [5, 2, 32, 0, 24],
+  [6, 6, 30, 2, 20],
+  [8, 2, 14, -6, 0],
+]);
+assert.ok(pricing.builder.transfer.trim() && pricing.strategist.transfer.trim());
+
 console.log("Financial simulation assertions passed");

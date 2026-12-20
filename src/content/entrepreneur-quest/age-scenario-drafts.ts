@@ -115,3 +115,31 @@ export const entrepreneurProfitActivity = {
     transfer: "A supplier wants 20 tokens today. Can you pay from the 18 tokens in your cash balance? Explain what would need to change.",
   },
 } as const;
+
+/** English source for independent educational review. All prices are pretend. */
+export const entrepreneurPricingActivity = {
+  stageId: "set-your-price",
+  builder: {
+    prompt: "It costs 3 pretend coins to make a bookmark. Try a price that leaves at least 1 coin after you sell one and pay its cost.",
+    unitCost: 3,
+    minimumSurplus: 1,
+    choices: [
+      { price: 3, canContinue: false, feedback: "The sale pays back the 3 coins you spent. Slide 3 coins into the cost tray. Is there a coin left?" },
+      { price: 4, canContinue: true, feedback: "Four coins come in. Move 3 to the cost tray and keep 1. You met your goal." },
+      { price: 5, canContinue: true, feedback: "Five coins come in. Move 3 to the cost tray and keep 2. Next, see which price your pretend customers would pick." },
+    ],
+    transfer: "A card costs 4 coins to make. Which prices would leave you at least 1 coin after a sale?",
+  },
+  strategist: {
+    prompt: "You make 8 kits. Each costs 3 tokens and the stall costs 6 tokens. You start with 30 tokens and pay a 1-token fee per sale. Choose a price that can leave 24 tokens in cash, then test what happens if two fewer kits sell. Demand figures are estimates.",
+    inputs: { unitCost: 3, unitFee: 1, fixedCost: 6, stock: 8, openingCash: 30 },
+    cashTarget: 24,
+    demandDrop: 2,
+    choices: [
+      { price: 5, demand: 8, canContinue: true, feedback: "At 8 sales you make 2 tokens of profit and finish with 32 in cash. At 6 sales you break even and still have 24 in cash." },
+      { price: 6, demand: 6, canContinue: true, feedback: "At 6 sales you make 6 tokens of profit and finish with 30 in cash. At 4 sales you still make 2 in profit, but cash falls to 20. Choose this price only if you have a plan for the shortfall." },
+      { price: 8, demand: 2, canContinue: false, feedback: "You make 2 tokens of profit, but finish with 14 in cash because six kits remain unsold. Compare the prices that meet the 24-token cash target." },
+    ],
+    transfer: "You need 24 tokens even on a slow day. Which price meets that target in both demand estimates? What new evidence would make you reconsider?",
+  },
+} as const;
