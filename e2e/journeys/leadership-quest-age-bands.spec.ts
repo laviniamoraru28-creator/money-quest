@@ -4,11 +4,10 @@ import AxeBuilder from '@axe-core/playwright';
 import {createDefaultState as createLocalProgressDefault} from '../../src/lib/local-progress/state';
 import {LQ_PRESSURE_TEST_ITEMS,LQ_PRESSURE_TEST_BUCKET_KEYS} from '../../src/content/leadership-quest/structures';
 const messages=JSON.parse(readFileSync('messages/en.json','utf8'));
-const explorerProjectId='explorer-team-showcase';
+const gardenProjectId='explorer-community-garden';
+const fairProjectId='explorer-community-fair';
+const exhibitionProjectId='explorer-accessible-exhibition';
 const explorerProjectPriorEventIds=[
- 'meet-your-team-match','meet-your-team-reflection','first-challenge-match',
- 'everyone-has-an-idea-choice','missing-task-choice','big-mistake-choice',
- 'angry-customer-choice','better-idea-choice','team-conflict-spot','team-conflict-choice',
  'motivation-problem-spot','motivation-problem-choice','the-deadline-allocate',
  'the-deadline-choice','pressure-test-sort','pressure-test-reflection',
 ] as const;
@@ -16,9 +15,9 @@ const explorerProjectBeforeFinal={
  byBand:{
   explorer:{
    projects:{
-    [explorerProjectId]:{
-     id:explorerProjectId,
-     name:'Team showcase',
+    [exhibitionProjectId]:{
+     id:exhibitionProjectId,
+     name:'Accessible exhibition',
      createdAt:'2026-12-20T00:00:00.000Z',
      roles:{
       leader:{roleId:'leader',holder:'child',teammateName:null},
@@ -44,10 +43,10 @@ const explorerProjectBeforeFinal={
       kind:'decision',
       involvedRoleIds:[],
      })),
-     progressPercent:80,
+     progressPercent:72,
     },
    },
-   activeProjectId:explorerProjectId,
+   activeProjectId:exhibitionProjectId,
   },
  },
 };
@@ -60,6 +59,7 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
    localStorage.setItem('moneyquest_accessibility_prefs_v1', JSON.stringify({reducedMotion:true,focusMode:false}));
   }, {localProgress: {...createLocalProgressDefault(), ageBand: 'explorer'}});
   await page.goto(`/${locale}/leadership-quest/missions/meet-your-team`);
+  await expect(page.locator('[data-explorer-project-status]')).toHaveAttribute('data-project-id',gardenProjectId);
   const roles = page.locator('[data-meet-team]');
   await expect(roles).toBeVisible();
   await expect(roles.locator('.answer-label')).toHaveCount(0);
@@ -130,6 +130,7 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   const projectStatus = page.locator('[data-explorer-project-status]');
   await expect(project).toBeVisible();
   await expect(projectStatus).toBeVisible();
+  await expect(projectStatus).toHaveAttribute('data-project-id',gardenProjectId);
   await expect(projectStatus.locator('[data-project-role]')).toHaveCount(4);
   const teammates = ['organizer','communicator','resourceManager'].map((role) => page.locator(`[data-project-teammate="${role}"]`));
   for (const teammate of teammates) {
@@ -141,7 +142,7 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   await expect.poll(() => page.evaluate((projectId) => {
    const saved=JSON.parse(localStorage.getItem('moneyquest_collaborative_projects_v1') ?? '{}');
    return saved.byBand?.explorer?.projects?.[projectId]?.resources?.length ?? 0;
-  }, explorerProjectId)).toBe(2);
+  }, gardenProjectId)).toBe(2);
   await expect(project.locator('.answer-label')).toHaveCount(0);
   await expect(page.locator('[data-leadership-player-avatar] video')).toHaveCount(0);
 
@@ -165,12 +166,12 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
    await expect(teammate).toHaveAttribute('data-assisted','true');
    await expect(teammate.locator('[data-project-teammate-state]')).toContainText('🤝');
   }
-  await expect(projectStatus.getByRole('progressbar')).toHaveAttribute('aria-valuenow','5');
+  await expect(projectStatus.getByRole('progressbar')).toHaveAttribute('aria-valuenow','20');
   await expect.poll(() => page.evaluate((projectId) => {
    const saved=JSON.parse(localStorage.getItem('moneyquest_collaborative_projects_v1') ?? '{}');
    const stored=saved.byBand?.explorer?.projects?.[projectId];
    return {progress:stored?.progressPercent,events:stored?.decisions?.map((entry:{eventId:string})=>entry.eventId)};
-  }, explorerProjectId)).toEqual({progress:5,events:['first-challenge-match']});
+  }, gardenProjectId)).toEqual({progress:20,events:['first-challenge-match']});
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
   await page.locator('[data-continue-event="first-challenge-match"]').click();
   await expect(page.getByRole('button', {name: localeMessages.leadershipQuest.finishMissionButton, exact:true})).toBeVisible();
@@ -179,7 +180,7 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   await expect(project.getByRole('status')).toContainText('✨');
   await expect(project.locator('[data-project-person]')).toHaveCount(0);
   await expect(project.locator('[data-project-task]')).toHaveCount(0);
-  await expect(projectStatus.getByRole('progressbar')).toHaveAttribute('aria-valuenow','5');
+  await expect(projectStatus.getByRole('progressbar')).toHaveAttribute('aria-valuenow','20');
   for (const teammate of teammates) {
    await expect(teammate).toHaveAttribute('data-emotion','proud');
    await expect(teammate).toHaveAttribute('data-assisted','true');
@@ -209,6 +210,7 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
    localStorage.setItem('moneyquest_accessibility_prefs_v1', JSON.stringify({reducedMotion:true,focusMode:false}));
   }, {localProgress: {...createLocalProgressDefault(), ageBand: 'explorer'}});
   await page.goto(`/${locale}/leadership-quest/missions/everyone-has-an-idea`);
+  await expect(page.locator('[data-explorer-project-status]')).toHaveAttribute('data-project-id',gardenProjectId);
   const scene = page.locator('[data-include-every-idea]');
   await expect(scene).toBeVisible();
   await expect(scene.locator('.answer-label')).toHaveCount(0);
@@ -260,6 +262,7 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
    localStorage.setItem('moneyquest_accessibility_prefs_v1', JSON.stringify({reducedMotion:true,focusMode:false}));
   }, {localProgress: {...createLocalProgressDefault(), ageBand: 'explorer'}});
   await page.goto(`/${locale}/leadership-quest/missions/missing-task`);
+  await expect(page.locator('[data-explorer-project-status]')).toHaveAttribute('data-project-id',gardenProjectId);
   const scene = page.locator('[data-share-missing-task]');
   await expect(scene).toBeVisible();
   await expect(scene.locator('.answer-label')).toHaveCount(0);
@@ -306,6 +309,7 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
    localStorage.setItem('moneyquest_accessibility_prefs_v1', JSON.stringify({reducedMotion:true,focusMode:false}));
   }, {localProgress: {...createLocalProgressDefault(), ageBand: 'explorer'}});
   await page.goto(`/${locale}/leadership-quest/missions/big-mistake`);
+  await expect(page.locator('[data-explorer-project-status]')).toHaveAttribute('data-project-id',fairProjectId);
   const scene = page.locator('[data-repair-mistake]');
   await expect(scene).toBeVisible();
   await expect(scene.locator('.answer-label')).toHaveCount(0);
@@ -353,6 +357,7 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
    localStorage.setItem('moneyquest_accessibility_prefs_v1', JSON.stringify({reducedMotion:true,focusMode:false}));
   }, {localProgress: {...createLocalProgressDefault(), ageBand: 'explorer'}});
   await page.goto(`/${locale}/leadership-quest/missions/angry-customer`);
+  await expect(page.locator('[data-explorer-project-status]')).toHaveAttribute('data-project-id',fairProjectId);
   const scene = page.locator('[data-calm-customer]');
   await expect(scene).toBeVisible();
   await expect(scene.locator('.answer-label')).toHaveCount(0);
@@ -401,6 +406,7 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
    localStorage.setItem('moneyquest_accessibility_prefs_v1', JSON.stringify({reducedMotion:true,focusMode:false}));
   }, {localProgress: {...createLocalProgressDefault(), ageBand: 'explorer'}});
   await page.goto(`/${locale}/leadership-quest/missions/better-idea`);
+  await expect(page.locator('[data-explorer-project-status]')).toHaveAttribute('data-project-id',fairProjectId);
   const scene = page.locator('[data-build-better-idea]');
   await expect(scene).toBeVisible();
   await expect(scene.locator('.answer-label')).toHaveCount(0);
@@ -449,6 +455,7 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
    localStorage.setItem('moneyquest_accessibility_prefs_v1', JSON.stringify({reducedMotion:true,focusMode:false}));
   }, {localProgress: {...createLocalProgressDefault(), ageBand: 'explorer'}});
   await page.goto(`/${locale}/leadership-quest/missions/team-conflict`);
+  await expect(page.locator('[data-explorer-project-status]')).toHaveAttribute('data-project-id',fairProjectId);
   const notice = page.locator('[data-notice-conflict]');
   await expect(notice).toBeVisible();
   await expect(notice.locator('.answer-label')).toHaveCount(0);
@@ -516,6 +523,7 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
    localStorage.setItem('moneyquest_accessibility_prefs_v1', JSON.stringify({reducedMotion:true,focusMode:false}));
   }, {localProgress: {...createLocalProgressDefault(), ageBand: 'explorer'}});
   await page.goto(`/${locale}/leadership-quest/missions/motivation-problem`);
+  await expect(page.locator('[data-explorer-project-status]')).toHaveAttribute('data-project-id',exhibitionProjectId);
   const notice = page.locator('[data-notice-low-energy]');
   await expect(notice).toBeVisible();
   await expect(notice.locator('.answer-label')).toHaveCount(0);
@@ -577,6 +585,7 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
    localStorage.setItem('moneyquest_accessibility_prefs_v1', JSON.stringify({reducedMotion:true,focusMode:false}));
   }, {localProgress: {...createLocalProgressDefault(), ageBand: 'explorer'}});
   await page.goto(`/${locale}/leadership-quest/missions/the-deadline`);
+  await expect(page.locator('[data-explorer-project-status]')).toHaveAttribute('data-project-id',exhibitionProjectId);
   const priorities = page.locator('[data-protect-deadline]');
   await expect(priorities).toBeVisible();
   await expect(priorities.locator('.answer-label')).toHaveCount(0);
@@ -641,6 +650,7 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
    localStorage.setItem('moneyquest_accessibility_prefs_v1', JSON.stringify({reducedMotion:true,focusMode:false}));
   }, {localProgress: {...createLocalProgressDefault(), ageBand: 'explorer'}});
   await page.goto(`/${locale}/leadership-quest/missions/pressure-test`);
+  await expect(page.locator('[data-explorer-project-status]')).toHaveAttribute('data-project-id',exhibitionProjectId);
   const triage = page.locator('[data-triage-pressure]');
   await expect(triage).toBeVisible();
   await expect(triage.locator('.answer-label')).toHaveCount(0);
@@ -723,10 +733,11 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
    localStorage.setItem('moneyquest_collaborative_projects_v1', JSON.stringify(collaborativeProject));
   }, {localProgress: {...createLocalProgressDefault(), ageBand: 'explorer'}, collaborativeProject:explorerProjectBeforeFinal});
   await page.goto(`/${locale}/leadership-quest/missions/final-challenge`);
+  await expect(page.locator('[data-explorer-project-status]')).toHaveAttribute('data-project-id',exhibitionProjectId);
   const project = page.locator('[data-final-project]');
   const projectStatus = page.locator('[data-explorer-project-status]');
   await expect(project).toBeVisible();
-  await expect(projectStatus.getByRole('progressbar')).toHaveAttribute('aria-valuenow','80');
+  await expect(projectStatus.getByRole('progressbar')).toHaveAttribute('aria-valuenow','72');
   await expect(project.locator('.answer-label')).toHaveCount(0);
   await expect(page.locator('[data-leadership-player-avatar] video')).toHaveCount(0);
   const teammates = ['organizer','communicator','resourceManager'].map((role) => page.locator(`[data-project-teammate="${role}"]`));
@@ -755,7 +766,7 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
   await expect(trust.getByRole('status')).toContainText('😣');
   await trust.locator('[data-final-choice="ask-for-a-quick-check-in"]').press('Enter');
   await expect(trust.getByRole('status')).toContainText('✨');
-  await expect(projectStatus.getByRole('progressbar')).toHaveAttribute('aria-valuenow','90');
+  await expect(projectStatus.getByRole('progressbar')).toHaveAttribute('aria-valuenow','96');
 
   await page.reload();
   await page.locator('[data-continue-event="final-challenge-match"]').click();
@@ -779,7 +790,7 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl']) {
    const saved=JSON.parse(localStorage.getItem('moneyquest_collaborative_projects_v1') ?? '{}');
    const stored=saved.byBand?.explorer?.projects?.[projectId];
    return {progress:stored?.progressPercent,count:stored?.decisions?.length};
-  }, explorerProjectId)).toEqual({progress:100,count:19});
+  }, exhibitionProjectId)).toEqual({progress:100,count:9});
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
   await page.reload();
   await page.locator('[data-continue-event="final-challenge-match"]').click();
@@ -818,4 +829,68 @@ test('Explorer\'s visual inclusion activity has no accessibility violations and 
  expect(accessibility.violations).toEqual([]);
  await firstIdea.focus();
  await expect(firstIdea).toBeFocused();
+});
+
+test('Explorer keeps three collaborative projects independent while moving between mission groups', async ({page}) => {
+ await page.setViewportSize({width:320,height:760});
+ await page.addInitScript((localProgress) => {
+  localStorage.setItem('moneyquest_local_progress_v1',JSON.stringify(localProgress));
+  localStorage.setItem('moneyquest_accessibility_prefs_v1',JSON.stringify({reducedMotion:true,focusMode:false}));
+ },{...createLocalProgressDefault(),ageBand:'explorer'});
+
+ await page.goto('/en/leadership-quest/missions/meet-your-team');
+ await expect(page.locator('[data-explorer-project-status]')).toHaveAttribute('data-project-id',gardenProjectId);
+ const roles=page.locator('[data-meet-team]');
+ for(const taskId of ['come-up-with-ideas','fix-something-broken','talk-to-a-visitor','keep-track-of-the-plan']){
+  await roles.locator(`[data-team-role="${taskId}"]`).press('Enter');
+ }
+ await expect(roles.getByRole('status')).toContainText('✨');
+ await expect.poll(()=>page.evaluate((projectId)=>{
+  const saved=JSON.parse(localStorage.getItem('moneyquest_collaborative_projects_v1')??'{}');
+  const project=saved.byBand?.explorer?.projects?.[projectId];
+  return {active:saved.byBand?.explorer?.activeProjectId,progress:project?.progressPercent,emotion:project?.teammates?.organizer?.emotionId};
+ },gardenProjectId)).toEqual({active:gardenProjectId,progress:20,emotion:'ready'});
+
+ await page.goto('/en/leadership-quest/missions/big-mistake');
+ await expect(page.locator('[data-explorer-project-status]')).toHaveAttribute('data-project-id',fairProjectId);
+ await expect.poll(()=>page.evaluate(({gardenId,fairId})=>{
+  const saved=JSON.parse(localStorage.getItem('moneyquest_collaborative_projects_v1')??'{}').byBand?.explorer;
+  return {
+   active:saved?.activeProjectId,
+   ids:Object.keys(saved?.projects??{}).sort(),
+   gardenProgress:saved?.projects?.[gardenId]?.progressPercent,
+   gardenEmotion:saved?.projects?.[gardenId]?.teammates?.organizer?.emotionId,
+   fairProgress:saved?.projects?.[fairId]?.progressPercent,
+  };
+ },{gardenId:gardenProjectId,fairId:fairProjectId})).toEqual({
+  active:fairProjectId,
+  ids:[fairProjectId,gardenProjectId].sort(),
+  gardenProgress:20,
+  gardenEmotion:'ready',
+  fairProgress:0,
+ });
+
+ await page.goto('/en/leadership-quest/missions/motivation-problem');
+ await expect(page.locator('[data-explorer-project-status]')).toHaveAttribute('data-project-id',exhibitionProjectId);
+ await expect.poll(()=>page.evaluate(({gardenId,fairId,exhibitionId})=>{
+  const saved=JSON.parse(localStorage.getItem('moneyquest_collaborative_projects_v1')??'{}').byBand?.explorer;
+  return {
+   active:saved?.activeProjectId,
+   ids:Object.keys(saved?.projects??{}).sort(),
+   gardenProgress:saved?.projects?.[gardenId]?.progressPercent,
+   fairProgress:saved?.projects?.[fairId]?.progressPercent,
+   exhibitionProgress:saved?.projects?.[exhibitionId]?.progressPercent,
+  };
+ },{gardenId:gardenProjectId,fairId:fairProjectId,exhibitionId:exhibitionProjectId})).toEqual({
+  active:exhibitionProjectId,
+  ids:[exhibitionProjectId,fairProjectId,gardenProjectId].sort(),
+  gardenProgress:20,
+  fairProgress:0,
+  exhibitionProgress:0,
+ });
+
+ await page.goto('/en/leadership-quest/missions/meet-your-team');
+ await expect(page.locator('[data-explorer-project-status]')).toHaveAttribute('data-project-id',gardenProjectId);
+ await expect(page.locator('[data-project-teammate="organizer"]')).toHaveAttribute('data-emotion','ready');
+ await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('moneyquest_collaborative_projects_v1')??'{}').byBand?.explorer?.activeProjectId)).toBe(gardenProjectId);
 });
