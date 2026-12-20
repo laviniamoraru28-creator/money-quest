@@ -54,8 +54,14 @@ function roundKindForEvent(eventId: string): LQRoundKind {
 }
 
 function explorerProjectEventMeta(eventId: string): { kind: ProjectEventKind; involvedRoleIds: ProjectRoleId[] } {
-  if (eventId === "missing-task-choice" || eventId === "motivation-problem-choice") {
+  if (eventId === "missing-task-choice" || eventId === "motivation-problem-choice" || eventId === "the-deadline-choice") {
     return { kind: "assistance", involvedRoleIds: ["organizer"] };
+  }
+  if (eventId === "better-idea-choice") {
+    return { kind: "assistance", involvedRoleIds: ["communicator"] };
+  }
+  if (eventId === "pressure-test-reflection") {
+    return { kind: "assistance", involvedRoleIds: ["communicator", "resourceManager"] };
   }
   if (eventId === "big-mistake-choice" || eventId === "angry-customer-choice") {
     return { kind: "recovery", involvedRoleIds: ["resourceManager"] };
@@ -77,7 +83,14 @@ function desiredExplorerTeammateStates(project: CollaborativeProject, activeMiss
   const eventIds = new Set(project.decisions.map((decision) => decision.eventId));
   const desired: DesiredTeammateState[] = [];
 
-  if (eventIds.has("motivation-problem-choice")) {
+  if (activeMissionId === "the-deadline") {
+    desired.push({
+      roleId: "organizer",
+      emotionId: eventIds.has("the-deadline-choice") ? "calm" : "worried",
+      difficultyId: "deadline-pressure",
+      assistanceGiven: eventIds.has("the-deadline-choice"),
+    });
+  } else if (eventIds.has("motivation-problem-choice")) {
     desired.push({ roleId: "organizer", emotionId: "energized", difficultyId: "low-energy", assistanceGiven: true });
   } else if (eventIds.has("motivation-problem-spot")) {
     desired.push({ roleId: "organizer", emotionId: "tired", difficultyId: "low-energy", assistanceGiven: false });
@@ -89,13 +102,34 @@ function desiredExplorerTeammateStates(project: CollaborativeProject, activeMiss
     desired.push({ roleId: "organizer", emotionId: "relieved", difficultyId: "overloaded", assistanceGiven: true });
   }
 
-  if (eventIds.has("team-conflict-choice")) {
+  if (activeMissionId === "pressure-test") {
+    desired.push({
+      roleId: "communicator",
+      emotionId: eventIds.has("pressure-test-reflection") ? "calm" : "stressed",
+      difficultyId: "time-pressure",
+      assistanceGiven: eventIds.has("pressure-test-reflection"),
+    });
+  } else if (activeMissionId === "better-idea") {
+    desired.push({
+      roleId: "communicator",
+      emotionId: eventIds.has("better-idea-choice") ? "proud" : "worried",
+      difficultyId: "ignored-idea",
+      assistanceGiven: eventIds.has("better-idea-choice"),
+    });
+  } else if (eventIds.has("team-conflict-choice")) {
     desired.push({ roleId: "communicator", emotionId: "calm", difficultyId: "disagreement", assistanceGiven: true });
   } else if (eventIds.has("team-conflict-spot")) {
     desired.push({ roleId: "communicator", emotionId: "upset", difficultyId: "disagreement", assistanceGiven: false });
   }
 
-  if (eventIds.has("angry-customer-choice")) {
+  if (activeMissionId === "pressure-test") {
+    desired.push({
+      roleId: "resourceManager",
+      emotionId: eventIds.has("pressure-test-reflection") ? "calm" : "stressed",
+      difficultyId: "time-pressure",
+      assistanceGiven: eventIds.has("pressure-test-reflection"),
+    });
+  } else if (eventIds.has("angry-customer-choice")) {
     desired.push({ roleId: "resourceManager", emotionId: "calm", difficultyId: "upset-customer", assistanceGiven: true });
   } else if (activeMissionId === "angry-customer") {
     desired.push({ roleId: "resourceManager", emotionId: "worried", difficultyId: "upset-customer", assistanceGiven: false });
@@ -115,6 +149,8 @@ function teammateStateIcon(emotionId: string | null | undefined, difficultyId: s
   if (difficultyId === "overloaded") return "😟📦📦";
   if (difficultyId === "broken-build") return "😟🧱💥";
   if (difficultyId === "upset-customer") return "😟🗯️📦";
+  if (difficultyId === "ignored-idea") return "😟💡🚫";
+  if (difficultyId === "deadline-pressure" || difficultyId === "time-pressure") return "😟⏳";
   return "🙂";
 }
 
