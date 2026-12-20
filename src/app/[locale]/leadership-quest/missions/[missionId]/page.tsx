@@ -73,7 +73,7 @@ type DesiredTeammateState = {
   assistanceGiven: boolean;
 };
 
-function desiredExplorerTeammateStates(project: CollaborativeProject): DesiredTeammateState[] {
+function desiredExplorerTeammateStates(project: CollaborativeProject, activeMissionId: string): DesiredTeammateState[] {
   const eventIds = new Set(project.decisions.map((decision) => decision.eventId));
   const desired: DesiredTeammateState[] = [];
 
@@ -95,6 +95,16 @@ function desiredExplorerTeammateStates(project: CollaborativeProject): DesiredTe
     desired.push({ roleId: "communicator", emotionId: "upset", difficultyId: "disagreement", assistanceGiven: false });
   }
 
+  if (eventIds.has("angry-customer-choice")) {
+    desired.push({ roleId: "resourceManager", emotionId: "calm", difficultyId: "upset-customer", assistanceGiven: true });
+  } else if (activeMissionId === "angry-customer") {
+    desired.push({ roleId: "resourceManager", emotionId: "worried", difficultyId: "upset-customer", assistanceGiven: false });
+  } else if (eventIds.has("big-mistake-choice")) {
+    desired.push({ roleId: "resourceManager", emotionId: "relieved", difficultyId: "broken-build", assistanceGiven: true });
+  } else if (activeMissionId === "big-mistake") {
+    desired.push({ roleId: "resourceManager", emotionId: "worried", difficultyId: "broken-build", assistanceGiven: false });
+  }
+
   return desired;
 }
 
@@ -103,6 +113,8 @@ function teammateStateIcon(emotionId: string | null | undefined, difficultyId: s
   if (difficultyId === "low-energy") return "😫🪫";
   if (difficultyId === "disagreement") return "😟🗯️";
   if (difficultyId === "overloaded") return "😟📦📦";
+  if (difficultyId === "broken-build") return "😟🧱💥";
+  if (difficultyId === "upset-customer") return "😟🗯️📦";
   return "🙂";
 }
 
@@ -250,7 +262,7 @@ export default function LeadershipQuestMissionPage() {
 
   useEffect(() => {
     if (!collaborativeLoaded || progressState.ageBand !== "explorer" || !explorerProject) return;
-    const desiredStates = desiredExplorerTeammateStates(explorerProject);
+    const desiredStates = desiredExplorerTeammateStates(explorerProject, missionId);
     for (const desired of desiredStates) {
       const current = explorerProject.teammates[desired.roleId];
       if (!current) continue;
@@ -271,6 +283,7 @@ export default function LeadershipQuestMissionPage() {
     collaborativeLoaded,
     explorerProject,
     giveAssistance,
+    missionId,
     progressState.ageBand,
     setTeammateDifficulty,
     setTeammateEmotion,
