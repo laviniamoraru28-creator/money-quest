@@ -54,11 +54,17 @@ function roundKindForEvent(eventId: string): LQRoundKind {
 }
 
 function explorerProjectEventMeta(eventId: string): { kind: ProjectEventKind; involvedRoleIds: ProjectRoleId[] } {
+  if (eventId === "meet-your-team-match" || eventId === "first-challenge-match" || eventId === "final-challenge-choice-2") {
+    return { kind: "assistance", involvedRoleIds: ["organizer", "communicator", "resourceManager"] };
+  }
   if (eventId === "missing-task-choice" || eventId === "motivation-problem-choice" || eventId === "the-deadline-choice") {
     return { kind: "assistance", involvedRoleIds: ["organizer"] };
   }
   if (eventId === "better-idea-choice") {
     return { kind: "assistance", involvedRoleIds: ["communicator"] };
+  }
+  if (eventId === "everyone-has-an-idea-choice") {
+    return { kind: "assistance", involvedRoleIds: ["resourceManager"] };
   }
   if (eventId === "pressure-test-reflection") {
     return { kind: "assistance", involvedRoleIds: ["communicator", "resourceManager"] };
@@ -83,7 +89,28 @@ function desiredExplorerTeammateStates(project: CollaborativeProject, activeMiss
   const eventIds = new Set(project.decisions.map((decision) => decision.eventId));
   const desired: DesiredTeammateState[] = [];
 
-  if (activeMissionId === "the-deadline") {
+  if (activeMissionId === "meet-your-team") {
+    desired.push({
+      roleId: "organizer",
+      emotionId: eventIds.has("meet-your-team-match") ? "ready" : "unsure",
+      difficultyId: "role-unclear",
+      assistanceGiven: eventIds.has("meet-your-team-match"),
+    });
+  } else if (activeMissionId === "first-challenge") {
+    desired.push({
+      roleId: "organizer",
+      emotionId: eventIds.has("first-challenge-match") ? "proud" : "focused",
+      difficultyId: "project-setup",
+      assistanceGiven: eventIds.has("first-challenge-match"),
+    });
+  } else if (activeMissionId === "final-challenge") {
+    desired.push({
+      roleId: "organizer",
+      emotionId: eventIds.has("final-challenge-choice-2") ? "celebrating" : "focused",
+      difficultyId: "final-coordination",
+      assistanceGiven: eventIds.has("final-challenge-choice-2"),
+    });
+  } else if (activeMissionId === "the-deadline") {
     desired.push({
       roleId: "organizer",
       emotionId: eventIds.has("the-deadline-choice") ? "calm" : "worried",
@@ -102,7 +129,28 @@ function desiredExplorerTeammateStates(project: CollaborativeProject, activeMiss
     desired.push({ roleId: "organizer", emotionId: "relieved", difficultyId: "overloaded", assistanceGiven: true });
   }
 
-  if (activeMissionId === "pressure-test") {
+  if (activeMissionId === "meet-your-team") {
+    desired.push({
+      roleId: "communicator",
+      emotionId: eventIds.has("meet-your-team-match") ? "ready" : "unsure",
+      difficultyId: "role-unclear",
+      assistanceGiven: eventIds.has("meet-your-team-match"),
+    });
+  } else if (activeMissionId === "first-challenge") {
+    desired.push({
+      roleId: "communicator",
+      emotionId: eventIds.has("first-challenge-match") ? "proud" : "focused",
+      difficultyId: "project-setup",
+      assistanceGiven: eventIds.has("first-challenge-match"),
+    });
+  } else if (activeMissionId === "final-challenge") {
+    desired.push({
+      roleId: "communicator",
+      emotionId: eventIds.has("final-challenge-choice-2") ? "celebrating" : "focused",
+      difficultyId: "final-coordination",
+      assistanceGiven: eventIds.has("final-challenge-choice-2"),
+    });
+  } else if (activeMissionId === "pressure-test") {
     desired.push({
       roleId: "communicator",
       emotionId: eventIds.has("pressure-test-reflection") ? "calm" : "stressed",
@@ -122,7 +170,35 @@ function desiredExplorerTeammateStates(project: CollaborativeProject, activeMiss
     desired.push({ roleId: "communicator", emotionId: "upset", difficultyId: "disagreement", assistanceGiven: false });
   }
 
-  if (activeMissionId === "pressure-test") {
+  if (activeMissionId === "meet-your-team") {
+    desired.push({
+      roleId: "resourceManager",
+      emotionId: eventIds.has("meet-your-team-match") ? "ready" : "unsure",
+      difficultyId: "role-unclear",
+      assistanceGiven: eventIds.has("meet-your-team-match"),
+    });
+  } else if (activeMissionId === "first-challenge") {
+    desired.push({
+      roleId: "resourceManager",
+      emotionId: eventIds.has("first-challenge-match") ? "proud" : "focused",
+      difficultyId: "project-setup",
+      assistanceGiven: eventIds.has("first-challenge-match"),
+    });
+  } else if (activeMissionId === "everyone-has-an-idea") {
+    desired.push({
+      roleId: "resourceManager",
+      emotionId: eventIds.has("everyone-has-an-idea-choice") ? "included" : "left-out",
+      difficultyId: "idea-exclusion",
+      assistanceGiven: eventIds.has("everyone-has-an-idea-choice"),
+    });
+  } else if (activeMissionId === "final-challenge") {
+    desired.push({
+      roleId: "resourceManager",
+      emotionId: eventIds.has("final-challenge-choice-2") ? "celebrating" : "focused",
+      difficultyId: "final-coordination",
+      assistanceGiven: eventIds.has("final-challenge-choice-2"),
+    });
+  } else if (activeMissionId === "pressure-test") {
     desired.push({
       roleId: "resourceManager",
       emotionId: eventIds.has("pressure-test-reflection") ? "calm" : "stressed",
@@ -151,6 +227,10 @@ function teammateStateIcon(emotionId: string | null | undefined, difficultyId: s
   if (difficultyId === "upset-customer") return "😟🗯️📦";
   if (difficultyId === "ignored-idea") return "😟💡🚫";
   if (difficultyId === "deadline-pressure" || difficultyId === "time-pressure") return "😟⏳";
+  if (difficultyId === "role-unclear") return "😕❓";
+  if (difficultyId === "project-setup") return "😟🧩";
+  if (difficultyId === "idea-exclusion") return "😟💡🚫";
+  if (difficultyId === "final-coordination") return "😟🧭";
   return "🙂";
 }
 
