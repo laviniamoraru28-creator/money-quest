@@ -66,6 +66,46 @@ function explorerProjectEventMeta(eventId: string): { kind: ProjectEventKind; in
   return { kind: "decision", involvedRoleIds: [] };
 }
 
+type DesiredTeammateState = {
+  roleId: ProjectRoleId;
+  emotionId: string;
+  difficultyId: string;
+  assistanceGiven: boolean;
+};
+
+function desiredExplorerTeammateStates(project: CollaborativeProject): DesiredTeammateState[] {
+  const eventIds = new Set(project.decisions.map((decision) => decision.eventId));
+  const desired: DesiredTeammateState[] = [];
+
+  if (eventIds.has("motivation-problem-choice")) {
+    desired.push({ roleId: "organizer", emotionId: "energized", difficultyId: "low-energy", assistanceGiven: true });
+  } else if (eventIds.has("motivation-problem-spot")) {
+    desired.push({ roleId: "organizer", emotionId: "tired", difficultyId: "low-energy", assistanceGiven: false });
+  } else if (eventIds.has("team-conflict-choice")) {
+    desired.push({ roleId: "organizer", emotionId: "calm", difficultyId: "disagreement", assistanceGiven: true });
+  } else if (eventIds.has("team-conflict-spot")) {
+    desired.push({ roleId: "organizer", emotionId: "upset", difficultyId: "disagreement", assistanceGiven: false });
+  } else if (eventIds.has("missing-task-choice")) {
+    desired.push({ roleId: "organizer", emotionId: "relieved", difficultyId: "overloaded", assistanceGiven: true });
+  }
+
+  if (eventIds.has("team-conflict-choice")) {
+    desired.push({ roleId: "communicator", emotionId: "calm", difficultyId: "disagreement", assistanceGiven: true });
+  } else if (eventIds.has("team-conflict-spot")) {
+    desired.push({ roleId: "communicator", emotionId: "upset", difficultyId: "disagreement", assistanceGiven: false });
+  }
+
+  return desired;
+}
+
+function teammateStateIcon(emotionId: string | null | undefined, difficultyId: string | null | undefined, assistanceGiven: boolean): string {
+  if (assistanceGiven) return emotionId === "energized" ? "🙂🔋✨" : "🙂🤝✨";
+  if (difficultyId === "low-energy") return "😫🪫";
+  if (difficultyId === "disagreement") return "😟🗯️";
+  if (difficultyId === "overloaded") return "😟📦📦";
+  return "🙂";
+}
+
 function ExplorerPersistentProjectStatus({ project }: { project: CollaborativeProject }) {
   const t = useTranslations();
   return (
@@ -74,11 +114,38 @@ function ExplorerPersistentProjectStatus({ project }: { project: CollaborativePr
       aria-label={t("leadershipQuest.teamStatus.title")}
       className="mb-sm rounded-xl border-2 border-teal/30 bg-teal/5 p-3"
     >
-      <div aria-hidden="true" className="flex items-center justify-center gap-3 text-3xl">
-        <span data-project-role="leader">🧭</span>
-        <span data-project-role="organizer">🧒🏼📋</span>
-        <span data-project-role="resourceManager">🧒🏻🛠️</span>
-        <span data-project-role="communicator">👧🏾💬</span>
+      <div className="grid grid-cols-4 gap-2 text-center">
+        <span data-project-role="leader" role="img" aria-label={t("leadershipQuest.teamStatus.title")} className="flex min-h-14 flex-col items-center justify-center rounded-lg bg-white/80 text-2xl">
+          <span aria-hidden="true">🧭</span>
+        </span>
+        {([
+          ["organizer", "🧒🏼📋"],
+          ["resourceManager", "🧒🏻🛠️"],
+          ["communicator", "👧🏾💬"],
+        ] as const).map(([roleId, avatar]) => {
+          const teammate = project.teammates[roleId];
+          const name = project.roles[roleId]?.teammateName ?? t("leadershipQuest.teamStatus.title");
+          return (
+            <span
+              key={roleId}
+              data-project-role={roleId}
+              data-project-teammate={roleId}
+              data-emotion={teammate?.emotionId ?? undefined}
+              data-difficulty={teammate?.difficultyId ?? undefined}
+              data-assisted={teammate?.assistanceGiven ? "true" : "false"}
+              role="img"
+              aria-label={name}
+              className="flex min-h-14 min-w-0 flex-col items-center justify-center rounded-lg bg-white/80 leading-none"
+            >
+              <span aria-hidden="true" className="text-2xl">{avatar}</span>
+              {teammate?.difficultyId && (
+                <span aria-hidden="true" data-project-teammate-state className="mt-1 text-base">
+                  {teammateStateIcon(teammate.emotionId, teammate.difficultyId, teammate.assistanceGiven)}
+                </span>
+              )}
+            </span>
+          );
+        })}
       </div>
       <div
         role="progressbar"
@@ -113,6 +180,9 @@ export default function LeadershipQuestMissionPage() {
     startProject,
     addResource,
     recordDecision: recordProjectDecision,
+    setTeammateEmotion,
+    setTeammateDifficulty,
+    giveAssistance,
   } = useCollaborativeProjects();
   const [eventStepIndex, setEventStepIndex] = useState(0);
   const [revealedClueIds, setRevealedClueIds] = useState<string[]>([]);
@@ -176,6 +246,34 @@ export default function LeadershipQuestMissionPage() {
     progressState.ageBand,
     recordProjectDecision,
     state.leadershipChoices,
+  ]);
+
+  useEffect(() => {
+    if (!collaborativeLoaded || progressState.ageBand !== "explorer" || !explorerProject) return;
+    const desiredStates = desiredExplorerTeammateStates(explorerProject);
+    for (const desired of desiredStates) {
+      const current = explorerProject.teammates[desired.roleId];
+      if (!current) continue;
+      if (current.emotionId !== desired.emotionId) {
+        setTeammateEmotion(EXPLORER_LEADERSHIP_PROJECT_ID, desired.roleId, desired.emotionId);
+        return;
+      }
+      if (current.difficultyId !== desired.difficultyId) {
+        setTeammateDifficulty(EXPLORER_LEADERSHIP_PROJECT_ID, desired.roleId, desired.difficultyId);
+        return;
+      }
+      if (desired.assistanceGiven && !current.assistanceGiven) {
+        giveAssistance(EXPLORER_LEADERSHIP_PROJECT_ID, desired.roleId);
+        return;
+      }
+    }
+  }, [
+    collaborativeLoaded,
+    explorerProject,
+    giveAssistance,
+    progressState.ageBand,
+    setTeammateDifficulty,
+    setTeammateEmotion,
   ]);
 
   if (!isLoaded || !progressLoaded) {
