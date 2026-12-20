@@ -1,11 +1,13 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useLocalProgress } from "@/lib/local-progress/use-local-progress";
 import { useLeadershipQuest } from "@/lib/leadership-quest/use-leadership-quest";
+import { useCollaborativeProjects } from "@/lib/leadership-quest/use-collaborative-projects";
+import type { CollaborativeProject, ProjectEventKind, ProjectRoleId } from "@/lib/leadership-quest/collaborative-projects";
 import { deriveDominantTag } from "@/lib/leadership-quest/state";
 import {
   getLQMissionById,
@@ -38,6 +40,7 @@ import { ReadAloudButton } from "@/components/ui/ReadAloudButton";
 import { explorerSpeechLang } from "@/lib/explorer/speech-lang";
 
 type LQRoundKind = "match" | "spot" | "allocate" | "sort" | "mission";
+const EXPLORER_LEADERSHIP_PROJECT_ID = "explorer-team-showcase";
 
 /** Every scoreable event id follows one of 5 naming suffixes, so which
  * mechanic renders it is derived from the id itself rather than a
@@ -50,17 +53,96 @@ function roundKindForEvent(eventId: string): LQRoundKind {
   return "mission";
 }
 
+function explorerProjectEventMeta(eventId: string): { kind: ProjectEventKind; involvedRoleIds: ProjectRoleId[] } {
+  if (eventId === "missing-task-choice" || eventId === "motivation-problem-choice") {
+    return { kind: "assistance", involvedRoleIds: ["organizer"] };
+  }
+  if (eventId === "big-mistake-choice" || eventId === "angry-customer-choice") {
+    return { kind: "recovery", involvedRoleIds: ["resourceManager"] };
+  }
+  if (eventId === "team-conflict-choice") {
+    return { kind: "conflictResolution", involvedRoleIds: ["organizer", "communicator"] };
+  }
+  return { kind: "decision", involvedRoleIds: [] };
+}
+
+function ExplorerPersistentProjectStatus({ project }: { project: CollaborativeProject }) {
+  const t = useTranslations();
+  return (
+    <section
+      data-explorer-project-status
+      aria-label={t("leadershipQuest.teamStatus.title")}
+      className="mb-sm rounded-xl border-2 border-teal/30 bg-teal/5 p-3"
+    >
+      <div aria-hidden="true" className="flex items-center justify-center gap-3 text-3xl">
+        <span data-project-role="leader">🧭</span>
+        <span data-project-role="organizer">🧒🏼📋</span>
+        <span data-project-role="resourceManager">🧒🏻🛠️</span>
+        <span data-project-role="communicator">👧🏾💬</span>
+      </div>
+      <div
+        role="progressbar"
+        aria-label={t("leadershipQuest.teamStatus.progress")}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={project.progressPercent}
+        className="mt-3 h-3 overflow-hidden rounded-full bg-white"
+      >
+        <div className="h-full rounded-full bg-teal" style={{ width: `${project.progressPercent}%` }} />
+      </div>
+      <div aria-hidden="true" className="mt-3 flex min-h-10 items-center justify-center gap-5 text-2xl">
+        {project.resources.map((resource, index) => (
+          <span key={resource.id} data-project-resource={index === 0 ? "energy" : "materials"}>
+            {index === 0 ? "⚡" : "🧱"} {Math.max(0, Math.min(5, resource.amount))}
+          </span>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export default function LeadershipQuestMissionPage() {
   const params = useParams<{ missionId: string }>();
   const uiLocale = useLocale();
   const t = useTranslations();
   const { state: progressState, isLoaded: progressLoaded, awardBadge } = useLocalProgress();
   const { state, isLoaded, recordChoice, completeMission, markUhOhSeen } = useLeadershipQuest();
+  const {
+    state: collaborativeState,
+    isLoaded: collaborativeLoaded,
+    startProject,
+    addResource,
+    recordDecision: recordProjectDecision,
+  } = useCollaborativeProjects();
   const [eventStepIndex, setEventStepIndex] = useState(0);
   const [revealedClueIds, setRevealedClueIds] = useState<string[]>([]);
 
   const missionId = params.missionId;
   const mission = getLQMissionById(missionId);
+  const explorerProject = collaborativeState.projects[EXPLORER_LEADERSHIP_PROJECT_ID];
+  const projectName = t("leadershipQuest.missions.final-challenge.title");
+  const teamEnergyName = t("leadershipQuest.teamStatus.energy");
+  const projectMaterialsName = t("leadershipQuest.missions.first-challenge.tasks.build-the-display");
+
+  useEffect(() => {
+    if (!collaborativeLoaded || progressState.ageBand !== "explorer" || explorerProject) return;
+    startProject(EXPLORER_LEADERSHIP_PROJECT_ID, projectName, "leader", {
+      organizer: t("leadershipQuest.characters.theo.name"),
+      communicator: t("leadershipQuest.characters.priya.name"),
+      resourceManager: t("leadershipQuest.characters.oren.name"),
+    });
+  }, [collaborativeLoaded, explorerProject, progressState.ageBand, projectName, startProject, t]);
+
+  useEffect(() => {
+    if (!collaborativeLoaded || progressState.ageBand !== "explorer" || !explorerProject) return;
+    if (explorerProject.resources.length === 0) {
+      addResource(EXPLORER_LEADERSHIP_PROJECT_ID, teamEnergyName, 4);
+      return;
+    }
+    if (explorerProject.resources.length === 1) {
+      addResource(EXPLORER_LEADERSHIP_PROJECT_ID, projectMaterialsName, 4);
+    }
+  }, [addResource, collaborativeLoaded, explorerProject, progressState.ageBand, projectMaterialsName, teamEnergyName]);
 
   if (!isLoaded || !progressLoaded) {
     return <div className="grid min-h-screen place-items-center bg-fog text-ink/70">{t("common.loading")}</div>;
@@ -91,6 +173,17 @@ export default function LeadershipQuestMissionPage() {
     const tag = LQ_EFFECTS[eventId]?.[choiceKey]?.archetypeTag as LQArchetypeId | undefined;
     if (tag === "the-listener") awardBadge(LQ_BADGE_IDS.goodListener);
     if (tag === "the-problem-solver") awardBadge(LQ_BADGE_IDS.problemSolver);
+    if (progressState.ageBand === "explorer" && explorerProject && !explorerProject.decisions.some((decision) => decision.eventId === eventId)) {
+      const meta = explorerProjectEventMeta(eventId);
+      recordProjectDecision(
+        EXPLORER_LEADERSHIP_PROJECT_ID,
+        eventId,
+        choiceKey,
+        `leadershipQuest.missions.${mission!.id}.outro`,
+        eventId === "final-challenge-choice-2" ? 10 : 5,
+        meta
+      );
+    }
   }
 
   function handleFinishMission() {
@@ -137,13 +230,16 @@ export default function LeadershipQuestMissionPage() {
 
         <Card variant="activity" className="mt-sm">
           {progressState.ageBand === "explorer" && (
-            <div
-              data-leadership-player-avatar
-              aria-hidden="true"
-              className="mb-sm overflow-hidden rounded-xl bg-gradient-to-b from-sky/20 to-white"
-            >
-              <AdventureAvatar animated size={96} />
-            </div>
+            <>
+              <div
+                data-leadership-player-avatar
+                aria-hidden="true"
+                className="mb-sm overflow-hidden rounded-xl bg-gradient-to-b from-sky/20 to-white"
+              >
+                <AdventureAvatar animated size={96} />
+              </div>
+              {explorerProject && <ExplorerPersistentProjectStatus project={explorerProject} />}
+            </>
           )}
           <MissionScene
             title={title}
