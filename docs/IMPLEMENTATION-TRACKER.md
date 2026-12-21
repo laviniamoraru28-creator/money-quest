@@ -1,3 +1,4 @@
+# Money Quest Education: Implementation Tracker
 
 **Single source of truth for requirement status.** Every ID is defined in `docs/MASTER-DEVELOPMENT-PLAN.md`. Update this table in place as work lands — do not duplicate requirement text here, only status.
 
