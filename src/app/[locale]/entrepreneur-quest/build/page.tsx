@@ -31,6 +31,9 @@ import type { BusinessLogo, BusinessProfile } from "@/lib/entrepreneur-quest/sta
 import { EntrepreneurQuestLogo } from "@/components/entrepreneur-quest/EntrepreneurQuestLogo";
 import { CategorySelect } from "@/components/entrepreneur-quest/CategorySelect";
 import { BarRow } from "@/components/entrepreneur-quest/BarRow";
+import { ExplorerBusinessReflection } from "@/components/explorer/ExplorerBusinessReflection";
+import type { ExplorerReflectionStage } from "@/content/explorer-business-reflection";
+import type { Locale } from "@/i18n/config";
 
 /** Which single free-text BusinessProfile field each "reflect-text"
  * stage collects — kept here (not in structures.ts) since it's a
@@ -121,9 +124,17 @@ export default function EntrepreneurQuestBuildPage() {
 
         <Card variant="activity" className="mt-sm">
           <h1 className="font-display text-xl font-bold">{t(`entrepreneurQuest.stages.${stage.id}.title`)}</h1>
-          <p className="mt-2xs text-base text-ink/80">{t(`entrepreneurQuest.stages.${stage.id}.learnText`)}</p>
+          {!(progressState.ageBand === "explorer" && reflectField) && <p className="mt-2xs text-base text-ink/80">{t(`entrepreneurQuest.stages.${stage.id}.learnText`)}</p>}
 
-          {reflectField && (
+          {reflectField && progressState.ageBand === "explorer" ? (
+            <ExplorerBusinessReflection
+              stageId={stage.id as ExplorerReflectionStage}
+              locale={uiLocale as Locale}
+              value={state.business[reflectField] as string}
+              onChange={(value) => updateBusinessField(reflectField, value)}
+              onContinue={goToNextStage}
+            />
+          ) : reflectField && (
             <ReflectTextStage
               stageId={stage.id}
               value={state.business[reflectField] as string}

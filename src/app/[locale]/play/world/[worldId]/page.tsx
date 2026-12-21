@@ -63,10 +63,9 @@ export default function WorldPage() {
         </div>
         <Image unoptimized data-learning-decoration src={`/cinematic/world/islands/${world.id}.webp`} alt="" width={768} height={768} className="mt-5 max-h-96 w-full rounded-2xl bg-cream object-contain" />
         <GuidePanel message={t("activityGuide.world", {name: t(`levels.${world.id}`), description: t(`worldDescriptions.${world.id}`)})}/>
-        {/* Explorer now begins the world directly with its first
-            comic-strip lesson, with no money-forms detour first — see
-            ExplorerComicLesson. Every other band keeps this intro
-            exactly as before. */}
+        {/* Explorer begins directly with its practical first activity,
+            with no reading-based money-forms detour. Every other band
+            keeps this intro exactly as before. */}
         {world.id === "coin-cove" && state.ageBand !== "explorer" && <MoneyExamples />}
         <p className="mt-2xs text-base text-ink/70">{t(`worldDescriptions.${world.id}`)}</p>
 

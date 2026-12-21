@@ -30,7 +30,7 @@ export function MissionScene({
 }) {
   return (
     <div>
-      <h1 className="font-display text-2xl font-bold text-ink">{title}</h1>
+      <h1 className="break-words font-display text-2xl font-bold text-ink">{title}</h1>
 
       {alertText && (
         <p className="mt-sm rounded-md border-2 border-coral/40 bg-coral/5 p-sm text-base font-medium text-ink">

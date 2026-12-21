@@ -72,7 +72,7 @@ export function ExplorerPictureSort({
 
   return (
     <section data-explorer-picture-sort className="rounded-3xl border border-teal/20 bg-white p-4 md:p-6">
-      <h2 className="break-words text-[1.25rem] font-bold leading-snug sm:text-lg">{prompt}</h2>
+      <h2 className={interchangeableItems ? "sr-only" : "break-words text-[1.25rem] font-bold leading-snug sm:text-lg"}>{prompt}</h2>
       <ReadAloudButton text={feedback || prompt} uiLocale={explorerSpeechLang()} />
       <div className="grid grid-cols-2 gap-3">
         {displayItems.filter(item => !placed[item.id]).map(item => (
@@ -100,6 +100,10 @@ export function ExplorerPictureSort({
             <span className="answer-label w-full text-center text-base font-bold leading-snug sm:text-lg">{destination.label}</span>
             <span aria-label={String(items.filter(item => placed[item.id] === destination.id).length)} className="flex flex-wrap justify-center gap-1">
               {items.filter(item => placed[item.id] === destination.id).map(item => <ExplorerPicture key={item.id} symbol={item.symbol} size={24} />)}
+              {interchangeableItems && items
+                .filter(item => item.destinationId === destination.id)
+                .slice(Object.values(placed).filter(id => id === destination.id).length)
+                .map(item => <span key={`slot-${item.id}`} aria-hidden="true" className="inline-block h-6 w-6 rounded-full border-2 border-dashed border-teal" />)}
             </span>
           </button>
         ))}

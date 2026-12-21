@@ -26,7 +26,7 @@ export function useReadAloud(uiLocale: string, localOnly = false) {
       voices.find((voice) => voice.lang.toLowerCase().split("-")[0] === language.split("-")[0]);
   }, [uiLocale]);
   useEffect(() => {
-    const update = () => setIsSupported("speechSynthesis" in window && (!localOnly || !!localVoice()));
+    const update = () => setIsSupported(typeof window.speechSynthesis?.speak === "function" && typeof window.SpeechSynthesisUtterance === "function" && (!localOnly || !!localVoice()));
     update();
     if (localOnly) window.speechSynthesis?.addEventListener("voiceschanged", update);
     return () => {

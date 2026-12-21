@@ -1,4 +1,66 @@
 {
+  "safetyPractice": {
+    "store": "Pune banii și cardul la loc sigur.",
+    "cover": "Acoperă codul PIN de joc.",
+    "close": "Închide mesajul care cere datele cardului.",
+    "help": "Arată mesajul unui adult de încredere.",
+    "done": "Datele tale au rămas private.",
+    "offer": "Deschide cadoul",
+    "retry": "Cadoul cere datele cardului. Închide mesajul."
+  },
+  "travelPurse": {
+    "pack": "Pune moneda locală în bagaj: {currency}.",
+    "retry": "Caută moneda: {currency}.",
+    "go": "Destinație: {country}"
+  },
+  "picnic": {
+    "title": "Coșul de picnic",
+    "instruction": "Pune mâncare și apă în coș. Atinge din nou ca să scoți un obiect.",
+    "left": "Bani rămași",
+    "budget": "Costă prea mult. Scoate ceva din coș.",
+    "essentials": "Ia mâncare și apă înainte să pleci.",
+    "go": "Pleacă la picnic"
+  },
+  "stickerSaving": {
+    "goal": "Abțibild cu bicicletă",
+    "instruction": "Atinge o monedă. Pune două monede în cont pentru abțibild.",
+    "redeem": "Cumpără abțibildul",
+    "insufficient": "Au rămas prea puțini bani. Încearcă din nou.",
+    "reset": "Ia-o de la început"
+  },
+  "changeTray": {
+    "title": "Dă restul.",
+    "paid": "Primit",
+    "price": "Preț",
+    "more": "Mai adaugă o monedă.",
+    "less": "Ia o monedă înapoi.",
+    "add": "Dă {amount}",
+    "remove": "Ia înapoi {amount}",
+    "check": "Verifică restul"
+  },
+  "crystalShop": {
+    "title": "Magazinul de cristale",
+    "account": "Cont de exercițiu",
+    "product": "Alege cele două cristale.",
+    "budget": "Alege ce îți poți permite.",
+    "instrument": "Atinge cardul sau telefonul.",
+    "terminal": "Atinge terminalul pentru a plăti.",
+    "receipt": "Ai trei cristale!",
+    "retry": "Trei costă prea mult. Încearcă pachetul mic.",
+    "card": "Card",
+    "phone": "Telefon",
+    "item": "Cristale: {count}. Preț: {price}"
+  },
+  "explorerPaymentLab": {
+    "terminal": "Atinge cardul ca să plătești din contul de joc.",
+    "terminalSuccess": "Cardul trimite instrucțiunea de plată.",
+    "terminalHint": "Ai ales numerar. Caută cardul.",
+    "balance": "Ai plătit cu telefonul. Unde vezi câți bani au rămas?",
+    "balanceSuccess": "Soldul contului arată câți bani au rămas.",
+    "balanceHint": "Cu acel obiect poți plăti. Caută soldul.",
+    "next": "Continuă",
+    "again": "Joacă din nou"
+  },
   "seo": {
     "defaultTitle": "Money Quest Education - Învață despre bani prin joc, prin explorare și prin luarea deciziilor",
     "defaultDescription": "Cum gestionează Money Quest Education învățarea, accesibilitatea, confidențialitatea și cumpărăturile opționale ale adulților."

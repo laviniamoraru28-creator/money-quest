@@ -36,5 +36,10 @@ export const LOCALE_LEARNING_CURRENCY: Record<Locale, string> = {
 export function learningAmount(value: number, locale: Locale, code = LOCALE_LEARNING_CURRENCY[locale]): string {
   const currency = getCurrencyOption(code);
   const symbol = currency.code === "RON" && value === 1 ? "leu" : currency.symbol;
-  return currency.symbolPosition === "before" ? `${symbol}${value}` : `${value} ${symbol}`;
+  if (locale === "ro" && currency.code === "RON" && value > 0 && value < 1) {
+    const bani = Math.round(value * 100);
+    return bani === 1 ? "1 ban" : bani + " bani";
+  }
+  const number = new Intl.NumberFormat(locale, {useGrouping:false, maximumFractionDigits:2}).format(value);
+  return currency.symbolPosition === "before" ? `${symbol}${number}` : `${number} ${symbol}`;
 }

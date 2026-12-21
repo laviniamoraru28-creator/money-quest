@@ -1,4 +1,66 @@
 {
+  "safetyPractice": {
+    "store": "Schowaj pieniądze i kartę.",
+    "cover": "Zasłoń kod PIN w grze.",
+    "close": "Zamknij wiadomość z prośbą o dane karty.",
+    "help": "Pokaż ją zaufanej osobie dorosłej.",
+    "done": "Twoje dane pozostały prywatne.",
+    "offer": "Otwórz prezent",
+    "retry": "Prezent wymaga danych karty. Zamknij wiadomość."
+  },
+  "travelPurse": {
+    "pack": "Włóż do torby miejscową walutę: {currency}.",
+    "retry": "Poszukaj waluty: {currency}.",
+    "go": "Cel podróży: {country}"
+  },
+  "picnic": {
+    "title": "Kosz piknikowy",
+    "instruction": "Spakuj jedzenie i wodę. Dotknij ponownie, aby odłożyć rzecz.",
+    "left": "Pozostałe pieniądze",
+    "budget": "Za drogo. Odłóż coś.",
+    "essentials": "Przed wyjściem spakuj jedzenie i wodę.",
+    "go": "Idź na piknik"
+  },
+  "stickerSaving": {
+    "goal": "Naklejka z rowerem",
+    "instruction": "Dotknij monety. Włóż dwie monety do banku na naklejkę.",
+    "redeem": "Kup naklejkę",
+    "insufficient": "Zostało za mało. Zacznij od nowa.",
+    "reset": "Zacznij od nowa"
+  },
+  "changeTray": {
+    "title": "Wydaj resztę.",
+    "paid": "Wpłata",
+    "price": "Cena",
+    "more": "Dodaj monetę.",
+    "less": "Zabierz jedną monetę.",
+    "add": "Daj {amount}",
+    "remove": "Zabierz {amount}",
+    "check": "Sprawdź resztę"
+  },
+  "crystalShop": {
+    "title": "Sklep z kryształami",
+    "account": "Konto do ćwiczeń",
+    "product": "Wybierz dwa kryształy.",
+    "budget": "Wybierz to, na co cię stać.",
+    "instrument": "Dotknij karty lub telefonu.",
+    "terminal": "Dotknij czytnika, aby zapłacić.",
+    "receipt": "Masz trzy kryształy!",
+    "retry": "Trzy kosztują za dużo. Spróbuj mniejszego zestawu.",
+    "card": "Karta",
+    "phone": "Telefon",
+    "item": "Kryształy: {count}. Cena: {price}"
+  },
+  "explorerPaymentLab": {
+    "terminal": "Dotknij karty, aby zapłacić z konta w grze.",
+    "terminalSuccess": "Karta przesyła polecenie płatności.",
+    "terminalHint": "To gotówka. Poszukaj karty.",
+    "balance": "Płacisz telefonem. Gdzie sprawdzisz, ile pieniędzy zostało?",
+    "balanceSuccess": "Saldo konta pokazuje, ile pieniędzy zostało.",
+    "balanceHint": "To narzędzie służy do płacenia. Poszukaj salda.",
+    "next": "Dalej",
+    "again": "Zagraj ponownie"
+  },
   "seo": {
     "defaultTitle": "Money Quest Education - Ucz się o pieniądzach, bawiąc się",
     "defaultDescription": "Jak Money Quest Education obsługuje naukę, dostępność, prywatność i opcjonalne zakupy dorosłych."
