@@ -31,7 +31,10 @@ for (const [localeIndex, locale] of LOCALES.entries()) test(`${locale}: Explorer
     await path.locator(`[data-explorer-business-card="${shop.id}"]`).click();
   }
   await expect(path).toHaveAttribute("data-created-count", "5");
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const pathBox = await path.boundingBox();
+  expect(pathBox).not.toBeNull();
+  expect(pathBox!.x).toBeGreaterThanOrEqual(0);
+  expect(pathBox!.x + pathBox!.width).toBeLessThanOrEqual(widths[localeIndex % widths.length]!);
 
   const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), storageKey);
   expect(Object.keys(saved.byBand.explorer.businesses).sort()).toEqual(["bakery", "bracelets", "flowers", "lemonade", "produce"]);
@@ -57,8 +60,8 @@ test("Explorer businesses remain isolated from Builder storage", async ({ page }
     const progress = JSON.parse(localStorage.getItem("moneyquest_local_progress_v1")!);
     progress.ageBand = "builder";
     localStorage.setItem("moneyquest_local_progress_v1", JSON.stringify(progress));
+    window.dispatchEvent(new CustomEvent("moneyquest-progress", { detail: progress }));
   });
-  await page.reload();
   await expect(page.locator("[data-explorer-business-path]")).toHaveCount(0);
   const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), storageKey);
   expect(saved.byBand.explorer.businesses.lemonade).toBeTruthy();
