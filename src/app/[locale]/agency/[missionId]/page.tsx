@@ -214,6 +214,12 @@ export default function AgencyMissionPage() {
           <Link href={agencyHubPaths[def.quest]} aria-label={t("common.back")} className="mt-md inline-flex min-h-14 min-w-14 items-center justify-center rounded-full border-2 border-teal bg-white text-3xl">
             <span aria-hidden="true">←</span>
           </Link>
+
+          {isSupportedLocale(uiLocale) && (
+            <div className="mt-md">
+              <LessonAssistant lessonId={def.id} locale={uiLocale} quest={def.quest} activityTitle={t(`${base}.title`)} />
+            </div>
+          )}
         </main>
       </div>
     );
