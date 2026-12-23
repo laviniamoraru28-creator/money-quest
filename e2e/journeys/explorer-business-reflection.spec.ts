@@ -59,6 +59,10 @@ for(const band of ["builder","strategist"] as const)test(`${band} keeps authored
   localStorage.setItem("moneyquest_entrepreneur_quest_v1",JSON.stringify({byBand:{[ageBand]:state}}));
  },{progress:{...createLocalProgress(),ageBand:band},state:eq,ageBand:band});
  await page.goto("/en/entrepreneur-quest/build");
+ // Builder now gets a two-panel comic intro before every EQ stage - skip
+ // past it to reach the actual authored reflection field underneath.
+ // Strategist never gets this intro, so only wait for it on Builder.
+ if(band==="builder")await page.locator("[data-skip-opening]").click();
  await expect(page.locator("textarea")).toBeVisible();
  await expect(page.locator("[data-explorer-reflection]")).toHaveCount(0);
 });
