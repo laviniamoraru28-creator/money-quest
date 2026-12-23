@@ -401,8 +401,18 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
    await openBuilderLeadershipActivity();
    const tasks: Record<string,string> = leadership.missions[id].tasks;
    for (const [task, character] of assignments) {
-    await main.getByRole('group', {name:englishMessages.game.matchThese, exact:true}).getByRole('button', {name:tasks[task]!, exact:true}).click();
-    await main.getByRole('group', {name:englishMessages.game.withThese, exact:true}).getByRole('button', {name:leadership.characters[character].name, exact:true}).click();
+    if (band === 'explorer') {
+     // Explorer's meet-your-team-match and first-challenge-match events use
+     // their own picture-based assignment UI, not the generic match mechanic.
+     if (id === 'meet-your-team') await main.locator(`[data-team-role="${task}"]`).click();
+     else {
+      await main.locator(`[data-project-person="${character}"]`).click();
+      await main.locator(`[data-project-task="${task}"]`).click();
+     }
+    } else {
+     await main.getByRole('group', {name:englishMessages.game.matchThese, exact:true}).getByRole('button', {name:tasks[task]!, exact:true}).click();
+     await main.getByRole('group', {name:englishMessages.game.withThese, exact:true}).getByRole('button', {name:leadership.characters[character].name, exact:true}).click();
+    }
    }
    const advance = main.getByRole('button', {name:leadership.continueButton, exact:true});
    await advance.click();
