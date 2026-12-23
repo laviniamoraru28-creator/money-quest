@@ -110,6 +110,7 @@ test('Builder keeps the original Meet Your Team text match and reflection', asyn
   localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
  }, {...createLocalProgressDefault(), ageBand: 'builder'});
  await page.goto('/en/leadership-quest/missions/meet-your-team');
+ await page.locator('[data-skip-opening]').click();
  await expect(page.getByRole('button', {name: messages.leadershipQuest.missions['meet-your-team'].tasks['come-up-with-ideas'], exact:true})).toBeVisible();
  await expect(page.getByRole('button', {name: messages.leadershipQuest.characters.nadia.name, exact:true})).toBeVisible();
  await expect(page.locator('[data-meet-team]')).toHaveCount(0);
@@ -193,6 +194,7 @@ test('Builder keeps the original First Challenge text match', async ({page}) => 
   localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
  }, {...createLocalProgressDefault(), ageBand: 'builder'});
  await page.goto('/en/leadership-quest/missions/first-challenge');
+ await page.locator('[data-skip-opening]').click();
  await expect(page.getByRole('button', {name: messages.leadershipQuest.missions['first-challenge'].tasks['design-the-poster'], exact:true})).toBeVisible();
  await expect(page.getByRole('button', {name: messages.leadershipQuest.characters.nadia.name, exact:true})).toBeVisible();
  await expect(page.locator('[data-first-project]')).toHaveCount(0);
@@ -247,6 +249,7 @@ test('Builder keeps the four meaningful decision trade-offs', async ({page}) => 
   localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
  }, {...createLocalProgressDefault(), ageBand: 'builder'});
  await page.goto('/en/leadership-quest/missions/everyone-has-an-idea');
+ await page.locator('[data-skip-opening]').click();
  const choices = messages.leadershipQuest.missions['everyone-has-an-idea'].events['everyone-has-an-idea-choice'].choices as {key: string; label: string}[];
  expect(choices).toHaveLength(4);
  for (const choice of choices) await expect(page.getByRole('button', {name: choice.label, exact: true})).toBeVisible();
@@ -294,6 +297,7 @@ test('Builder keeps the missing-task investigation and decision choices', async 
   localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
  }, {...createLocalProgressDefault(), ageBand: 'builder'});
  await page.goto('/en/leadership-quest/missions/missing-task');
+ await page.locator('[data-skip-opening]').click();
  await expect(page.getByText(messages.leadershipQuest.missions['missing-task'].investigateLabel, {exact: true})).toBeVisible();
  const choices = messages.leadershipQuest.missions['missing-task'].events['missing-task-choice'].choices as {key: string; label: string}[];
  for (const choice of choices) await expect(page.getByRole('button', {name: choice.label, exact: true})).toBeVisible();
@@ -344,6 +348,7 @@ test('Builder keeps all Big Mistake decision trade-offs', async ({page}) => {
   localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
  }, {...createLocalProgressDefault(), ageBand: 'builder'});
  await page.goto('/en/leadership-quest/missions/big-mistake');
+ await page.locator('[data-skip-opening]').click();
  const choices = messages.leadershipQuest.missions['big-mistake'].events['big-mistake-choice'].choices as {key: string; label: string}[];
  for (const choice of choices) await expect(page.getByRole('button', {name: choice.label, exact: true})).toBeVisible();
  await expect(page.locator('[data-repair-mistake]')).toHaveCount(0);
@@ -393,6 +398,7 @@ test('Builder keeps all Angry Customer decision trade-offs', async ({page}) => {
   localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
  }, {...createLocalProgressDefault(), ageBand: 'builder'});
  await page.goto('/en/leadership-quest/missions/angry-customer');
+ await page.locator('[data-skip-opening]').click();
  const choices = messages.leadershipQuest.missions['angry-customer'].events['angry-customer-choice'].choices as {key: string; label: string}[];
  for (const choice of choices) await expect(page.getByRole('button', {name: choice.label, exact: true})).toBeVisible();
  await expect(page.locator('[data-calm-customer]')).toHaveCount(0);
@@ -441,6 +447,7 @@ test('Builder keeps all Better Idea decision trade-offs', async ({page}) => {
   localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
  }, {...createLocalProgressDefault(), ageBand: 'builder'});
  await page.goto('/en/leadership-quest/missions/better-idea');
+ await page.locator('[data-skip-opening]').click();
  const choices = messages.leadershipQuest.missions['better-idea'].events['better-idea-choice'].choices as {key: string; label: string}[];
  for (const choice of choices) await expect(page.getByRole('button', {name: choice.label, exact: true})).toBeVisible();
  await expect(page.locator('[data-build-better-idea]')).toHaveCount(0);
@@ -508,6 +515,7 @@ test('Builder keeps the original Team Conflict spot mechanic', async ({page}) =>
   localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
  }, {...createLocalProgressDefault(), ageBand: 'builder'});
  await page.goto('/en/leadership-quest/missions/team-conflict');
+ await page.locator('[data-skip-opening]').click();
  const items = messages.leadershipQuest.spotItems.teamConflict;
  for (const label of Object.values(items)) await expect(page.getByRole('button', {name: label as string, exact: true})).toBeVisible();
  await expect(page.locator('[data-notice-conflict]')).toHaveCount(0);
@@ -570,6 +578,7 @@ test('Builder keeps the original Motivation Problem spot mechanic', async ({page
   localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
  }, {...createLocalProgressDefault(), ageBand: 'builder'});
  await page.goto('/en/leadership-quest/missions/motivation-problem');
+ await page.locator('[data-skip-opening]').click();
  const items = messages.leadershipQuest.spotItems.motivationProblem;
  for (const label of Object.values(items)) await expect(page.getByRole('button', {name: label as string, exact: true})).toBeVisible();
  await expect(page.locator('[data-notice-low-energy]')).toHaveCount(0);
@@ -635,6 +644,7 @@ test('Builder keeps the original Deadline allocation mechanic and decision choic
   localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
  }, {...createLocalProgressDefault(), ageBand: 'builder'});
  await page.goto('/en/leadership-quest/missions/the-deadline');
+ await page.locator('[data-skip-opening]').click();
  await expect(page.getByText(messages.leadershipQuest.missions['the-deadline'].tasks['finish-the-main-feature'], {exact: true})).toBeVisible();
  await expect(page.getByText(messages.leadershipQuest.missions['the-deadline'].tasks['fix-the-known-problem'], {exact: true})).toBeVisible();
  await expect(page.locator('[data-protect-deadline]')).toHaveCount(0);
@@ -710,6 +720,7 @@ test('Builder keeps all original Pressure Test sort items and buckets', async ({
   localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
  }, {...createLocalProgressDefault(), ageBand: 'builder'});
  await page.goto('/en/leadership-quest/missions/pressure-test');
+ await page.locator('[data-skip-opening]').click();
  const copy = messages.leadershipQuest.missions['pressure-test'];
  const group = page.getByRole('group', {name: messages.game.itemsToSort, exact: true});
  for (const item of LQ_PRESSURE_TEST_ITEMS) {
@@ -810,6 +821,7 @@ test('Builder keeps the original Final Challenge match and decisions', async ({p
   localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(localProgress));
  }, {...createLocalProgressDefault(), ageBand: 'builder'});
  await page.goto('/en/leadership-quest/missions/final-challenge');
+ await page.locator('[data-skip-opening]').click();
  await expect(page.getByRole('button', {name: messages.leadershipQuest.missions['final-challenge'].tasks['come-up-with-the-idea'], exact:true})).toBeVisible();
  await expect(page.locator('[data-final-project]')).toHaveCount(0);
  await expect(page.locator('[data-final-decision]')).toHaveCount(0);

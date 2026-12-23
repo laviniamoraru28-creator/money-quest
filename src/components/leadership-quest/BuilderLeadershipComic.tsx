@@ -4,8 +4,10 @@ import Image from "next/image";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { LQCharacterId } from "@/content/leadership-quest/structures";
+import type { Locale } from "@/i18n/config";
 import { Button } from "@/components/ui/Button";
 import { ReadAloudButton } from "@/components/ui/ReadAloudButton";
+import { skipScene } from "@/content/cinematic-copy";
 
 const CHARACTER_EMOJI: Record<LQCharacterId, string> = {
   nadia: "💡",
@@ -24,7 +26,7 @@ export function BuilderLeadershipComic({
   onComplete: () => void;
 }) {
   const t = useTranslations();
-  const locale = useLocale();
+  const locale = useLocale() as Locale;
   const [sceneIndex, setSceneIndex] = useState(0);
   const scene = lines[sceneIndex]!;
   const characterName = t(`leadershipQuest.characters.${scene.characterId}.name`);
@@ -37,6 +39,16 @@ export function BuilderLeadershipComic({
       aria-label={title}
       className="mt-sm overflow-hidden rounded-3xl border-2 border-gold/40 bg-ink shadow-floating"
     >
+      <div className="flex justify-end bg-cream p-2xs">
+        <button
+          type="button"
+          data-skip-opening
+          onClick={onComplete}
+          className="min-h-[2.75rem] rounded-xl border-2 border-teal bg-white px-sm py-2xs text-sm font-bold text-teal-text focus-visible:outline focus-visible:outline-4 focus-visible:outline-teal"
+        >
+          {skipScene[locale]} <span aria-hidden="true">↷</span>
+        </button>
+      </div>
       <div className="relative flex min-h-[22rem] flex-col justify-end overflow-hidden pt-24 sm:min-h-[26rem]">
         <Image
           src="/cinematic/quests/leadership/intro.webp"
