@@ -7,7 +7,6 @@ import type { LQCharacterId } from "@/content/leadership-quest/structures";
 import type { Locale } from "@/i18n/config";
 import { Button } from "@/components/ui/Button";
 import { ReadAloudButton } from "@/components/ui/ReadAloudButton";
-import { skipScene } from "@/content/cinematic-copy";
 
 const CHARACTER_EMOJI: Record<LQCharacterId, string> = {
   nadia: "💡",
@@ -19,11 +18,11 @@ const CHARACTER_EMOJI: Record<LQCharacterId, string> = {
 export function BuilderLeadershipComic({
   title,
   lines,
-  onComplete,
+  finish,
 }: {
   title: string;
   lines: { characterId: LQCharacterId; text: string }[];
-  onComplete: () => void;
+  finish: () => void;
 }) {
   const t = useTranslations();
   const locale = useLocale() as Locale;
@@ -39,16 +38,6 @@ export function BuilderLeadershipComic({
       aria-label={title}
       className="mt-sm overflow-hidden rounded-3xl border-2 border-gold/40 bg-ink shadow-floating"
     >
-      <div className="flex justify-end bg-cream p-2xs">
-        <button
-          type="button"
-          data-skip-opening
-          onClick={onComplete}
-          className="min-h-[2.75rem] rounded-xl border-2 border-teal bg-white px-sm py-2xs text-sm font-bold text-teal-text focus-visible:outline focus-visible:outline-4 focus-visible:outline-teal"
-        >
-          {skipScene[locale]} <span aria-hidden="true">↷</span>
-        </button>
-      </div>
       <div className="relative flex min-h-[22rem] flex-col justify-end overflow-hidden pt-24 sm:min-h-[26rem]">
         <Image
           src="/cinematic/quests/leadership/intro.webp"
@@ -101,7 +90,7 @@ export function BuilderLeadershipComic({
             type="button"
             variant="quest-primary"
             size="large"
-            onClick={() => isLast ? onComplete() : setSceneIndex((current) => current + 1)}
+            onClick={() => isLast ? finish() : setSceneIndex((current) => current + 1)}
           >
             {t("leadershipQuest.continueButton")}
           </Button>

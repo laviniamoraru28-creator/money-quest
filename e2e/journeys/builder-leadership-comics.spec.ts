@@ -26,7 +26,7 @@ for (const locale of LOCALES) {
 
     const comic = page.locator("[data-builder-leadership-comic]");
     await expect(comic).toBeVisible();
-    await expect(page.locator("[data-builder-leadership-activity]" )).toHaveCount(0);
+    await expect(page.locator("[data-builder-activity]" )).toHaveCount(0);
     await expect(comic.locator("[data-builder-leadership-scene]")).toContainText(copy.dialogue[0].text);
     await expect(comic.locator("img")).toHaveAttribute("src", /leadership%2Fintro\.webp/);
 
@@ -38,7 +38,7 @@ for (const locale of LOCALES) {
     }
     await next.click();
     await expect(comic).toHaveCount(0);
-    await expect(page.locator("[data-builder-leadership-activity]")).toBeVisible();
+    await expect(page.locator("[data-builder-activity]")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
   });
 }
@@ -54,7 +54,7 @@ test("all 12 Builder Leadership missions use the comic gate and retain their pra
     await expect(comic).toBeVisible();
     const next = comic.getByRole("button", { name: messages.leadershipQuest.continueButton, exact: true });
     for (let index = 0; index < lines.length; index += 1) await next.click();
-    await expect(page.locator("[data-builder-leadership-activity]")).toBeVisible();
+    await expect(page.locator("[data-builder-activity]")).toBeVisible();
   }
 });
 
