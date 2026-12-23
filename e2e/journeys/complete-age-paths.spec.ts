@@ -391,6 +391,27 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
   }
   await expect(comic).toHaveCount(0);
  };
+ // Explorer band renders purpose-built picture UIs for these Leadership
+ // events instead of the generic Match/Spot/Decision mechanics - these
+ // selectors match each component's own real DOM contract.
+ const EXPLORER_DECISION_STEPS: Record<string, string[]> = {
+  'everyone-has-an-idea': ['[data-idea-person="nadia"]', '[data-idea-person="oren"]', '[data-share-ideas]'],
+  'missing-task': ['[data-check-teammate]', '[data-task-choice="together"]'],
+  'big-mistake': ['[data-mistake-choice="private"]', '[data-rebuild-together]'],
+  'angry-customer': ['[data-customer-choice="listen"]', '[data-fix-customer-item]'],
+  'better-idea': ['[data-idea-plan="team"]', '[data-combine-better-idea]'],
+ };
+ const EXPLORER_SPOT_STEPS: Record<string, string[]> = {
+  'team-conflict': ['[data-conflict-signal="yell"]', '[data-conflict-signal="blame"]', '[data-pause-conflict]'],
+  'motivation-problem': ['[data-energy-signal="goal"]', '[data-energy-signal="ignored"]', '[data-check-low-energy]'],
+ };
+ const EXPLORER_RESOLVE_STEPS: Record<string, string[]> = {
+  'team-conflict': ['[data-hear-side="priya"]', '[data-hear-side="theo"]', '[data-find-common-ground]'],
+  'motivation-problem': ['[data-energy-choice="check"]', '[data-give-team-break]', '[data-restart-together]'],
+ };
+ const clickAll = async (selectors: string[]) => {
+  for (const selector of selectors) await main.locator(selector).click();
+ };
  await page.goto('/en/leadership-quest');
  await main.locator('a[href$="/missions/meet-your-team"]').click();
  for (const [id, assignments] of [
@@ -419,8 +440,9 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
    if (id === 'meet-your-team') {
     const choice = leadership.missions[id].events['meet-your-team-reflection'].choices[0]!;
     if (band === 'explorer') {
-     await main.locator('[data-explorer-leadership-action]').first().click();
-     await expect(main.locator('[data-explorer-leadership-reaction]')).toBeVisible();
+     // Explorer's meet-your-team-reflection event is the picture-choice
+     // ExplorerTeamFeeling component, which resolves on a single click.
+     await main.locator('[data-team-feeling-choice]').first().click();
     } else {
      await main.getByRole('button', {name:choice.label, exact:true}).click();
      await expect(main.getByText(choice.consequence, {exact:true})).toBeVisible();
@@ -456,8 +478,7 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
    }
    const choice = event.choices[0]!;
    if (band === 'explorer') {
-    await main.locator('[data-explorer-leadership-action]').first().click();
-    await expect(main.locator('[data-explorer-leadership-reaction]')).toBeVisible();
+    await clickAll(EXPLORER_DECISION_STEPS[id]!);
    } else {
     await main.getByRole('button', {name:choice.label, exact:true}).click();
     await expect(main.getByText(choice.consequence, {exact:true})).toBeVisible();
@@ -482,14 +503,17 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
   await test.step(id, async () => {
    await expect(page).toHaveURL(new RegExp('/missions/' + id + '$'));
    await openBuilderLeadershipActivity();
-   for (const sign of signs) await main.getByRole('button', {name:sign, exact:true}).click();
-   await main.getByRole('button', {name:englishMessages.game.checkWhatIFound, exact:true}).click();
+   if (band === 'explorer') {
+    await clickAll(EXPLORER_SPOT_STEPS[id]!);
+   } else {
+    for (const sign of signs) await main.getByRole('button', {name:sign, exact:true}).click();
+    await main.getByRole('button', {name:englishMessages.game.checkWhatIFound, exact:true}).click();
+   }
    const advance = main.getByRole('button', {name:leadership.continueButton, exact:true});
    await advance.click();
    const choice = event.choices[0]!;
    if (band === 'explorer') {
-    await main.locator('[data-explorer-leadership-action]').first().click();
-    await expect(main.locator('[data-explorer-leadership-reaction]')).toBeVisible();
+    await clickAll(EXPLORER_RESOLVE_STEPS[id]!);
    } else {
     await main.getByRole('button', {name:choice.label, exact:true}).click();
     await expect(main.getByText(choice.consequence, {exact:true})).toBeVisible();
@@ -509,19 +533,22 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
  await test.step('the-deadline', async () => {
   await openBuilderLeadershipActivity();
   const mission = leadership.missions['the-deadline'];
-  for (const [key, clicks] of [['finish-the-main-feature',4],['fix-the-known-problem',3],['polish-the-design',1],['write-the-instructions',1],['extra-nice-to-have',1]] as const) {
-   const name = englishMessages.a11y.increaseCategory.replace('{category}', mission.tasks[key]);
-   for (let i = 0; i < clicks; i++) await main.getByRole('button',{name,exact:true}).click();
+  if (band === 'explorer') {
+   await clickAll(['[data-deadline-task="finish-the-main-feature"]', '[data-deadline-task="fix-the-known-problem"]', '[data-check-deadline-priorities]']);
+  } else {
+   for (const [key, clicks] of [['finish-the-main-feature',4],['fix-the-known-problem',3],['polish-the-design',1],['write-the-instructions',1],['extra-nice-to-have',1]] as const) {
+    const name = englishMessages.a11y.increaseCategory.replace('{category}', mission.tasks[key]);
+    for (let i = 0; i < clicks; i++) await main.getByRole('button',{name,exact:true}).click();
+   }
+   await main.getByRole('button',{name:englishMessages.game.checkMyPlan,exact:true}).click();
   }
-  await main.getByRole('button',{name:englishMessages.game.checkMyPlan,exact:true}).click();
   const advance = main.getByRole('button',{name:leadership.continueButton,exact:true});
   await advance.click();
   const choices = [mission.events['the-deadline-choice'].choices[0]!];
   if (band === 'strategist') choices.push(leadership.uhOh['uh-oh-idea-stops-working'].choices[0]!);
   for (const choice of choices) {
    if (band === 'explorer') {
-    await main.locator('[data-explorer-leadership-action]').first().click();
-    await expect(main.locator('[data-explorer-leadership-reaction]')).toBeVisible();
+    await clickAll(['[data-consult-deadline-teammate="one"]', '[data-consult-deadline-teammate="two"]', '[data-build-shared-deadline-plan]']);
    } else {
     await main.getByRole('button',{name:choice.label,exact:true}).click();
     await expect(main.getByText(choice.consequence,{exact:true})).toBeVisible();
@@ -536,23 +563,25 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
  const finishLeadership = main.getByRole('button',{name:leadership.finishMissionButton,exact:true});
  const pressure = leadership.missions['pressure-test'];
  await openBuilderLeadershipActivity();
- for (const [problem,bucket,allBands] of [
-  ['a-teammate-is-stuck-and-blocked','deal-with-first',true],
-  ['the-customer-is-waiting-for-an-answer','deal-with-first',false],
-  ['one-teammate-seems-upset','deal-with-next',true],
-  ['a-small-typo-in-the-document','can-wait',true],
-  ['an-idea-for-a-later-improvement','can-wait',false],
- ] as const) {
-  if (band === 'explorer' && !allBands) continue;
-  await main.getByRole('group',{name:englishMessages.game.itemsToSort,exact:true}).getByRole('button',{name:pressure.problems[problem],exact:true}).click();
-  await main.getByRole('button',{name:pressure.buckets[bucket],exact:true}).click();
+ if (band === 'explorer') {
+  await clickAll(['[data-pressure-item="a-teammate-is-stuck-and-blocked"]', '[data-pressure-item="the-customer-is-waiting-for-an-answer"]', '[data-pressure-item="a-small-typo-in-the-document"]', '[data-check-pressure-order]']);
+ } else {
+  for (const [problem,bucket] of [
+   ['a-teammate-is-stuck-and-blocked','deal-with-first'],
+   ['the-customer-is-waiting-for-an-answer','deal-with-first'],
+   ['one-teammate-seems-upset','deal-with-next'],
+   ['a-small-typo-in-the-document','can-wait'],
+   ['an-idea-for-a-later-improvement','can-wait'],
+  ] as const) {
+   await main.getByRole('group',{name:englishMessages.game.itemsToSort,exact:true}).getByRole('button',{name:pressure.problems[problem],exact:true}).click();
+   await main.getByRole('button',{name:pressure.buckets[bucket],exact:true}).click();
+  }
+  await main.getByRole('button',{name:englishMessages.game.checkMySorting,exact:true}).click();
  }
- await main.getByRole('button',{name:englishMessages.game.checkMySorting,exact:true}).click();
  await advanceLeadership.click();
  const reflection = pressure.events['pressure-test-reflection'].choices[0]!;
  if (band === 'explorer') {
-  await main.locator('[data-explorer-leadership-action]').first().click();
-  await expect(main.locator('[data-explorer-leadership-reaction]')).toBeVisible();
+  await clickAll(['[data-pause-pressure]', '[data-pressure-helper="one"]', '[data-pressure-helper="two"]', '[data-restart-pressure-together]']);
  } else {
   await main.getByRole('button',{name:reflection.label,exact:true}).click();
   await expect(main.getByText(reflection.consequence,{exact:true})).toBeVisible();
@@ -563,16 +592,24 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
  await expect(page).toHaveURL(/final-challenge$/);
  await openBuilderLeadershipActivity();
  const finalMission = leadership.missions['final-challenge'];
- for (const [task,character] of [['come-up-with-the-idea','nadia'],['build-the-thing','oren'],['present-it-to-people','priya'],['keep-everyone-on-track','theo']] as const) {
-  await main.getByRole('group',{name:englishMessages.game.matchThese,exact:true}).getByRole('button',{name:finalMission.tasks[task],exact:true}).click();
-  await main.getByRole('group',{name:englishMessages.game.withThese,exact:true}).getByRole('button',{name:leadership.characters[character].name,exact:true}).click();
+ if (band === 'explorer') {
+  // ExplorerCoordinateFinalProject requires this exact sequence (EXPLORER_FINAL_PROJECT_SEQUENCE).
+  await clickAll(['[data-final-step="come-up-with-the-idea"]', '[data-final-step="keep-everyone-on-track"]', '[data-final-step="build-the-thing"]', '[data-final-step="present-it-to-people"]']);
+ } else {
+  for (const [task,character] of [['come-up-with-the-idea','nadia'],['build-the-thing','oren'],['present-it-to-people','priya'],['keep-everyone-on-track','theo']] as const) {
+   await main.getByRole('group',{name:englishMessages.game.matchThese,exact:true}).getByRole('button',{name:finalMission.tasks[task],exact:true}).click();
+   await main.getByRole('group',{name:englishMessages.game.withThese,exact:true}).getByRole('button',{name:leadership.characters[character].name,exact:true}).click();
+  }
  }
  await advanceLeadership.click();
+ const EXPLORER_FINAL_CHOICE: Record<string, string> = {
+  'final-challenge-choice-1': '[data-final-choice="trust-the-team-to-handle-it"]',
+  'final-challenge-choice-2': '[data-final-choice="celebrate-what-the-team-achieved"]',
+ };
  for (const key of ['final-challenge-choice-1','final-challenge-choice-2'] as const) {
   const choice = finalMission.events[key].choices[0]!;
   if (band === 'explorer') {
-   await main.locator('[data-explorer-leadership-action]').first().click();
-   await expect(main.locator('[data-explorer-leadership-reaction]')).toBeVisible();
+   await main.locator(EXPLORER_FINAL_CHOICE[key]!).click();
   } else {
    await main.getByRole('button',{name:choice.label,exact:true}).click();
    await expect(main.getByText(choice.consequence,{exact:true})).toBeVisible();
