@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
+import { UniversalHelp } from "@/components/UniversalHelp";
 
 interface LayoutProps {
   params: Promise<{ locale: string }>;
@@ -34,6 +35,7 @@ export default function EntrepreneurQuestLayout({ children }: LayoutProps & { ch
   return (
     <div className="mq-cinematic mq-learning" data-quest="entrepreneur">
       {children}
+      <UniversalHelp />
     </div>
   );
 }

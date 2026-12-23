@@ -2438,6 +2438,9 @@
       }
     }
   },
+  "aiQuest": {
+    "hubTitle": "AI Quest"
+  },
   "categories": {
     "needs": "Potrzeby",
     "wants": "Zachcianki",
@@ -8663,6 +8666,18 @@
           "won-back-customers-with-quality": "Wybrałeś odzyskanie klientów dzięki jakości, stawiając zaufanie ponad krótkoterminowy zysk."
         }
       }
+    }
+  },
+  "universalHelp": {
+    "title": "Pomoc",
+    "whereAmI": "Gdzie jestem?",
+    "takeABreak": "Zrób przerwę",
+    "backToActivity": "Wróć do swojego zadania",
+    "quests": {
+      "money": "Money Quest",
+      "entrepreneur": "Misja Przedsiębiorczości",
+      "leadership": "Misja Przywództwa",
+      "ai": "AI Quest"
     }
   }
 }
