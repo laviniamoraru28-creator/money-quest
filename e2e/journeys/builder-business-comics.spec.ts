@@ -114,7 +114,9 @@ test('Business comic respects reduced motion and passes axe', async ({page}) => 
 for (const band of ['explorer', 'strategist']) {
   test(`${band}: business activity opens directly`, async ({page}) => {
     await start(page, 'en', band);
-    const target = band === 'explorer' ? '[data-explorer-reflect-option]' : '#eq-field-find-a-problem';
+    // Explorer's no-typing reflection is the picture-choice ExplorerBusinessReflection
+    // component (data-visual-choice), not the ReflectTextStage text-field fallback.
+    const target = band === 'explorer' ? '[data-visual-choice]' : '#eq-field-find-a-problem';
     await expect(page.locator(target).first()).toBeVisible();
     await expect(page.locator('[data-builder-comic]')).toHaveCount(0);
   });

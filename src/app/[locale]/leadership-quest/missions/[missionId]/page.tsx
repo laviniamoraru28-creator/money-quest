@@ -30,6 +30,7 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { AdventureAvatar } from "@/components/AdventureAvatar";
 import { MissionScene } from "@/components/leadership-quest/MissionScene";
+import { BuilderLeadershipComic } from "@/components/leadership-quest/BuilderLeadershipComic";
 import { MissionMechanic } from "@/game-engine/mechanics/MissionMechanic";
 import { MatchMechanic } from "@/game-engine/mechanics/MatchMechanic";
 import { SpotMechanic } from "@/game-engine/mechanics/SpotMechanic";
@@ -345,6 +346,7 @@ export default function LeadershipQuestMissionPage() {
   } = useCollaborativeProjects();
   const [eventStepIndex, setEventStepIndex] = useState(0);
   const [revealedClueIds, setRevealedClueIds] = useState<string[]>([]);
+  const [dismissedComicMissionId, setDismissedComicMissionId] = useState<string | null>(null);
 
   const missionId = params.missionId;
   const mission = getLQMissionById(missionId);
@@ -523,6 +525,8 @@ export default function LeadershipQuestMissionPage() {
   const title = t(`leadershipQuest.missions.${mission.id}.title`);
   const dialogueLines = isFirstStep && !allEventsAnswered ? (t.raw(`leadershipQuest.missions.${mission.id}.dialogue`) as { character: string; text: string }[]) : undefined;
   const alertText = isFirstStep && !allEventsAnswered ? t(`leadershipQuest.missions.${mission.id}.alertText`) : undefined;
+  const isBuilder = progressState.ageBand === "builder";
+  const showBuilderLeadershipComic = isBuilder && !!dialogueLines?.length && dismissedComicMissionId !== mission.id;
 
   return (
     <div className="min-h-screen bg-fog px-sm pt-lg pb-[9rem] sm:pb-lg">
@@ -535,6 +539,14 @@ export default function LeadershipQuestMissionPage() {
         </Link>
 
         <Card variant="activity" className="mt-sm">
+          {showBuilderLeadershipComic ? (
+            <BuilderLeadershipComic
+              title={title}
+              lines={dialogueLines!.map((line) => ({ characterId: line.character as LQCharacterId, text: line.text }))}
+              onComplete={() => setDismissedComicMissionId(mission.id)}
+            />
+          ) : (
+          <div data-builder-leadership-activity={isBuilder ? mission.id : undefined}>
           {progressState.ageBand === "explorer" && (
             <>
               <div
@@ -649,6 +661,8 @@ export default function LeadershipQuestMissionPage() {
               </div>
             )}
           </MissionScene>
+          </div>
+          )}
         </Card>
       </main>
     </div>
