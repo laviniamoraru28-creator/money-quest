@@ -16,6 +16,7 @@ import {getActivityHref,getWorldCatalog} from '../../src/content/catalog';
 import {WORLDS} from '../../src/content/worlds';
 import {nextActivityCopy,romanianExplorerCopy} from '../../src/i18n/explorer-copy';
 import {explorerAiCopy} from '../../src/content/explorer-ai-copy';
+import {LOCALES,type Locale} from '../../src/i18n/config';
 
 const messages=JSON.parse(readFileSync('messages/en.json','utf8'));
 async function solveRound(page:Page,round:GameRound,copy=messages){
@@ -60,7 +61,12 @@ async function solveRound(page:Page,round:GameRound,copy=messages){
 /** Every Explorer lesson runs its own picture-first interactive flow
  * instead of a single quiz radio; this drives each topic's exact
  * activity sequence (verified directly against the running app). */
-async function completeExplorerLesson(page:Page,topicId:string,locale:"en"|"ro"="en"){
+async function completeExplorerLesson(
+ page:Page,
+ topicId:string,
+ locale:Locale="en",
+ givingRecipient?:"shelter"|"foodbank",
+){
  const next=locale==='ro'?'Continuă':'Continue';
  const button=(name:string)=>page.getByRole('button',{name,exact:true});
  const sort=async (pairs:[string,string][])=>{
@@ -146,11 +152,16 @@ async function completeExplorerLesson(page:Page,topicId:string,locale:"en"|"ro"=
   }
   case 'giving':{
    const c=givingLessonCopy[locale];
-   await sort([[c.coinLabel,c.giveBox],...[1,2,3,4].map((): [string,string]=>[c.coinLabel,c.keepBox])]);
-   const shelter = locale === 'en';
-   await button(shelter ? c.cause1 : c.cause2).click();
+   const stage=page.locator('[data-explorer-picture-sort]');
+   for(const [item,destination] of [[c.coinLabel,c.giveBox],...[1,2,3,4].map((): [string,string]=>[c.coinLabel,c.keepBox])] as [string,string][]){
+    await stage.getByRole('button',{name:item,exact:true}).first().click();
+    await stage.getByRole('button',{name:new RegExp('^'+destination+' [0-9]+$')}).click();
+   }
+   await stage.getByRole('button',{name:c.next,exact:true}).click();
+   const recipient=givingRecipient??(locale==='en'?'shelter':'foodbank');
+   await button(recipient==='shelter'?c.cause1:c.cause2).click();
    const transfer = page.locator('[data-gift-recipient]');
-   await expect(transfer).toHaveAttribute('data-gift-recipient',shelter ? 'shelter' : 'foodbank');
+   await expect(transfer).toHaveAttribute('data-gift-recipient',recipient);
    const send = transfer.getByRole('button',{name:c.sendChoice,exact:true});
    await send.click();
    await expect(send).toBeDisabled();
@@ -670,8 +681,9 @@ for(const locale of ['ro','en'] as const)test(`${locale}: Explorer follows the f
  expect(await progress()).toEqual(saved);
 });
 
-for (const locale of ['en','ro'] as const) {
+for (const [index,locale] of LOCALES.entries()) {
  test(`Explorer donation in ${locale} preserves the recipient and awards once on replay`, async ({page}) => {
+  const recipient=index%2===0?'shelter':'foodbank';
   const lesson = LESSON_STRUCTURES.find(item => item.ageBand === 'explorer' && item.topicId === 'giving')!;
   await page.addInitScript(() => {
    if (!localStorage.getItem('moneyquest_local_progress_v1')) {
@@ -681,11 +693,11 @@ for (const locale of ['en','ro'] as const) {
   await page.goto(`/${locale}/play/world/${lesson.worldId}/lesson/${lesson.id}`);
   const wallet = () => page.evaluate(() => JSON.parse(localStorage.getItem('moneyquest_local_progress_v1')!).walletBalanceMinorUnits ?? 0);
   const before = await wallet();
-  await completeExplorerLesson(page,'giving',locale);
+  await completeExplorerLesson(page,'giving',locale,recipient);
   await expect.poll(wallet).toBeGreaterThan(before);
   const earned = await wallet();
   await page.reload();
-  await completeExplorerLesson(page,'giving',locale);
+  await completeExplorerLesson(page,'giving',locale,recipient);
   expect(await wallet()).toBe(earned);
  });
 }

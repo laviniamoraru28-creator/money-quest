@@ -28,6 +28,8 @@ for(const locale of LOCALES){
  assert.equal(languageDestination("/parents/shop?from=home#free-preview",locale),`/${locale}/parents/shop?from=home#free-preview`);
  const moneyHtml=render(React.createElement(MoneyExamples)),money=moneyExamplesCopy[locale];
  for(const key of ["title","intro","coins","notes","account","card","phone","money","coinDetail","question","coinChoice","cardChoice","illustration"] as const)assert(moneyHtml.includes(escape(money[key])),`${locale}: ${key}`);
+ assert(moneyHtml.includes("<fieldset"),`${locale}: non-Explorer examples keep the authored check`);
+ assert(!moneyHtml.includes("data-explorer-payment-choice"),`${locale}: dormant Explorer quiz must stay absent`);
  const account=render(React.createElement(MoneyDiagram,{kind:"account",locale}));
  assert(account.includes(escape(money.balance)));assert(account.includes("12"));
  const metadata=learningMetadata(inclusiveLearningCopy[locale].title,inclusiveLearningCopy[locale].intro,"/inclusive-learning",undefined,locale);
@@ -42,4 +44,4 @@ for(const locale of LOCALES){
 for(const locale of LOCALES.filter(value=>value!=="en")){
  for(const key of Object.keys(moneyExamplesCopy.en) as (keyof typeof moneyExamplesCopy.en)[])assert.notEqual(moneyExamplesCopy[locale][key],moneyExamplesCopy.en[key],`${locale}/${key}`);
 }
-console.log("PASS: nine-language selector SSR, 81 route/query/anchor switches, localized navigation and inclusive copy, money examples and bank balance SSR, locale canonical/Open Graph URLs. Activation and browser journeys are separate release checks.");
+console.log("PASS: nine-language selector SSR, 81 route/query/anchor switches, localized navigation and inclusive copy, non-Explorer money examples without the dormant Explorer quiz, bank balance SSR, and locale canonical/Open Graph URLs. Activation and browser journeys are separate release checks.");

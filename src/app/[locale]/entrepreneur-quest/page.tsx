@@ -15,6 +15,8 @@ import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { EntrepreneurQuestLogo } from "@/components/entrepreneur-quest/EntrepreneurQuestLogo";
 import { DashboardExpander } from "@/components/entrepreneur-quest/DashboardExpander";
+import { ExplorerBusinessPath } from "@/components/explorer/ExplorerBusinessPath";
+import type { Locale } from "@/i18n/config";
 
 const EQ_BADGE_ID_LIST = Object.values(EQ_BADGE_IDS);
 
@@ -54,6 +56,8 @@ export default function EntrepreneurQuestHubPage() {
         <h1 className="mt-sm font-display text-2xl font-bold">{t("entrepreneurQuest.hubTitle")}</h1>
         <p className="mt-2xs text-base text-ink/70">{t("entrepreneurQuest.hubIntro")}</p>
         <p className="mt-2xs text-xs text-ink/70">{t("entrepreneurQuest.virtualMoneyExplainer")}</p>
+
+        {progressState.ageBand === "explorer" && <ExplorerBusinessPath locale={uiLocale as Locale} />}
 
         {hasStarted && progressState.ageBand === "strategist" && (
           <PhaseProgressStrip buildDone={state.pitchCompleted} rescueGrowUnlocked={state.completedProblemIds.length > 0} />
