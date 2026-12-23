@@ -11,13 +11,26 @@ import { useLocalProgress } from "@/lib/local-progress/use-local-progress";
 import { useCollaborativeProjects } from "@/lib/leadership-quest/use-collaborative-projects";
 import { PROJECT_ROLES, type ProjectRoleId } from "@/lib/leadership-quest/collaborative-projects";
 
-const PROJECT_IDS = ["community-garden", "community-fair", "accessible-exhibition"] as const;
+/** Prefixed to match the exact project ids the 12 Leadership missions
+ * themselves create and persist to (`missions/[missionId]/page.tsx`'s
+ * `explorerProjectId`) - this page is a second entry point into the
+ * SAME collaborative-projects store, not a separate feature, so an
+ * id mismatch here would silently create disconnected duplicate
+ * projects instead of showing a child's real mission progress. */
+const PROJECT_IDS = ["explorer-community-garden", "explorer-community-fair", "explorer-accessible-exhibition"] as const;
 type ProjectId = (typeof PROJECT_IDS)[number];
+type CopyProjectId = "community-garden" | "community-fair" | "accessible-exhibition";
+
+const COPY_PROJECT_ID: Record<ProjectId, CopyProjectId> = {
+  "explorer-community-garden": "community-garden",
+  "explorer-community-fair": "community-fair",
+  "explorer-accessible-exhibition": "accessible-exhibition",
+};
 
 const PROJECT_ICONS: Record<ProjectId, string> = {
-  "community-garden": "🌱",
-  "community-fair": "🎪",
-  "accessible-exhibition": "♿",
+  "explorer-community-garden": "🌱",
+  "explorer-community-fair": "🎪",
+  "explorer-accessible-exhibition": "♿",
 };
 const ROLE_ICONS: Record<ProjectRoleId, string> = {
   leader: "🧭",
@@ -49,7 +62,7 @@ export default function ExplorerLeadershipProjectsPage() {
     giveAssistance,
     recordDecision,
   } = useCollaborativeProjects();
-  const [selectedProjectId, setSelectedProjectId] = useState<ProjectId>("community-garden");
+  const [selectedProjectId, setSelectedProjectId] = useState<ProjectId>("explorer-community-garden");
   const [selectedRoleId, setSelectedRoleId] = useState<ProjectRoleId>("leader");
 
   if (!progressLoaded || !isLoaded) {
@@ -112,7 +125,7 @@ export default function ExplorerLeadershipProjectsPage() {
                   ].join(" ")}
                 >
                   <span aria-hidden="true" className="block text-6xl">{PROJECT_ICONS[projectId]}</span>
-                  <span className="mt-2xs block break-words text-lg font-bold">{copy.projects[projectId]}</span>
+                  <span className="mt-2xs block break-words text-lg font-bold">{copy.projects[COPY_PROJECT_ID[projectId]]}</span>
                   {started && <span className="mt-2xs block text-sm text-teal-text">✓ {copy.open}</span>}
                 </button>
               );
@@ -145,7 +158,7 @@ export default function ExplorerLeadershipProjectsPage() {
             <button
               type="button"
               data-start-project={selectedProjectId}
-              onClick={() => startProject(selectedProjectId, copy.projects[selectedProjectId], selectedRoleId, TEAMMATE_NAMES)}
+              onClick={() => startProject(selectedProjectId, copy.projects[COPY_PROJECT_ID[selectedProjectId]], selectedRoleId, TEAMMATE_NAMES)}
               className="mt-md min-h-14 w-full rounded-2xl bg-teal px-md py-sm text-xl font-bold text-white shadow-resting focus-visible:outline focus-visible:outline-4 focus-visible:outline-gold"
             >
               <span aria-hidden="true">▶ </span>{copy.start}
@@ -157,7 +170,7 @@ export default function ExplorerLeadershipProjectsPage() {
           <section data-active-project={activeProject.id} className="mt-md rounded-3xl border-4 border-gold bg-cream p-md">
             <h2 className="text-center text-2xl font-bold">
               <span aria-hidden="true">{PROJECT_ICONS[activeProject.id as ProjectId]} </span>
-              {copy.projects[activeProject.id as ProjectId]}
+              {copy.projects[COPY_PROJECT_ID[activeProject.id as ProjectId]]}
             </h2>
 
             <div className="mt-sm grid min-w-0 grid-cols-[repeat(2,minmax(0,1fr))] gap-sm sm:grid-cols-4">

@@ -40,8 +40,8 @@ test("project role, resources, assistance and switching persist without wallet m
   await page.goto("/en/leadership-quest/projects");
 
   await page.locator('[data-project-role="organizer"]').click();
-  await page.locator('[data-start-project="community-garden"]').click();
-  const garden = page.locator('[data-active-project="community-garden"]');
+  await page.locator('[data-start-project="explorer-community-garden"]').click();
+  const garden = page.locator('[data-active-project="explorer-community-garden"]');
   await expect(garden).toBeVisible();
   await expect(garden.locator("[data-team-role]")).toHaveCount(4);
 
@@ -56,15 +56,15 @@ test("project role, resources, assistance and switching persist without wallet m
   await garden.locator("[data-record-assistance]").click();
   await expect(garden.locator("[data-assistance-complete]")).toBeVisible();
 
-  await page.locator('[data-project-picker="community-fair"]').click();
-  await page.locator('[data-start-project="community-fair"]').click();
-  await expect(page.locator('[data-active-project="community-fair"]')).toBeVisible();
+  await page.locator('[data-project-picker="explorer-community-fair"]').click();
+  await page.locator('[data-start-project="explorer-community-fair"]').click();
+  await expect(page.locator('[data-active-project="explorer-community-fair"]')).toBeVisible();
 
-  await page.locator('[data-project-picker="community-garden"]').click();
-  await expect(page.locator('[data-active-project="community-garden"] [data-assistance-complete]')).toBeVisible();
+  await page.locator('[data-project-picker="explorer-community-garden"]').click();
+  await expect(page.locator('[data-active-project="explorer-community-garden"] [data-assistance-complete]')).toBeVisible();
 
   await page.reload();
-  const restored = page.locator('[data-active-project="community-garden"]');
+  const restored = page.locator('[data-active-project="explorer-community-garden"]');
   await expect(restored.locator("[data-assistance-complete]")).toBeVisible();
   await expect(restored.locator('[data-project-resource="materials"] [data-resource-amount]')).toHaveText("2");
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_local_progress_v1")!).walletBalanceMinorUnits)).toBe(777);
@@ -78,10 +78,10 @@ test("project actions work by keyboard and Reduced Motion removes progress anima
   await role.focus();
   await page.keyboard.press("Enter");
   await expect(role).toHaveAttribute("aria-pressed", "true");
-  await page.locator('[data-start-project="community-garden"]').click();
-  const progress = page.locator('[data-active-project="community-garden"] [role="progressbar"]');
+  await page.locator('[data-start-project="explorer-community-garden"]').click();
+  const progress = page.locator('[data-active-project="explorer-community-garden"] [role="progressbar"]');
   await expect(progress).toHaveCount(0);
-  const bar = page.locator('[data-active-project="community-garden"] .motion-reduce\\:transition-none');
+  const bar = page.locator('[data-active-project="explorer-community-garden"] .motion-reduce\\:transition-none');
   await expect(bar).toHaveCSS("transition-property", "none");
 });
 
@@ -90,4 +90,24 @@ test("Builder cannot open Explorer-only projects", async ({ page }) => {
   await page.goto("/en/leadership-quest/projects");
   await expect(page.locator("[data-project-picker]")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Leadership Quest" })).toBeVisible();
+});
+
+test("a project the first mission creates shows as already started on the Projects page, not a duplicate (id-consistency regression)", async ({ page }) => {
+  await seedBand(page, "explorer");
+  // The mission page auto-creates its project under the real,
+  // prefixed id ("explorer-community-garden") the moment an Explorer
+  // opens the first mission - no manual role pick needed there.
+  await page.goto("/en/leadership-quest/missions/meet-your-team");
+  await expect(page.locator("#main-content")).toBeVisible();
+
+  await page.goto("/en/leadership-quest/projects");
+  const garden = page.locator('[data-project-picker="explorer-community-garden"]');
+  await expect(garden).toBeVisible();
+  // Already-started marker, not the fresh "choose a role" prompt -
+  // proves this page reads the mission's own project, not a second,
+  // disconnected one under a mismatched id.
+  await expect(garden.locator("text=✓")).toBeVisible();
+  await expect(page.locator("[data-project-role]")).toHaveCount(0);
+  await garden.click();
+  await expect(page.locator('[data-active-project="explorer-community-garden"]')).toBeVisible();
 });
