@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocalProgress } from "@/lib/local-progress/use-local-progress";
 import { readBandScopedSlice, toBandScopedPayload } from "@/lib/band-scoped-storage";
 import type { AgeBand } from "@/types/database.types";
@@ -78,11 +78,14 @@ export function useExplorerBusinesses() {
   const { state: progress, isLoaded: progressLoaded, earnToWallet, spendFromWallet, recordLastActivity } = useLocalProgress();
   const band = progress.ageBand;
   const [state, setState] = useState<BusinessesState>(createDefaultBusinessesState());
+  const latestState = useRef(state);
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
     if (!progressLoaded) return;
-    setState(readFromStorage(band));
+    const loaded = readFromStorage(band);
+    latestState.current = loaded;
+    setState(loaded);
     setIsLoaded(true);
   }, [band, progressLoaded]);
 
@@ -90,6 +93,7 @@ export function useExplorerBusinesses() {
     const sync = (event: Event) => {
       const detail = (event as CustomEvent<{ band: AgeBand; state: BusinessesState }>).detail;
       if (detail.band !== band) return;
+      latestState.current = detail.state;
       setState(detail.state);
     };
     window.addEventListener(STORAGE_KEY, sync);
@@ -98,6 +102,7 @@ export function useExplorerBusinesses() {
 
   const persist = useCallback(
     (next: BusinessesState) => {
+      latestState.current = next;
       setState(next);
       writeToStorage(band, next);
     },
@@ -225,13 +230,17 @@ export function useExplorerBusinesses() {
    * buyMaterials, for the same reason. */
   const reinvestInBusiness = useCallback(
     (categoryId: BusinessCategoryId, amountMinorUnits: number) => {
+      // Read the result of the previous action even before React renders again.
+      const current = latestState.current;
+      const next = reinvestPure(current, categoryId, amountMinorUnits);
+      if (next === current) return { success: false };
       const spend = spendFromWallet(amountMinorUnits, "wallet.tx.businessReinvestment");
       if (!spend.success) return { success: false };
-      persist(reinvestPure(state, categoryId, amountMinorUnits));
+      persist(next);
       if (band) recordLastActivity("entrepreneur", `business:${categoryId}`);
       return { success: true };
     },
-    [state, band, spendFromWallet, recordLastActivity, persist]
+    [band, spendFromWallet, recordLastActivity, persist]
   );
 
   /** Whether `categoryId`'s business cannot restock anything right
