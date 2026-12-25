@@ -190,6 +190,60 @@ test("Explorer: same profile, start to finish - a zero-coins preview changes not
   expect(progress.walletBalanceMinorUnits).toBe(EXPLORER_LESSON_REWARD_MINOR_UNITS - 100 + 300);
 });
 
+for (const locale of ["en", "ro"]) {
+  test(`${locale}: Bakery reinvests profit once and preserves unrelated wallet coins`, async ({page}) => {
+    await page.addInitScript(() => {
+      if (!localStorage.getItem("moneyquest_local_progress_v1")) {
+        localStorage.setItem("moneyquest_local_progress_v1", JSON.stringify({ageBand:"explorer"}));
+      }
+    });
+    await page.setViewportSize({width:320,height:760});
+    await page.goto(`/${locale}/play/world/sky-exchange/lesson/explorer-digital_money-l1`);
+    const terminal = page.locator("[data-crystal-shop]");
+    for (const item of ["2","1"]) {
+      await terminal.locator(`[data-product="${item}"]`).click();
+      await terminal.locator('[data-method="card"]').click();
+      await terminal.locator("[data-terminal]").click();
+    }
+    await expect(terminal).toHaveAttribute("data-crystal-shop","receipt");
+
+    const readWallet = () => page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_local_progress_v1")!));
+    const earned = await readWallet();
+    expect(earned.walletBalanceMinorUnits).toBe(500);
+    await page.goto(`/${locale}/entrepreneur-quest/businesses`);
+    const bakery = page.locator('[data-business-category="bakery"]');
+    await bakery.click();
+    const shop = page.locator('[data-explorer-business="bakery"]');
+    await shop.locator("[data-business-add-product]").click();
+    await shop.locator("[data-business-buy]").click();
+    await shop.locator("[data-business-sell]").click();
+
+    const grow = shop.locator("[data-business-reinvest]");
+    const keep = shop.locator("[data-business-keep-profit]");
+    await expect(grow).toBeEnabled();
+    await keep.focus();
+    await keep.press("Enter");
+    await expect(shop.locator("[data-business-feedback]")).toContainText("👛");
+    expect((await readWallet()).walletBalanceMinorUnits).toBe(700);
+
+    await grow.click();
+    await expect(grow).toBeDisabled();
+    await grow.evaluate((button: HTMLButtonElement) => button.click());
+    await page.reload();
+    await bakery.click();
+    await expect(grow).toBeDisabled();
+    await expect(keep).toBeDisabled();
+    const after = await readWallet();
+    expect(after.walletBalanceMinorUnits).toBe(500);
+    expect(after.completedActivityIds).toEqual(earned.completedActivityIds);
+    expect(after.transactions.filter((entry: {descriptionKey: string}) =>
+      entry.descriptionKey === "wallet.tx.businessReinvestment")).toHaveLength(1);
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_explorer_businesses_v1")!));
+    expect(saved.byBand.explorer.businesses.bakery.totalReinvestedMinorUnits).toBe(200);
+    expect(saved.byBand.explorer.businesses.bakery.sales).toHaveLength(1);
+  });
+}
+
 test("Each Explorer shop has a distinct practical task and visible retry", async ({page}) => {
   await page.addInitScript(state => localStorage.setItem("moneyquest_local_progress_v1",JSON.stringify(state)),
     {...createDefaultState(),ageBand:"explorer"});

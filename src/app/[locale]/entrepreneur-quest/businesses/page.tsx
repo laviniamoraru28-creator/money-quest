@@ -6,7 +6,7 @@ import {Link} from "@/i18n/navigation";
 import {ReadAloudButton} from "@/components/ui/ReadAloudButton";
 import {useLocalProgress} from "@/lib/local-progress/use-local-progress";
 import {useExplorerBusinesses} from "@/lib/entrepreneur-quest/use-explorer-businesses";
-import {BUSINESS_CATEGORIES, type BusinessCategoryId} from "@/lib/entrepreneur-quest/businesses";
+import {availableReinvestmentMinorUnits, BUSINESS_CATEGORIES, type BusinessCategoryId} from "@/lib/entrepreneur-quest/businesses";
 import {formatCurrency} from "@/lib/currency/format";
 import {explorerSpeechLang} from "@/lib/explorer/speech-lang";
 import {EXPLORER_BUSINESS_SCENARIOS, OPENING_HOURS} from "@/content/explorer-business-scenarios";
@@ -50,6 +50,17 @@ const COPY: Record<string, Copy> = {
 };
 
 const SHOP_ICONS = ["🍋","🧁","🌻","📿","🍎"];
+const PROFIT_COPY: Record<string, {available: string; keep: string; kept: string}> = {
+  en: {available: "Profit left", keep: "Keep the coins", kept: "Coins kept"},
+  ro: {available: "Profit rămas", keep: "Păstrează monedele", kept: "Monede păstrate"},
+  es: {available: "Ganancia restante", keep: "Guarda las monedas", kept: "Monedas guardadas"},
+  fr: {available: "Bénéfice restant", keep: "Garde les pièces", kept: "Pièces gardées"},
+  de: {available: "Übriger Gewinn", keep: "Münzen behalten", kept: "Münzen behalten"},
+  it: {available: "Guadagno rimasto", keep: "Tieni le monete", kept: "Monete tenute"},
+  pt: {available: "Lucro que resta", keep: "Guarda as moedas", kept: "Moedas guardadas"},
+  nl: {available: "Winst over", keep: "Bewaar de muntjes", kept: "Muntjes bewaard"},
+  pl: {available: "Pozostały zysk", keep: "Zatrzymaj monety", kept: "Monety zachowane"},
+};
 const PRODUCT_ICONS = ["🥤","🧁","💐","📿","🧺"];
 const COLORWAYS = [
   {id:"sunshine",colour:"#f4c542"},
@@ -65,6 +76,7 @@ export default function ExplorerBusinessesPage() {
   const locale = useLocale();
   const t = useTranslations();
   const copy: Copy = COPY[locale] ?? COPY.en!;
+  const profitCopy = PROFIT_COPY[locale] ?? PROFIT_COPY.en!;
   const {state:progress,isLoaded:progressLoaded} = useLocalProgress();
   const businesses = useExplorerBusinesses();
   const [selected,setSelected] = useState<BusinessCategoryId>("lemonade");
@@ -79,6 +91,9 @@ export default function ExplorerBusinessesPage() {
   const productIcon = PRODUCT_ICONS[categoryIndex] ?? "🧺";
   const scenario = EXPLORER_BUSINESS_SCENARIOS[selected];
   const business = businesses.state.businesses[selected];
+  const profitLeft = business ? availableReinvestmentMinorUnits(business) : 0;
+  const canGrow = profitLeft >= scenario.materialCostMinorUnits
+    && progress.walletBalanceMinorUnits >= scenario.materialCostMinorUnits;
   const product = business?.products[0];
   const correctChange = product ? 500-product.priceMinorUnits : 0;
   const isReady = Boolean(business?.visual.colorwayId && business?.visual.shopConfiguration.counter && product?.designId
@@ -251,8 +266,8 @@ export default function ExplorerBusinessesPage() {
             </div>
           ) : (
             <div className="mt-sm grid grid-cols-2 gap-xs">
-              <button type="button" onClick={buy} aria-label={`${copy.buy}: ${formatCurrency(product.materialCostMinorUnits,progress.currencyCode,locale)}`} className="min-h-20 rounded-3xl bg-coral/10 p-xs text-4xl"><span aria-hidden="true">🪙 ➜ 🧺</span></button>
-              <button type="button" onClick={sell} disabled={product.stock<1} aria-label={`${copy.sell}: ${formatCurrency(product.priceMinorUnits,progress.currencyCode,locale)}`} className="min-h-20 rounded-3xl bg-success/10 p-xs text-4xl disabled:opacity-30"><span aria-hidden="true">🛍️ ➜ 🪙</span></button>
+              <button type="button" data-business-buy onClick={buy} aria-label={`${copy.buy}: ${formatCurrency(product.materialCostMinorUnits,progress.currencyCode,locale)}`} className="min-h-20 rounded-3xl bg-coral/10 p-xs text-4xl"><span aria-hidden="true">🪙 ➜ 🧺</span></button>
+              <button type="button" data-business-sell onClick={sell} disabled={product.stock<1} aria-label={`${copy.sell}: ${formatCurrency(product.priceMinorUnits,progress.currencyCode,locale)}`} className="min-h-20 rounded-3xl bg-success/10 p-xs text-4xl disabled:opacity-30"><span aria-hidden="true">🛍️ ➜ 🪙</span></button>
             </div>
           )}
           <div className="mt-sm grid grid-cols-3 gap-xs text-center text-lg font-bold">
@@ -260,15 +275,27 @@ export default function ExplorerBusinessesPage() {
             <div className="min-w-0 rounded-2xl bg-white p-xs [overflow-wrap:anywhere]" aria-label={copy.sell}>🛍️ {business.sales.length}</div>
             <div className="min-w-0 rounded-2xl bg-white p-xs [overflow-wrap:anywhere]" aria-label={`${copy.sell}: ${formatCurrency(businesses.computeProfitMinorUnits(business),progress.currencyCode,locale)}`}>🪙 {formatCurrency(businesses.computeProfitMinorUnits(business),progress.currencyCode,locale)}</div>
           </div>
-          <button type="button" data-business-reinvest onClick={reinvestProfit} disabled={businesses.computeProfitMinorUnits(business)<scenario.materialCostMinorUnits}
-            aria-label={`${copy.reinvest}: ${formatCurrency(scenario.materialCostMinorUnits,progress.currencyCode,locale)}`}
-            className="mt-xs min-h-16 w-full rounded-2xl border-4 border-teal/30 bg-teal/5 text-lg font-bold disabled:opacity-30">
-            <span aria-hidden="true">🪙➜🌱</span> {copy.reinvest}
-          </button>
+          <p data-business-profit-left className="mt-xs text-center font-bold">
+            {profitCopy.available} <span aria-hidden="true">🪙</span> {formatCurrency(profitLeft,progress.currencyCode,locale)}
+          </p>
+          <div className="mt-xs grid grid-cols-2 gap-xs">
+            <button type="button" data-business-keep-profit disabled={profitLeft === 0} onClick={() => setStatus("👛")}
+              aria-label={profitCopy.keep} className="min-h-16 rounded-2xl border-4 border-teal/30 bg-white px-xs text-2xl disabled:opacity-30">
+              <span aria-hidden="true">🪙➜👛</span>
+            </button>
+            <button type="button" data-business-reinvest onClick={reinvestProfit} disabled={!canGrow}
+              aria-label={`${copy.reinvest}: ${formatCurrency(scenario.materialCostMinorUnits,progress.currencyCode,locale)}`}
+              className="min-h-16 rounded-2xl border-4 border-teal/30 bg-teal/5 px-xs text-2xl disabled:opacity-30">
+              <span aria-hidden="true">🪙➜🌱</span>
+              <span aria-hidden="true" className="block text-base">{formatCurrency(scenario.materialCostMinorUnits,progress.currencyCode,locale)}</span>
+            </button>
+          </div>
           {business.totalReinvestedMinorUnits>0 && <p className="mt-2xs text-center text-sm text-ink/70" aria-label={`${copy.reinvested}: ${formatCurrency(business.totalReinvestedMinorUnits,progress.currencyCode,locale)}`}>🌱 {formatCurrency(business.totalReinvestedMinorUnits,progress.currencyCode,locale)}</p>}
         </>}
 
-        <div role="status" data-business-feedback className="mt-sm min-h-12 text-center text-4xl">{status}</div>
+        <div role="status" data-business-feedback className="mt-sm min-h-12 text-center text-4xl">
+          {status === "👛" ? <><span aria-hidden="true">{status}</span><span className="sr-only">{profitCopy.kept}</span></> : status}
+        </div>
         {isReady && <div data-business-ready className="rounded-3xl border-4 border-success bg-success/10 p-sm text-center" role="status"><span aria-hidden="true" className="text-5xl">🏪✅</span><span className="sr-only">{copy.ready}</span></div>}
       </section>}
     </main>

@@ -203,6 +203,10 @@ export function computeProfitMinorUnits(business: Pick<Business, "totalRevenueMi
   return business.totalRevenueMinorUnits - business.totalExpensesMinorUnits;
 }
 
+export function availableReinvestmentMinorUnits(business: Business): number {
+  return Math.max(0, computeProfitMinorUnits(business) - business.totalReinvestedMinorUnits);
+}
+
 /**
  * True when a business genuinely cannot restock anything right now -
  * every defined product is both out of stock AND unaffordable at the
@@ -499,8 +503,8 @@ export function recordSale(state: BusinessesState, categoryId: BusinessCategoryI
 /**
  * Reinvestment — the brief's own word for putting profit back into
  * the business rather than only withdrawing it. Wallet-agnostic like
- * `buyMaterials()`: the caller spends the amount from the real wallet
- * first, then calls this to record it against the business. Pure
+ * `buyMaterials()`: the caller previews this update, spends from the
+ * real wallet, then persists only after a successful spend. Pure
  * bookkeeping (it doesn't itself unlock anything) — `computeBusinessLevel`
  * reads `totalRevenueMinorUnits`, which reinvestment doesn't change,
  * so reinvesting is its own, separate signal of growth, not a shortcut
@@ -508,7 +512,8 @@ export function recordSale(state: BusinessesState, categoryId: BusinessCategoryI
  */
 export function reinvest(state: BusinessesState, categoryId: BusinessCategoryId, amountMinorUnits: number): BusinessesState {
   const business = state.businesses[categoryId];
-  if (!business || amountMinorUnits <= 0) return state;
+  if (!business || !Number.isSafeInteger(amountMinorUnits) || amountMinorUnits <= 0
+      || amountMinorUnits > availableReinvestmentMinorUnits(business)) return state;
   return { businesses: { ...state.businesses, [categoryId]: { ...business, totalReinvestedMinorUnits: business.totalReinvestedMinorUnits + amountMinorUnits } } };
 }
 
