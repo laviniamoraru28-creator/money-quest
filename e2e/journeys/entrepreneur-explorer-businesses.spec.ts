@@ -39,6 +39,18 @@ for (const locale of LOCALES) {
         await shop.locator(`[data-business-practice-option="${symbol}"]`).press("Enter");
       }
       await shop.locator("[data-business-practice-customer]").click();
+      if (category.id === "bracelets") {
+        const result = shop.locator("[data-bracelet-result]");
+        await shop.locator('[data-bracelet-bead="0"]').press("Enter");
+        await expect(result).toHaveAttribute("data-bracelet-result", "compare");
+        await shop.locator('[data-bracelet-bead="1"]').click();
+        await shop.locator('[data-bracelet-replace="circle"]').click();
+        await expect(result).toHaveAttribute("data-bracelet-result", "retry");
+        await shop.locator('[data-bracelet-replace="diamond"]').press("Enter");
+        await expect(result).toHaveAttribute("data-bracelet-result", "matched");
+        await expect(shop.locator("[data-business-sell]")).toBeDisabled();
+        expect((await readProgress()).walletBalanceMinorUnits).toBe(wallet);
+      }
       if (category.id === "flowers") {
         const result = shop.locator("[data-flower-result]");
         const deliver = shop.locator('[data-flower-choice="deliver"]');
@@ -122,6 +134,9 @@ for (const locale of LOCALES) {
       }
       if (category.id === "flowers") {
         await expect(shop.locator("[data-flower-result]")).toHaveAttribute("data-flower-result", "delivered");
+      }
+      if (category.id === "bracelets") {
+        await expect(shop.locator("[data-bracelet-result]")).toHaveAttribute("data-bracelet-result", "matched");
       }
     }
     const reloaded = await readProgress();
