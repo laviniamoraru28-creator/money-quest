@@ -17,6 +17,7 @@ import { ExplorerBudgetChallenge } from "./ExplorerBudgetChallenge";
 import { ExplorerPricingChallenge } from "./ExplorerPricingChallenge";
 import { ExplorerCustomerChallenge } from "./ExplorerCustomerChallenge";
 import { ExplorerMarketingChallenge } from "./ExplorerMarketingChallenge";
+import { ExplorerReviewChallenge } from "./ExplorerReviewChallenge";
 
 export default function EntrepreneurQuestChallengePage() {
   const params = useParams<{ challengeId: string }>();
@@ -57,6 +58,7 @@ export default function EntrepreneurQuestChallengePage() {
   const isExplorerPricing = progressState.ageBand === "explorer" && challengeId === "pricing-challenge";
   const isExplorerCustomer = progressState.ageBand === "explorer" && challengeId === "customer-challenge";
   const isExplorerMarketing = progressState.ageBand === "explorer" && challengeId === "marketing-challenge";
+  const isExplorerReview = progressState.ageBand === "explorer" && challengeId === "bad-review-challenge";
 
   return (
     <div className="min-h-screen bg-fog px-sm py-lg">
@@ -73,7 +75,8 @@ export default function EntrepreneurQuestChallengePage() {
           {isExplorerBudget ? <ExplorerBudgetChallenge locale={uiLocale} onComplete={() => completeChallenge(challengeId)} /> :
            isExplorerPricing ? <ExplorerPricingChallenge locale={uiLocale} onComplete={() => completeChallenge(challengeId)} /> :
            isExplorerCustomer ? <ExplorerCustomerChallenge locale={uiLocale} onComplete={() => completeChallenge(challengeId)} /> :
-           isExplorerMarketing ? <ExplorerMarketingChallenge locale={uiLocale} onComplete={() => completeChallenge(challengeId)} /> : <div className="mt-sm">
+           isExplorerMarketing ? <ExplorerMarketingChallenge locale={uiLocale} onComplete={() => completeChallenge(challengeId)} /> :
+           isExplorerReview ? <ExplorerReviewChallenge locale={uiLocale} onComplete={() => completeChallenge(challengeId)} /> : <div className="mt-sm">
             <MissionMechanic
               round={round}
               currencyCode={progressState.currencyCode}
