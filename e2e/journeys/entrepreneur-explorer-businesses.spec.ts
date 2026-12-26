@@ -7,6 +7,31 @@ import {requiredCertificateActivities} from "../../src/lib/certificates/eligibil
 import {formatCurrency} from "../../src/lib/currency/format";
 
 for (const locale of LOCALES) {
+  test(`${locale}: Explorer asks what a customer needs and retries an unsuitable offer`, async ({page}) => {
+    await page.addInitScript(state => {
+      if (!localStorage.getItem("moneyquest_local_progress_v1")) localStorage.setItem("moneyquest_local_progress_v1", JSON.stringify(state));
+    }, {...createDefaultState(), ageBand:"explorer", walletBalanceMinorUnits:500});
+    await page.setViewportSize({width:320,height:760});
+    await page.goto(`/${locale}/entrepreneur-quest/challenges/customer-challenge`);
+    const scene = page.locator("[data-explorer-customer]");
+    const readCompleted = () => page.evaluate(() =>
+      JSON.parse(localStorage.getItem("moneyquest_entrepreneur_quest_v1") ?? "{}").byBand?.explorer?.completedChallengeIds ?? []);
+    await expect(scene.locator("[data-customer-offer]")).toHaveCount(0);
+    await scene.locator("[data-customer-ask]").press("Enter");
+    await expect(scene).toHaveAttribute("data-explorer-customer","need");
+    await scene.locator('[data-customer-offer="cap"]').click();
+    await expect(scene).toHaveAttribute("data-explorer-customer","retry");
+    expect(await readCompleted()).not.toContain("customer-challenge");
+    await scene.locator('[data-customer-offer="umbrella"]').press("Enter");
+    await expect(scene).toHaveAttribute("data-explorer-customer","served");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await page.reload();
+    await expect(scene).toHaveAttribute("data-explorer-customer","ask");
+    expect(await readCompleted()).toContain("customer-challenge");
+    const wallet = await page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_local_progress_v1")!).walletBalanceMinorUnits);
+    expect(wallet).toBe(500);
+  });
+
   test(`${locale}: Explorer tests prices and sees sales and profit`, async ({page}) => {
     await page.addInitScript(state => {
       if (!localStorage.getItem("moneyquest_local_progress_v1")) localStorage.setItem("moneyquest_local_progress_v1", JSON.stringify(state));

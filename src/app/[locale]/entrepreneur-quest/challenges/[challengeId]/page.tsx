@@ -15,6 +15,7 @@ import { MissionMechanic } from "@/game-engine/mechanics/MissionMechanic";
 import type { MissionRound } from "@/game-engine/types";
 import { ExplorerBudgetChallenge } from "./ExplorerBudgetChallenge";
 import { ExplorerPricingChallenge } from "./ExplorerPricingChallenge";
+import { ExplorerCustomerChallenge } from "./ExplorerCustomerChallenge";
 
 export default function EntrepreneurQuestChallengePage() {
   const params = useParams<{ challengeId: string }>();
@@ -53,6 +54,7 @@ export default function EntrepreneurQuestChallengePage() {
   const isDone = state.completedChallengeIds.includes(challengeId);
   const isExplorerBudget = progressState.ageBand === "explorer" && challengeId === "five-pound-challenge";
   const isExplorerPricing = progressState.ageBand === "explorer" && challengeId === "pricing-challenge";
+  const isExplorerCustomer = progressState.ageBand === "explorer" && challengeId === "customer-challenge";
 
   return (
     <div className="min-h-screen bg-fog px-sm py-lg">
@@ -67,7 +69,8 @@ export default function EntrepreneurQuestChallengePage() {
         <Card variant="activity" className="mt-sm">
           <h1 className="font-display text-xl font-bold">{title}</h1>
           {isExplorerBudget ? <ExplorerBudgetChallenge locale={uiLocale} onComplete={() => completeChallenge(challengeId)} /> :
-           isExplorerPricing ? <ExplorerPricingChallenge locale={uiLocale} onComplete={() => completeChallenge(challengeId)} /> : <div className="mt-sm">
+           isExplorerPricing ? <ExplorerPricingChallenge locale={uiLocale} onComplete={() => completeChallenge(challengeId)} /> :
+           isExplorerCustomer ? <ExplorerCustomerChallenge locale={uiLocale} onComplete={() => completeChallenge(challengeId)} /> : <div className="mt-sm">
             <MissionMechanic
               round={round}
               currencyCode={progressState.currencyCode}
