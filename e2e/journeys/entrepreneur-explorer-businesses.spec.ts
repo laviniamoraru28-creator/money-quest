@@ -15,15 +15,25 @@ for (const locale of LOCALES) {
     await page.goto(`/${locale}/entrepreneur-quest/challenges/pricing-challenge`);
     const scene = page.locator("[data-explorer-pricing]");
     const open = scene.locator("[data-price-open]");
+    const readCompleted = () => page.evaluate(() =>
+      JSON.parse(localStorage.getItem("moneyquest_entrepreneur_quest_v1") ?? "{}").byBand?.explorer?.completedChallengeIds ?? []);
     await expect(open).toBeDisabled();
     await scene.locator('[data-price-option="3"]').press("Enter");
     await open.press("Enter");
     await expect(scene.locator("[data-price-sold]")).toHaveAttribute("data-price-sold","3");
     await expect(scene.locator("[data-price-profit]")).toHaveAttribute("data-price-profit","3");
+    expect(await readCompleted()).not.toContain("pricing-challenge");
+    await scene.locator('[data-price-option="3"]').press("Enter");
+    await open.press("Enter");
+    await expect(scene.locator("[data-price-trial]")).toHaveCount(1);
+    expect(await readCompleted()).not.toContain("pricing-challenge");
     await scene.locator('[data-price-option="5"]').click();
     await open.click();
     await expect(scene.locator("[data-price-sold]")).toHaveAttribute("data-price-sold","1");
     await expect(scene.locator("[data-price-profit]")).toHaveAttribute("data-price-profit","3");
+    await expect(scene.locator('[data-price-trial="3"]')).toBeVisible();
+    await expect(scene.locator('[data-price-trial="5"]')).toBeVisible();
+    await expect.poll(readCompleted).toContain("pricing-challenge");
     await scene.locator('[data-price-option="4"]').click();
     await open.click();
     await expect(scene.locator("[data-price-sold]")).toHaveAttribute("data-price-sold","2");
