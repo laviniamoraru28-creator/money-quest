@@ -7,6 +7,38 @@ import {requiredCertificateActivities} from "../../src/lib/certificates/eligibil
 import {formatCurrency} from "../../src/lib/currency/format";
 
 for (const locale of LOCALES) {
+  test(`${locale}: Explorer tests prices and sees sales and profit`, async ({page}) => {
+    await page.addInitScript(state => {
+      if (!localStorage.getItem("moneyquest_local_progress_v1")) localStorage.setItem("moneyquest_local_progress_v1", JSON.stringify(state));
+    }, {...createDefaultState(), ageBand:"explorer", walletBalanceMinorUnits:500});
+    await page.setViewportSize({width:320,height:760});
+    await page.goto(`/${locale}/entrepreneur-quest/challenges/pricing-challenge`);
+    const scene = page.locator("[data-explorer-pricing]");
+    const open = scene.locator("[data-price-open]");
+    await expect(open).toBeDisabled();
+    await scene.locator('[data-price-option="3"]').press("Enter");
+    await open.press("Enter");
+    await expect(scene.locator("[data-price-sold]")).toHaveAttribute("data-price-sold","3");
+    await expect(scene.locator("[data-price-profit]")).toHaveAttribute("data-price-profit","3");
+    await scene.locator('[data-price-option="5"]').click();
+    await open.click();
+    await expect(scene.locator("[data-price-sold]")).toHaveAttribute("data-price-sold","1");
+    await expect(scene.locator("[data-price-profit]")).toHaveAttribute("data-price-profit","3");
+    await scene.locator('[data-price-option="4"]').click();
+    await open.click();
+    await expect(scene.locator("[data-price-sold]")).toHaveAttribute("data-price-sold","2");
+    await expect(scene.locator("[data-price-profit]")).toHaveAttribute("data-price-profit","4");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await page.reload();
+    await expect(scene).toBeVisible();
+    const saved = await page.evaluate(() => ({
+      quest: JSON.parse(localStorage.getItem("moneyquest_entrepreneur_quest_v1")!),
+      progress: JSON.parse(localStorage.getItem("moneyquest_local_progress_v1")!),
+    }));
+    expect(saved.quest.byBand.explorer.completedChallengeIds.filter((id:string) => id === "pricing-challenge")).toHaveLength(1);
+    expect(saved.progress.walletBalanceMinorUnits).toBe(500);
+  });
+
   test(`${locale}: Explorer spends practice coins in the Entrepreneur budget challenge`, async ({page}) => {
     const challengeId = "five-pound-challenge";
     await page.addInitScript(state => {
