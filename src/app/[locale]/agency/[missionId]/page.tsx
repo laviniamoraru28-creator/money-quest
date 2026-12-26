@@ -63,6 +63,33 @@ const EXPLORER_RESOURCE_ICONS: Record<string, string> = {
   teamSpirit: "❤️",
 };
 
+const EXPLORER_OUTCOME_ICONS: Record<string, string> = {
+  "saved-monday": "🐷🪙",
+  "spent-on-treat": "😋🍦",
+  "paid-trip": "🚌🙂",
+  "skipped-trip": "🏠🪙",
+  "got-help": "🤝🪙",
+  reorganised: "🧺✅",
+  "trusted-wrong-answer": "🤖❌",
+  "checked-first": "🔍✅",
+  "trusted-right-answer": "🤖✅",
+  "checked-again": "🔍👍",
+  "got-help-ai-explorer": "🤝🔍",
+  "tried-again": "🤖🔄",
+  "shared-blocks": "🙂🧱🙂",
+  "kept-best-blocks": "🙂🧱😟",
+  "invited-them-in": "🙂🏰🙂",
+  "kept-building-without-them": "🏰　😟",
+  "got-help-leadership-explorer": "🤝🏰",
+  "shared-now-instead": "🤲🧱🙂",
+  "priced-it-fair": "🙂🙂🍋",
+  "priced-it-high": "🍋😕",
+  "moved-under-tent": "⛺🍋🙂",
+  "packed-up-for-the-day": "🌧️📦",
+  "got-help-entrepreneur-explorer": "🤝🍋",
+  "tried-new-price-tomorrow": "🌅🏷️",
+};
+
 /**
  * One generic page renders every Agency mission, driven entirely by
  * AGENCY_MISSIONS + the `agency.missions.<id>.*` translation keys -
@@ -116,15 +143,24 @@ export default function AgencyMissionPage() {
   const nodePrompt = t(`${base}.nodes.${state.currentNodeId}.prompt`);
   const resourceEntries = Object.entries(state.resources);
 
-  function outcomeTextFor(entry: (typeof state.history)[number]): string | null {
+  function outcomeTagFor(entry: (typeof state.history)[number]): string | null {
     if (entry.choiceId === "__recovery__") return null;
     const entryNode = def!.nodes[entry.nodeId];
     const choice = entryNode?.choices.find((c) => c.id === entry.choiceId);
-    const tag = choice?.consequence.outcomeTag;
+    return choice?.consequence.outcomeTag ?? null;
+  }
+
+  function outcomeTextFor(entry: (typeof state.history)[number]): string | null {
+    const tag = outcomeTagFor(entry);
     return tag ? t(`${base}.outcomes.${tag}`) : null;
   }
 
   if (def.band === "explorer") {
+    const lastDecision = state.history.at(-1);
+    const outcomeTag = lastDecision ? outcomeTagFor(lastDecision) : null;
+    const outcomeIcon = outcomeTag ? EXPLORER_OUTCOME_ICONS[outcomeTag] : undefined;
+    const outcomeText = outcomeIcon && lastDecision ? outcomeTextFor(lastDecision) : null;
+
     return (
       <div className="min-h-screen bg-fog px-sm py-md">
         <main id="main-content" tabIndex={-1} className="mx-auto max-w-[700px]">
@@ -144,6 +180,17 @@ export default function AgencyMissionPage() {
               </div>
             ))}
           </div>
+
+          <p role="status" data-explorer-agency-announcement className="sr-only">{outcomeText}</p>
+          {outcomeIcon && outcomeText && (
+            <div
+              data-explorer-agency-outcome={outcomeTag}
+              className="mt-sm flex flex-wrap items-center justify-center gap-xs rounded-2xl border-2 border-teal/30 bg-white p-xs"
+            >
+              <span aria-hidden="true" className="text-5xl">{outcomeIcon}</span>
+              <ReadAloudButton text={outcomeText} uiLocale={uiLocale} />
+            </div>
+          )}
 
           {state.status !== "completed" ? (
             <section className="mt-md rounded-3xl border-4 border-gold bg-cream p-sm text-center" aria-label={nodePrompt}>
@@ -191,10 +238,11 @@ export default function AgencyMissionPage() {
               <span aria-hidden="true" className="block text-8xl">😊✨</span>
               <ul className="mt-sm flex flex-wrap justify-center gap-xs" aria-label={t("agency.historyHeading")}>
                 {state.history.map((entry, index) => {
-                  const outcome = outcomeTextFor(entry);
+                  const tag = outcomeTagFor(entry);
+                  const outcome = tag ? t(`${base}.outcomes.${tag}`) : undefined;
                   return entry.choiceId === "__recovery__" ? null : (
-                    <li key={index} aria-label={outcome ?? undefined} className="rounded-2xl bg-cream p-xs text-4xl">
-                      <span aria-hidden="true">{EXPLORER_CHOICE_ICONS[entry.choiceId] ?? "⭐"}</span>
+                    <li key={index} aria-label={outcome} className="rounded-2xl bg-cream p-xs text-4xl">
+                      <span aria-hidden="true">{(tag && EXPLORER_OUTCOME_ICONS[tag]) || "⭐"}</span>
                     </li>
                   );
                 })}

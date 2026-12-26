@@ -11,6 +11,7 @@ for (const mission of Object.values(AGENCY_MISSIONS)) {
     const text = messages.agency.missions[mission.id as keyof typeof messages.agency.missions];
     const labels: Record<string,string> = text.choices;
     const nodes: Record<string,{prompt:string}> = text.nodes;
+    const outcomes: Record<string,string> = text.outcomes;
     if (mission.band === "explorer") await page.setViewportSize({width:320,height:720});
     await page.addInitScript(state => {
       if (!localStorage.getItem("moneyquest_local_progress_v1")) {
@@ -53,9 +54,16 @@ for (const mission of Object.values(AGENCY_MISSIONS)) {
       expect(choice).toBeDefined();
       await main.getByRole("button",{name:labels[choice!.id],exact:true}).press("Enter");
       state = decide(mission,state,choice!.id);
+      const tag = choice!.consequence.outcomeTag;
+      const outcome = main.locator(`[data-explorer-agency-outcome="${tag}"]`);
+      if (mission.band === "explorer" && tag) {
+        await expect(outcome.locator("span").first()).toBeVisible();
+        await expect(main.locator("[data-explorer-agency-announcement]")).toHaveText(outcomes[tag]!);
+      }
       if (step === 0) {
         await expectCurrentNode(state.currentNodeId);
         await page.reload();
+        if (mission.band === "explorer" && tag) await expect(outcome).toBeVisible();
       }
     }
     expect(state.status).toBe("completed");
@@ -69,6 +77,39 @@ for (const mission of Object.values(AGENCY_MISSIONS)) {
     const recovery = mission.nodes[mission.recoveryNodeId!]!.choices[0]!;
     await main.getByRole("button",{name:labels[recovery.id],exact:true}).press("Enter");
     await expect(main.getByRole("heading",{name:messages.agency.statusCompletedHeading})).toBeVisible();
+    if (mission.band === "explorer") {
+      await expect(main.locator("[data-explorer-agency-announcement]")).toHaveText(outcomes[recovery.consequence.outcomeTag!]!);
+    }
     await checkAccessibility();
+  });
+}
+
+for (const locale of ["en", "ro", "es", "fr", "de", "it", "pt", "nl", "pl"]) {
+  test(`${locale}: Explorer Agency shows distinct inclusion outcomes after restart`, async ({page}) => {
+    await page.setViewportSize({width: 320, height: 720});
+    await page.addInitScript(state => {
+      if (!localStorage.getItem("moneyquest_local_progress_v1")) {
+        localStorage.setItem("moneyquest_local_progress_v1", JSON.stringify(state));
+      }
+    }, {...createDefaultState(), ageBand: "explorer"});
+    await page.goto(`/${locale}/agency/leadership-explorer-fort`);
+    const main = page.getByRole("main");
+    const choose = (id: string) => main.locator(`[data-explorer-agency-choice="${id}"]`).press("Enter");
+    const outcome = main.locator("[data-explorer-agency-outcome]");
+
+    await choose("share-the-blocks");
+    await choose("keep-building-without-them");
+    await expect(outcome).toHaveAttribute("data-explorer-agency-outcome", "kept-building-without-them");
+    await expect(outcome.locator("span").first()).toHaveText(/😟/);
+    await page.reload();
+    await expect(outcome).toBeVisible();
+
+    await main.locator("[data-explorer-agency-restart]").press("Enter");
+    await expect(outcome).toHaveCount(0);
+    await choose("share-the-blocks");
+    await choose("invite-them-in");
+    await expect(outcome).toHaveAttribute("data-explorer-agency-outcome", "invited-them-in");
+    await expect(outcome.locator("span").first()).toHaveText("🙂🏰🙂");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   });
 }
