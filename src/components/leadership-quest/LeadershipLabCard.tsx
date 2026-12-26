@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { MissionMechanic } from "@/game-engine/mechanics/MissionMechanic";
 import { ReadAloudButton } from "@/components/ui/ReadAloudButton";
@@ -67,6 +67,14 @@ export function LeadershipLabCard({
   const [isOpen, setIsOpen] = useState(false);
   const [chosenKey, setChosenKey] = useState<string | null>(null);
   const [replaying, setReplaying] = useState(false);
+  const firstExplorerAction = useRef<HTMLButtonElement>(null);
+  const shouldFocusReplayAction = useRef(false);
+
+  useEffect(() => {
+    if (!replaying || chosenKey || !shouldFocusReplayAction.current) return;
+    shouldFocusReplayAction.current = false;
+    firstExplorerAction.current?.focus();
+  }, [chosenKey, replaying]);
 
   const situation = t(`leadershipQuest.lab.${scenarioId}.situation`);
   const choices = choiceKeys.map((key) => ({
@@ -124,13 +132,14 @@ export function LeadershipLabCard({
           </div>
 
           <div className="mt-sm grid gap-sm sm:grid-cols-3">
-            {choices.map((choice) => {
+            {choices.map((choice, index) => {
               const selected = chosenKey === choice.key;
               return (
                 <div key={choice.key} className="grid gap-2xs">
                   <button
                     type="button"
                     data-explorer-action={choice.key}
+                    ref={index === 0 ? firstExplorerAction : undefined}
                     disabled={(isCompleted && !replaying) || Boolean(chosenKey)}
                     aria-pressed={selected}
                     onClick={() => {
@@ -161,7 +170,11 @@ export function LeadershipLabCard({
           )}
           {(chosen || (isCompleted && !replaying)) && (
             <button type="button" data-lab-replay aria-label={t("common.tryAgain")}
-              onClick={() => {setChosenKey(null);setReplaying(true);}}
+              onClick={() => {
+                shouldFocusReplayAction.current = true;
+                setChosenKey(null);
+                setReplaying(true);
+              }}
               className="mt-xs min-h-16 min-w-20 rounded-xl border-2 border-teal bg-white text-3xl">
               <span aria-hidden="true">↻</span>
             </button>
