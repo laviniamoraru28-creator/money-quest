@@ -42,6 +42,11 @@ for(const locale of LOCALES){
      const reading=labTaskAtLevel(lab.slug,task,level,view.variants);
      await page.getByRole("button",{name:label,exact:true}).click();
      const article=page.getByRole("article");
+     if(level===0 && lab.slug==="brain-lab" && task.id==="memory"){
+      await expect(article.locator('[data-explorer-memory="sort"]')).toBeVisible();
+      await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
+      continue;
+     }
      // Explorer (level 0) renders the prompt in ExplorerPictureChoice's own
      // <p>, not a <fieldset>/<legend> — Builder/Strategist keep the
      // original fieldset unchanged, so check the text itself rather than
@@ -55,5 +60,45 @@ for(const locale of LOCALES){
     }
    }
   }
+ });
+}
+
+for (const locale of LOCALES) {
+ test(`${locale}: Explorer groups objects and checks recall without a written answer`, async ({page}) => {
+  await page.setViewportSize({width:320,height:720});
+  await page.goto(`/${locale}/brain-lab`);
+  const scene = page.locator("[data-explorer-memory]");
+  await expect(scene.getByRole("textbox")).toHaveCount(0);
+  const sort = (id: string) => scene.locator(`[data-memory-item="${id}"]`).press("Enter");
+  const basket = (id: string) => scene.locator(`[data-memory-group="${id}"]`).press("Enter");
+  await sort("apple");
+  await basket("clothes");
+  await expect(scene.getByRole("status")).toContainText("✕");
+  await expect(scene.locator('[data-memory-item="apple"]')).toBeEnabled();
+  await basket("fruit");
+  for (const [id, group] of [["socks","clothes"],["pear","fruit"],["hat","clothes"]]) {
+   await sort(id!);
+   await basket(group!);
+  }
+  const hide = scene.locator("[data-memory-cover]");
+  await hide.press("Enter");
+  await expect(scene.locator("[data-memory-group]")).toHaveCount(0);
+  await scene.locator("[data-memory-review]").press("Enter");
+  await expect(scene.locator('[data-memory-group="fruit"]')).toContainText("🍎");
+  await hide.press("Enter");
+  const recall = (id: string) => scene.locator(`[data-memory-recall="${id}"]`).press("Enter");
+  await recall("banana");
+  await expect(scene.getByRole("status")).toContainText("✕");
+  for (const id of ["apple", "pear", "hat", "socks"]) await recall(id);
+  await expect(scene).toHaveAttribute("data-explorer-memory","done");
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_labs_v1") ?? "[]"));
+  await expect.poll(saved).toEqual(["brain-lab:memory:0"]);
+  const viewport = await page.evaluate(() => {
+   const {clientWidth, scrollWidth} = document.documentElement;
+   return {clientWidth, scrollWidth};
+  });
+  expect(viewport.scrollWidth, `Document width at a ${viewport.clientWidth}px viewport`).toBeLessThanOrEqual(viewport.clientWidth + 1);
+  await page.reload();
+  await expect.poll(saved).toEqual(["brain-lab:memory:0"]);
  });
 }

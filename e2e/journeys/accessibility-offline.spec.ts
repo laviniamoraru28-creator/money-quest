@@ -36,6 +36,12 @@ for(const lab of learningLabs)test(`actual age-specific lab wording: ${lab.slug}
     const task=lab.tasks[taskIndex]!;
     for(const [level,label] of ["Explorer","Builder","Strategist"].entries()){
       await page.getByRole("button",{name:label,exact:true}).click();const reading=labTaskAtLevel(lab.slug,task,level);
+      if(level===0 && lab.slug==="brain-lab" && task.id==="memory"){
+        const activity=page.locator('[data-explorer-memory="sort"]');
+        await expect(activity).toBeVisible();
+        await expect(activity.getByRole("button",{name:"🍎",exact:true})).toBeVisible();
+        continue;
+      }
       await expect(page.getByText(reading.idea,{exact:true})).toBeVisible();
       await expect(page.getByRole("group",{name:reading.situation,exact:true})).toBeVisible();
       await page.getByRole("button",{name:reading.choices[reading.correct]!,exact:true}).click();

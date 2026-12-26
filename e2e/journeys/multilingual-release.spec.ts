@@ -35,7 +35,12 @@ for(const locale of LOCALES){
   for(const [index,label] of ['Explorer','Builder','Strategist'].entries()){
    await page.getByRole('button',{name:label,exact:true}).click();
    const reading=labTaskAtLevel(lab.slug,first,index,view.variants);
-   const article=page.getByRole('article');await expect(article.getByText(reading.idea,{exact:true})).toBeVisible();
+   const article=page.getByRole('article');
+   if(index===0){
+    await expect(article.locator('[data-explorer-memory="sort"]')).toBeVisible();
+    continue;
+   }
+   await expect(article.getByText(reading.idea,{exact:true})).toBeVisible();
    await article.getByRole('button',{name:reading.choices[reading.correct],exact:true}).click();
    await expect(article.getByRole('status').filter({hasText:reading.explanation})).toBeVisible();
   }
