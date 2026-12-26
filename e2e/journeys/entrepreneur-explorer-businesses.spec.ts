@@ -49,6 +49,9 @@ for (const locale of LOCALES) {
       await expect(sell).toBeDisabled();
       await buy.press("Enter");
       wallet -= scenario.materialCostMinorUnits;
+      if (category.id === "lemonade") {
+        await expect(shop.locator("[data-lemonade-queue]")).toHaveAttribute("data-lemonade-queue","2");
+      }
       await expect(shop.locator("[data-business-expenses]")).toContainText(amount(scenario.materialCostMinorUnits));
       await expect(shop.locator("[data-business-profit]")).toContainText(amount(-scenario.materialCostMinorUnits));
       expect((await readProgress()).walletBalanceMinorUnits).toBe(wallet);
@@ -58,6 +61,22 @@ for (const locale of LOCALES) {
       await expect(shop.locator("[data-business-profit]")).toContainText(amount(scenario.defaultPriceMinorUnits - scenario.materialCostMinorUnits));
       await expect(sell).toBeDisabled();
       expect((await readProgress()).walletBalanceMinorUnits).toBe(wallet);
+      if (category.id === "lemonade") {
+        await expect(shop.locator("[data-lemonade-queue]")).toHaveAttribute("data-lemonade-queue","1");
+        await expect(sell).toBeDisabled();
+        await shop.locator("[data-lemonade-wait]").press("Enter");
+        await expect(shop.locator("[data-lemonade-waiting]")).toBeVisible();
+        expect((await readProgress()).walletBalanceMinorUnits).toBe(wallet);
+        await expect(buy).toContainText(amount(scenario.materialCostMinorUnits));
+        await buy.click();
+        wallet -= scenario.materialCostMinorUnits;
+        await sell.click();
+        wallet += scenario.defaultPriceMinorUnits;
+        await expect(shop.locator("[data-lemonade-queue]")).toHaveAttribute("data-lemonade-queue","0");
+        await expect(shop.locator("[data-lemonade-wait]")).toHaveCount(0);
+        await expect(shop.locator("[data-business-profit]")).toContainText(amount(2*(scenario.defaultPriceMinorUnits - scenario.materialCostMinorUnits)));
+        expect((await readProgress()).walletBalanceMinorUnits).toBe(wallet);
+      }
     }
 
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_explorer_businesses_v1")!));
@@ -70,7 +89,11 @@ for (const locale of LOCALES) {
       const shop = page.locator(`[data-explorer-business="${category.id}"]`);
       const scenario = EXPLORER_BUSINESS_SCENARIOS[category.id];
       await expect(shop.locator("[data-business-ready]")).toBeVisible();
-      await expect(shop.locator("[data-business-revenue]")).toContainText(amount(scenario.defaultPriceMinorUnits));
+      const sales = category.id === "lemonade" ? 2 : 1;
+      await expect(shop.locator("[data-business-revenue]")).toContainText(amount(sales * scenario.defaultPriceMinorUnits));
+      if (category.id === "lemonade") {
+        await expect(shop.locator("[data-lemonade-queue]")).toHaveAttribute("data-lemonade-queue","0");
+      }
     }
     const reloaded = await readProgress();
     expect(reloaded.walletBalanceMinorUnits).toBe(wallet);

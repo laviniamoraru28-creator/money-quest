@@ -62,6 +62,17 @@ const PROFIT_COPY: Record<string, {available: string; keep: string; kept: string
   pl: {available: "Pozostały zysk", keep: "Zatrzymaj monety", kept: "Monety zachowane"},
 };
 const PRODUCT_ICONS = ["🥤","🧁","💐","📿","🧺"];
+const QUEUE_COPY: Record<string, {two: string; one: string; wait: string; waiting: string; served: string}> = {
+  en: {two:"Two customers", one:"One customer left", wait:"Ask to wait", waiting:"The customer will wait", served:"Both customers served"},
+  ro: {two:"Doi clienți", one:"A mai rămas un client", wait:"Roagă clientul să aștepte", waiting:"Clientul așteaptă", served:"Ambii clienți au fost serviți"},
+  es: {two:"Dos clientes", one:"Queda un cliente", wait:"Pide que espere", waiting:"El cliente espera", served:"Dos clientes atendidos"},
+  fr: {two:"Deux clients", one:"Il reste un client", wait:"Demande de patienter", waiting:"Le client attend", served:"Deux clients servis"},
+  de: {two:"Zwei Kunden", one:"Noch ein Kunde", wait:"Bitte um Geduld", waiting:"Der Kunde wartet", served:"Beide Kunden bedient"},
+  it: {two:"Due clienti", one:"Resta un cliente", wait:"Chiedi di aspettare", waiting:"Il cliente aspetta", served:"Due clienti serviti"},
+  pt: {two:"Dois clientes", one:"Falta um cliente", wait:"Pede para esperar", waiting:"O cliente espera", served:"Dois clientes atendidos"},
+  nl: {two:"Twee klanten", one:"Nog één klant", wait:"Vraag om te wachten", waiting:"De klant wacht", served:"Beide klanten geholpen"},
+  pl: {two:"Dwoje klientów", one:"Został jeden klient", wait:"Poproś o chwilę", waiting:"Klient czeka", served:"Dwoje klientów obsłużonych"},
+};
 const COLORWAYS = [
   {id:"sunshine",colour:"#f4c542"},
   {id:"ocean",colour:"#2aa7a1"},
@@ -77,6 +88,7 @@ export default function ExplorerBusinessesPage() {
   const t = useTranslations();
   const copy: Copy = COPY[locale] ?? COPY.en!;
   const profitCopy = PROFIT_COPY[locale] ?? PROFIT_COPY.en!;
+  const queueCopy = QUEUE_COPY[locale] ?? QUEUE_COPY.en!;
   const {state:progress,isLoaded:progressLoaded} = useLocalProgress();
   const businesses = useExplorerBusinesses();
   const [selected,setSelected] = useState<BusinessCategoryId>("lemonade");
@@ -248,6 +260,27 @@ export default function ExplorerBusinessesPage() {
             {[100,200,300].map(amount => <button key={amount} type="button" data-business-change={amount} aria-label={`${copy.change}: ${formatCurrency(amount,progress.currencyCode,locale)}`} aria-pressed={business.visual.shopConfiguration.change===String(amount)} onClick={() => chooseChange(amount)}
               className="min-h-16 min-w-0 flex-[1_1_5rem] break-words rounded-full border-4 border-gold bg-white px-1 text-base font-bold leading-tight aria-pressed:bg-gold/30">{formatCurrency(amount,progress.currencyCode,locale)}</button>)}
           </Step>
+
+          {selected === "lemonade" && (product.stock > 0 || business.sales.length > 0) &&
+            <div data-lemonade-queue={Math.max(0,2-business.sales.length)} className="mt-sm rounded-2xl bg-white p-xs text-center">
+              <div role="status" className="text-3xl">
+                {business.sales.length === 0 ? <><span aria-hidden="true">🧒 🧑</span><span className="sr-only">{queueCopy.two}</span></> :
+                  business.sales.length === 1 ? <><span aria-hidden="true">🥤✓　🧑 {product.stock === 0 ? "⌛" : "🥤"}</span><span className="sr-only">{queueCopy.one}</span></> :
+                  <><span aria-hidden="true">🥤✓　🥤✓</span><span className="sr-only">{queueCopy.served}</span></>}
+              </div>
+              {business.sales.length === 1 && product.stock === 0 && (
+                <button type="button" data-lemonade-wait aria-label={queueCopy.wait}
+                  aria-pressed={business.visual.shopConfiguration.queue === "waiting"}
+                  onClick={() => businesses.setShopConfiguration(selected,"queue","waiting")}
+                  className="mt-xs min-h-16 min-w-20 rounded-2xl border-4 border-teal/30 px-xs text-2xl aria-pressed:border-teal">
+                  <span aria-hidden="true">🤝 ⌛</span>
+                </button>
+              )}
+              {business.sales.length === 1 && product.stock === 0 && business.visual.shopConfiguration.queue === "waiting" &&
+                <div role="status" data-lemonade-waiting className="mt-xs text-2xl">
+                  <span aria-hidden="true">🙂 ⌛</span><span className="sr-only">{queueCopy.waiting}</span>
+                </div>}
+            </div>}
 
           {stuck ? (
             <div data-business-stuck className="mt-sm min-w-0 rounded-3xl border-4 border-dashed border-coral/50 bg-white p-sm text-center">
