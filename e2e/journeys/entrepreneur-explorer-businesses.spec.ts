@@ -39,6 +39,20 @@ for (const locale of LOCALES) {
         await shop.locator(`[data-business-practice-option="${symbol}"]`).press("Enter");
       }
       await shop.locator("[data-business-practice-customer]").click();
+      if (category.id === "flowers") {
+        const result = shop.locator("[data-flower-result]");
+        const deliver = shop.locator('[data-flower-choice="deliver"]');
+        await expect(deliver).toHaveCount(0);
+        await shop.locator('[data-flower-choice="wait"]').press("Enter");
+        await expect(result).toHaveAttribute("data-flower-result", "waiting");
+        await expect(deliver).toHaveCount(0);
+        await shop.locator('[data-flower-choice="offer"]').click();
+        await expect(result).toHaveAttribute("data-flower-result", "accepted");
+        await deliver.click();
+        await expect(result).toHaveAttribute("data-flower-result", "delivered");
+        await expect(shop.locator("[data-business-sell]")).toBeDisabled();
+        expect((await readProgress()).walletBalanceMinorUnits).toBe(wallet);
+      }
       if (category.id === "bakery") {
         const remake = shop.locator("[data-bakery-remake]");
         await shop.locator('[data-bakery-topping="cherry"]').press("Enter");
@@ -105,6 +119,9 @@ for (const locale of LOCALES) {
       }
       if (category.id === "bakery") {
         await expect(shop.locator("[data-bakery-remake]")).toHaveAttribute("data-bakery-remake","strawberry");
+      }
+      if (category.id === "flowers") {
+        await expect(shop.locator("[data-flower-result]")).toHaveAttribute("data-flower-result", "delivered");
       }
     }
     const reloaded = await readProgress();
