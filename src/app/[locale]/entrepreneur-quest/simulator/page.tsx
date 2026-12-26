@@ -10,6 +10,7 @@ import { EQ_STARTING_MONEY_MINOR_UNITS } from "@/content/entrepreneur-quest/stru
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import type { SimulatorRun } from "@/lib/entrepreneur-quest/state";
+import { ExplorerBusinessSimulator } from "./ExplorerBusinessSimulator";
 
 type AllocationKey = "materials" | "packaging" | "advertising" | "savedAside";
 
@@ -83,6 +84,9 @@ export default function EntrepreneurQuestSimulatorPage() {
         </Link>
 
         <h1 className="mt-sm font-display text-2xl font-bold">{t("entrepreneurQuest.simulator.title")}</h1>
+        {progressState.ageBand === "explorer" ? (
+          <ExplorerBusinessSimulator locale={uiLocale} currencyCode={currencyCode} run={runBusinessSimulator} />
+        ) : <>
         <p className="mt-2xs text-base text-ink/70">{t("entrepreneurQuest.simulator.intro")}</p>
 
         <Card variant="data" className="mt-md">
@@ -171,6 +175,7 @@ export default function EntrepreneurQuestSimulatorPage() {
             </div>
           </Card>
         )}
+        </>}
       </main>
     </div>
   );

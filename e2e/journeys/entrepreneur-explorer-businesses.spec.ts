@@ -7,6 +7,36 @@ import {requiredCertificateActivities} from "../../src/lib/certificates/eligibil
 import {formatCurrency} from "../../src/lib/currency/format";
 
 for (const locale of LOCALES) {
+  test(`${locale}: Explorer runs a visual business plan with a reserve`, async ({page}) => {
+    await page.addInitScript(state => {
+      if (!localStorage.getItem("moneyquest_local_progress_v1")) localStorage.setItem("moneyquest_local_progress_v1", JSON.stringify(state));
+    }, {...createDefaultState(), ageBand:"explorer", walletBalanceMinorUnits:500});
+    await page.setViewportSize({width:320,height:760});
+    await page.goto(`/${locale}/entrepreneur-quest/simulator`);
+    const scene = page.locator("[data-explorer-simulator]");
+    const run = scene.locator("[data-sim-run]");
+    await expect(run).toBeDisabled();
+    await scene.locator('[data-sim-add="materials"]').press("Enter");
+    await run.click();
+    await expect(scene.locator("[data-sim-sold]")).toHaveAttribute("data-sim-sold","0");
+    await scene.locator('[data-sim-add="advertising"]').click();
+    await expect(scene.locator("[data-sim-result]")).toHaveCount(0);
+    await expect(scene.locator("[data-sim-reserve]")).toHaveAttribute("data-sim-reserve","3");
+    await run.press("Enter");
+    await expect(scene.locator("[data-sim-result]")).toBeVisible();
+    expect(Number(await scene.locator("[data-sim-sold]").getAttribute("data-sim-sold"))).toBeGreaterThan(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await page.reload();
+    await expect(scene).toBeVisible();
+    const saved = await page.evaluate(() => ({
+      quest: JSON.parse(localStorage.getItem("moneyquest_entrepreneur_quest_v1")!),
+      progress: JSON.parse(localStorage.getItem("moneyquest_local_progress_v1")!),
+    }));
+    expect(saved.quest.byBand.explorer.latestSimulatorRun.savedAsideMinorUnits).toBe(3000);
+    expect(saved.progress.walletBalanceMinorUnits).toBe(500);
+    await expect(page.getByRole("spinbutton")).toHaveCount(0);
+  });
+
   test(`${locale}: Explorer listens and resolves a customer complaint`, async ({page}) => {
     await page.addInitScript(state => {
       if (!localStorage.getItem("moneyquest_local_progress_v1")) localStorage.setItem("moneyquest_local_progress_v1", JSON.stringify(state));
