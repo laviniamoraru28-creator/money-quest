@@ -44,7 +44,7 @@ for(const lab of learningLabs){
  for(const locale of LOCALES){
   const view=draftLaboratoryPresentation(lab,locale);
   const messages=JSON.parse(readFileSync(`messages/${locale}.json`,"utf8"));
-  const html=renderToStaticMarkup(React.createElement(NextIntlClientProvider,{locale,messages,timeZone:"Europe/London",children:React.createElement(LearningLabExperience,view)}));
+  const html=renderToStaticMarkup(React.createElement(NextIntlClientProvider,{locale,messages,timeZone:"Europe/London"},React.createElement(LearningLabExperience,view)));
   const copy=laboratoryCopy[locale];
   for(const visible of [view.lab.title,copy.challenge,copy.guide,copy.hideGuide,laboratoryPosition(locale,1,lab.tasks.length)])assert(html.includes(escape(visible)),`${locale}/${lab.slug}: rendered ${visible}`);
   assert(html.includes(`aria-label="${escape(copy.activities)}"`));assert(html.includes(`aria-label="${escape(copy.guideLabel)}"`));
