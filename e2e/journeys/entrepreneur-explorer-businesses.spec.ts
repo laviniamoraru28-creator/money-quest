@@ -4,18 +4,25 @@ import {createDefaultState, applyActivityCompletion} from "../../src/lib/local-p
 import {BUSINESS_CATEGORIES} from "../../src/lib/entrepreneur-quest/businesses";
 import {EXPLORER_BUSINESS_SCENARIOS} from "../../src/content/explorer-business-scenarios";
 import {requiredCertificateActivities} from "../../src/lib/certificates/eligibility";
+import {formatCurrency} from "../../src/lib/currency/format";
 
 for (const locale of LOCALES) {
   test(`${locale}: Explorer builds and resumes five persistent visual shops`, async ({page}) => {
     await page.addInitScript(state => {
-      localStorage.setItem("moneyquest_local_progress_v1", JSON.stringify(state));
+      if (!localStorage.getItem("moneyquest_local_progress_v1")) {
+        localStorage.setItem("moneyquest_local_progress_v1", JSON.stringify(state));
+      }
       localStorage.setItem("moneyquest_accessibility_prefs_v1", JSON.stringify({reducedMotion:true}));
-    }, {...createDefaultState(), ageBand:"explorer"});
+    }, {...createDefaultState(), ageBand:"explorer", walletBalanceMinorUnits:500});
     await page.setViewportSize({width:320,height:760});
     await page.goto(`/${locale}/entrepreneur-quest/businesses`);
 
     await expect(page.getByRole("textbox")).toHaveCount(0);
     await expect(page.locator("textarea")).toHaveCount(0);
+    const readProgress = () => page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_local_progress_v1")!));
+    const initialProgress = await readProgress();
+    const amount = (value: number) => formatCurrency(value, initialProgress.currencyCode, locale);
+    let wallet = initialProgress.walletBalanceMinorUnits;
 
     for (const category of BUSINESS_CATEGORIES) {
       const scenario=EXPLORER_BUSINESS_SCENARIOS[category.id];
@@ -35,6 +42,22 @@ for (const locale of LOCALES) {
       await shop.locator(`[data-business-hour="${scenario.openingHour}"]`).click();
       await shop.locator(`[data-business-change="${500-scenario.defaultPriceMinorUnits}"]`).click();
       await expect(shop.locator("[data-business-ready]")).toBeVisible();
+      const buy = shop.locator("[data-business-buy]");
+      const sell = shop.locator("[data-business-sell]");
+      await expect(buy).toContainText(amount(scenario.materialCostMinorUnits));
+      await expect(sell).toContainText(amount(scenario.defaultPriceMinorUnits));
+      await expect(sell).toBeDisabled();
+      await buy.press("Enter");
+      wallet -= scenario.materialCostMinorUnits;
+      await expect(shop.locator("[data-business-expenses]")).toContainText(amount(scenario.materialCostMinorUnits));
+      await expect(shop.locator("[data-business-profit]")).toContainText(amount(-scenario.materialCostMinorUnits));
+      expect((await readProgress()).walletBalanceMinorUnits).toBe(wallet);
+      await sell.click();
+      wallet += scenario.defaultPriceMinorUnits;
+      await expect(shop.locator("[data-business-revenue]")).toContainText(amount(scenario.defaultPriceMinorUnits));
+      await expect(shop.locator("[data-business-profit]")).toContainText(amount(scenario.defaultPriceMinorUnits - scenario.materialCostMinorUnits));
+      await expect(sell).toBeDisabled();
+      expect((await readProgress()).walletBalanceMinorUnits).toBe(wallet);
     }
 
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_explorer_businesses_v1")!));
@@ -44,8 +67,14 @@ for (const locale of LOCALES) {
     await expect(page.getByLabel("5 / 5")).toBeVisible();
     for (const category of BUSINESS_CATEGORIES) {
       await page.locator(`[data-business-category="${category.id}"]`).click();
-      await expect(page.locator(`[data-explorer-business="${category.id}"] [data-business-ready]`)).toBeVisible();
+      const shop = page.locator(`[data-explorer-business="${category.id}"]`);
+      const scenario = EXPLORER_BUSINESS_SCENARIOS[category.id];
+      await expect(shop.locator("[data-business-ready]")).toBeVisible();
+      await expect(shop.locator("[data-business-revenue]")).toContainText(amount(scenario.defaultPriceMinorUnits));
     }
+    const reloaded = await readProgress();
+    expect(reloaded.walletBalanceMinorUnits).toBe(wallet);
+    expect(reloaded.completedActivityIds).toEqual(initialProgress.completedActivityIds);
     const overflow = await page.evaluate(() => ({
       page: {scrollWidth:document.documentElement.scrollWidth,innerWidth},
       elements:[...document.querySelectorAll<HTMLElement>("body *")]

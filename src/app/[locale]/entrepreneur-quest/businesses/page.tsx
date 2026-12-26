@@ -91,6 +91,7 @@ export default function ExplorerBusinessesPage() {
   const productIcon = PRODUCT_ICONS[categoryIndex] ?? "🧺";
   const scenario = EXPLORER_BUSINESS_SCENARIOS[selected];
   const business = businesses.state.businesses[selected];
+  const money = (amount: number) => formatCurrency(amount, progress.currencyCode, locale);
   const profitLeft = business ? availableReinvestmentMinorUnits(business) : 0;
   const canGrow = profitLeft >= scenario.materialCostMinorUnits
     && progress.walletBalanceMinorUnits >= scenario.materialCostMinorUnits;
@@ -266,15 +267,27 @@ export default function ExplorerBusinessesPage() {
             </div>
           ) : (
             <div className="mt-sm grid grid-cols-2 gap-xs">
-              <button type="button" data-business-buy onClick={buy} aria-label={`${copy.buy}: ${formatCurrency(product.materialCostMinorUnits,progress.currencyCode,locale)}`} className="min-h-20 rounded-3xl bg-coral/10 p-xs text-4xl"><span aria-hidden="true">🪙 ➜ 🧺</span></button>
-              <button type="button" data-business-sell onClick={sell} disabled={product.stock<1} aria-label={`${copy.sell}: ${formatCurrency(product.priceMinorUnits,progress.currencyCode,locale)}`} className="min-h-20 rounded-3xl bg-success/10 p-xs text-4xl disabled:opacity-30"><span aria-hidden="true">🛍️ ➜ 🪙</span></button>
+              <button type="button" data-business-buy onClick={buy} aria-label={`${copy.buy}: ${money(product.materialCostMinorUnits)}`} className="min-h-20 min-w-0 rounded-3xl bg-coral/10 p-xs text-4xl">
+                <span aria-hidden="true">🪙 ➜ 🧺</span>
+                <span aria-hidden="true" className="block text-base font-bold [overflow-wrap:anywhere]">−{money(product.materialCostMinorUnits)}</span>
+              </button>
+              <button type="button" data-business-sell onClick={sell} disabled={product.stock<1} aria-label={`${copy.sell}: ${money(product.priceMinorUnits)}`} className="min-h-20 min-w-0 rounded-3xl bg-success/10 p-xs text-4xl disabled:opacity-30">
+                <span aria-hidden="true">🛍️ ➜ 🪙</span>
+                <span aria-hidden="true" className="block text-base font-bold [overflow-wrap:anywhere]">+{money(product.priceMinorUnits)}</span>
+              </button>
             </div>
           )}
-          <div className="mt-sm grid grid-cols-3 gap-xs text-center text-lg font-bold">
+          <div className="mt-sm grid grid-cols-2 gap-xs text-center text-lg font-bold">
             <div className="min-w-0 rounded-2xl bg-white p-xs [overflow-wrap:anywhere]" aria-label={`${copy.materials}: ${product.stock}`}>🧺 {product.stock}</div>
             <div className="min-w-0 rounded-2xl bg-white p-xs [overflow-wrap:anywhere]" aria-label={copy.sell}>🛍️ {business.sales.length}</div>
-            <div className="min-w-0 rounded-2xl bg-white p-xs [overflow-wrap:anywhere]" aria-label={`${copy.sell}: ${formatCurrency(businesses.computeProfitMinorUnits(business),progress.currencyCode,locale)}`}>🪙 {formatCurrency(businesses.computeProfitMinorUnits(business),progress.currencyCode,locale)}</div>
           </div>
+          <p aria-live="polite" className="mt-xs flex flex-wrap items-center justify-center gap-x-xs rounded-2xl bg-white p-xs text-center font-bold">
+            <span data-business-revenue><span aria-hidden="true">🛍️ </span>{money(business.totalRevenueMinorUnits)}</span>
+            <span>−</span>
+            <span data-business-expenses><span aria-hidden="true">🧺 </span>{money(business.totalExpensesMinorUnits)}</span>
+            <span>=</span>
+            <span data-business-profit><span aria-hidden="true">🪙 </span>{money(businesses.computeProfitMinorUnits(business))}</span>
+          </p>
           <p data-business-profit-left className="mt-xs text-center font-bold">
             {profitCopy.available} <span aria-hidden="true">🪙</span> {formatCurrency(profitLeft,progress.currencyCode,locale)}
           </p>
