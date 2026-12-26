@@ -16,6 +16,18 @@ const COPY: Record<string, readonly [string, string, string, string, string]> = 
   pl: ["Wytworzenie sztuki kosztuje dwie monety. Wypróbuj dwie różne ceny i porównaj.", "Cena", "Otwórz stoisko", "Sprzedane", "Zysk"],
 };
 
+const CUSTOMER_COPY: Record<string, readonly [string, string, string]> = {
+  en: ["Customer budget", "Buys", "Does not buy"],
+  ro: ["Bugetul clientului", "Cumpără", "Nu cumpără"],
+  es: ["Presupuesto del cliente", "Compra", "No compra"],
+  fr: ["Budget du client", "Achète", "N’achète pas"],
+  de: ["Budget des Kunden", "Kauft", "Kauft nicht"],
+  it: ["Budget del cliente", "Compra", "Non compra"],
+  pt: ["Orçamento do cliente", "Compra", "Não compra"],
+  nl: ["Budget van de klant", "Koopt", "Koopt niet"],
+  pl: ["Budżet klienta", "Kupuje", "Nie kupuje"],
+};
+
 const CUSTOMER_BUDGETS = [3, 4, 5] as const;
 const UNIT_COST = 2;
 
@@ -24,6 +36,8 @@ export function ExplorerPricingChallenge({locale, onComplete}: {locale: string; 
   const [testedPrice, setTestedPrice] = useState<number | null>(null);
   const [comparedPrices, setComparedPrices] = useState<number[]>([]);
   const [prompt, priceLabel, openLabel, soldLabel, profitLabel] = COPY[locale] ?? COPY.en!;
+  const [budgetLabel, buysLabel, doesNotBuyLabel] = CUSTOMER_COPY[locale] ?? CUSTOMER_COPY.en!;
+
   function openStall() {
     if (price === null) return;
     setTestedPrice(price);
@@ -45,14 +59,20 @@ export function ExplorerPricingChallenge({locale, onComplete}: {locale: string; 
           </button>
         ))}
       </div>
-      <div className="grid grid-cols-3 gap-2xs text-xl">
+      <ul role="list" className="grid grid-cols-3 gap-2xs text-xl">
         {CUSTOMER_BUDGETS.map(budget => (
-          <div key={budget} className="rounded-xl bg-white p-2xs" aria-hidden="true">
-            <div>🧑</div><div>🪙{budget}</div>
-            {testedPrice !== null && <div>{budget >= testedPrice ? "🎁✓" : "✋"}</div>}
-          </div>
+          <li key={budget} className="rounded-xl bg-white p-2xs">
+            <div aria-hidden="true">
+              <div>🧑</div><div>🪙{budget}</div>
+              {testedPrice !== null && <div>{budget >= testedPrice ? "🎁✓" : "✋"}</div>}
+            </div>
+            <span className="sr-only">
+              {budgetLabel}: {budget}
+              {testedPrice !== null && `. ${budget >= testedPrice ? buysLabel : doesNotBuyLabel}`}
+            </span>
+          </li>
         ))}
-      </div>
+      </ul>
       <button type="button" data-price-open aria-label={openLabel} disabled={price === null || testedPrice !== null}
         onClick={openStall}
         className="min-h-16 rounded-2xl border-2 border-teal bg-white text-3xl disabled:opacity-50">
