@@ -46,10 +46,16 @@ for(const lab of learningLabs){
   const messages=JSON.parse(readFileSync(`messages/${locale}.json`,"utf8"));
   const html=renderToStaticMarkup(React.createElement(NextIntlClientProvider,{locale,messages,timeZone:"Europe/London",children:React.createElement(LearningLabExperience,view)}));
   const copy=laboratoryCopy[locale];
-  for(const visible of [view.lab.title,copy.challenge,copy.guide,copy.hideGuide,copy.communication,copy.mark,laboratoryPosition(locale,1,lab.tasks.length)])assert(html.includes(escape(visible)),`${locale}/${lab.slug}: rendered ${visible}`);
+  for(const visible of [view.lab.title,copy.challenge,copy.guide,copy.hideGuide,laboratoryPosition(locale,1,lab.tasks.length)])assert(html.includes(escape(visible)),`${locale}/${lab.slug}: rendered ${visible}`);
   assert(html.includes(`aria-label="${escape(copy.activities)}"`));assert(html.includes(`aria-label="${escape(copy.guideLabel)}"`));
   const first=labTaskAtLevel(lab.slug,view.lab.tasks[0]!,0,view.variants);
-  assert(html.includes(escape(first.idea)));assert(html.includes(escape(first.situation)));
+  if(lab.slug==="brain-lab"){
+   assert(html.includes('data-explorer-memory="sort"'));
+   assert(!html.includes(escape(first.situation)));
+   assert(!html.includes(escape(copy.mark)));
+  } else {
+   for(const visible of [copy.communication,copy.mark,first.idea,first.situation])assert(html.includes(escape(visible)));
+  }
   if(locale!=="en"){
    assert(!html.includes(escape(labTaskAtLevel(lab.slug,lab.tasks[0]!,0).idea)),`No global English age-reading leak in ${locale} SSR`);
    for(const phrase of ["Learning navigation","Choose your challenge","Your learning guides","Mark as practised","Hide guide","Your practical challenge:"])assert(!html.includes(phrase),`${locale}: untranslated UI: ${phrase}`);

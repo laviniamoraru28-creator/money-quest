@@ -41,7 +41,14 @@ for(const lab of learningLabs) test(`${lab.title} covers every task and three ch
  await page.goto(`/en/${lab.slug}`);
  for(let i=0;i<lab.tasks.length;i++){
   const item=lab.tasks[i]!;await expect(page.getByRole("heading",{name:item.title,exact:true})).toBeVisible();
-  for(const [level,index] of [["Explorer",0],["Builder",1],["Strategist",2]] as const){await page.getByRole("button",{name:level,exact:true}).click();await expect(page.getByText(item.tryIt[index],{exact:true})).toBeVisible()}
+  for(const [level,index] of [["Explorer",0],["Builder",1],["Strategist",2]] as const){
+   await page.getByRole("button",{name:level,exact:true}).click();
+   if(level==="Explorer" && lab.slug==="brain-lab" && item.id==="memory"){
+    await expect(page.locator('[data-explorer-memory="sort"]')).toBeVisible();
+   } else {
+    await expect(page.getByText(item.tryIt[index],{exact:true})).toBeVisible();
+   }
+  }
   await page.getByRole("button",{name:labTaskAtLevel(lab.slug,item,2).choices[item.correct]!,exact:true}).click();await expect(page.getByRole("status").filter({hasText:"That fits."})).toBeVisible();
   if(i<lab.tasks.length-1)await page.getByRole("button",{name:"Next",exact:true}).click();
  }

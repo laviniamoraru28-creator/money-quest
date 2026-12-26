@@ -1,6 +1,6 @@
 "use client";
 
-import {useLayoutEffect, useRef, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import {ReadAloudButton} from "@/components/ui/ReadAloudButton";
 import type {Locale} from "@/i18n/config";
 
@@ -42,7 +42,7 @@ export function ExplorerMemoryLab({locale, speechLocale, onComplete, retry, succ
   const scene = useRef<HTMLElement>(null);
   const previous = useRef({phase, sorted: sorted.length, recalled: recalled.length});
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const moved = previous.current.phase !== phase || previous.current.sorted !== sorted.length || previous.current.recalled !== recalled.length;
     previous.current = {phase, sorted: sorted.length, recalled: recalled.length};
     if (!moved) return;
