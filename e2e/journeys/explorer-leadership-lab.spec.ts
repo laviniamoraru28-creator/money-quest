@@ -61,6 +61,7 @@ for (const locale of LOCALES) {
     }));
     const saved = await readProgress();
     await visual.locator("[data-lab-replay]").press("Enter");
+    await expect(visual.locator("[data-explorer-action]").first()).toBeFocused();
     await visual.locator('[data-explorer-action="check-in-again-later"]').click();
     await expect(visual.locator("[data-visible-consequence]")).toBeVisible();
     expect(await readProgress()).toEqual(saved);
