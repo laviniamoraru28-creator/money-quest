@@ -62,6 +62,17 @@ const PROFIT_COPY: Record<string, {available: string; keep: string; kept: string
   pl: {available: "Pozostały zysk", keep: "Zatrzymaj monety", kept: "Monety zachowane"},
 };
 const PRODUCT_ICONS = ["🥤","🧁","💐","📿","🧺"];
+const BRACELET_COPY: Record<string, readonly [string, string, string, string, string, string, string]> = {
+  en: ["Match the sample: circle, diamond, circle", "Circle", "Diamond", "Star", "Compare the middle bead", "Try the diamond", "The bracelet matches"],
+  ro: ["Potrivește modelul: cerc, romb, cerc", "Cerc", "Romb", "Stea", "Compară mărgeaua din mijloc", "Încearcă rombul", "Brățara se potrivește"],
+  es: ["Copia el modelo: círculo, rombo, círculo", "Círculo", "Rombo", "Estrella", "Compara la cuenta del centro", "Prueba con el rombo", "La pulsera coincide"],
+  fr: ["Suis le modèle : cercle, losange, cercle", "Cercle", "Losange", "Étoile", "Compare la perle du milieu", "Essaie le losange", "Le bracelet correspond"],
+  de: ["Passe es an das Muster an: Kreis, Raute, Kreis", "Kreis", "Raute", "Stern", "Vergleiche die mittlere Perle", "Versuche die Raute", "Das Armband passt"],
+  it: ["Copia il modello: cerchio, rombo, cerchio", "Cerchio", "Rombo", "Stella", "Confronta la perlina centrale", "Prova il rombo", "Il braccialetto corrisponde"],
+  pt: ["Segue o modelo: círculo, losango, círculo", "Círculo", "Losango", "Estrela", "Compara a conta do meio", "Experimenta o losango", "A pulseira ficou igual"],
+  nl: ["Volg het voorbeeld: cirkel, ruit, cirkel", "Cirkel", "Ruit", "Ster", "Vergelijk de middelste kraal", "Probeer de ruit", "Het armbandje klopt"],
+  pl: ["Dopasuj wzór: koło, romb, koło", "Koło", "Romb", "Gwiazdka", "Porównaj środkowy koralik", "Wypróbuj romb", "Bransoletka pasuje"],
+};
 const FLOWER_COPY: Record<string, readonly [string, string, string, string, string, string, string]> = {
   en: ["The red rose is sold out", "Ask the customer to wait", "Offer a tulip", "Give the tulip", "The customer will wait", "The customer agrees to a tulip", "Tulip delivered"],
   ro: ["Trandafirul roșu s-a vândut", "Roagă clientul să aștepte", "Oferă o lalea", "Dă laleaua", "Clientul așteaptă", "Clientul acceptă laleaua", "Ai dat laleaua"],
@@ -112,6 +123,7 @@ export default function ExplorerBusinessesPage() {
   const profitCopy = PROFIT_COPY[locale] ?? PROFIT_COPY.en!;
   const queueCopy = QUEUE_COPY[locale] ?? QUEUE_COPY.en!;
   const bakeryCopy = BAKERY_COPY[locale] ?? BAKERY_COPY.en!;
+  const [braceletOrder, circle, diamond, star, beadHint, beadRetry, braceletDone] = BRACELET_COPY[locale] ?? BRACELET_COPY.en!;
   const [flowerOrder, flowerWait, flowerOffer, flowerDeliver, flowerWaiting, flowerAccepted, flowerDelivered] = FLOWER_COPY[locale] ?? FLOWER_COPY.en!;
   const {state:progress,isLoaded:progressLoaded} = useLocalProgress();
   const businesses = useExplorerBusinesses();
@@ -120,6 +132,7 @@ export default function ExplorerBusinessesPage() {
   const [status,setStatus] = useState("");
   const [showFreePractice,setShowFreePractice] = useState(false);
   const [bakeryRetry,setBakeryRetry] = useState(false);
+  const [beadStep,setBeadStep] = useState<"compare" | "replace" | "retry" | null>(null);
 
   const categoryIndex = BUSINESS_CATEGORIES.findIndex(category => category.id === selected);
   const shopName = copy.shops[categoryIndex] ?? copy.shops[0] ?? "";
@@ -129,6 +142,7 @@ export default function ExplorerBusinessesPage() {
   const scenario = EXPLORER_BUSINESS_SCENARIOS[selected];
   const business = businesses.state.businesses[selected];
   const flowerChoice = business?.visual.shopConfiguration.flowerChoice;
+  const braceletRepaired = business?.visual.shopConfiguration.braceletRepair === "matched";
   const money = (amount: number) => formatCurrency(amount, progress.currencyCode, locale);
   const profitLeft = business ? availableReinvestmentMinorUnits(business) : 0;
   const canGrow = profitLeft >= scenario.materialCostMinorUnits
@@ -162,6 +176,7 @@ export default function ExplorerBusinessesPage() {
     setStatus("");
     setShowFreePractice(false);
     setBakeryRetry(false);
+    setBeadStep(null);
     if (!businesses.state.businesses[categoryId]) businesses.createBusiness(categoryId,copy.shops[index] ?? copy.shops[0] ?? "");
   }
 
@@ -321,6 +336,37 @@ export default function ExplorerBusinessesPage() {
                 {flowerChoice === "waiting" && <><span aria-hidden="true">🧑⌛</span><span className="sr-only">{flowerWaiting}</span></>}
                 {flowerChoice === "accepted" && <><span aria-hidden="true">🙂👍🌷</span><span className="sr-only">{flowerAccepted}</span></>}
                 {flowerChoice === "delivered" && <><span aria-hidden="true">🧑🌷✓</span><span className="sr-only">{flowerDelivered}</span></>}
+              </div>
+            </Step>
+          )}
+
+          {selected === "bracelets" && business.visual.shopConfiguration.customer === scenario.customer && (
+            <Step title={braceletOrder} icon="📿">
+              <div className="w-full text-center text-3xl" aria-hidden="true">🧑💭 🔴🔷🔴</div>
+              <div className="flex w-full justify-center gap-2xs">
+                {["🔴",braceletRepaired ? "🔷" : "⭐","🔴"].map((bead,index) => (
+                  <button key={index} type="button" data-bracelet-bead={index}
+                    aria-label={`${index+1}. ${index === 1 ? braceletRepaired ? diamond : star : circle}`}
+                    disabled={braceletRepaired} aria-pressed={!braceletRepaired && index === 1 && (beadStep === "replace" || beadStep === "retry")}
+                    onClick={() => setBeadStep(index === 1 ? "replace" : "compare")}
+                    className="grid h-16 w-16 place-items-center rounded-2xl border-4 border-teal/20 bg-white text-3xl aria-pressed:border-teal">
+                    <span aria-hidden="true">{bead}</span>
+                  </button>
+                ))}
+              </div>
+              {!braceletRepaired && (beadStep === "replace" || beadStep === "retry") && (
+                <>
+                  <button type="button" data-bracelet-replace="circle" aria-label={circle} onClick={() => setBeadStep("retry")}
+                    className="h-16 w-16 rounded-2xl border-4 border-teal/20 bg-white text-3xl"><span aria-hidden="true">🔴</span></button>
+                  <button type="button" data-bracelet-replace="diamond" aria-label={diamond}
+                    onClick={() => businesses.setShopConfiguration(selected,"braceletRepair","matched")}
+                    className="h-16 w-16 rounded-2xl border-4 border-teal/20 bg-white text-3xl"><span aria-hidden="true">🔷</span></button>
+                </>
+              )}
+              <div role="status" data-bracelet-result={braceletRepaired ? "matched" : beadStep} className="w-full text-center text-2xl">
+                {braceletRepaired ? <><span aria-hidden="true">📿✓</span><span className="sr-only">{braceletDone}</span></> :
+                  beadStep === "compare" ? <><span aria-hidden="true">👀 ⭐</span><span className="sr-only">{beadHint}</span></> :
+                  beadStep === "retry" && <><span aria-hidden="true">↻ 🔷</span><span className="sr-only">{beadRetry}</span></>}
               </div>
             </Step>
           )}
