@@ -7,6 +7,30 @@ import {requiredCertificateActivities} from "../../src/lib/certificates/eligibil
 import {formatCurrency} from "../../src/lib/currency/format";
 
 for (const locale of LOCALES) {
+  test(`${locale}: Explorer listens and resolves a customer complaint`, async ({page}) => {
+    await page.addInitScript(state => {
+      if (!localStorage.getItem("moneyquest_local_progress_v1")) localStorage.setItem("moneyquest_local_progress_v1", JSON.stringify(state));
+    }, {...createDefaultState(), ageBand:"explorer", walletBalanceMinorUnits:500});
+    await page.setViewportSize({width:320,height:760});
+    await page.goto(`/${locale}/entrepreneur-quest/challenges/bad-review-challenge`);
+    const scene = page.locator("[data-explorer-review]");
+    const readCompleted = () => page.evaluate(() =>
+      JSON.parse(localStorage.getItem("moneyquest_entrepreneur_quest_v1") ?? "{}").byBand?.explorer?.completedChallengeIds ?? []);
+    await scene.locator('[data-review-action="move-on"]').press("Enter");
+    await expect(scene).toHaveAttribute("data-explorer-review","retry");
+    expect(await readCompleted()).not.toContain("bad-review-challenge");
+    await scene.locator('[data-review-action="listen"]').click();
+    await expect(scene).toHaveAttribute("data-explorer-review","inspect");
+    await scene.locator('[data-review-action="replace"]').press("Enter");
+    await expect(scene).toHaveAttribute("data-explorer-review","resolved");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await page.reload();
+    await expect(scene).toHaveAttribute("data-explorer-review","start");
+    expect(await readCompleted()).toContain("bad-review-challenge");
+    const wallet = await page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_local_progress_v1")!).walletBalanceMinorUnits);
+    expect(wallet).toBe(500);
+  });
+
   test(`${locale}: Explorer compares promotion reach and coins left`, async ({page}) => {
     await page.addInitScript(state => {
       if (!localStorage.getItem("moneyquest_local_progress_v1")) localStorage.setItem("moneyquest_local_progress_v1", JSON.stringify(state));
