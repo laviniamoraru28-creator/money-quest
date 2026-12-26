@@ -80,7 +80,7 @@ export function ExplorerMemoryLab({locale, speechLocale, onComplete, retry, succ
   }
 
   return (
-    <section ref={scene} data-explorer-memory={phase} aria-label={phase === "sort" ? sortPrompt : recallPrompt} className="mt-4 grid gap-4">
+    <section ref={scene} data-explorer-memory={phase} aria-label={phase === "sort" ? sortPrompt : recallPrompt} className="relative mt-4 grid min-w-0 grid-cols-1 gap-4 break-words">
       <div><ReadAloudButton text={phase === "done" ? success : phase === "sort" ? sortPrompt : recallPrompt} uiLocale={speechLocale}/></div>
       {phase === "sort" ? (
         <>

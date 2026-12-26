@@ -93,7 +93,11 @@ for (const locale of LOCALES) {
   await expect(scene).toHaveAttribute("data-explorer-memory","done");
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_labs_v1") ?? "[]"));
   await expect.poll(saved).toEqual(["brain-lab:memory:0"]);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const viewport = await page.evaluate(() => {
+   const {clientWidth, scrollWidth} = document.documentElement;
+   return {clientWidth, scrollWidth};
+  });
+  expect(viewport.scrollWidth, `Document width at a ${viewport.clientWidth}px viewport`).toBeLessThanOrEqual(viewport.clientWidth + 1);
   await page.reload();
   await expect.poll(saved).toEqual(["brain-lab:memory:0"]);
  });
