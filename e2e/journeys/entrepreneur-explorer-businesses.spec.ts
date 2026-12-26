@@ -16,7 +16,7 @@ for (const locale of LOCALES) {
     const scene = page.locator("[data-explorer-marketing]");
     const share = scene.locator("[data-marketing-share]");
     await expect(share).toBeDisabled();
-    for (const [choice, reach, coins] of [["friend","1","5"],["large","5","0"],["small","3","3"]]) {
+    for (const [choice, reach, coins] of [["friend","1","5"],["large","5","0"],["small","3","3"]] as const) {
       await scene.locator(`[data-marketing-option="${choice}"]`).press("Enter");
       await share.click();
       await expect(scene.locator("[data-marketing-reach]")).toHaveAttribute("data-marketing-reach",reach);
