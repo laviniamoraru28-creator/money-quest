@@ -62,6 +62,17 @@ const PROFIT_COPY: Record<string, {available: string; keep: string; kept: string
   pl: {available: "Pozostały zysk", keep: "Zatrzymaj monety", kept: "Monety zachowane"},
 };
 const PRODUCT_ICONS = ["🥤","🧁","💐","📿","🧺"];
+const BAKERY_COPY: Record<string, {order: string; cherry: string; berry: string; retry: string; served: string}> = {
+  en: {order:"Now the customer wants a strawberry cupcake", cherry:"Cherry", berry:"Strawberry", retry:"They asked for strawberry. Try again.", served:"Strawberry cupcake served"},
+  ro: {order:"Acum clientul vrea o brioșă cu căpșună", cherry:"Cireașă", berry:"Căpșună", retry:"Clientul a cerut căpșună. Mai încearcă.", served:"Ai servit brioșa cu căpșună"},
+  es: {order:"Ahora el cliente quiere una magdalena con fresa", cherry:"Cereza", berry:"Fresa", retry:"Pidió fresa. Inténtalo otra vez.", served:"Magdalena con fresa servida"},
+  fr: {order:"Le client veut maintenant un gâteau à la fraise", cherry:"Cerise", berry:"Fraise", retry:"Il a demandé une fraise. Réessaie.", served:"Gâteau à la fraise servi"},
+  de: {order:"Der Kunde möchte jetzt ein Küchlein mit Erdbeere", cherry:"Kirsche", berry:"Erdbeere", retry:"Gewünscht war Erdbeere. Versuch es noch mal.", served:"Küchlein mit Erdbeere serviert"},
+  it: {order:"Ora il cliente vuole un dolcetto con la fragola", cherry:"Ciliegia", berry:"Fragola", retry:"Ha chiesto una fragola. Riprova.", served:"Dolcetto con fragola servito"},
+  pt: {order:"Agora o cliente quer um bolinho com morango", cherry:"Cereja", berry:"Morango", retry:"Pediu morango. Tenta de novo.", served:"Bolinho com morango servido"},
+  nl: {order:"De klant wil nu een cakeje met aardbei", cherry:"Kers", berry:"Aardbei", retry:"De klant vroeg om aardbei. Probeer opnieuw.", served:"Cakeje met aardbei geserveerd"},
+  pl: {order:"Klient chce teraz babeczkę z truskawką", cherry:"Wiśnia", berry:"Truskawka", retry:"Klient prosił o truskawkę. Spróbuj ponownie.", served:"Babeczka z truskawką podana"},
+};
 const QUEUE_COPY: Record<string, {two: string; one: string; wait: string; waiting: string; served: string}> = {
   en: {two:"Two customers", one:"One customer left", wait:"Ask to wait", waiting:"The customer will wait", served:"Both customers served"},
   ro: {two:"Doi clienți", one:"A mai rămas un client", wait:"Roagă clientul să aștepte", waiting:"Clientul așteaptă", served:"Ambii clienți au fost serviți"},
@@ -89,12 +100,14 @@ export default function ExplorerBusinessesPage() {
   const copy: Copy = COPY[locale] ?? COPY.en!;
   const profitCopy = PROFIT_COPY[locale] ?? PROFIT_COPY.en!;
   const queueCopy = QUEUE_COPY[locale] ?? QUEUE_COPY.en!;
+  const bakeryCopy = BAKERY_COPY[locale] ?? BAKERY_COPY.en!;
   const {state:progress,isLoaded:progressLoaded} = useLocalProgress();
   const businesses = useExplorerBusinesses();
   const [selected,setSelected] = useState<BusinessCategoryId>("lemonade");
   const [practiceStep,setPracticeStep] = useState(0);
   const [status,setStatus] = useState("");
   const [showFreePractice,setShowFreePractice] = useState(false);
+  const [bakeryRetry,setBakeryRetry] = useState(false);
 
   const categoryIndex = BUSINESS_CATEGORIES.findIndex(category => category.id === selected);
   const shopName = copy.shops[categoryIndex] ?? copy.shops[0] ?? "";
@@ -135,6 +148,7 @@ export default function ExplorerBusinessesPage() {
     setPracticeStep(0);
     setStatus("");
     setShowFreePractice(false);
+    setBakeryRetry(false);
     if (!businesses.state.businesses[categoryId]) businesses.createBusiness(categoryId,copy.shops[index] ?? copy.shops[0] ?? "");
   }
 
@@ -249,6 +263,26 @@ export default function ExplorerBusinessesPage() {
             <button type="button" data-business-practice-customer aria-label={copy.customer} disabled={business.visual.shopConfiguration.practice!==scenario.id} onClick={() => {businesses.setShopConfiguration(selected,"customer",scenario.customer);setStatus("✓");}}
               className="min-h-24 w-full rounded-3xl border-4 border-teal/20 bg-white text-5xl disabled:opacity-30 aria-pressed:border-teal" aria-pressed={business.visual.shopConfiguration.customer===scenario.customer}><span aria-hidden="true">{productIcon} ➜ {scenario.customer}</span></button>
           </Step>
+
+          {selected === "bakery" && business.visual.shopConfiguration.customer === scenario.customer && (
+            <Step title={bakeryCopy.order} icon="🧑">
+              <div className="w-full text-center text-3xl" aria-hidden="true">🧁🍒 → 🧑💭🍓</div>
+              <button type="button" data-bakery-topping="cherry" aria-label={bakeryCopy.cherry} onClick={() => setBakeryRetry(true)}
+                className="grid h-20 w-20 place-items-center rounded-3xl border-4 border-teal/20 bg-white text-5xl">
+                <span aria-hidden="true">🍒</span>
+              </button>
+              <button type="button" data-bakery-topping="strawberry" aria-label={bakeryCopy.berry}
+                onClick={() => {setBakeryRetry(false); businesses.setShopConfiguration(selected,"remake","strawberry");}}
+                className="grid h-20 w-20 place-items-center rounded-3xl border-4 border-teal/20 bg-white text-5xl">
+                <span aria-hidden="true">🍓</span>
+              </button>
+              <div role="status" data-bakery-remake={bakeryRetry ? "retry" : business.visual.shopConfiguration.remake} className="w-full text-center text-3xl">
+                {bakeryRetry ? <><span aria-hidden="true">🧁🍒　↻ 🍓</span><span className="sr-only">{bakeryCopy.retry}</span></> :
+                  business.visual.shopConfiguration.remake === "strawberry" &&
+                    <><span aria-hidden="true">🧁🍓 → 🙂 ✓</span><span className="sr-only">{bakeryCopy.served}</span></>}
+              </div>
+            </Step>
+          )}
 
           <Step title={copy.hours} icon="🕒">
             {OPENING_HOURS.map(hour => <button key={hour.id} type="button" data-business-hour={hour.id} aria-label={`${copy.hours}: ${hour.id}`} aria-pressed={business.visual.shopConfiguration.hours===hour.id} onClick={() => chooseHour(hour.id)}

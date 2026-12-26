@@ -39,6 +39,15 @@ for (const locale of LOCALES) {
         await shop.locator(`[data-business-practice-option="${symbol}"]`).press("Enter");
       }
       await shop.locator("[data-business-practice-customer]").click();
+      if (category.id === "bakery") {
+        const remake = shop.locator("[data-bakery-remake]");
+        await shop.locator('[data-bakery-topping="cherry"]').press("Enter");
+        await expect(remake).toHaveAttribute("data-bakery-remake","retry");
+        await shop.locator('[data-bakery-topping="strawberry"]').click();
+        await expect(remake).toHaveAttribute("data-bakery-remake","strawberry");
+        await expect(shop.locator("[data-business-sell]")).toBeDisabled();
+        expect((await readProgress()).walletBalanceMinorUnits).toBe(wallet);
+      }
       await shop.locator(`[data-business-hour="${scenario.openingHour}"]`).click();
       await shop.locator(`[data-business-change="${500-scenario.defaultPriceMinorUnits}"]`).click();
       await expect(shop.locator("[data-business-ready]")).toBeVisible();
@@ -93,6 +102,9 @@ for (const locale of LOCALES) {
       await expect(shop.locator("[data-business-revenue]")).toContainText(amount(sales * scenario.defaultPriceMinorUnits));
       if (category.id === "lemonade") {
         await expect(shop.locator("[data-lemonade-queue]")).toHaveAttribute("data-lemonade-queue","0");
+      }
+      if (category.id === "bakery") {
+        await expect(shop.locator("[data-bakery-remake]")).toHaveAttribute("data-bakery-remake","strawberry");
       }
     }
     const reloaded = await readProgress();
