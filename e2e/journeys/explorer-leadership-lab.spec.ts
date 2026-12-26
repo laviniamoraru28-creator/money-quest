@@ -41,6 +41,10 @@ for (const locale of LOCALES) {
     await expect(visual.locator("[data-teammate-reaction]")).toBeVisible();
     await expect(visual.locator("[data-explorer-action]")).toHaveCount(3);
     await expect(visual.getByRole("textbox")).toHaveCount(0);
+    for (const action of await visual.locator("[data-explorer-action]").all()) {
+      await expect(action.locator(".sr-only")).toHaveCount(1);
+      await expect(action.locator("[data-lab-action-icon]")).toBeVisible();
+    }
 
     for (const action of await visual.locator("[data-explorer-action]").all()) {
       const box = await action.boundingBox();
@@ -51,6 +55,15 @@ for (const locale of LOCALES) {
     await visual.locator('[data-explorer-action="take-something-off-their-plate"]').click();
     await expect(visual.locator("[data-visible-consequence]")).toBeVisible();
     await expect(visual.locator("[data-teammate-reaction]")).toContainText("🙂");
+    const readProgress = () => page.evaluate(() => ({
+      quest: localStorage.getItem("moneyquest_leadership_quest_v1"),
+      rewards: localStorage.getItem("moneyquest_local_progress_v1"),
+    }));
+    const saved = await readProgress();
+    await visual.locator("[data-lab-replay]").press("Enter");
+    await visual.locator('[data-explorer-action="check-in-again-later"]').click();
+    await expect(visual.locator("[data-visible-consequence]")).toBeVisible();
+    expect(await readProgress()).toEqual(saved);
   });
 }
 
@@ -62,6 +75,8 @@ test("all eight Explorer Lab scenes expose pictorial keyboard actions", async ({
     const card = page.locator(`[data-lab-scenario="${id}"]`);
     await card.locator("button").first().click();
     const firstAction = card.locator("[data-explorer-action]").first();
+    const icons = await card.locator("[data-lab-action-icon]").allTextContents();
+    expect(new Set(icons).size).toBe(3);
     await firstAction.focus();
     await page.keyboard.press("Enter");
     await expect(card.locator("[data-visible-consequence]")).toBeVisible();

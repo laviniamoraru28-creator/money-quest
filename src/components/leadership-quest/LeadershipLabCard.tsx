@@ -18,18 +18,21 @@ const SCENE_ICONS: Record<string, string> = {
   "lab-mixed-feedback": "🧩🔧",
 };
 
-function actionIcon(choiceKey: string): string {
-  if (/help|team|together|introduce|settle-in/.test(choiceKey)) return "🤝";
-  if (/ask|check-in|tell|point-out|say-what/.test(choiceKey)) return "💬";
-  if (/fix|change|explain|plan/.test(choiceKey)) return "🧩";
-  if (/give|take-something/.test(choiceKey)) return "📦";
-  if (/hide|avoid/.test(choiceKey)) return "🙈";
-  if (/later|after/.test(choiceKey)) return "⏳";
-  if (/quiet|nothing|move-on|word-for-it|figure-it-out/.test(choiceKey)) return "✋";
-  return "👀";
-}
+const ACTION_ICONS: Record<string,string> = {
+  "say-sorry-and-explain-why":"🤝💬", "ask-them-to-explain-more":"👂💡", "say-nothing-and-move-on":"🚶",
+  "ask-them-directly-what-they-think":"👂💬", "give-them-a-small-task-to-build-confidence":"🧩🤲", "let-them-stay-quiet":"🙂🤫",
+  "tell-the-team-right-away":"🧑‍🤝‍🧑💬", "fix-it-quietly-first":"🔧🤫", "hide-it-and-hope-no-one-notices":"🙈",
+  "ask-them-to-explain-their-thinking":"👂💡", "explain-why-your-plan-is-better":"🗺️☝️", "suggest-talking-about-it-after":"⏳💬",
+  "point-out-whose-idea-it-was":"🏅👉", "say-nothing-its-not-a-big-deal":"🤫", "ask-them-how-they-feel-about-it":"💬❤️",
+  "check-in-again-later":"⏳💬", "take-something-off-their-plate":"🤲📦", "take-their-word-for-it":"🚶",
+  "introduce-them-to-everyone-and-explain-the-plan":"👋🗺️", "let-them-figure-it-out":"🧑🧩", "ask-the-team-to-help-them-settle-in":"🧑‍🤝‍🧑🤝",
+  "say-what-you-liked-and-what-to-change":"👍🔧", "just-say-its-not-good-enough":"💬❌", "avoid-saying-anything-and-fix-it-yourself":"🤫🔧",
+};
 
 function reactionIcon(choiceKey: string): string {
+  if (choiceKey === "check-in-again-later") return "🙂⏳";
+  if (choiceKey === "take-something-off-their-plate") return "🙂📦";
+  if (choiceKey === "take-their-word-for-it") return "😴📦";
   if (/help|ask|check|tell|introduce|point|liked|small-task/.test(choiceKey)) return "🙂✨";
   if (/hide|avoid|not-good|nothing/.test(choiceKey)) return "😟…";
   return "🙂";
@@ -63,6 +66,7 @@ export function LeadershipLabCard({
   const t = useTranslations();
   const [isOpen, setIsOpen] = useState(false);
   const [chosenKey, setChosenKey] = useState<string | null>(null);
+  const [replaying, setReplaying] = useState(false);
 
   const situation = t(`leadershipQuest.lab.${scenarioId}.situation`);
   const choices = choiceKeys.map((key) => ({
@@ -115,7 +119,7 @@ export function LeadershipLabCard({
 
           <div className="mt-sm flex items-start gap-xs rounded-xl border border-teal/20 bg-white p-sm">
             <span aria-hidden="true" className="text-2xl">👀</span>
-            <p className="flex-1 text-base font-medium text-ink">{situation}</p>
+            <p className="sr-only">{situation}</p>
             <ReadAloudButton text={situation} uiLocale={uiLocale} />
           </div>
 
@@ -127,11 +131,11 @@ export function LeadershipLabCard({
                   <button
                     type="button"
                     data-explorer-action={choice.key}
-                    disabled={isCompleted || Boolean(chosenKey)}
+                    disabled={(isCompleted && !replaying) || Boolean(chosenKey)}
                     aria-pressed={selected}
                     onClick={() => {
                       setChosenKey(choice.key);
-                      onAnswer(choice.key);
+                      if (!isCompleted && !replaying) onAnswer(choice.key);
                     }}
                     className={[
                       "min-h-32 rounded-2xl border-4 p-sm text-center shadow-resting focus-visible:outline focus-visible:outline-4 focus-visible:outline-gold",
@@ -139,8 +143,8 @@ export function LeadershipLabCard({
                       chosenKey && !selected ? "opacity-50" : "",
                     ].join(" ")}
                   >
-                    <span aria-hidden="true" className="block text-5xl">{actionIcon(choice.key)}</span>
-                    <span className="mt-2xs block text-base font-bold text-ink">{choice.label}</span>
+                    <span aria-hidden="true" className="block break-words text-4xl" data-lab-action-icon>{ACTION_ICONS[choice.key] ?? "👀"}</span>
+                    <span className="sr-only">{choice.label}</span>
                   </button>
                   <ReadAloudButton text={choice.label} uiLocale={uiLocale} />
                 </div>
@@ -149,11 +153,18 @@ export function LeadershipLabCard({
           </div>
 
           {chosen && (
-            <div data-visible-consequence className="mt-sm flex items-start gap-xs rounded-xl border-2 border-teal/30 bg-teal/5 p-sm">
+            <div role="status" data-visible-consequence className="mt-sm flex items-start gap-xs rounded-xl border-2 border-teal/30 bg-teal/5 p-sm">
               <span aria-hidden="true" className="text-3xl">{reactionIcon(chosen.key)}</span>
-              <p className="flex-1 text-base text-ink">{chosen.consequence}</p>
+              <p className="sr-only">{chosen.consequence}</p>
               <ReadAloudButton text={chosen.consequence} uiLocale={uiLocale} />
             </div>
+          )}
+          {(chosen || (isCompleted && !replaying)) && (
+            <button type="button" data-lab-replay aria-label={t("common.tryAgain")}
+              onClick={() => {setChosenKey(null);setReplaying(true);}}
+              className="mt-xs min-h-16 min-w-20 rounded-xl border-2 border-teal bg-white text-3xl">
+              <span aria-hidden="true">↻</span>
+            </button>
           )}
         </div>
       )}

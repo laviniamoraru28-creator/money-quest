@@ -42,7 +42,7 @@ export default function LeadershipLabPage() {
         </Link>
 
         <h1 className="mt-sm font-display text-2xl font-bold">{t("leadershipQuest.labTitle")}</h1>
-        <p className="mt-2xs text-base text-ink/70">{t("leadershipQuest.labIntro")}</p>
+        <p className={progressState.ageBand === "explorer" ? "sr-only" : "mt-2xs text-base text-ink/70"}>{t("leadershipQuest.labIntro")}</p>
 
         <div className="mt-sm grid gap-2xs">
           {LQ_LAB_SCENARIO_IDS.map((scenarioId) => (
