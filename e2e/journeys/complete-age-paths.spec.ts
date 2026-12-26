@@ -331,11 +331,22 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
  await save.click();
  if (band === 'builder') await openBuilderTask(page, 'make-your-first-sale');
  await main.getByRole('link', {name:enEntrepreneurStages['make-your-first-sale'].ctaButton, exact:true}).click();
- for (const [category, amount] of [['Materials',20],['Packaging',5],['Advertising',10],['Money kept aside',15]] as const) {
-  const increase = main.getByRole('button', {name:`Increase ${category}`, exact:true});
-  for (let coin = 0; coin < amount; coin++) await increase.click();
+ if (band === 'explorer') {
+  const simulator = main.locator('[data-explorer-simulator]');
+  const materials = simulator.locator('[data-sim-add="materials"]');
+  await materials.click();
+  await materials.click();
+  await simulator.locator('[data-sim-add="advertising"]').click();
+  await expect(simulator.locator('[data-sim-reserve]')).toHaveAttribute('data-sim-reserve','2');
+  await simulator.locator('[data-sim-run]').press('Enter');
+  await expect(simulator.locator('[data-sim-result]')).toBeVisible();
+ } else {
+  for (const [category, amount] of [['Materials',20],['Packaging',5],['Advertising',10],['Money kept aside',15]] as const) {
+   const increase = main.getByRole('button', {name:`Increase ${category}`, exact:true});
+   for (let coin = 0; coin < amount; coin++) await increase.click();
+  }
+  await main.getByRole('button', {name:'See What Happens', exact:true}).click();
  }
- await main.getByRole('button', {name:'See What Happens', exact:true}).click();
  await expect.poll(() => page.evaluate(bandId => {
   const state = JSON.parse(localStorage.getItem('moneyquest_entrepreneur_quest_v1') ?? '{}');
   return state.byBand?.[bandId]?.latestSimulatorRun?.unitsSold ?? 0;
