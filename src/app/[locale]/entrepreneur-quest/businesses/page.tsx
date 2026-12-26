@@ -62,6 +62,17 @@ const PROFIT_COPY: Record<string, {available: string; keep: string; kept: string
   pl: {available: "Pozostały zysk", keep: "Zatrzymaj monety", kept: "Monety zachowane"},
 };
 const PRODUCT_ICONS = ["🥤","🧁","💐","📿","🧺"];
+const FLOWER_COPY: Record<string, readonly [string, string, string, string, string, string, string]> = {
+  en: ["The red rose is sold out", "Ask the customer to wait", "Offer a tulip", "Give the tulip", "The customer will wait", "The customer agrees to a tulip", "Tulip delivered"],
+  ro: ["Trandafirul roșu s-a vândut", "Roagă clientul să aștepte", "Oferă o lalea", "Dă laleaua", "Clientul așteaptă", "Clientul acceptă laleaua", "Ai dat laleaua"],
+  es: ["No quedan rosas rojas", "Pide al cliente que espere", "Ofrece un tulipán", "Entrega el tulipán", "El cliente espera", "El cliente acepta el tulipán", "Tulipán entregado"],
+  fr: ["Il n’y a plus de roses rouges", "Demande au client de patienter", "Propose une tulipe", "Donne la tulipe", "Le client attend", "Le client accepte la tulipe", "Tulipe remise"],
+  de: ["Die roten Rosen sind ausverkauft", "Bitte den Kunden zu warten", "Biete eine Tulpe an", "Gib dem Kunden die Tulpe", "Der Kunde wartet", "Der Kunde nimmt die Tulpe an", "Tulpe überreicht"],
+  it: ["Le rose rosse sono finite", "Chiedi al cliente di aspettare", "Proponi un tulipano", "Consegna il tulipano", "Il cliente aspetta", "Il cliente accetta il tulipano", "Tulipano consegnato"],
+  pt: ["Já não há rosas vermelhas", "Pede ao cliente que espere", "Propõe uma tulipa", "Entrega a tulipa", "O cliente espera", "O cliente aceita a tulipa", "Tulipa entregue"],
+  nl: ["De rode rozen zijn uitverkocht", "Vraag de klant te wachten", "Bied een tulp aan", "Geef de tulp", "De klant wacht", "De klant wil de tulp", "Tulp gegeven"],
+  pl: ["Brakuje czerwonych róż", "Poproś klienta, by poczekał", "Zaproponuj tulipana", "Podaj tulipana", "Klient czeka", "Klient zgadza się na tulipana", "Tulipan podany"],
+};
 const BAKERY_COPY: Record<string, {order: string; cherry: string; berry: string; retry: string; served: string}> = {
   en: {order:"Now the customer wants a strawberry cupcake", cherry:"Cherry", berry:"Strawberry", retry:"They asked for strawberry. Try again.", served:"Strawberry cupcake served"},
   ro: {order:"Acum clientul vrea o brioșă cu căpșună", cherry:"Cireașă", berry:"Căpșună", retry:"Clientul a cerut căpșună. Mai încearcă.", served:"Ai servit brioșa cu căpșună"},
@@ -101,6 +112,7 @@ export default function ExplorerBusinessesPage() {
   const profitCopy = PROFIT_COPY[locale] ?? PROFIT_COPY.en!;
   const queueCopy = QUEUE_COPY[locale] ?? QUEUE_COPY.en!;
   const bakeryCopy = BAKERY_COPY[locale] ?? BAKERY_COPY.en!;
+  const [flowerOrder, flowerWait, flowerOffer, flowerDeliver, flowerWaiting, flowerAccepted, flowerDelivered] = FLOWER_COPY[locale] ?? FLOWER_COPY.en!;
   const {state:progress,isLoaded:progressLoaded} = useLocalProgress();
   const businesses = useExplorerBusinesses();
   const [selected,setSelected] = useState<BusinessCategoryId>("lemonade");
@@ -116,6 +128,7 @@ export default function ExplorerBusinessesPage() {
   const productIcon = PRODUCT_ICONS[categoryIndex] ?? "🧺";
   const scenario = EXPLORER_BUSINESS_SCENARIOS[selected];
   const business = businesses.state.businesses[selected];
+  const flowerChoice = business?.visual.shopConfiguration.flowerChoice;
   const money = (amount: number) => formatCurrency(amount, progress.currencyCode, locale);
   const profitLeft = business ? availableReinvestmentMinorUnits(business) : 0;
   const canGrow = profitLeft >= scenario.materialCostMinorUnits
@@ -280,6 +293,34 @@ export default function ExplorerBusinessesPage() {
                 {bakeryRetry ? <><span aria-hidden="true">🧁🍒　↻ 🍓</span><span className="sr-only">{bakeryCopy.retry}</span></> :
                   business.visual.shopConfiguration.remake === "strawberry" &&
                     <><span aria-hidden="true">🧁🍓 → 🙂 ✓</span><span className="sr-only">{bakeryCopy.served}</span></>}
+              </div>
+            </Step>
+          )}
+
+          {selected === "flowers" && business.visual.shopConfiguration.customer === scenario.customer && (
+            <Step title={flowerOrder} icon="🧑">
+              <div className="w-full text-center text-3xl" aria-hidden="true">🧑💭🌹　🌹✕</div>
+              <button type="button" data-flower-choice="wait" aria-label={flowerWait} aria-pressed={flowerChoice === "waiting"}
+                onClick={() => businesses.setShopConfiguration(selected,"flowerChoice","waiting")}
+                className="grid h-20 w-20 place-items-center rounded-3xl border-4 border-teal/20 bg-white text-4xl aria-pressed:border-teal">
+                <span aria-hidden="true">⌛</span>
+              </button>
+              <button type="button" data-flower-choice="offer" aria-label={flowerOffer}
+                onClick={() => businesses.setShopConfiguration(selected,"flowerChoice","accepted")}
+                className="grid h-20 w-20 place-items-center rounded-3xl border-4 border-teal/20 bg-white text-4xl">
+                <span aria-hidden="true">🌷?</span>
+              </button>
+              {flowerChoice === "accepted" && (
+                <button type="button" data-flower-choice="deliver" aria-label={flowerDeliver}
+                  onClick={() => businesses.setShopConfiguration(selected,"flowerChoice","delivered")}
+                  className="grid h-20 min-w-20 place-items-center rounded-3xl border-4 border-teal/20 bg-white px-xs text-3xl">
+                  <span aria-hidden="true">🌷 → 🧑</span>
+                </button>
+              )}
+              <div role="status" data-flower-result={flowerChoice} className="w-full text-center text-3xl">
+                {flowerChoice === "waiting" && <><span aria-hidden="true">🧑⌛</span><span className="sr-only">{flowerWaiting}</span></>}
+                {flowerChoice === "accepted" && <><span aria-hidden="true">🙂👍🌷</span><span className="sr-only">{flowerAccepted}</span></>}
+                {flowerChoice === "delivered" && <><span aria-hidden="true">🧑🌷✓</span><span className="sr-only">{flowerDelivered}</span></>}
               </div>
             </Step>
           )}
