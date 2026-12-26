@@ -62,6 +62,17 @@ const PROFIT_COPY: Record<string, {available: string; keep: string; kept: string
   pl: {available: "Pozostały zysk", keep: "Zatrzymaj monety", kept: "Monety zachowane"},
 };
 const PRODUCT_ICONS = ["🥤","🧁","💐","📿","🧺"];
+const PRODUCE_COPY: Record<string, readonly [string, string, string, string, string]> = {
+  en: ["Two customers bought a basket each. One basket is left. Choose the next delivery.", "Order two baskets", "Order three baskets", "One basket would be left again", "Two baskets for two customers"],
+  ro: ["Doi clienți au luat câte un coș. A rămas un coș. Alege următoarea comandă.", "Comandă două coșuri", "Comandă trei coșuri", "Ar rămâne din nou un coș", "Două coșuri pentru doi clienți"],
+  es: ["Dos clientes compraron una cesta cada uno. Queda una. Elige el próximo pedido.", "Pide dos cestas", "Pide tres cestas", "Volvería a sobrar una cesta", "Dos cestas para dos clientes"],
+  fr: ["Deux clients ont acheté un panier chacun. Il en reste un. Choisis la prochaine livraison.", "Commande deux paniers", "Commande trois paniers", "Il resterait encore un panier", "Deux paniers pour deux clients"],
+  de: ["Zwei Kunden haben je einen Korb gekauft. Ein Korb ist übrig. Wähle die nächste Lieferung.", "Bestelle zwei Körbe", "Bestelle drei Körbe", "Ein Korb würde wieder übrig bleiben", "Zwei Körbe für zwei Kunden"],
+  it: ["Due clienti hanno comprato un cestino ciascuno. Ne resta uno. Scegli il prossimo ordine.", "Ordina due cestini", "Ordina tre cestini", "Avanzerebbe ancora un cestino", "Due cestini per due clienti"],
+  pt: ["Dois clientes compraram um cesto cada. Sobrou um. Escolhe a próxima encomenda.", "Encomenda dois cestos", "Encomenda três cestos", "Voltaria a sobrar um cesto", "Dois cestos para dois clientes"],
+  nl: ["Twee klanten kochten elk een mand. Er bleef één mand over. Kies de volgende levering.", "Bestel twee manden", "Bestel drie manden", "Er zou weer één mand overblijven", "Twee manden voor twee klanten"],
+  pl: ["Dwoje klientów kupiło po koszyku. Został jeden. Wybierz następną dostawę.", "Zamów dwa koszyki", "Zamów trzy koszyki", "Znów zostałby jeden koszyk", "Dwa koszyki dla dwojga klientów"],
+};
 const BRACELET_COPY: Record<string, readonly [string, string, string, string, string, string, string]> = {
   en: ["Match the sample: circle, diamond, circle", "Circle", "Diamond", "Star", "Compare the middle bead", "Try the diamond", "The bracelet matches"],
   ro: ["Potrivește modelul: cerc, romb, cerc", "Cerc", "Romb", "Stea", "Compară mărgeaua din mijloc", "Încearcă rombul", "Brățara se potrivește"],
@@ -123,6 +134,7 @@ export default function ExplorerBusinessesPage() {
   const profitCopy = PROFIT_COPY[locale] ?? PROFIT_COPY.en!;
   const queueCopy = QUEUE_COPY[locale] ?? QUEUE_COPY.en!;
   const bakeryCopy = BAKERY_COPY[locale] ?? BAKERY_COPY.en!;
+  const [produceOrder, produceTwo, produceThree, produceLeftover, produceMatched] = PRODUCE_COPY[locale] ?? PRODUCE_COPY.en!;
   const [braceletOrder, circle, diamond, star, beadHint, beadRetry, braceletDone] = BRACELET_COPY[locale] ?? BRACELET_COPY.en!;
   const [flowerOrder, flowerWait, flowerOffer, flowerDeliver, flowerWaiting, flowerAccepted, flowerDelivered] = FLOWER_COPY[locale] ?? FLOWER_COPY.en!;
   const {state:progress,isLoaded:progressLoaded} = useLocalProgress();
@@ -143,6 +155,7 @@ export default function ExplorerBusinessesPage() {
   const business = businesses.state.businesses[selected];
   const flowerChoice = business?.visual.shopConfiguration.flowerChoice;
   const braceletRepaired = business?.visual.shopConfiguration.braceletRepair === "matched";
+  const produceChoice = business?.visual.shopConfiguration.deliveryPractice;
   const money = (amount: number) => formatCurrency(amount, progress.currencyCode, locale);
   const profitLeft = business ? availableReinvestmentMinorUnits(business) : 0;
   const canGrow = profitLeft >= scenario.materialCostMinorUnits
@@ -367,6 +380,26 @@ export default function ExplorerBusinessesPage() {
                 {braceletRepaired ? <><span aria-hidden="true">📿✓</span><span className="sr-only">{braceletDone}</span></> :
                   beadStep === "compare" ? <><span aria-hidden="true">👀 ⭐</span><span className="sr-only">{beadHint}</span></> :
                   beadStep === "retry" && <><span aria-hidden="true">↻ 🔷</span><span className="sr-only">{beadRetry}</span></>}
+              </div>
+            </Step>
+          )}
+
+          {selected === "produce" && business.visual.shopConfiguration.customer === scenario.customer && (
+            <Step title={produceOrder} icon="🧺">
+              <div className="w-full text-center text-3xl" aria-hidden="true">🧑🧺　🧒🧺　＋ 🧺</div>
+              <button type="button" data-produce-order="2" aria-label={produceTwo} aria-pressed={produceChoice === "2"}
+                onClick={() => businesses.setShopConfiguration(selected,"deliveryPractice","2")}
+                className="min-h-16 min-w-24 rounded-2xl border-4 border-teal/20 bg-white px-xs text-2xl aria-pressed:border-teal">
+                <span aria-hidden="true">🧺🧺</span>
+              </button>
+              <button type="button" data-produce-order="3" aria-label={produceThree} aria-pressed={produceChoice === "3"}
+                onClick={() => businesses.setShopConfiguration(selected,"deliveryPractice","3")}
+                className="min-h-16 min-w-24 rounded-2xl border-4 border-teal/20 bg-white px-xs text-2xl aria-pressed:border-teal">
+                <span aria-hidden="true">🧺🧺🧺</span>
+              </button>
+              <div role="status" data-produce-result={produceChoice} className="w-full text-center text-3xl">
+                {produceChoice === "3" && <><span aria-hidden="true">🧑🧺　🧒🧺　＋ 🧺 ↻</span><span className="sr-only">{produceLeftover}</span></>}
+                {produceChoice === "2" && <><span aria-hidden="true">🧑🧺　🧒🧺　✓</span><span className="sr-only">{produceMatched}</span></>}
               </div>
             </Step>
           )}
