@@ -7,6 +7,33 @@ import {requiredCertificateActivities} from "../../src/lib/certificates/eligibil
 import {formatCurrency} from "../../src/lib/currency/format";
 
 for (const locale of LOCALES) {
+  test(`${locale}: Explorer compares promotion reach and coins left`, async ({page}) => {
+    await page.addInitScript(state => {
+      if (!localStorage.getItem("moneyquest_local_progress_v1")) localStorage.setItem("moneyquest_local_progress_v1", JSON.stringify(state));
+    }, {...createDefaultState(), ageBand:"explorer", walletBalanceMinorUnits:500});
+    await page.setViewportSize({width:320,height:760});
+    await page.goto(`/${locale}/entrepreneur-quest/challenges/marketing-challenge`);
+    const scene = page.locator("[data-explorer-marketing]");
+    const share = scene.locator("[data-marketing-share]");
+    await expect(share).toBeDisabled();
+    for (const [choice, reach, coins] of [["friend","1","5"],["large","5","0"],["small","3","3"]]) {
+      await scene.locator(`[data-marketing-option="${choice}"]`).press("Enter");
+      await share.click();
+      await expect(scene.locator("[data-marketing-reach]")).toHaveAttribute("data-marketing-reach",reach);
+      await expect(scene.locator("[data-marketing-coins]")).toHaveAttribute("data-marketing-coins",coins);
+      await expect(share).toBeDisabled();
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await page.reload();
+    await expect(scene).toBeVisible();
+    const saved = await page.evaluate(() => ({
+      quest: JSON.parse(localStorage.getItem("moneyquest_entrepreneur_quest_v1")!),
+      progress: JSON.parse(localStorage.getItem("moneyquest_local_progress_v1")!),
+    }));
+    expect(saved.quest.byBand.explorer.completedChallengeIds.filter((id:string) => id === "marketing-challenge")).toHaveLength(1);
+    expect(saved.progress.walletBalanceMinorUnits).toBe(500);
+  });
+
   test(`${locale}: Explorer asks what a customer needs and retries an unsuitable offer`, async ({page}) => {
     await page.addInitScript(state => {
       if (!localStorage.getItem("moneyquest_local_progress_v1")) localStorage.setItem("moneyquest_local_progress_v1", JSON.stringify(state));
