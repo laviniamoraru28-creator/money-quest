@@ -7,6 +7,46 @@ import {requiredCertificateActivities} from "../../src/lib/certificates/eligibil
 import {formatCurrency} from "../../src/lib/currency/format";
 
 for (const locale of LOCALES) {
+  test(`${locale}: Explorer spends practice coins in the Entrepreneur budget challenge`, async ({page}) => {
+    const challengeId = "five-pound-challenge";
+    await page.addInitScript(state => {
+      if (!localStorage.getItem("moneyquest_local_progress_v1")) {
+        localStorage.setItem("moneyquest_local_progress_v1", JSON.stringify(state));
+      }
+    }, {...createDefaultState(), ageBand:"explorer", walletBalanceMinorUnits:500});
+    await page.setViewportSize({width:320,height:760});
+    await page.goto(`/${locale}/entrepreneur-quest/challenges/${challengeId}`);
+
+    const scene = page.locator("[data-explorer-budget]");
+    const balance = scene.locator("[data-budget-remaining]");
+    const special = scene.locator('[data-budget-buy="special"]');
+    const simple = scene.locator('[data-budget-buy="simple"]');
+    const finish = scene.locator("[data-budget-finish]");
+    await expect(balance).toHaveAttribute("data-budget-remaining","5");
+    await expect(finish).toBeDisabled();
+    await special.press("Enter");
+    await expect(balance).toHaveAttribute("data-budget-remaining","2");
+    await expect(special).toBeDisabled();
+    await expect(scene.locator("[data-budget-items]")).toHaveAttribute("data-budget-items","1");
+    await scene.locator("[data-budget-reset]").click();
+    await expect(balance).toHaveAttribute("data-budget-remaining","5");
+    await simple.click();
+    await expect(balance).toHaveAttribute("data-budget-remaining","4");
+    await finish.press("Enter");
+    await page.reload();
+    await expect(scene).toBeVisible();
+    const saved = await page.evaluate(() => ({
+      quest: JSON.parse(localStorage.getItem("moneyquest_entrepreneur_quest_v1")!),
+      progress: JSON.parse(localStorage.getItem("moneyquest_local_progress_v1")!),
+    }));
+    expect(saved.quest.byBand.explorer.completedChallengeIds).toContain(challengeId);
+    expect(saved.progress.walletBalanceMinorUnits).toBe(500);
+    await expect(page.getByRole("textbox")).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  });
+}
+
+for (const locale of LOCALES) {
   test(`${locale}: Explorer builds and resumes five persistent visual shops`, async ({page}) => {
     await page.addInitScript(state => {
       if (!localStorage.getItem("moneyquest_local_progress_v1")) {

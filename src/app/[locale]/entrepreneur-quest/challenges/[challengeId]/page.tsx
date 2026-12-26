@@ -13,6 +13,7 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { MissionMechanic } from "@/game-engine/mechanics/MissionMechanic";
 import type { MissionRound } from "@/game-engine/types";
+import { ExplorerBudgetChallenge } from "./ExplorerBudgetChallenge";
 
 export default function EntrepreneurQuestChallengePage() {
   const params = useParams<{ challengeId: string }>();
@@ -49,6 +50,7 @@ export default function EntrepreneurQuestChallengePage() {
   const choices = t.raw(`entrepreneurQuest.challenges.${challengeId}.choices`) as MissionRound["choices"];
   const round: MissionRound = { id: challengeId, mechanic: "mission", prompt: "", hint: "", explanation: "", situation, choices };
   const isDone = state.completedChallengeIds.includes(challengeId);
+  const isExplorerBudget = progressState.ageBand === "explorer" && challengeId === "five-pound-challenge";
 
   return (
     <div className="min-h-screen bg-fog px-sm py-lg">
@@ -62,7 +64,7 @@ export default function EntrepreneurQuestChallengePage() {
 
         <Card variant="activity" className="mt-sm">
           <h1 className="font-display text-xl font-bold">{title}</h1>
-          <div className="mt-sm">
+          {isExplorerBudget ? <ExplorerBudgetChallenge locale={uiLocale} onComplete={() => completeChallenge(challengeId)} /> : <div className="mt-sm">
             <MissionMechanic
               round={round}
               currencyCode={progressState.currencyCode}
@@ -72,7 +74,7 @@ export default function EntrepreneurQuestChallengePage() {
               onAnswer={(_isCorrect, choiceKey) => setChosenKey(choiceKey ?? "")}
               isResolved={false}
             />
-          </div>
+          </div>}
 
           {chosenKey !== null && !isDone && (
             <Button variant="quest-primary" className="mt-sm w-full" onClick={() => completeChallenge(challengeId)}>
