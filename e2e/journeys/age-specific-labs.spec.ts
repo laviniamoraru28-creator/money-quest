@@ -77,6 +77,11 @@ for(const locale of LOCALES){
       await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
       continue;
      }
+     if(level===0 && lab.slug==="mind-lab" && task.id==="self-awareness"){
+      await expect(article.locator('[data-explorer-support="select"]')).toBeVisible();
+      await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
+      continue;
+     }
      // Explorer (level 0) renders the prompt in ExplorerPictureChoice's own
      // <p>, not a <fieldset>/<legend> — Builder/Strategist keep the
      // original fieldset unchanged, so check the text itself rather than
@@ -362,5 +367,44 @@ for (const locale of LOCALES) {
   await expect(scene.locator('[data-feeling-result="help"]')).toContainText("🤝");
   await expect.poll(saved).toEqual(["mind-lab:feelings:0"]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+ });
+}
+
+for (const locale of LOCALES) {
+ test(`${locale}: Explorer switches instruction support while packing a bag`, async ({page}) => {
+  await page.setViewportSize({width:320,height:720});
+  const lab = learningLabs.find(lab => lab.slug==="mind-lab")!;
+  const task = draftLaboratoryPresentation(lab,locale).lab.tasks[1]!;
+  await page.goto(`/${locale}/mind-lab`);
+  await page.getByRole("button",{name:`2. ${task.title}`,exact:true}).click();
+  const scene = page.locator("[data-explorer-support]");
+  const select = (mode: string) => scene.locator(`[data-support-mode="${mode}"]`).press("Enter");
+  const choose = (item: string) => scene.locator(`[data-support-item="${item}"]`).press("Enter");
+  const clues = scene.locator("[data-support-clue]");
+  const packed = scene.locator("[data-support-packed]");
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_labs_v1") ?? "[]"));
+
+  await select("steps");
+  await expect(scene.locator("[data-support-item]").first()).toBeFocused();
+  await expect(clues).toHaveText(["📒"]);
+  await choose("🍎");
+  await expect(scene.getByRole("status")).toContainText("✕");
+  await expect(packed).toHaveCount(0);
+  await choose("📒");
+  await expect(clues).toHaveText(["✏️"]);
+  await select("checklist");
+  await expect(clues).toHaveCount(3);
+  await expect(packed).toHaveText(["📒"]);
+  await choose("🍎");
+  await expect.poll(saved).toEqual([]);
+  await select("steps");
+  await expect(clues).toHaveText(["✏️"]);
+  await choose("✏️");
+  await expect(scene.getByRole("status")).toBeFocused();
+  await expect(packed).toHaveCount(3);
+  await expect.poll(saved).toEqual(["mind-lab:self-awareness:0"]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+  await page.reload();
+  await expect.poll(saved).toEqual(["mind-lab:self-awareness:0"]);
  });
 }
