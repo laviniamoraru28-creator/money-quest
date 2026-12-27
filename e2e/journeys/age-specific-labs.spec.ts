@@ -82,6 +82,11 @@ for(const locale of LOCALES){
       await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
       continue;
      }
+     if(level===0 && lab.slug==="mind-lab" && task.id==="resilience"){
+      await expect(article.locator('[data-explorer-bridge="ready"]')).toBeVisible();
+      await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
+      continue;
+     }
      // Explorer (level 0) renders the prompt in ExplorerPictureChoice's own
      // <p>, not a <fieldset>/<legend> — Builder/Strategist keep the
      // original fieldset unchanged, so check the text itself rather than
@@ -406,5 +411,39 @@ for (const locale of LOCALES) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   await page.reload();
   await expect.poll(saved).toEqual(["mind-lab:self-awareness:0"]);
+ });
+}
+
+for (const locale of LOCALES) {
+ test(`${locale}: Explorer changes the bridge base after it falls`, async ({page}) => {
+  await page.setViewportSize({width:320,height:720});
+  const lab = learningLabs.find(lab => lab.slug==="mind-lab")!;
+  const task = draftLaboratoryPresentation(lab,locale).lab.tasks[2]!;
+  await page.goto(`/${locale}/mind-lab`);
+  await page.getByRole("button",{name:`3. ${task.title}`,exact:true}).click();
+  const scene = page.locator("[data-explorer-bridge]");
+  const narrow = scene.locator('[data-bridge-choice="narrow"]');
+  const wide = scene.locator('[data-bridge-choice="wide"]');
+  const testBridge = scene.locator("[data-bridge-test]");
+  const help = scene.locator("[data-bridge-help]");
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_labs_v1") ?? "[]"));
+  await expect(scene.locator("[data-bridge-base]")).toHaveAttribute("data-bridge-base","narrow");
+  await testBridge.press("Enter");
+  await expect(narrow).toBeFocused();
+  await expect(scene.locator("[data-bridge-fallen]")).toBeVisible();
+  await expect.poll(saved).toEqual([]);
+  await help.press("Enter");
+  await expect(scene.locator("[data-bridge-hint]")).toBeVisible();
+  await expect(narrow).toHaveAttribute("aria-pressed","true");
+  await wide.press("Enter");
+  await expect(testBridge).toBeFocused();
+  await expect(scene.locator("[data-bridge-base]")).toHaveAttribute("data-bridge-base","wide");
+  await testBridge.press("Enter");
+  await expect(scene).toHaveAttribute("data-explorer-bridge","steady");
+  await expect(scene.getByRole("status")).toBeFocused();
+  await expect.poll(saved).toEqual(["mind-lab:resilience:0"]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+  await page.reload();
+  await expect.poll(saved).toEqual(["mind-lab:resilience:0"]);
  });
 }
