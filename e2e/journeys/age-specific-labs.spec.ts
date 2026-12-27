@@ -62,6 +62,11 @@ for(const locale of LOCALES){
       await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
       continue;
      }
+     if(level===0 && lab.slug==="brain-lab" && task.id==="decisions"){
+      await expect(article.locator('[data-explorer-decision="offer"]')).toBeVisible();
+      await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
+      continue;
+     }
      // Explorer (level 0) renders the prompt in ExplorerPictureChoice's own
      // <p>, not a <fieldset>/<legend> — Builder/Strategist keep the
      // original fieldset unchanged, so check the text itself rather than
@@ -223,5 +228,57 @@ for (const locale of LOCALES) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   await page.reload();
   await expect.poll(saved).toEqual(["brain-lab:thinking:0"]);
+ });
+}
+
+for (const locale of LOCALES) {
+ test(`${locale}: Explorer compares the offer with the saving goal`, async ({page}) => {
+  await page.setViewportSize({width:320,height:720});
+  const lab = learningLabs.find(lab => lab.slug==="brain-lab")!;
+  const task = draftLaboratoryPresentation(lab,locale).lab.tasks[5]!;
+  await page.addInitScript(() => {
+   const key = "moneyquest_local_progress_v1";
+   if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ageBand:"explorer",walletBalanceMinorUnits:700,transactions:[]}));
+  });
+  await page.goto(`/${locale}/brain-lab`);
+  await page.getByRole("button",{name:`6. ${task.title}`,exact:true}).click();
+  const scene = page.locator("[data-explorer-decision]");
+  const pause = scene.locator("[data-decision-pause]");
+  const buy = scene.locator("[data-decision-buy]");
+  const save = scene.locator("[data-decision-save]");
+  const retry = scene.locator("[data-decision-retry]");
+  const pocket = scene.locator("[data-decision-pocket] [data-decision-coins]");
+  const goal = scene.locator("[data-decision-goal] [data-decision-coins]");
+  const practice = () => page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_labs_v1") ?? "[]"));
+  const wallet = () => page.evaluate(() => {
+   const {walletBalanceMinorUnits, transactions} = JSON.parse(localStorage.getItem("moneyquest_local_progress_v1") ?? "{}");
+   return {walletBalanceMinorUnits, transactions};
+  });
+  await expect(pause).toBeVisible();
+  await expect.poll(wallet).toEqual({walletBalanceMinorUnits:700,transactions:[]});
+  await pause.press("Enter");
+  await expect(buy).toBeFocused();
+  await expect(pocket).toHaveAttribute("data-decision-coins","5");
+  await expect(goal).toHaveAttribute("data-decision-coins","5");
+  await buy.press("Enter");
+  await expect(scene).toHaveAttribute("data-explorer-decision","short");
+  await expect(pocket).toHaveAttribute("data-decision-coins","3");
+  await expect(goal).toHaveAttribute("data-decision-coins","5");
+  await expect(retry).toBeFocused();
+  await retry.press("Enter");
+  await expect(pocket).toHaveAttribute("data-decision-coins","5");
+  await save.press("Enter");
+  await expect.poll(practice).toEqual([]);
+  await scene.locator("[data-decision-next]").press("Enter");
+  await expect(scene).toHaveAttribute("data-decision-round","2");
+  await pause.press("Enter");
+  await expect(goal).toHaveAttribute("data-decision-coins","6");
+  await save.press("Enter");
+  await expect(scene.getByRole("status")).toBeFocused();
+  await expect.poll(practice).toEqual(["brain-lab:decisions:0"]);
+  await expect.poll(wallet).toEqual({walletBalanceMinorUnits:700,transactions:[]});
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+  await page.reload();
+  await expect.poll(practice).toEqual(["brain-lab:decisions:0"]);
  });
 }
