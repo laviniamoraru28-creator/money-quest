@@ -92,6 +92,11 @@ for(const locale of LOCALES){
       await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
       continue;
      }
+     if(level===0 && lab.slug==="mind-lab" && task.id==="problem-solving"){
+      await expect(article.locator('[data-explorer-desk="tidy"]')).toBeVisible();
+      await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
+      continue;
+     }
      // Explorer (level 0) renders the prompt in ExplorerPictureChoice's own
      // <p>, not a <fieldset>/<legend> — Builder/Strategist keep the
      // original fieldset unchanged, so check the text itself rather than
@@ -477,5 +482,42 @@ for (const locale of LOCALES) {
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   await expect.poll(saved).toEqual(["mind-lab:adaptability:0"]);
+ });
+}
+
+for (const locale of LOCALES) {
+ test(`${locale}: Explorer clears a desk one object at a time before drawing`, async ({page}) => {
+  await page.setViewportSize({width:320,height:720});
+  const lab = learningLabs.find(lab => lab.slug==="mind-lab")!;
+  const task = draftLaboratoryPresentation(lab,locale).lab.tasks[4]!;
+  await page.goto(`/${locale}/mind-lab`);
+  await page.getByRole("button",{name:`5. ${task.title}`,exact:true}).click();
+  const scene = page.locator("[data-explorer-desk]");
+  const item = (id: string) => scene.locator(`[data-desk-item="${id}"]`);
+  const place = (id: string) => scene.locator(`[data-desk-place="${id}"]`);
+  const draw = scene.locator("[data-desk-draw]");
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_labs_v1") ?? "[]"));
+
+  await item("book").press("Enter");
+  await expect(place("pencil")).toBeFocused();
+  await place("pencil").press("Enter");
+  await expect(scene.getByRole("status")).toContainText("✕");
+  await expect(item("book")).toHaveAttribute("aria-pressed","true");
+  await place("book").press("Enter");
+  await expect(scene.locator('[data-desk-stored="book"]')).toContainText("📕");
+  await expect(scene.locator("[data-desk-item]")).toHaveCount(2);
+  for (const id of ["toy","pencil"]) {
+   await item(id).press("Enter");
+   await place(id).press("Enter");
+  }
+  await expect(draw).toBeFocused();
+  await expect.poll(saved).toEqual([]);
+  await draw.press("Enter");
+  await expect(scene.locator("[data-desk-picture]")).toBeVisible();
+  await expect(scene.getByRole("status")).toBeFocused();
+  await expect.poll(saved).toEqual(["mind-lab:problem-solving:0"]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+  await page.reload();
+  await expect.poll(saved).toEqual(["mind-lab:problem-solving:0"]);
  });
 }
