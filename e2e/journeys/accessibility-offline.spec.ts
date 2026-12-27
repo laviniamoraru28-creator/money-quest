@@ -74,6 +74,10 @@ for(const lab of learningLabs)test(`actual age-specific lab wording: ${lab.slug}
         await expect(page.locator('[data-explorer-bridge="ready"] [data-bridge-test]')).toBeVisible();
         continue;
       }
+      if(level===0 && lab.slug==="mind-lab" && task.id==="adaptability"){
+        await expect(page.locator('[data-explorer-plan="outdoors"] [data-plan-start]')).toBeVisible();
+        continue;
+      }
       await expect(page.getByText(reading.idea,{exact:true})).toBeVisible();
       await expect(page.getByRole("group",{name:reading.situation,exact:true})).toBeVisible();
       await page.getByRole("button",{name:reading.choices[reading.correct]!,exact:true}).click();
