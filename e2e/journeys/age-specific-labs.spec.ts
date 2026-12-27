@@ -72,6 +72,11 @@ for(const locale of LOCALES){
       await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
       continue;
      }
+     if(level===0 && lab.slug==="mind-lab" && task.id==="feelings"){
+      await expect(article.locator('[data-explorer-feelings="tower"]')).toBeVisible();
+      await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
+      continue;
+     }
      // Explorer (level 0) renders the prompt in ExplorerPictureChoice's own
      // <p>, not a <fieldset>/<legend> — Builder/Strategist keep the
      // original fieldset unchanged, so check the text itself rather than
@@ -327,5 +332,35 @@ for (const locale of LOCALES) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   await page.reload();
   await expect.poll(saved).toEqual(["brain-lab:learning:0"]);
+ });
+}
+
+for (const locale of LOCALES) {
+ test(`${locale}: Explorer can skip the feeling and try either kind of support`, async ({page}) => {
+  await page.setViewportSize({width:320,height:720});
+  await page.goto(`/${locale}/mind-lab`);
+  const scene = page.locator("[data-explorer-feelings]");
+  const support = (type: string) => scene.locator(`[data-feeling-support="${type}"]`);
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_labs_v1") ?? "[]"));
+
+  await scene.locator("[data-feeling-watch]").press("Enter");
+  await expect(scene.locator("[data-feeling-setback]")).toBeVisible();
+  await expect(scene.locator("[data-feeling-choice]").first()).toBeFocused();
+  await scene.locator("[data-feeling-pass]").press("Enter");
+  await expect(support("pause")).toBeFocused();
+  await expect.poll(saved).toEqual([]);
+  await support("pause").press("Enter");
+  await expect(scene.locator('[data-feeling-result="pause"]')).toContainText("🪑");
+  await expect(scene.getByRole("status")).toBeFocused();
+  await expect.poll(saved).toEqual(["mind-lab:feelings:0"]);
+
+  await page.reload();
+  await scene.locator("[data-feeling-watch]").press("Enter");
+  await scene.locator('[data-feeling-choice="2"]').press("Enter");
+  await expect(scene.locator("[data-feeling-setback]")).toContainText("😮");
+  await support("help").press("Enter");
+  await expect(scene.locator('[data-feeling-result="help"]')).toContainText("🤝");
+  await expect.poll(saved).toEqual(["mind-lab:feelings:0"]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
  });
 }
