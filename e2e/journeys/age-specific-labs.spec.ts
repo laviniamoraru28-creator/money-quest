@@ -97,6 +97,11 @@ for(const locale of LOCALES){
       await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
       continue;
      }
+     if(level===0 && lab.slug==="mind-lab" && task.id==="relationships"){
+      await expect(article.locator('[data-explorer-turns="ask"]')).toBeVisible();
+      await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
+      continue;
+     }
      // Explorer (level 0) renders the prompt in ExplorerPictureChoice's own
      // <p>, not a <fieldset>/<legend> — Builder/Strategist keep the
      // original fieldset unchanged, so check the text itself rather than
@@ -519,5 +524,40 @@ for (const locale of LOCALES) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   await page.reload();
   await expect.poll(saved).toEqual(["mind-lab:problem-solving:0"]);
+ });
+}
+
+for (const locale of LOCALES) {
+ test(`${locale}: Explorer asks both friends and gives each a turn`, async ({page}) => {
+  await page.setViewportSize({width:320,height:720});
+  const lab = learningLabs.find(lab => lab.slug==="mind-lab")!;
+  const task = draftLaboratoryPresentation(lab,locale).lab.tasks[5]!;
+  const scene = page.locator("[data-explorer-turns]");
+  const ask = (id: string) => scene.locator(`[data-turn-ask="${id}"]`);
+  const choice = (id: string) => scene.locator(`[data-turn-choice="${id}"]`);
+  const played = scene.locator("[data-turn-played]");
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_labs_v1") ?? "[]"));
+  await page.goto(`/${locale}/mind-lab`);
+  for(const [first, second] of [["blocks","ball"],["ball","blocks"]] as const){
+   await page.getByRole("button",{name:`6. ${task.title}`,exact:true}).click();
+   await ask(first).press("Enter");
+   await expect(ask(second)).toBeFocused();
+   await expect(choice(first)).toHaveCount(0);
+   await ask(second).press("Enter");
+   await expect(scene.locator("[data-turn-preference]")).toHaveCount(2);
+   await expect(choice("ball")).toBeFocused();
+   await choice(first).press("Enter");
+   await expect(played).toHaveCount(1);
+   await expect(played.first()).toHaveAttribute("data-turn-played",first);
+   if(first==="blocks") await expect.poll(saved).toEqual([]);
+   await scene.locator("[data-turn-next]").press("Enter");
+   await expect(played).toHaveCount(2);
+   await expect(played.last()).toHaveAttribute("data-turn-played",second);
+   await expect(scene.getByRole("status")).toBeFocused();
+   await expect.poll(saved).toEqual(["mind-lab:relationships:0"]);
+   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+   await page.reload();
+  }
+  await expect.poll(saved).toEqual(["mind-lab:relationships:0"]);
  });
 }
