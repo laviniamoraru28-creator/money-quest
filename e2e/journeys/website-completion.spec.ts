@@ -53,6 +53,8 @@ for(const lab of learningLabs) test(`${lab.title} covers every task and three ch
     await expect(page.locator('[data-explorer-perspective="first-wave"]')).toBeVisible();
    } else if(level==="Explorer" && lab.slug==="brain-lab" && item.id==="decisions"){
     await expect(page.locator('[data-explorer-decision="offer"]')).toBeVisible();
+   } else if(level==="Explorer" && lab.slug==="brain-lab" && item.id==="learning"){
+    await expect(page.locator('[data-explorer-sequence="model"]')).toBeVisible();
    } else {
     await expect(page.getByText(item.tryIt[index],{exact:true})).toBeVisible();
    }
