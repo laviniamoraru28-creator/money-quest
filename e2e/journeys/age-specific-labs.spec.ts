@@ -112,6 +112,11 @@ for(const locale of LOCALES){
       await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
       continue;
      }
+     if(level===0 && lab.slug==="future-skills" && task.id==="critical-thinking"){
+      await expect(article.locator('[data-explorer-evidence="advert"]')).toBeVisible();
+      await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
+      continue;
+     }
      // Explorer (level 0) renders the prompt in ExplorerPictureChoice's own
      // <p>, not a <fieldset>/<legend> — Builder/Strategist keep the
      // original fieldset unchanged, so check the text itself rather than
@@ -639,5 +644,36 @@ for (const locale of LOCALES) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   await page.reload();
   await expect.poll(saved).toEqual(["mind-lab:calm-choice:0"]);
+ });
+}
+
+for (const locale of LOCALES) {
+ test(`${locale}: Explorer checks a toy advert against a test result`, async ({page}) => {
+  await page.setViewportSize({width:320,height:720});
+  await page.goto(`/${locale}/future-skills`);
+  const scene = page.locator("[data-explorer-evidence]");
+  const action = (id: string) => scene.locator(`[data-evidence-action="${id}"]`);
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_labs_v1") ?? "[]"));
+  await expect(scene.getByRole("textbox")).toHaveCount(0);
+  await expect(action("observed")).toHaveCount(0);
+  await action("source").press("Enter");
+  await expect(scene.locator("[data-evidence-source]")).toBeVisible();
+  await expect(action("test")).toBeFocused();
+  await expect(scene.locator('[data-evidence-car="start"]')).toBeVisible();
+  await action("test").press("Enter");
+  const car = scene.locator('[data-evidence-car="stopped"]');
+  await expect(car).toBeVisible();
+  await expect(action("claim")).toBeFocused();
+  await action("claim").press("Enter");
+  await expect(scene.getByRole("status")).toContainText("↻");
+  await expect(car).toBeVisible();
+  await expect.poll(saved).toEqual([]);
+  await action("observed").press("Enter");
+  await expect(scene).toHaveAttribute("data-explorer-evidence","done");
+  await expect(scene.getByRole("status")).toBeFocused();
+  await expect.poll(saved).toEqual(["future-skills:critical-thinking:0"]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+  await page.reload();
+  await expect.poll(saved).toEqual(["future-skills:critical-thinking:0"]);
  });
 }
