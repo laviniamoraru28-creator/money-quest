@@ -48,10 +48,29 @@ const shortChapterIndices:Record<string,number[]> = {
   "the-little-compass-and-the-money-choices":[0,2,4,6,7],
   "the-garden-everyone-could-enter":[0,1,2,4,5],
 };
+const compassAbridgedDescription: Record<Locale, string> = {
+ en: "Follow Emma and her puppy as she saves for a model boat, visits a market full of temptations, and learns how to change her plan.",
+ ro: "Urmărește-o pe Emma și pe cățelul ei. Emma economisește pentru o bărcuță, vizitează o piață plină de tentații și învață să își schimbe planul.",
+ es: "Acompaña a Emma y a su perrito mientras ahorra para un barco de juguete, visita un mercado lleno de tentaciones y aprende a cambiar de plan.",
+ fr: "Suis Emma et son chiot. Elle économise pour un bateau miniature, découvre un marché plein de tentations et apprend à changer de plan.",
+ de: "Begleite Emma und ihren Welpen. Emma spart für ein Modellboot, besucht einen Markt voller Versuchungen und lernt, ihren Plan zu ändern.",
+ it: "Segui Emma e il suo cucciolo. Emma risparmia per un modellino di barca, visita un mercato pieno di tentazioni e impara a cambiare piano.",
+ pt: "Acompanha a Emma e o seu cãozinho. A Emma poupa para um barco de brincar, visita um mercado cheio de tentações e aprende a mudar de plano.",
+ nl: "Volg Emma en haar puppy. Emma spaart voor een modelboot, bezoekt een markt vol verleidingen en leert haar plan aan te passen.",
+ pl: "Dołącz do Emmy i jej szczeniaka. Emma oszczędza na model łódki, odwiedza targ pełen pokus i uczy się zmieniać plany.",
+};
+
 export function draftReaderPresentation(book:OriginalBook,locale:Locale):ReaderPresentation {
  // Layout comes from the canonical edition, never a translated audience label.
  const paragraphsPerPage=4;
- const shorten=(edition:OriginalBook):OriginalBook=>({...edition,chapters:(shortChapterIndices[edition.slug]??edition.chapters.map((_,i)=>i)).map(index=>edition.chapters[index]!).filter(Boolean)});
+ const shorten = (edition: OriginalBook): OriginalBook => ({
+  ...edition,
+  description: edition.slug === "the-little-compass-and-the-money-choices"
+   ? compassAbridgedDescription[locale]
+   : edition.description,
+  chapters: (shortChapterIndices[edition.slug] ?? edition.chapters.map((_, i) => i))
+   .map(index => edition.chapters[index]!).filter(Boolean),
+ });
  if(locale==="en")return {book:shorten(book),locale,paragraphsPerPage};
  const draft=bookDrafts[locale];if(!draft)throw new Error(`Original-book translation not ready: ${locale}`);
  const slug=book.slug as keyof typeof books;
