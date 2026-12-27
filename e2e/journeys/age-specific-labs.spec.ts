@@ -107,6 +107,11 @@ for(const locale of LOCALES){
       await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
       continue;
      }
+     if(level===0 && lab.slug==="mind-lab" && task.id==="calm-choice"){
+      await expect(article.locator('[data-explorer-break="room"]')).toBeVisible();
+      await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
+      continue;
+     }
      // Explorer (level 0) renders the prompt in ExplorerPictureChoice's own
      // <p>, not a <fieldset>/<legend> — Builder/Strategist keep the
      // original fieldset unchanged, so check the text itself rather than
@@ -600,5 +605,39 @@ for (const locale of LOCALES) {
    await page.reload();
   }
   await expect.poll(saved).toEqual(["mind-lab:boundaries:0"]);
+ });
+}
+
+for (const locale of LOCALES) {
+ test(`${locale}: Explorer can pass or try different breaks in a busy room`, async ({page}) => {
+  await page.setViewportSize({width:320,height:720});
+  const lab = learningLabs.find(lab => lab.slug==="mind-lab")!;
+  const task = draftLaboratoryPresentation(lab,locale).lab.tasks[7]!;
+  await page.goto(`/${locale}/mind-lab`);
+  await page.getByRole("button",{name:`8. ${task.title}`,exact:true}).click();
+  const scene = page.locator("[data-explorer-break]");
+  const select = (id: string) => scene.locator(`[data-break-choice="${id}"]`);
+  const again = scene.locator("[data-break-again]");
+  const finish = scene.locator("[data-break-finish]");
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_labs_v1") ?? "[]"));
+  await select("pass").press("Enter");
+  await expect(again).toBeFocused();
+  await expect(finish).toHaveCount(0);
+  await expect.poll(saved).toEqual([]);
+  await again.press("Enter");
+  await expect(select("quiet")).toBeFocused();
+  for(const [id, icon] of [["quiet","🪑"],["movement","👣"],["help","🤝"]] as const){
+   await select(id).press("Enter");
+   await expect(scene.locator("[data-break-picture]")).toContainText(icon);
+   await expect(finish).toBeFocused();
+   await expect.poll(saved).toEqual([]);
+   if(id!=="help") await again.press("Enter");
+  }
+  await finish.press("Enter");
+  await expect(scene.getByRole("status")).toBeFocused();
+  await expect.poll(saved).toEqual(["mind-lab:calm-choice:0"]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+  await page.reload();
+  await expect.poll(saved).toEqual(["mind-lab:calm-choice:0"]);
  });
 }
