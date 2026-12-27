@@ -59,6 +59,8 @@ for(const lab of learningLabs) test(`${lab.title} covers every task and three ch
     await expect(page.locator('[data-explorer-feelings="tower"]')).toBeVisible();
    } else if(level==="Explorer" && lab.slug==="mind-lab" && item.id==="self-awareness"){
     await expect(page.locator('[data-explorer-support="select"]')).toBeVisible();
+   } else if(level==="Explorer" && lab.slug==="mind-lab" && item.id==="resilience"){
+    await expect(page.locator('[data-explorer-bridge="ready"]')).toBeVisible();
    } else {
     await expect(page.getByText(item.tryIt[index],{exact:true})).toBeVisible();
    }
