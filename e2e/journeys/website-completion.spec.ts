@@ -47,6 +47,8 @@ for(const lab of learningLabs) test(`${lab.title} covers every task and three ch
     await expect(page.locator('[data-explorer-memory="sort"]')).toBeVisible();
    } else if(level==="Explorer" && lab.slug==="brain-lab" && item.id==="attention"){
     await expect(page.locator('[data-explorer-attention="busy"]')).toBeVisible();
+   } else if(level==="Explorer" && lab.slug==="brain-lab" && item.id==="perception"){
+    await expect(page.locator('[data-explorer-perception]')).toBeVisible();
    } else {
     await expect(page.getByText(item.tryIt[index],{exact:true})).toBeVisible();
    }

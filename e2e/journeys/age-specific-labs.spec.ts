@@ -52,6 +52,11 @@ for(const locale of LOCALES){
       await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
       continue;
      }
+     if(level===0 && lab.slug==="brain-lab" && task.id==="perception"){
+      await expect(article.locator('[data-explorer-perception]')).toBeVisible();
+      await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
+      continue;
+     }
      // Explorer (level 0) renders the prompt in ExplorerPictureChoice's own
      // <p>, not a <fieldset>/<legend> — Builder/Strategist keep the
      // original fieldset unchanged, so check the text itself rather than
@@ -138,5 +143,44 @@ for (const locale of LOCALES) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   await page.reload();
   await expect.poll(saved).toEqual(["brain-lab:attention:0"]);
+ });
+}
+
+for (const locale of LOCALES) {
+ test(`${locale}: Explorer opens both boxes and compares the contents`, async ({page}) => {
+  await page.setViewportSize({width:320,height:720});
+  const lab = learningLabs.find(lab => lab.slug==="brain-lab")!;
+  const task = draftLaboratoryPresentation(lab,locale).lab.tasks[2]!;
+  await page.goto(`/${locale}/brain-lab`);
+  await page.getByRole("button",{name:`3. ${task.title}`,exact:true}).click();
+  const scene = page.locator("[data-explorer-perception]");
+  const left = scene.locator('[data-perception-box="0"]');
+  const right = scene.locator('[data-perception-box="1"]');
+  const next = scene.locator("[data-perception-next]");
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_labs_v1") ?? "[]"));
+  await left.press("Enter");
+  await expect(right).toBeFocused();
+  await expect(left).toBeDisabled();
+  await right.press("Enter");
+  await expect(left.locator("[data-perception-item]")).toHaveCount(2);
+  await expect(right.locator("[data-perception-item]")).toHaveCount(4);
+  await left.press("Enter");
+  await expect(left).toContainText("✕");
+  await expect(next).toHaveCount(0);
+  await right.press("Enter");
+  await expect(next).toBeFocused();
+  await expect.poll(saved).toEqual([]);
+  await next.press("Enter");
+  await expect(scene).toHaveAttribute("data-perception-round","2");
+  await right.press("Enter");
+  await left.press("Enter");
+  await expect(left.locator("[data-perception-item]")).toHaveCount(5);
+  await expect(right.locator("[data-perception-item]")).toHaveCount(3);
+  await left.press("Enter");
+  await expect(left).toContainText("✓");
+  await expect.poll(saved).toEqual(["brain-lab:perception:0"]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+  await page.reload();
+  await expect.poll(saved).toEqual(["brain-lab:perception:0"]);
  });
 }
