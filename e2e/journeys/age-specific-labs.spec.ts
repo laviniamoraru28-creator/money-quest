@@ -102,6 +102,11 @@ for(const locale of LOCALES){
       await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
       continue;
      }
+     if(level===0 && lab.slug==="mind-lab" && task.id==="boundaries"){
+      await expect(article.locator('[data-explorer-consent="request"]')).toBeVisible();
+      await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
+      continue;
+     }
      // Explorer (level 0) renders the prompt in ExplorerPictureChoice's own
      // <p>, not a <fieldset>/<legend> — Builder/Strategist keep the
      // original fieldset unchanged, so check the text itself rather than
@@ -559,5 +564,41 @@ for (const locale of LOCALES) {
    await page.reload();
   }
   await expect.poll(saved).toEqual(["mind-lab:relationships:0"]);
+ });
+}
+
+for (const locale of LOCALES) {
+ test(`${locale}: Explorer protects both characters' photo choices`, async ({page}) => {
+  await page.setViewportSize({width:320,height:720});
+  const lab = learningLabs.find(lab => lab.slug==="mind-lab")!;
+  const task = draftLaboratoryPresentation(lab,locale).lab.tasks[6]!;
+  const scene = page.locator("[data-explorer-consent]");
+  const act = (id: string) => scene.locator(`[data-consent-action="${id}"]`);
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_labs_v1") ?? "[]"));
+  await page.goto(`/${locale}/mind-lab`);
+  for(const first of ["no","help"] as const){
+   await page.getByRole("button",{name:`7. ${task.title}`,exact:true}).click();
+   await act(first).press("Enter");
+   await expect(scene.locator("[data-consent-picture]")).toContainText(first==="no" ? "✋" : "🤝");
+   await expect(act("next")).toBeFocused();
+   if(first==="no") await expect.poll(saved).toEqual([]);
+   await act("next").press("Enter");
+   await expect(act("share")).toHaveCount(0);
+   await act("ask").press("Enter");
+   await expect(scene).toHaveAttribute("data-explorer-consent","refused");
+   if(first==="no"){
+    await act("share").press("Enter");
+    await expect(scene).toHaveAttribute("data-explorer-consent","blocked");
+    await expect.poll(saved).toEqual([]);
+    await expect(act("keep")).toBeFocused();
+   }
+   await act("keep").press("Enter");
+   await expect(scene).toHaveAttribute("data-explorer-consent","done");
+   await expect(scene.getByRole("status")).toBeFocused();
+   await expect.poll(saved).toEqual(["mind-lab:boundaries:0"]);
+   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+   await page.reload();
+  }
+  await expect.poll(saved).toEqual(["mind-lab:boundaries:0"]);
  });
 }
