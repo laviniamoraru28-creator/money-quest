@@ -87,6 +87,11 @@ for(const locale of LOCALES){
       await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
       continue;
      }
+     if(level===0 && lab.slug==="mind-lab" && task.id==="adaptability"){
+      await expect(article.locator('[data-explorer-plan="outdoors"]')).toBeVisible();
+      await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
+      continue;
+     }
      // Explorer (level 0) renders the prompt in ExplorerPictureChoice's own
      // <p>, not a <fieldset>/<legend> — Builder/Strategist keep the
      // original fieldset unchanged, so check the text itself rather than
@@ -445,5 +450,32 @@ for (const locale of LOCALES) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   await page.reload();
   await expect.poll(saved).toEqual(["mind-lab:resilience:0"]);
+ });
+}
+
+for (const locale of LOCALES) {
+ test(`${locale}: Explorer makes an indoor plan when the picnic is rained out`, async ({page}) => {
+  await page.setViewportSize({width:320,height:720});
+  const lab = learningLabs.find(lab => lab.slug==="mind-lab")!;
+  const task = draftLaboratoryPresentation(lab,locale).lab.tasks[3]!;
+  const scene = page.locator("[data-explorer-plan]");
+  const choice = (id: string) => scene.locator(`[data-plan-choice="${id}"]`);
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_labs_v1") ?? "[]"));
+  await page.goto(`/${locale}/mind-lab`);
+  for (const [id, icon] of [["picnic","🥪"],["play","🎲"]] as const) {
+   await page.getByRole("button",{name:`4. ${task.title}`,exact:true}).click();
+   await scene.locator("[data-plan-start]").press("Enter");
+   await expect(scene.locator("[data-plan-rain]")).toBeVisible();
+   await expect(choice("picnic")).toBeFocused();
+   if(id==="picnic") await expect.poll(saved).toEqual([]);
+   await choice(id).press("Enter");
+   await expect(scene.locator(`[data-plan-outcome="${id}"]`)).toContainText(icon);
+   await expect(scene.getByRole("status")).toBeFocused();
+   await expect.poll(saved).toEqual(["mind-lab:adaptability:0"]);
+   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+   await page.reload();
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+  await expect.poll(saved).toEqual(["mind-lab:adaptability:0"]);
  });
 }
