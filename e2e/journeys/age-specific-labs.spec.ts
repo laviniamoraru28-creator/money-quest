@@ -57,6 +57,11 @@ for(const locale of LOCALES){
       await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
       continue;
      }
+     if(level===0 && lab.slug==="brain-lab" && task.id==="thinking"){
+      await expect(article.locator('[data-explorer-perspective="first-wave"]')).toBeVisible();
+      await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
+      continue;
+     }
      // Explorer (level 0) renders the prompt in ExplorerPictureChoice's own
      // <p>, not a <fieldset>/<legend> — Builder/Strategist keep the
      // original fieldset unchanged, so check the text itself rather than
@@ -182,5 +187,41 @@ for (const locale of LOCALES) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   await page.reload();
   await expect.poll(saved).toEqual(["brain-lab:perception:0"]);
+ });
+}
+
+for (const locale of LOCALES) {
+ test(`${locale}: Explorer checks two reasons a friend misses a wave`, async ({page}) => {
+  await page.setViewportSize({width:320,height:720});
+  const lab = learningLabs.find(lab => lab.slug==="brain-lab")!;
+  const task = draftLaboratoryPresentation(lab,locale).lab.tasks[3]!;
+  await page.goto(`/${locale}/brain-lab`);
+  await page.getByRole("button",{name:`4. ${task.title}`,exact:true}).click();
+  const scene = page.locator("[data-explorer-perspective]");
+  const action = scene.locator("[data-perspective-action]");
+  const obstacle = scene.locator("[data-perspective-obstacle]");
+  const feedback = scene.locator("[data-perspective-feedback]");
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_labs_v1") ?? "[]"));
+  for (const [round, icon] of [[1,"🌳"],[2,"📖"]] as const) {
+   await expect(scene).toHaveAttribute("data-perspective-round",String(round));
+   await action.press("Enter");
+   await expect(feedback).toHaveAttribute("data-perspective-feedback","no-reply");
+   await expect(action).toBeFocused();
+   await action.press("Enter");
+   await expect(obstacle).toHaveText(icon);
+   await action.press("Enter");
+   await expect(obstacle).toHaveCount(0);
+   await action.press("Enter");
+   await expect(feedback).toHaveAttribute("data-perspective-feedback","waved-back");
+   if(round===1){
+    await expect.poll(saved).toEqual([]);
+    await action.press("Enter");
+   }
+  }
+  await expect(scene.getByRole("status")).toBeFocused();
+  await expect.poll(saved).toEqual(["brain-lab:thinking:0"]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+  await page.reload();
+  await expect.poll(saved).toEqual(["brain-lab:thinking:0"]);
  });
 }
