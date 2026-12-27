@@ -59,7 +59,10 @@ for(const locale of LOCALES){
   await expect(description).toBeVisible();
   await expect(description).not.toContainText(new RegExp(`\\b(?:8|${fullEditionCount})\\b`,'i'));
   await expect(shelf.getByText(shelfText(locale,'chapterCount',{count:book.chapters.length}),{exact:false})).toBeVisible();
-  await page.goto(`/${locale}/library/${book.slug}`);await expect(page.locator('main h1')).toHaveText(book.title);
+  await page.goto(`/${locale}/library/${book.slug}`);
+  await expect(page.locator('main h1')).toHaveText(book.title);
+  await expect(page.locator('head meta[name="description"]')).toHaveAttribute('content',book.description);
+  await expect(page.locator('head meta[property="og:description"]')).toHaveAttribute('content',book.description);
   await page.getByRole('button',{name:experienceCopy[locale].openBook,exact:true}).click();
   await expect(page.getByText(book.chapters[0]!.paragraphs[0]!,{exact:true})).toBeVisible();
   await page.getByRole('button',{name:readerCopy[locale].nextPage+' →',exact:true}).click();
