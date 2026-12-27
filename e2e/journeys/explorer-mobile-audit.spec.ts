@@ -173,12 +173,15 @@ test('Romanian Explorer shows one discount scenario and one lab forward action',
   await page.goto('/ro/brain-lab');
   await page.getByRole('button',{name:/Caută și altă explicație/}).click();
   const article=page.getByRole('article');
-  const choices=article.locator('[data-explorer-picture-choice] button[aria-pressed]');
-  await expect(choices).toHaveCount(3);
-  const order=await choices.allTextContents();
-  await article.getByRole('button',{name:'Poate nu te-a văzut',exact:true}).click();
-  await expect(choices).toHaveText(order);
-  await expect(article.getByText(/Bravo! Poate că prietenul tău nu te-a văzut/)).toBeVisible();
+  const scene=article.locator('[data-explorer-perspective]');
+  const action=scene.locator('[data-perspective-action]');
+  await action.click();
+  await expect(scene.locator('[data-perspective-feedback]')).toHaveAttribute('data-perspective-feedback','no-reply');
+  await action.click();
+  await expect(scene).toHaveAttribute('data-explorer-perspective','adjust');
+  await action.click();
+  await action.click();
+  await expect(scene.locator('[data-perspective-feedback]')).toHaveAttribute('data-perspective-feedback','waved-back');
   await expect(page.getByRole('button',{name:/^(Înainte|Următorul)$/})).toHaveCount(1);
 });
 
