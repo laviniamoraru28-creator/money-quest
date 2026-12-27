@@ -42,6 +42,10 @@ for(const lab of learningLabs)test(`actual age-specific lab wording: ${lab.slug}
         await expect(activity.getByRole("button",{name:"🍎",exact:true})).toBeVisible();
         continue;
       }
+      if(level===0 && lab.slug==="brain-lab" && task.id==="attention"){
+        await expect(page.locator('[data-explorer-attention="busy"] [data-attention-pause]')).toBeVisible();
+        continue;
+      }
       await expect(page.getByText(reading.idea,{exact:true})).toBeVisible();
       await expect(page.getByRole("group",{name:reading.situation,exact:true})).toBeVisible();
       await page.getByRole("button",{name:reading.choices[reading.correct]!,exact:true}).click();

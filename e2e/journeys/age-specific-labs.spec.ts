@@ -47,6 +47,11 @@ for(const locale of LOCALES){
       await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
       continue;
      }
+     if(level===0 && lab.slug==="brain-lab" && task.id==="attention"){
+      await expect(article.locator('[data-explorer-attention="busy"]')).toBeVisible();
+      await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
+      continue;
+     }
      // Explorer (level 0) renders the prompt in ExplorerPictureChoice's own
      // <p>, not a <fieldset>/<legend> — Builder/Strategist keep the
      // original fieldset unchanged, so check the text itself rather than
@@ -100,5 +105,38 @@ for (const locale of LOCALES) {
   expect(viewport.scrollWidth, `Document width at a ${viewport.clientWidth}px viewport`).toBeLessThanOrEqual(viewport.clientWidth + 1);
   await page.reload();
   await expect.poll(saved).toEqual(["brain-lab:memory:0"]);
+ });
+}
+
+for (const locale of LOCALES) {
+ test(`${locale}: Explorer pauses two distractions and matches pictures`, async ({page}) => {
+  await page.setViewportSize({width:320,height:720});
+  const lab = learningLabs.find(lab => lab.slug==="brain-lab")!;
+  const task = draftLaboratoryPresentation(lab,locale).lab.tasks[1]!;
+  await page.goto(`/${locale}/brain-lab`);
+  await page.getByRole("button",{name:`2. ${task.title}`,exact:true}).click();
+  const scene = page.locator("[data-explorer-attention]");
+  const pause = scene.locator("[data-attention-pause]");
+  const distraction = scene.locator("[data-attention-distraction]");
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_labs_v1") ?? "[]"));
+  await expect(distraction).toBeVisible();
+  await pause.press("Enter");
+  await expect(distraction).toHaveCount(0);
+  await expect(scene.locator("[data-attention-option]").first()).toBeFocused();
+  await scene.locator('[data-attention-option="🍎"]').press("Enter");
+  await expect(scene.getByRole("status")).toContainText("✕");
+  await scene.locator('[data-attention-option="🍐"]').press("Enter");
+  await expect.poll(saved).toEqual([]);
+  await scene.locator("[data-attention-next]").press("Enter");
+  await expect(scene).toHaveAttribute("data-attention-round","2");
+  await expect(distraction).toBeVisible();
+  await pause.press("Enter");
+  await expect(scene.locator("[data-attention-target]")).toHaveText("🧦");
+  await scene.locator('[data-attention-option="🧦"]').press("Enter");
+  await expect(scene).toHaveAttribute("data-explorer-attention","matched");
+  await expect.poll(saved).toEqual(["brain-lab:attention:0"]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+  await page.reload();
+  await expect.poll(saved).toEqual(["brain-lab:attention:0"]);
  });
 }
