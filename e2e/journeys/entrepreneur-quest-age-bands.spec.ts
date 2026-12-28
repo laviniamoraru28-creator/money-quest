@@ -290,7 +290,9 @@ for (const locale of LOCALES) test(`${locale}: Explorer matches sales coins to c
 
 for (const locale of LOCALES) test(`${locale}: Explorer reconfirms the pictured product after changing its category`, async ({page}) => {
  const stage = EQ_STAGES.find(({id}) => id === 'choose-your-product')!;
- const savedIdea = explorerBusinessReflection.en.choices['create-an-idea'][0];
+ const savedLocale = locale === 'en' ? 'ro' : 'en';
+ const savedIdea = explorerBusinessReflection[savedLocale].choices['create-an-idea'][0];
+ const localIdea = explorerBusinessReflection[locale].choices['create-an-idea'][0];
  await seedAtStage(page,'explorer',stage.order,savedIdea.label);
  await page.addInitScript(() => Object.defineProperty(window,'speechSynthesis',{value:undefined}));
  await page.setViewportSize({width:320,height:760});
@@ -303,8 +305,13 @@ for (const locale of LOCALES) test(`${locale}: Explorer reconfirms the pictured 
  await expect(view.locator('input,textarea')).toHaveCount(0);
  await category('🍔').press('Enter');
  await expect(confirm.locator('[data-product-picture]')).toHaveText(savedIdea.icon);
+ await expect(confirm).toHaveAccessibleName(localIdea.label);
+ await expect(confirm).toContainText(localIdea.label);
  await expect(save).toBeDisabled();
  await confirm.press('Enter');
+ await expect(save).toBeEnabled();
+ await page.reload();
+ await expect(confirm).toHaveAccessibleName(localIdea.label);
  await expect(save).toBeEnabled();
  await category('🎨').first().click();
  await expect(confirm).toHaveAttribute('aria-pressed','false');

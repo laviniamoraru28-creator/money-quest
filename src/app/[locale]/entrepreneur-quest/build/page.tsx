@@ -669,12 +669,15 @@ function ProductStage({
   isExplorer?: boolean;
 }) {
   const t = useTranslations();
+  const locale = useLocale() as Locale;
   const categoryLabel = category ? t(`entrepreneurQuest.productCategories.${category}`) : "";
-  const explorerIdea = suggestedIdea.trim() || categoryLabel;
   if (isExplorer) {
+    const explorerIdea = suggestedIdea.trim() || categoryLabel;
     const ideaPicture = Object.values(explorerBusinessReflection)
       .flatMap(copy => copy.choices["create-an-idea"])
       .find(choice => choice.label === explorerIdea)?.icon;
+    const ideaLabel = explorerBusinessReflection[locale].choices["create-an-idea"]
+      .find(choice => choice.icon === ideaPicture)?.label ?? explorerIdea;
     const categoryPicture = EQ_PRODUCT_CATEGORY_ICONS[EQ_PRODUCT_CATEGORY_IDS.indexOf(category)];
     const confirmed = Boolean(category && explorerIdea && description === explorerIdea);
     return (
@@ -697,14 +700,14 @@ function ProductStage({
             <button type="button" data-explorer-product-confirm
               style={{ minHeight: 128 }}
               className="min-w-0 rounded-3xl border-4 border-teal/30 bg-white p-sm text-center shadow-resting focus-visible:outline focus-visible:outline-4 focus-visible:outline-gold aria-pressed:border-teal aria-pressed:bg-teal/5"
-              aria-label={explorerIdea}
+              aria-label={ideaLabel}
               aria-pressed={confirmed}
               onClick={() => onChangeDescription(explorerIdea)}>
               <span aria-hidden="true" className="block text-5xl" data-product-picture>{ideaPicture ?? categoryPicture ?? "📦"}</span>
-              <span aria-hidden="true" className="mt-2xs block break-words text-sm font-medium text-ink/80">{explorerIdea}</span>
+              <span aria-hidden="true" className="mt-2xs block break-words text-sm font-medium text-ink/80">{ideaLabel}</span>
               {confirmed && <span aria-hidden="true" className="block text-2xl">✓</span>}
             </button>
-            <ReadAloudButton text={explorerIdea} uiLocale={explorerSpeechLang()} />
+            <ReadAloudButton text={ideaLabel} uiLocale={explorerSpeechLang()} />
           </div>
         )}
         <Button variant="quest-primary" data-explorer-product-save className="mt-sm w-full" disabled={!confirmed} onClick={onContinue}>
