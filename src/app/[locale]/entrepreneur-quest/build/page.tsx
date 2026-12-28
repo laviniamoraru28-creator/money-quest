@@ -136,7 +136,7 @@ export default function EntrepreneurQuestBuildPage() {
         <Card variant="activity" className="mt-sm">
           <StageOpening key={stage.id} stage={stage} builder={progressState.ageBand === "builder"}>
           <h1 className="font-display text-xl font-bold">{t(`entrepreneurQuest.stages.${stage.id}.title`)}</h1>
-          {!(progressState.ageBand === "explorer" && reflectField) && <p className="mt-2xs text-base text-ink/80">{t(`entrepreneurQuest.stages.${stage.id}.learnText`)}</p>}
+          {!(progressState.ageBand === "explorer" && (reflectField || stage.id === "create-your-logo")) && <p className="mt-2xs text-base text-ink/80">{t(`entrepreneurQuest.stages.${stage.id}.learnText`)}</p>}
 
           {reflectField && progressState.ageBand === "explorer" ? (
             <ExplorerBusinessReflection
@@ -505,6 +505,18 @@ function ReflectTextStage({
   );
 }
 
+const EXPLORER_LOGO_COLORS: Record<Locale, Record<(typeof EQ_LOGO_COLOR_IDS)[number], string>> = {
+  en: { teal: "Teal", coral: "Coral", gold: "Gold", "soft-blue": "Light blue" },
+  ro: { teal: "Turcoaz", coral: "Corai", gold: "Auriu", "soft-blue": "Albastru deschis" },
+  es: { teal: "Turquesa", coral: "Coral", gold: "Dorado", "soft-blue": "Azul claro" },
+  fr: { teal: "Turquoise", coral: "Corail", gold: "Doré", "soft-blue": "Bleu clair" },
+  de: { teal: "Türkis", coral: "Koralle", gold: "Gold", "soft-blue": "Hellblau" },
+  it: { teal: "Turchese", coral: "Corallo", gold: "Oro", "soft-blue": "Azzurro" },
+  pt: { teal: "Turquesa", coral: "Coral", gold: "Dourado", "soft-blue": "Azul-claro" },
+  nl: { teal: "Turkoois", coral: "Koraal", gold: "Goud", "soft-blue": "Lichtblauw" },
+  pl: { teal: "Turkusowy", coral: "Koralowy", gold: "Złoty", "soft-blue": "Jasnoniebieski" },
+};
+
 function LogoStage({
   logo,
   slogan,
@@ -521,18 +533,26 @@ function LogoStage({
   isExplorer?: boolean;
 }) {
   const t = useTranslations();
+  const locale = useLocale();
+  const colorLabels = EXPLORER_LOGO_COLORS[locale as Locale] ?? EXPLORER_LOGO_COLORS.en;
   const [hasDesignedLogo, setHasDesignedLogo] = useState(false);
   function chooseLogo<K extends keyof BusinessLogo>(field: K, value: BusinessLogo[K]) {
     onChangeLogo(field, value);
     setHasDesignedLogo(true);
   }
   return (
-    <div className="mt-sm">
-      <div className="flex justify-center">
+    <div className="mt-sm" data-explorer-logo={isExplorer ? "" : undefined}>
+      {isExplorer && <div className="mb-sm flex justify-center">
+        <ReadAloudButton text={t("entrepreneurQuest.stages.create-your-logo.learnText")} uiLocale={explorerSpeechLang()} />
+      </div>}
+      <div className="flex justify-center" data-logo-preview={isExplorer ? logo.shape : undefined}>
         <EntrepreneurQuestLogo logo={logo} size={96} />
       </div>
 
-      <p className="mt-sm text-sm font-medium">{t("entrepreneurQuest.stages.create-your-logo.shapeLabel")}</p>
+      <p className="mt-sm text-sm font-medium">
+        {isExplorer && <span aria-hidden="true" className="text-2xl">🔷</span>}
+        <span className={isExplorer ? "sr-only" : undefined}>{t("entrepreneurQuest.stages.create-your-logo.shapeLabel")}</span>
+      </p>
       <div className="mt-2xs flex flex-wrap gap-2xs">
         {EQ_LOGO_SHAPE_IDS.map((shape) => (
           <button
@@ -540,15 +560,24 @@ function LogoStage({
             type="button"
             onClick={() => chooseLogo("shape", shape)}
             aria-pressed={logo.shape === shape}
+            data-logo-shape={isExplorer ? shape : undefined}
             aria-label={t(`entrepreneurQuest.logoShapes.${shape}`)}
             className={["min-h-touch-min-child rounded-sm border-2 px-sm py-2xs text-sm font-medium", logo.shape === shape ? "border-teal bg-teal/5 text-teal-text" : "border-ink/15 text-ink/80"].join(" ")}
           >
-            {t(`entrepreneurQuest.logoShapes.${shape}`)}
+            {isExplorer ? (
+              <span aria-hidden="true" className="flex min-w-9 items-center justify-center gap-1">
+                <EntrepreneurQuestLogo logo={{ shape, colorKey: "teal", symbol: "" }} size={36} />
+                {logo.shape === shape && <span>✓</span>}
+              </span>
+            ) : t(`entrepreneurQuest.logoShapes.${shape}`)}
           </button>
         ))}
       </div>
 
-      <p className="mt-sm text-sm font-medium">{t("entrepreneurQuest.stages.create-your-logo.colorLabel")}</p>
+      <p className="mt-sm text-sm font-medium">
+        {isExplorer && <span aria-hidden="true" className="text-2xl">🎨</span>}
+        <span className={isExplorer ? "sr-only" : undefined}>{t("entrepreneurQuest.stages.create-your-logo.colorLabel")}</span>
+      </p>
       <div className="mt-2xs flex flex-wrap gap-2xs">
         {EQ_LOGO_COLOR_IDS.map((colorKey) => (
           <button
@@ -556,27 +585,34 @@ function LogoStage({
             type="button"
             onClick={() => chooseLogo("colorKey", colorKey)}
             aria-pressed={logo.colorKey === colorKey}
-            aria-label={colorKey}
+            data-logo-color={isExplorer ? colorKey : undefined}
+              aria-label={isExplorer ? colorLabels[colorKey] : colorKey}
             className={[
               "h-touch-min-child w-touch-min-child rounded-full border-2",
               LOGO_COLOR_BG_CLASS[colorKey] ?? "bg-teal",
               logo.colorKey === colorKey ? "border-ink" : "border-ink/15",
             ].join(" ")}
-          />
+          >
+            {isExplorer && logo.colorKey === colorKey && <span aria-hidden="true" className="rounded-full bg-white px-1 text-ink">✓</span>}
+          </button>
         ))}
       </div>
 
-      <p className="mt-sm text-sm font-medium">{t("entrepreneurQuest.stages.create-your-logo.symbolLabel")}</p>
+      <p className="mt-sm text-sm font-medium">
+        {isExplorer && <span aria-hidden="true" className="text-2xl">⭐</span>}
+        <span className={isExplorer ? "sr-only" : undefined}>{t("entrepreneurQuest.stages.create-your-logo.symbolLabel")}</span>
+      </p>
       <div className="mt-2xs flex flex-wrap gap-2xs">
         {EQ_LOGO_SYMBOL_OPTIONS.map((symbol) => (
           <button
             key={symbol}
             type="button"
             onClick={() => chooseLogo("symbol", symbol)}
+            data-logo-symbol={isExplorer ? symbol : undefined}
             aria-pressed={logo.symbol === symbol}
             className={["grid h-touch-min-child w-touch-min-child place-items-center rounded-sm border-2 text-2xl", logo.symbol === symbol ? "border-teal bg-teal/5" : "border-ink/15"].join(" ")}
           >
-            {symbol}
+            {symbol}{isExplorer && logo.symbol === symbol && <span aria-hidden="true">✓</span>}
           </button>
         ))}
       </div>
@@ -605,7 +641,8 @@ function LogoStage({
       </>}
 
       <Button variant="quest-primary" className="mt-sm w-full" disabled={!hasDesignedLogo} onClick={onContinue}>
-        {t("entrepreneurQuest.saveAndContinueButton")}
+        {isExplorer && <span aria-hidden="true">✓ → </span>}
+        <span className={isExplorer ? "sr-only" : undefined}>{t("entrepreneurQuest.saveAndContinueButton")}</span>
       </Button>
     </div>
   );

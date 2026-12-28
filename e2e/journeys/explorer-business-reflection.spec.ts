@@ -66,3 +66,37 @@ for(const band of ["builder","strategist"] as const)test(`${band} keeps authored
  await expect(page.locator("textarea")).toBeVisible();
  await expect(page.locator("[data-explorer-reflection]")).toHaveCount(0);
 });
+
+for (const locale of LOCALES) test(`${locale}: Explorer sees and saves a pictured logo at 320 px`, async ({page}) => {
+ const state = createEntrepreneurState();
+ const stage = EQ_STAGES.find(({id}) => id === "create-your-logo")!;
+ state.completedStageIds = EQ_STAGES.filter(({order}) => order < stage.order).map(({id}) => id);
+ await page.setViewportSize({width:320,height:760});
+ await page.addInitScript(([progress, eq]) => {
+  Object.defineProperty(window,"speechSynthesis",{value:undefined});
+  if (!localStorage.getItem("moneyquest_local_progress_v1"))
+   localStorage.setItem("moneyquest_local_progress_v1", JSON.stringify(progress));
+  if (!localStorage.getItem("moneyquest_entrepreneur_quest_v1"))
+   localStorage.setItem("moneyquest_entrepreneur_quest_v1", JSON.stringify({byBand:{explorer:eq}}));
+ }, [{...createLocalProgress(),ageBand:"explorer"},state]);
+ await page.goto(`/${locale}/entrepreneur-quest/build`);
+ const logo = page.locator("[data-explorer-logo]");
+ const shape = logo.locator('[data-logo-shape="star"]');
+ const color = logo.locator('[data-logo-color="gold"]');
+ const symbol = logo.locator("[data-logo-symbol]").last();
+ await expect(logo.locator('input,textarea,[contenteditable="true"]')).toHaveCount(0);
+ await expect(shape.locator("svg polygon")).toBeVisible();
+ await shape.press("Enter");
+ await color.press("Enter");
+ await symbol.press("Enter");
+ await expect(shape).toHaveAttribute("aria-pressed","true");
+ await expect(color).toHaveAttribute("aria-pressed","true");
+ await expect(logo.locator('[data-logo-preview="star"] svg polygon')).toHaveClass("fill-gold");
+ await expect(symbol).toHaveAttribute("aria-pressed","true");
+ expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+ await page.reload();
+ await expect(shape).toHaveAttribute("aria-pressed","true");
+ await expect(color).toHaveAttribute("aria-pressed","true");
+ await expect(symbol).toHaveAttribute("aria-pressed","true");
+ await expect(logo.locator('[data-logo-preview="star"] svg polygon')).toHaveClass("fill-gold");
+});
