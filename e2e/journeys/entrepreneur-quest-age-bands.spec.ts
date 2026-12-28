@@ -74,6 +74,7 @@ test('Explorer sees money-in/money-out coin piles for Calculate Your Profit, not
  await expect(page.getByText('Money going out', {exact: true})).toBeVisible();
  await expect(page.getByText('£16.00', {exact: true})).toBeVisible();
  await expect(page.getByText('£8.00', {exact: true})).toBeVisible();
+ await page.locator('[data-profit-match]').click();
  await expect(page.getByText("What's left: £8.00", {exact: true})).toBeVisible();
 });
 
@@ -248,6 +249,7 @@ for (const locale of LOCALES) test(`${locale}: Explorer compares a shop price wi
 });
 
 for (const locale of LOCALES) test(`${locale}: Explorer matches sales coins to costs without rounding`, async ({page}) => {
+ test.setTimeout(60_000);
  const stage = EQ_STAGES.find(({id}) => id === 'calculate-your-profit')!;
  const state = createDefaultState();
  state.completedStageIds = EQ_STAGES.filter(({order}) => order < stage.order).map(({id}) => id);
@@ -256,7 +258,7 @@ for (const locale of LOCALES) test(`${locale}: Explorer matches sales coins to c
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.addInitScript(() => Object.defineProperty(window,'speechSynthesis',{value:undefined}));
  await page.goto(`/${locale}/entrepreneur-quest/build`);
- for (const [sales,cost,profit,cue] of [[650,500,150,'↑'],[350,500,-150,'↓'],[450,450,0,'=']] as const) {
+ for (const [sales,cost,profit,cue] of [[500,300,200,'↑'],[300,300,0,'='],[200,300,-100,'↓'],[0,300,-300,'↓'],[650,500,150,'↑'],[350,500,-150,'↓'],[0,0,0,'=']] as const) {
   state.latestSimulatorRun = {
    startingMoneyMinorUnits:5000,materialsMinorUnits:0,packagingMinorUnits:0,advertisingMinorUnits:0,savedAsideMinorUnits:0,
    unitsMade:10,unitsSold:8,salesMinorUnits:sales,costsMinorUnits:cost,profitMinorUnits:profit,remainingMoneyMinorUnits:5000+profit,
@@ -271,11 +273,15 @@ for (const locale of LOCALES) test(`${locale}: Explorer matches sales coins to c
   await expect(view.locator('[data-profit-result]')).toHaveCount(0);
   await match.press('Enter');
   await expect(match).toHaveAttribute('aria-expanded','true');
-  await expect(view.locator(`[data-profit-covered="${Math.min(sales,cost)}"]`)).toBeVisible();
+  const covered = view.locator(`[data-profit-covered="${Math.min(sales,cost)}"]`);
+  await expect(covered).toBeVisible();
+  await expect(covered.locator('[data-profit-paid]')).toHaveCount(cost > 0 && profit >= 0 ? 1 : 0);
+  await expect(covered.locator('[data-profit-slots="filled"]')).toHaveAttribute('data-profit-coins',String(Math.floor(Math.min(sales,cost)/100)));
   const result = view.locator(`[data-profit-remainder="${profit}"]`);
   await expect(result).toContainText(cue);
   await expect(result.locator('[data-profit-coins]')).toHaveAttribute('data-profit-coins',String(Math.floor(Math.abs(profit)/100)));
-  await expect(result.locator('[data-profit-fraction="50"]')).toHaveCount(profit === 0 ? 0 : 1);
+  await expect(result.locator('[data-profit-coins]')).toHaveAttribute('data-profit-slots',profit < 0 ? 'missing' : 'filled');
+  await expect(result.locator('[data-profit-fraction="50"]')).toHaveCount(Math.abs(profit) % 100 === 50 ? 1 : 0);
   await match.click();
   await expect(view.locator('[data-profit-result]')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);

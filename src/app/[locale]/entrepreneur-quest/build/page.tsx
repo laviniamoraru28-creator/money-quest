@@ -1032,6 +1032,7 @@ function CoinPileComparison({
   const profit = revenueMinorUnits - costsMinorUnits;
   const covered = Math.min(revenueMinorUnits, costsMinorUnits);
   const remaining = Math.abs(profit);
+  const fullyCovered = costsMinorUnits > 0 && profit >= 0;
   const cue = profit < 0 ? "↓" : profit === 0 ? "=" : "↑";
   const [match, showAgain] = profitMatchCopy[uiLocale as Locale] ?? profitMatchCopy.en;
   const moneyIn = t("entrepreneurQuest.stages.calculate-your-profit.moneyInLabel");
@@ -1039,20 +1040,23 @@ function CoinPileComparison({
   const left = t("entrepreneurQuest.stages.calculate-your-profit.leftOverLabel");
   const speech = matched ? `${left} ${amount(profit)}. ${showAgain}` : `${moneyIn} ${amount(revenueMinorUnits)}. ${moneyOut} ${amount(costsMinorUnits)}. ${match}`;
 
-  function coins(minor: number) {
+  function coins(minor: number, missing = false) {
     const whole = Math.floor(minor / coinStep);
     const fraction = minor % coinStep;
     return (
-      <div className="mt-2xs flex flex-wrap items-center gap-3xs" aria-hidden="true" data-profit-coins={whole}>
-        {Array.from({length:Math.min(whole, 20)}).map((_, index) => <Coin key={index} size="sm" />)}
+      <div className="mt-2xs flex flex-wrap items-center gap-3xs" aria-hidden="true" data-profit-coins={whole} data-profit-slots={missing ? "missing" : "filled"}>
+        {Array.from({length:Math.min(whole, 20)}).map((_, index) => missing
+          ? <span key={index} className="grid h-6 w-6 place-items-center rounded-full border-2 border-dashed border-ink text-sm">?</span>
+          : <Coin key={index} size="sm" />)}
         {whole > 20 && <span className="font-bold">+{whole - 20}</span>}
-        {fraction > 0 && <span data-profit-fraction={fraction} className="rounded-full border border-ink/20 bg-white px-2">{amount(fraction)}</span>}
+        {fraction > 0 && <span data-profit-fraction={fraction} className={missing ? "rounded-full border-2 border-dashed border-ink px-2" : "rounded-full border border-ink/20 bg-white px-2"}>{amount(fraction)}</span>}
       </div>
     );
   }
 
   return (
     <div className="mt-sm grid gap-sm sm:grid-cols-2" data-explorer-profit>
+      {!matched && <>
       <div className="min-w-0 rounded-md border border-teal/30 bg-teal/5 p-sm">
         <p className="text-base font-bold text-ink"><span aria-hidden="true">🏷️ → 👛 </span><span>{moneyIn}</span></p>
         {coins(revenueMinorUnits)}
@@ -1063,6 +1067,7 @@ function CoinPileComparison({
         {coins(costsMinorUnits)}
         <p className="mt-2xs break-words text-lg font-bold text-ink">{amount(costsMinorUnits)}</p>
       </div>
+      </>}
       <div className="flex flex-wrap items-center justify-center gap-2 sm:col-span-2">
         <button type="button" aria-label={matched ? showAgain : match} aria-expanded={matched} data-profit-match
           className="min-h-14 rounded-xl border-2 border-teal bg-cream px-4 text-2xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-teal"
@@ -1073,18 +1078,19 @@ function CoinPileComparison({
       </div>
       {matched && (
         <div className="grid min-w-0 gap-2 rounded-lg border border-teal/30 bg-white p-3 sm:col-span-2" data-profit-result>
-          <div className="break-words" data-profit-covered={covered} aria-label={`${moneyOut} ${amount(covered)}`}>
-            <span aria-hidden="true">🪙 → 📦 ✓ </span>{amount(covered)}
+          <div className="min-w-0 break-words" data-profit-covered={covered}>
+            <span aria-hidden="true">🪙 → 📦 </span>
+            {fullyCovered && <span aria-hidden="true" data-profit-paid>✓ </span>}
+            {amount(covered)} / {amount(costsMinorUnits)}
+            {coins(covered)}
           </div>
-          <div className="min-w-0" data-profit-remainder={profit}>
+          <div className="min-w-0 border-t border-ink/20 pt-2" data-profit-remainder={profit}>
             <span aria-hidden="true" className="text-2xl">{cue} {profit < 0 ? "📦" : "👛"}</span>
-            {coins(remaining)}
+            {coins(remaining, profit < 0)}
+            <p className="mt-2xs break-words text-xl font-bold text-teal-text">{left} {amount(profit)}</p>
           </div>
         </div>
       )}
-      <p className="mt-2xs break-words text-center text-xl font-bold text-teal-text sm:col-span-2">
-        {left} {amount(profit)}
-      </p>
     </div>
   );
 }
