@@ -245,6 +245,7 @@ export default function EntrepreneurQuestBuildPage() {
             progressState.ageBand === "explorer" ? (
               <CoinCountStage
                 value={state.business.priceMinorUnits}
+                comparisonCostMinorUnits={state.business.costPerUnitMinorUnits}
                 currencyCode={progressState.currencyCode}
                 uiLocale={uiLocale}
                 isExplorer
@@ -849,6 +850,7 @@ function CoinCountStage({
   onContinue,
   labelText,
   helpText,
+  comparisonCostMinorUnits,
 }: {
   value: number;
   currencyCode: string;
@@ -858,6 +860,7 @@ function CoinCountStage({
   onContinue: () => void;
   labelText: string;
   helpText?: string;
+  comparisonCostMinorUnits?: number;
 }) {
   const t = useTranslations();
   const coinStep = toMinorUnits(1, currencyCode) || 1;
@@ -865,6 +868,10 @@ function CoinCountStage({
   const [coins, setCoins] = useState(() => Math.min(maxCoins, Math.max(1, Math.round(value / coinStep))));
   const amountMinorUnits = coins * coinStep;
   const maxDisplayedCoins = 20;
+  const difference = comparisonCostMinorUnits === undefined ? null : amountMinorUnits - comparisonCostMinorUnits;
+  const costLabel = t("entrepreneurQuest.dashboard.costLabel");
+  const differenceLabel = t("entrepreneurQuest.dashboard.profitPerSaleLabel");
+  const comparisonCue = difference === null ? null : difference < 0 ? "↓" : difference === 0 ? "=" : "↑";
 
   function adjust(delta: number) {
     setCoins((prev) => Math.max(1, Math.min(maxCoins, prev + delta)));
@@ -875,16 +882,17 @@ function CoinCountStage({
     : "grid h-touch-min w-touch-min shrink-0 place-items-center rounded-full border-2 border-ink/20 text-xl font-bold disabled:opacity-30";
 
   return (
-    <div className="mt-sm">
+    <div className="mt-sm" data-explorer-price={difference !== null ? "" : undefined}>
       <label id="eq-coin-count-label" className={isExplorer ? "text-lg font-bold" : "text-sm font-medium"}>
         {labelText}
       </label>
       {isExplorer && <ReadAloudButton text={labelText} uiLocale={explorerSpeechLang()} />}
       {helpText && <p className={isExplorer ? "mt-3xs text-base text-ink/70" : "mt-3xs text-xs text-ink/70"}>{helpText}</p>}
 
-      <div className="mt-sm flex items-center justify-center gap-sm">
+      <div className="mt-sm grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
         <button
           type="button"
+          data-price-adjust={difference !== null ? "down" : undefined}
           aria-label={t("a11y.decreaseCategory", { category: labelText })}
           disabled={coins <= 1}
           onClick={() => adjust(-1)}
@@ -893,7 +901,7 @@ function CoinCountStage({
           −
         </button>
 
-        <div aria-labelledby="eq-coin-count-label" aria-live="polite" className="min-w-[9rem] text-center">
+        <div aria-labelledby="eq-coin-count-label" aria-live="polite" className="min-w-0 break-words text-center">
           <div className="flex flex-wrap items-center justify-center gap-3xs" aria-hidden="true">
             {Array.from({ length: Math.min(coins, maxDisplayedCoins) }).map((_, i) => (
               <Coin key={i} size="sm" />
@@ -907,6 +915,7 @@ function CoinCountStage({
 
         <button
           type="button"
+          data-price-adjust={difference !== null ? "up" : undefined}
           aria-label={t("a11y.increaseCategory", { category: labelText })}
           disabled={coins >= maxCoins}
           onClick={() => adjust(1)}
@@ -915,6 +924,26 @@ function CoinCountStage({
           +
         </button>
       </div>
+
+      {difference !== null && comparisonCostMinorUnits !== undefined && (
+        <div className="mt-sm rounded-lg border border-teal/30 bg-fog p-3" data-price-comparison>
+          <dl className="grid grid-cols-2 gap-2 text-center">
+            <div className="min-w-0">
+              <dt><span aria-hidden="true" className="text-2xl">📦</span><span className="sr-only">{costLabel}</span></dt>
+              <dd className="break-words font-bold">{formatCurrency(comparisonCostMinorUnits, currencyCode, uiLocale)}</dd>
+            </div>
+            <div className="min-w-0">
+              <dt><span aria-hidden="true" className="text-2xl">👛</span><span className="sr-only">{differenceLabel}</span></dt>
+              <dd aria-live="polite" data-price-margin={difference} className="break-words font-bold">
+                <span aria-hidden="true">{comparisonCue} </span>{formatCurrency(difference, currencyCode, uiLocale)}
+              </dd>
+            </div>
+          </dl>
+          <div className="mt-2 flex justify-center">
+            <ReadAloudButton text={`${costLabel} ${formatCurrency(comparisonCostMinorUnits, currencyCode, uiLocale)}. ${differenceLabel} ${formatCurrency(difference, currencyCode, uiLocale)}`} uiLocale={explorerSpeechLang()} />
+          </div>
+        </div>
+      )}
 
       <Button
         variant="quest-primary"

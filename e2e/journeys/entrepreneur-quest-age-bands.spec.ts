@@ -1,5 +1,6 @@
 import {openBuilderTask} from '../fixtures/builder-scenes';
 import {test,expect,type Page} from '@playwright/test';
+import {LOCALES} from '../../src/i18n/config';
 import AxeBuilder from '@axe-core/playwright';
 import {createDefaultState as createLocalProgressDefault} from '../../src/lib/local-progress/state';
 import {createDefaultState} from '../../src/lib/entrepreneur-quest/state';
@@ -218,3 +219,29 @@ for (const locale of ['en','ro','es','fr','de','it','pt','nl','pl'] as const) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
  });
 }
+
+for (const locale of LOCALES) test(`${locale}: Explorer compares a shop price with its cost at 320 px`, async ({page}) => {
+ const stage = EQ_STAGES.find(({id}) => id === 'set-your-price')!;
+ const eq = createDefaultState();
+ eq.completedStageIds = EQ_STAGES.filter(({order}) => order < stage.order).map(({id}) => id);
+ eq.business.costPerUnitMinorUnits = 400;
+ eq.business.priceMinorUnits = 300;
+ await page.setViewportSize({width:320,height:760});
+ await page.addInitScript(({progress, state}) => {
+  Object.defineProperty(window, 'speechSynthesis', {value:undefined});
+  localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(progress));
+  localStorage.setItem('moneyquest_entrepreneur_quest_v1', JSON.stringify({byBand:{explorer:state}}));
+ }, {progress:{...createLocalProgressDefault(),ageBand:'explorer',currencyCode:'GBP'},state:eq});
+ await page.goto(`/${locale}/entrepreneur-quest/build`);
+ const price = page.locator('[data-explorer-price]');
+ await expect(price.locator('input')).toHaveCount(0);
+ await expect(price.locator('[data-price-margin="-100"]')).toContainText('↓');
+ const increase = price.locator('[data-price-adjust="up"]');
+ await increase.press('Enter');
+ await expect(price.locator('[data-price-margin="0"]')).toContainText('=');
+ await increase.press('Enter');
+ await expect(price.locator('[data-price-margin="100"]')).toContainText('↑');
+ await price.locator('button').last().press('Enter');
+ await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('moneyquest_entrepreneur_quest_v1')!).byBand.explorer.business.priceMinorUnits)).toBe(500);
+ expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+});
