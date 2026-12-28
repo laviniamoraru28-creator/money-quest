@@ -36,7 +36,7 @@ import { EntrepreneurQuestLogo } from "@/components/entrepreneur-quest/Entrepren
 import { CategorySelect } from "@/components/entrepreneur-quest/CategorySelect";
 import { BarRow } from "@/components/entrepreneur-quest/BarRow";
 import { ExplorerBusinessReflection } from "@/components/explorer/ExplorerBusinessReflection";
-import type { ExplorerReflectionStage } from "@/content/explorer-business-reflection";
+import { explorerBusinessReflection, type ExplorerReflectionStage } from "@/content/explorer-business-reflection";
 import type { Locale } from "@/i18n/config";
 
 /** Which single free-text BusinessProfile field each "reflect-text"
@@ -138,7 +138,7 @@ export default function EntrepreneurQuestBuildPage() {
         <Card variant="activity" className="mt-sm">
           <StageOpening key={stage.id} stage={stage} builder={progressState.ageBand === "builder"}>
           <h1 className="font-display text-xl font-bold">{t(`entrepreneurQuest.stages.${stage.id}.title`)}</h1>
-          {!(progressState.ageBand === "explorer" && (reflectField || stage.id === "create-your-logo")) && <p className="mt-2xs text-base text-ink/80">{t(`entrepreneurQuest.stages.${stage.id}.learnText`)}</p>}
+          {!(progressState.ageBand === "explorer" && (reflectField || stage.id === "create-your-logo" || stage.id === "choose-your-product")) && <p className="mt-2xs text-base text-ink/80">{t(`entrepreneurQuest.stages.${stage.id}.learnText`)}</p>}
 
           {reflectField && progressState.ageBand === "explorer" ? (
             <ExplorerBusinessReflection
@@ -670,22 +670,23 @@ function ProductStage({
 }) {
   const t = useTranslations();
   const categoryLabel = category ? t(`entrepreneurQuest.productCategories.${category}`) : "";
-  /** Explorer must never need the free-text description below to
-   * continue (OWNER-LEARNING-RULES' "no mandatory ... writing"). The
-   * suggested idea from the earlier "create-an-idea" visual pick is
-   * normally available and used as a one-tap confirm, but falling
-   * back to the chosen product category's own label keeps a tap-only
-   * path available even if that field were ever empty (e.g. a future
-   * change to how "create-an-idea" is answered) - description is
-   * never left unreachable without typing. */
   const explorerIdea = suggestedIdea.trim() || categoryLabel;
   if (isExplorer) {
+    const ideaPicture = Object.values(explorerBusinessReflection)
+      .flatMap(copy => copy.choices["create-an-idea"])
+      .find(choice => choice.label === explorerIdea)?.icon;
+    const categoryPicture = EQ_PRODUCT_CATEGORY_ICONS[EQ_PRODUCT_CATEGORY_IDS.indexOf(category)];
+    const confirmed = Boolean(category && explorerIdea && description === explorerIdea);
     return (
-      <div className="mt-sm">
+      <div className="mt-sm" data-explorer-product>
         <CategorySelect
           ids={EQ_PRODUCT_CATEGORY_IDS}
           selectedId={category}
-          onSelect={onChangeCategory}
+          onSelect={(id) => {
+            if (id === category) return;
+            onChangeDescription("");
+            onChangeCategory(id);
+          }}
           getLabel={(id) => t(`entrepreneurQuest.productCategories.${id}`)}
           icons={EQ_PRODUCT_CATEGORY_ICONS}
           isExplorer
@@ -697,16 +698,18 @@ function ProductStage({
               style={{ minHeight: 128 }}
               className="min-w-0 rounded-3xl border-4 border-teal/30 bg-white p-sm text-center shadow-resting focus-visible:outline focus-visible:outline-4 focus-visible:outline-gold aria-pressed:border-teal aria-pressed:bg-teal/5"
               aria-label={explorerIdea}
-              aria-pressed={description === explorerIdea}
+              aria-pressed={confirmed}
               onClick={() => onChangeDescription(explorerIdea)}>
-              <span aria-hidden="true" className="block text-5xl">💡</span>
-              <span aria-hidden="true" className="mt-2xs block text-sm font-medium text-ink/80">{explorerIdea}</span>
+              <span aria-hidden="true" className="block text-5xl" data-product-picture>{ideaPicture ?? categoryPicture ?? "📦"}</span>
+              <span aria-hidden="true" className="mt-2xs block break-words text-sm font-medium text-ink/80">{explorerIdea}</span>
+              {confirmed && <span aria-hidden="true" className="block text-2xl">✓</span>}
             </button>
             <ReadAloudButton text={explorerIdea} uiLocale={explorerSpeechLang()} />
           </div>
         )}
-        <Button variant="quest-primary" className="mt-sm w-full" disabled={!category || !description.trim()} onClick={onContinue}>
-          {t("entrepreneurQuest.saveAndContinueButton")}
+        <Button variant="quest-primary" data-explorer-product-save className="mt-sm w-full" disabled={!confirmed} onClick={onContinue}>
+          <span aria-hidden="true">✓ → </span>
+          <span className="sr-only">{t("entrepreneurQuest.saveAndContinueButton")}</span>
         </Button>
       </div>
     );

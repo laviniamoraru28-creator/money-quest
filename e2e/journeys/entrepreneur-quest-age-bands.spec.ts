@@ -1,5 +1,6 @@
 import {openBuilderTask} from '../fixtures/builder-scenes';
 import {test,expect,type Page} from '@playwright/test';
+import {explorerBusinessReflection} from '../../src/content/explorer-business-reflection';
 import {LOCALES} from '../../src/i18n/config';
 import AxeBuilder from '@axe-core/playwright';
 import {createDefaultState as createLocalProgressDefault} from '../../src/lib/local-progress/state';
@@ -279,4 +280,36 @@ for (const locale of LOCALES) test(`${locale}: Explorer matches sales coins to c
   await expect(view.locator('[data-profit-result]')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
  }
+});
+
+for (const locale of LOCALES) test(`${locale}: Explorer reconfirms the pictured product after changing its category`, async ({page}) => {
+ const stage = EQ_STAGES.find(({id}) => id === 'choose-your-product')!;
+ const savedIdea = explorerBusinessReflection.en.choices['create-an-idea'][0];
+ await seedAtStage(page,'explorer',stage.order,savedIdea.label);
+ await page.addInitScript(() => Object.defineProperty(window,'speechSynthesis',{value:undefined}));
+ await page.setViewportSize({width:320,height:760});
+ await page.goto(`/${locale}/entrepreneur-quest/build`);
+ const view = page.locator('[data-explorer-product]');
+ const category = (icon: string) => view.getByRole('button').filter({hasText:icon});
+ const confirm = view.locator('[data-explorer-product-confirm]');
+ const save = view.locator('[data-explorer-product-save]');
+
+ await expect(view.locator('input,textarea')).toHaveCount(0);
+ await category('🍔').press('Enter');
+ await expect(confirm.locator('[data-product-picture]')).toHaveText(savedIdea.icon);
+ await expect(save).toBeDisabled();
+ await confirm.press('Enter');
+ await expect(save).toBeEnabled();
+ await category('🎨').first().click();
+ await expect(confirm).toHaveAttribute('aria-pressed','false');
+ await expect(save).toBeDisabled();
+ await page.reload();
+ await expect(save).toBeDisabled();
+ await confirm.press('Enter');
+ await save.press('Enter');
+ await expect(view).toHaveCount(0);
+ const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('moneyquest_entrepreneur_quest_v1')!).byBand.explorer);
+ expect(saved.business.productCategory).toBe('art');
+ expect(saved.business.productDescription).toBe(savedIdea.label);
+ expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
 });
