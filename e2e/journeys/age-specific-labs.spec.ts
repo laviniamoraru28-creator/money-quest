@@ -127,6 +127,11 @@ for(const locale of LOCALES){
       await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
       continue;
      }
+     if(level===0 && lab.slug==="future-skills" && task.id==="leadership"){
+      await expect(article.locator('[data-explorer-poster="ask"]')).toBeVisible();
+      await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
+      continue;
+     }
      // Explorer (level 0) renders the prompt in ExplorerPictureChoice's own
      // <p>, not a <fieldset>/<legend> — Builder/Strategist keep the
      // original fieldset unchanged, so check the text itself rather than
@@ -753,5 +758,43 @@ for (const locale of LOCALES) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   await page.reload();
   await expect.poll(saved).toEqual(["future-skills:entrepreneurship:0"]);
+ });
+}
+
+for (const locale of LOCALES) {
+ test(`${locale}: Explorer listens to both friends and shares poster jobs`, async ({page}) => {
+  await page.setViewportSize({width:320,height:720});
+  await page.goto(`/${locale}/future-skills`);
+  const lab = learningLabs.find(({slug}) => slug === "future-skills")!;
+  const task = draftLaboratoryPresentation(lab,locale).lab.tasks[3]!;
+  await page.getByRole("button",{name:`4. ${task.title}`,exact:true}).click();
+  const scene = page.locator("[data-explorer-poster]");
+  const painter = scene.locator('[data-poster-friend="paint"]');
+  const hanger = scene.locator('[data-poster-friend="hang"]');
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_labs_v1") ?? "[]"));
+
+  await expect(scene.getByRole("textbox")).toHaveCount(0);
+  await hanger.press("Enter");
+  await expect(hanger).toBeDisabled();
+  await expect(painter).toBeFocused();
+  await expect(scene).toHaveAttribute("data-explorer-poster","ask");
+  await painter.press("Enter");
+  await expect(scene).toHaveAttribute("data-explorer-poster","paint");
+  await hanger.press("Enter");
+  await expect(scene.getByRole("status")).toContainText("↻");
+  await expect(scene.locator('[data-poster-art="blank"]')).toBeVisible();
+  await expect.poll(saved).toEqual([]);
+  await painter.press("Enter");
+  await expect(scene.locator('[data-poster-art="painted"]')).toBeVisible();
+  await painter.press("Enter");
+  await expect(scene.getByRole("status")).toContainText("↻");
+  await expect.poll(saved).toEqual([]);
+  await hanger.press("Enter");
+  await expect(scene.locator('[data-poster-art="on-wall"]')).toBeVisible();
+  await expect(scene.getByRole("status")).toBeFocused();
+  await expect.poll(saved).toEqual(["future-skills:leadership:0"]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+  await page.reload();
+  await expect.poll(saved).toEqual(["future-skills:leadership:0"]);
  });
 }
