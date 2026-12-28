@@ -16,10 +16,21 @@ export const explorerBusinessReflection:Record<Locale,ExplorerReflectionCopy>={
  pl:{instruction:"Wybierz obrazek",choices:{"find-a-problem":[{icon:"🧃❓",label:"Trudno wybrać napój"},{icon:"🌱💧",label:"Roślina potrzebuje wody"},{icon:"🧸📦",label:"Zabawki trzeba posortować"}],"create-an-idea":[{icon:"🧃🎨",label:"Kolorowe napoje"},{icon:"🌱🚿",label:"Pomocnik do roślin"},{icon:"🧸🧺",label:"Sorter zabawek"}],"name-your-business":[{icon:"🌈🏪",label:"Tęczowy Sklep"},{icon:"⭐🤝",label:"Pomocna Gwiazda"},{icon:"💡🏪",label:"Jasne Pomysły"}]}}
 };
 
-export function localizeExplorerProductIdea(savedLabel: string, locale: Locale): VisualChoice | undefined {
- const savedIdea = Object.values(explorerBusinessReflection)
-  .flatMap(copy => copy.choices["create-an-idea"])
+export function localizeExplorerReflectionChoice(
+ savedLabel: string,
+ locale: Locale,
+ stage: ExplorerReflectionStage,
+): VisualChoice | undefined {
+ const choices = explorerBusinessReflection[locale].choices[stage];
+ const currentChoice = choices.find(choice => choice.label === savedLabel);
+ if (currentChoice || !savedLabel) return currentChoice;
+
+ const savedChoice = Object.values(explorerBusinessReflection)
+  .flatMap(copy => copy.choices[stage])
   .find(choice => choice.label === savedLabel);
- return explorerBusinessReflection[locale].choices["create-an-idea"]
-  .find(choice => choice.icon === savedIdea?.icon);
+ return choices.find(choice => choice.icon === savedChoice?.icon);
+}
+
+export function localizeExplorerProductIdea(savedLabel: string, locale: Locale): VisualChoice | undefined {
+ return localizeExplorerReflectionChoice(savedLabel, locale, "create-an-idea");
 }

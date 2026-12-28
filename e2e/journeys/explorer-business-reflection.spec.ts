@@ -14,6 +14,11 @@ for(const [localeIndex,locale] of LOCALES.entries())test(`${locale}: Explorer bu
  test.setTimeout(45_000);
  await page.setViewportSize({width:widths[localeIndex%widths.length]!,height:760});
  const initial=createEntrepreneurState();
+ const savedLocale=locale==="en"?"ro":"en";
+ const previousChoices=explorerBusinessReflection[savedLocale].choices;
+ const currentChoices=explorerBusinessReflection[locale].choices;
+ initial.business.problem=previousChoices["find-a-problem"][2].label;
+ initial.business.ideaDescription=previousChoices["create-an-idea"][0].label;
  await page.addInitScript(([progress,eq])=>{
   Object.defineProperty(window,"speechSynthesis",{value:undefined});
   if(!localStorage.getItem("moneyquest_local_progress_v1"))localStorage.setItem("moneyquest_local_progress_v1",JSON.stringify(progress));
@@ -23,6 +28,8 @@ for(const [localeIndex,locale] of LOCALES.entries())test(`${locale}: Explorer bu
 
  const problem=page.locator('[data-explorer-reflection="find-a-problem"]');
  await expect(problem.locator('input,textarea,[contenteditable="true"]')).toHaveCount(0);
+ await expect(problem.getByRole("button",{name:currentChoices["find-a-problem"][2].label,exact:true})).toHaveAttribute("aria-pressed","true");
+ await expect(problem.getByRole("status")).toHaveText(currentChoices["find-a-problem"][2].label);
  const problemChoice=problem.locator("[data-visual-choice]").first();
  await problemChoice.focus();await problemChoice.press("Enter");
  await expect(problemChoice).toHaveAttribute("aria-pressed","true");
@@ -30,6 +37,8 @@ for(const [localeIndex,locale] of LOCALES.entries())test(`${locale}: Explorer bu
 
  const idea=page.locator('[data-explorer-reflection="create-an-idea"]');
  await expect(idea.locator('input,textarea,[contenteditable="true"]')).toHaveCount(0);
+ await expect(idea.getByRole("button",{name:currentChoices["create-an-idea"][0].label,exact:true})).toHaveAttribute("aria-pressed","true");
+ await expect(idea.getByRole("status")).toHaveText(currentChoices["create-an-idea"][0].label);
  await idea.locator("[data-visual-choice]").nth(1).click();
  await idea.locator("[data-explorer-reflection-continue]").click();
  const firstDecisions=await page.evaluate(()=>JSON.parse(localStorage.getItem("moneyquest_entrepreneur_quest_v1")!).byBand.explorer);
@@ -38,11 +47,14 @@ for(const [localeIndex,locale] of LOCALES.entries())test(`${locale}: Explorer bu
  expect(firstDecisions.completedStageIds).toEqual(expect.arrayContaining(["find-a-problem","create-an-idea"]));
 
  const stageFive=createEntrepreneurState();
+ stageFive.business.businessName=previousChoices["name-your-business"][1].label;
  stageFive.completedStageIds=EQ_STAGES.filter(stage=>stage.order<5).map(stage=>stage.id);
  await page.evaluate(eq=>localStorage.setItem("moneyquest_entrepreneur_quest_v1",JSON.stringify({byBand:{explorer:eq}})),stageFive);
  await page.reload();
  const name=page.locator('[data-explorer-reflection="name-your-business"]');
  await expect(name.locator('input,textarea,[contenteditable="true"]')).toHaveCount(0);
+ await expect(name.getByRole("button",{name:currentChoices["name-your-business"][1].label,exact:true})).toHaveAttribute("aria-pressed","true");
+ await expect(name.getByRole("status")).toHaveText(currentChoices["name-your-business"][1].label);
  await name.locator("[data-visual-choice]").nth(2).click();
  await name.locator("[data-explorer-reflection-continue]").click();
  await expect(page.locator('[data-explorer-reflection="name-your-business"]')).toHaveCount(0);
