@@ -142,6 +142,11 @@ for(const locale of LOCALES){
       await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
       continue;
      }
+     if(level===0 && lab.slug==="future-skills" && task.id==="practical-skills"){
+      await expect(article.locator('[data-explorer-checklist="0"]')).toBeVisible();
+      await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
+      continue;
+     }
      // Explorer (level 0) renders the prompt in ExplorerPictureChoice's own
      // <p>, not a <fieldset>/<legend> — Builder/Strategist keep the
      // original fieldset unchanged, so check the text itself rather than
@@ -872,5 +877,42 @@ for (const locale of LOCALES) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   await page.reload();
   await expect.poll(saved).toEqual(["future-skills:digital-safety:0"]);
+ });
+}
+
+for (const locale of LOCALES) {
+ test(`${locale}: Explorer uses a picture checklist for two destinations`, async ({page}) => {
+  await page.setViewportSize({width:320,height:720});
+  await page.goto(`/${locale}/future-skills`);
+  const lab = learningLabs.find(({slug}) => slug === "future-skills")!;
+  const index = lab.tasks.findIndex(({id}) => id === "practical-skills");
+  const task = draftLaboratoryPresentation(lab,locale).lab.tasks[index]!;
+  await page.getByRole("button",{name:`${index+1}. ${task.title}`,exact:true}).click();
+  const scene = page.locator("[data-explorer-checklist]");
+  const item = (id: string) => scene.locator(`[data-checklist-item="${id}"]`);
+  const next = scene.locator("[data-checklist-next]");
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_labs_v1") ?? "[]"));
+
+  await expect(scene.getByRole("textbox")).toHaveCount(0);
+  await item("book").press("Enter");
+  await expect(scene.locator('[data-checklist-target="book"]')).toHaveAttribute("data-packed","true");
+  await item("toy").press("Enter");
+  await expect(scene.getByRole("status")).toContainText("↻");
+  await expect(scene.locator('[data-checklist-target="book"]')).toHaveAttribute("data-packed","true");
+  await item("pencil").press("Enter");
+  await expect(next).toBeFocused();
+  await expect.poll(saved).toEqual([]);
+  await next.press("Enter");
+  await expect(scene).toHaveAttribute("data-explorer-checklist","1");
+  await expect(item("apple")).toBeFocused();
+  await item("water").press("Enter");
+  await expect.poll(saved).toEqual([]);
+  await item("apple").press("Enter");
+  await expect(scene).toHaveAttribute("data-explorer-checklist","done");
+  await expect(scene.getByRole("status")).toBeFocused();
+  await expect.poll(saved).toEqual(["future-skills:practical-skills:0"]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+  await page.reload();
+  await expect.poll(saved).toEqual(["future-skills:practical-skills:0"]);
  });
 }
