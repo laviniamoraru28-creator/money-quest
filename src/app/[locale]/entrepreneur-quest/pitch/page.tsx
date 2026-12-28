@@ -1,5 +1,7 @@
 "use client";
 
+import { explorerNextStepIcon } from "@/content/entrepreneur-quest/explorer-pitch-copy";
+
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -47,16 +49,20 @@ export default function EntrepreneurQuestPitchPage() {
   if (progressState.ageBand === "explorer") {
     const amount = (minor: number) => formatCurrency(minor, currencyCode, uiLocale);
     const productIcon = EQ_PRODUCT_CATEGORY_ICONS[EQ_PRODUCT_CATEGORY_IDS.indexOf(business.productCategory)] ?? "📦";
+    const nextIcon = explorerNextStepIcon(business.nextStep);
     const panels = {
       product: {icon: productIcon, label: t("entrepreneurQuest.pitch.myProductIsLabel"), body: business.productDescription},
       money: {icon: "🪙", label: t("entrepreneurQuest.pitch.iWouldChargeLabel"), body: ""},
-      next: {icon: "👣", label: t("entrepreneurQuest.pitch.nextStepLabel"), body: business.nextStep},
+      next: {icon: nextIcon, label: t("entrepreneurQuest.pitch.nextStepLabel"), body: business.nextStep},
     };
     const selected = panels[panel];
+    const unitDifference = business.priceMinorUnits - business.costPerUnitMinorUnits;
+    const trend = (value: number) => value < 0 ? "↓" : value === 0 ? "=" : "↑";
     const amounts = [
-      {id: "cost", icon: "📦", label: t("entrepreneurQuest.pitch.itCostsMeLabel"), value: amount(business.costPerUnitMinorUnits)},
-      {id: "price", icon: "🏷️", label: t("entrepreneurQuest.pitch.iWouldChargeLabel"), value: amount(business.priceMinorUnits)},
-      {id: "profit", icon: "👛", label: t("entrepreneurQuest.pitch.iCouldMakeLabel"), value: amount(profitMinorUnits)},
+      {id: "cost", icon: "👛 → 📦", label: t("entrepreneurQuest.pitch.itCostsMeLabel"), value: amount(business.costPerUnitMinorUnits)},
+      {id: "price", icon: "🏷️ → 👛", label: t("entrepreneurQuest.pitch.iWouldChargeLabel"), value: amount(business.priceMinorUnits)},
+      {id: "unit", icon: `📦 ${trend(unitDifference)}`, label: t("entrepreneurQuest.dashboard.profitPerSaleLabel"), value: amount(unitDifference)},
+      {id: "profit", icon: `🧾 ${trend(profitMinorUnits)}`, label: t("entrepreneurQuest.dashboard.profitLabel"), value: amount(profitMinorUnits)},
     ];
     const productReason = panel === "product" && business.whyChooseUs
       ? [t("entrepreneurQuest.pitch.whyChooseLabel"), business.whyChooseUs].join(" ")
@@ -89,21 +95,21 @@ export default function EntrepreneurQuestPitchPage() {
                 <dl className="grid gap-2">
                   {amounts.map(row => (
                     <div key={row.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-3 py-2">
-                      <dt><span aria-hidden="true" className="text-2xl">{row.icon}</span><span className="sr-only">{row.label}</span></dt>
+                      <dt><span aria-hidden="true" className="text-2xl" data-pitch-money-cue={row.id}>{row.icon}</span><span className="sr-only">{row.label}</span></dt>
                       <dd className="font-bold" data-pitch-amount={row.id}>{row.value}</dd>
                     </div>
                   ))}
                 </dl>
               ) : (
                 <>
-                  <span aria-hidden="true" className="block text-4xl">{selected.icon}</span>
+                  <span aria-hidden="true" className="block text-4xl" data-pitch-next-cue={panel === "next" ? "" : undefined}>{selected.icon}</span>
                   <p className="mt-2 break-words">{selected.body || t("entrepreneurQuest.pitch.notSetYet")}</p>
                   {productReason && <p className="mt-2 break-words"><span aria-hidden="true">💛 </span><span>{business.whyChooseUs}</span></p>}
                 </>
               )}
               {panel !== "next" && business.nextStep && (
                 <p className="mt-3 break-words">
-                  <span aria-hidden="true">👣 </span><span className="sr-only">{t("entrepreneurQuest.pitch.nextStepLabel")} </span><span>{business.nextStep}</span>
+                  <span aria-hidden="true" data-pitch-next-cue>{nextIcon} </span><span className="sr-only">{t("entrepreneurQuest.pitch.nextStepLabel")} </span><span>{business.nextStep}</span>
                 </p>
               )}
               <div className="mt-2"><ReadAloudButton text={speech} uiLocale={explorerSpeechLang()} /></div>
