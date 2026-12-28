@@ -130,11 +130,13 @@ for (const locale of LOCALES) test(`${locale}: Explorer distinguishes unit margi
   const panel = (id: string) => pitch.locator(`[data-pitch-panel="${id}"]`);
   const moneyCue = (id: string) => pitch.locator(`[data-pitch-money-cue="${id}"]`);
   const saved = () => page.evaluate(key => localStorage.getItem(key),key);
+  await expect(pitch.locator('input,textarea,[contenteditable="true"]')).toHaveCount(0);
   await expect(pitch.locator('[data-pitch-active="product"]')).toContainText("Paper models");
   const before = await saved();
   await expect(panel("product")).toContainText("✂️");
   await expect(pitch.locator("[data-pitch-next-cue]")).toContainText(icon);
   await panel("money").press("Enter");
+  await expect(panel("money")).toHaveAttribute("aria-pressed","true");
   await expect(moneyCue("cost")).toHaveText("👛 → 📦");
   await expect(moneyCue("price")).toHaveText("🏷️ → 👛");
   await expect(moneyCue("unit")).toContainText(cue);
