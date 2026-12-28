@@ -1,6 +1,8 @@
 "use client";
 
 import { explorerNextStepIcon } from "@/content/entrepreneur-quest/explorer-pitch-copy";
+import { localizeExplorerProductIdea } from "@/content/explorer-business-reflection";
+import type { Locale } from "@/i18n/config";
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -48,10 +50,12 @@ export default function EntrepreneurQuestPitchPage() {
 
   if (progressState.ageBand === "explorer") {
     const amount = (minor: number) => formatCurrency(minor, currencyCode, uiLocale);
-    const productIcon = EQ_PRODUCT_CATEGORY_ICONS[EQ_PRODUCT_CATEGORY_IDS.indexOf(business.productCategory)] ?? "📦";
+    const catalogueIdea = localizeExplorerProductIdea(business.productDescription, uiLocale as Locale);
+    const categoryIcon = EQ_PRODUCT_CATEGORY_ICONS[EQ_PRODUCT_CATEGORY_IDS.indexOf(business.productCategory)];
+    const productIcon = catalogueIdea?.icon ?? categoryIcon ?? "📦";
     const nextIcon = explorerNextStepIcon(business.nextStep);
     const panels = {
-      product: {icon: productIcon, label: t("entrepreneurQuest.pitch.myProductIsLabel"), body: business.productDescription},
+      product: {icon: productIcon, label: t("entrepreneurQuest.pitch.myProductIsLabel"), body: catalogueIdea?.label ?? business.productDescription},
       money: {icon: "🪙", label: t("entrepreneurQuest.pitch.iWouldChargeLabel"), body: ""},
       next: {icon: nextIcon, label: t("entrepreneurQuest.pitch.nextStepLabel"), body: business.nextStep},
     };

@@ -15,3 +15,11 @@ export const explorerBusinessReflection:Record<Locale,ExplorerReflectionCopy>={
  nl:{instruction:"Kies een afbeelding",choices:{"find-a-problem":[{icon:"🧃❓",label:"Een drankje kiezen is moeilijk"},{icon:"🌱💧",label:"Een plant heeft water nodig"},{icon:"🧸📦",label:"Speelgoed moet worden gesorteerd"}],"create-an-idea":[{icon:"🧃🎨",label:"Kleurrijke drankjes"},{icon:"🌱🚿",label:"Een plantenhulp"},{icon:"🧸🧺",label:"Een speelgoedsorteerder"}],"name-your-business":[{icon:"🌈🏪",label:"Regenboogwinkel"},{icon:"⭐🤝",label:"Helpende Ster"},{icon:"💡🏪",label:"Heldere Ideeën"}]}},
  pl:{instruction:"Wybierz obrazek",choices:{"find-a-problem":[{icon:"🧃❓",label:"Trudno wybrać napój"},{icon:"🌱💧",label:"Roślina potrzebuje wody"},{icon:"🧸📦",label:"Zabawki trzeba posortować"}],"create-an-idea":[{icon:"🧃🎨",label:"Kolorowe napoje"},{icon:"🌱🚿",label:"Pomocnik do roślin"},{icon:"🧸🧺",label:"Sorter zabawek"}],"name-your-business":[{icon:"🌈🏪",label:"Tęczowy Sklep"},{icon:"⭐🤝",label:"Pomocna Gwiazda"},{icon:"💡🏪",label:"Jasne Pomysły"}]}}
 };
+
+export function localizeExplorerProductIdea(savedLabel: string, locale: Locale): VisualChoice | undefined {
+ const savedIdea = Object.values(explorerBusinessReflection)
+  .flatMap(copy => copy.choices["create-an-idea"])
+  .find(choice => choice.label === savedLabel);
+ return explorerBusinessReflection[locale].choices["create-an-idea"]
+  .find(choice => choice.icon === savedIdea?.icon);
+}

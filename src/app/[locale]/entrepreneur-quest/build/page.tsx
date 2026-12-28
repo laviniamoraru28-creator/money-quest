@@ -36,7 +36,7 @@ import { EntrepreneurQuestLogo } from "@/components/entrepreneur-quest/Entrepren
 import { CategorySelect } from "@/components/entrepreneur-quest/CategorySelect";
 import { BarRow } from "@/components/entrepreneur-quest/BarRow";
 import { ExplorerBusinessReflection } from "@/components/explorer/ExplorerBusinessReflection";
-import { explorerBusinessReflection, type ExplorerReflectionStage } from "@/content/explorer-business-reflection";
+import { localizeExplorerProductIdea, type ExplorerReflectionStage } from "@/content/explorer-business-reflection";
 import type { Locale } from "@/i18n/config";
 
 /** Which single free-text BusinessProfile field each "reflect-text"
@@ -673,11 +673,8 @@ function ProductStage({
   const categoryLabel = category ? t(`entrepreneurQuest.productCategories.${category}`) : "";
   if (isExplorer) {
     const explorerIdea = suggestedIdea.trim() || categoryLabel;
-    const ideaPicture = Object.values(explorerBusinessReflection)
-      .flatMap(copy => copy.choices["create-an-idea"])
-      .find(choice => choice.label === explorerIdea)?.icon;
-    const ideaLabel = explorerBusinessReflection[locale].choices["create-an-idea"]
-      .find(choice => choice.icon === ideaPicture)?.label ?? explorerIdea;
+    const catalogueIdea = localizeExplorerProductIdea(explorerIdea, locale);
+    const ideaLabel = catalogueIdea?.label ?? explorerIdea;
     const categoryPicture = EQ_PRODUCT_CATEGORY_ICONS[EQ_PRODUCT_CATEGORY_IDS.indexOf(category)];
     const confirmed = Boolean(category && explorerIdea && description === explorerIdea);
     return (
@@ -703,7 +700,7 @@ function ProductStage({
               aria-label={ideaLabel}
               aria-pressed={confirmed}
               onClick={() => onChangeDescription(explorerIdea)}>
-              <span aria-hidden="true" className="block text-5xl" data-product-picture>{ideaPicture ?? categoryPicture ?? "📦"}</span>
+              <span aria-hidden="true" className="block text-5xl" data-product-picture>{catalogueIdea?.icon ?? categoryPicture ?? "📦"}</span>
               <span aria-hidden="true" className="mt-2xs block break-words text-sm font-medium text-ink/80">{ideaLabel}</span>
               {confirmed && <span aria-hidden="true" className="block text-2xl">✓</span>}
             </button>

@@ -108,6 +108,9 @@ for (const locale of LOCALES) test(`${locale}: Explorer distinguishes unit margi
  await page.setViewportSize({width:320,height:760});
  await page.emulateMedia({reducedMotion:"reduce"});
  const copy = explorerPitchChoices[locale]!;
+ const savedLocale = locale === "en" ? "ro" : "en";
+ const savedIdea = explorerBusinessReflection[savedLocale].choices["create-an-idea"][0];
+ const localIdea = explorerBusinessReflection[locale].choices["create-an-idea"][0];
  const progress = {...createLocalProgress(),ageBand:"explorer",currencyCode:"GBP"};
  const key = "moneyquest_entrepreneur_quest_v1";
  await page.addInitScript(() => Object.defineProperty(window,"speechSynthesis",{value:undefined}));
@@ -116,8 +119,10 @@ for (const locale of LOCALES) test(`${locale}: Explorer distinguishes unit margi
   const state = createEntrepreneurState();
   state.pitchCompleted = true;
   state.completedStageIds = EQ_STAGES.map(({id}) => id);
+  const usesCatalogueProduct = sales === 2;
   Object.assign(state.business, {
-   businessName:"Blue Cabin",productCategory:"crafts",productDescription:"Paper models",
+   businessName:"Blue Cabin",productCategory:"crafts",
+   productDescription:usesCatalogueProduct ? savedIdea.label : "Paper models",
    nextStep:copy[choice],costPerUnitMinorUnits:cost,priceMinorUnits:price,
   });
   Object.assign(state.stats,{revenueMinorUnits:sales*price,costsMinorUnits:sales*cost});
@@ -130,9 +135,11 @@ for (const locale of LOCALES) test(`${locale}: Explorer distinguishes unit margi
   const panel = (id: string) => pitch.locator(`[data-pitch-panel="${id}"]`);
   const moneyCue = (id: string) => pitch.locator(`[data-pitch-money-cue="${id}"]`);
   const saved = () => page.evaluate(key => localStorage.getItem(key),key);
-  await expect(pitch.locator('[data-pitch-active="product"]')).toContainText("Paper models");
+  const product = pitch.locator('[data-pitch-active="product"]');
+  await expect(product).toContainText(usesCatalogueProduct ? localIdea.label : "Paper models");
+  if (usesCatalogueProduct) await expect(product).not.toContainText(savedIdea.label);
   const before = await saved();
-  await expect(panel("product")).toContainText("✂️");
+  await expect(panel("product")).toContainText(usesCatalogueProduct ? localIdea.icon : "✂️");
   await expect(pitch.locator("[data-pitch-next-cue]")).toContainText(icon);
   await panel("money").press("Enter");
   await expect(moneyCue("cost")).toHaveText("👛 → 📦");
