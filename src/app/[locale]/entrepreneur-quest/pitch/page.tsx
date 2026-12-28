@@ -101,6 +101,11 @@ export default function EntrepreneurQuestPitchPage() {
                   {productReason && <p className="mt-2 break-words"><span aria-hidden="true">💛 </span><span>{business.whyChooseUs}</span></p>}
                 </>
               )}
+              {panel !== "next" && business.nextStep && (
+                <p className="mt-3 break-words">
+                  <span aria-hidden="true">👣 </span><span className="sr-only">{t("entrepreneurQuest.pitch.nextStepLabel")} </span><span>{business.nextStep}</span>
+                </p>
+              )}
               <div className="mt-2"><ReadAloudButton text={speech} uiLocale={explorerSpeechLang()} /></div>
             </div>
           </Card>

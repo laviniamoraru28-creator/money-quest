@@ -133,7 +133,6 @@ test('Explorer builds a final pitch from two visual decisions', async ({page}) =
  await finish.click();
  await expect(page).toHaveURL(/\/entrepreneur-quest\/pitch$/);
  await expect(page.getByText('Made with care', {exact: true})).toBeVisible();
- await page.locator('[data-pitch-panel="next"]').press('Enter');
  await expect(page.getByText('Ask customers', {exact: true})).toBeVisible();
 });
 
