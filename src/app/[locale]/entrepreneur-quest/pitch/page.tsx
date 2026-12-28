@@ -58,8 +58,11 @@ export default function EntrepreneurQuestPitchPage() {
       {id: "price", icon: "🏷️", label: t("entrepreneurQuest.pitch.iWouldChargeLabel"), value: amount(business.priceMinorUnits)},
       {id: "profit", icon: "👛", label: t("entrepreneurQuest.pitch.iCouldMakeLabel"), value: amount(profitMinorUnits)},
     ];
+    const productReason = panel === "product" && business.whyChooseUs
+      ? [t("entrepreneurQuest.pitch.whyChooseLabel"), business.whyChooseUs].join(" ")
+      : "";
     const speech = panel === "money" ? amounts.map(row => `${row.label} ${row.value}`).join(". ")
-      : [selected.label, selected.body || t("entrepreneurQuest.pitch.notSetYet")].join(". ");
+      : [selected.label, selected.body || t("entrepreneurQuest.pitch.notSetYet"), productReason].filter(Boolean).join(". ");
 
     return (
       <div className="min-h-screen bg-fog px-sm py-lg">
@@ -95,6 +98,7 @@ export default function EntrepreneurQuestPitchPage() {
                 <>
                   <span aria-hidden="true" className="block text-4xl">{selected.icon}</span>
                   <p className="mt-2 break-words">{selected.body || t("entrepreneurQuest.pitch.notSetYet")}</p>
+                  {productReason && <p className="mt-2 break-words"><span aria-hidden="true">💛 </span><span>{business.whyChooseUs}</span></p>}
                 </>
               )}
               <div className="mt-2"><ReadAloudButton text={speech} uiLocale={explorerSpeechLang()} /></div>
