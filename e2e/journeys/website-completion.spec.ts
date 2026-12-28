@@ -83,6 +83,8 @@ for(const lab of learningLabs) test(`${lab.title} covers every task and three ch
     await expect(page.locator('[data-explorer-robot-check="guess"]')).toBeVisible();
    } else if(level==="Explorer" && lab.slug==="future-skills" && item.id==="digital-safety"){
     await expect(page.locator('[data-explorer-privacy="request"]')).toBeVisible();
+   } else if(level==="Explorer" && lab.slug==="future-skills" && item.id==="practical-skills"){
+    await expect(page.locator('[data-explorer-checklist="0"]')).toBeVisible();
    } else {
     await expect(page.getByText(item.tryIt[index],{exact:true})).toBeVisible();
    }
