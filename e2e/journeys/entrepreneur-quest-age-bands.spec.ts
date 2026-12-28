@@ -245,3 +245,38 @@ for (const locale of LOCALES) test(`${locale}: Explorer compares a shop price wi
  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('moneyquest_entrepreneur_quest_v1')!).byBand.explorer.business.priceMinorUnits)).toBe(500);
  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
 });
+
+for (const locale of LOCALES) test(`${locale}: Explorer matches sales coins to costs without rounding`, async ({page}) => {
+ const stage = EQ_STAGES.find(({id}) => id === 'calculate-your-profit')!;
+ const state = createDefaultState();
+ state.completedStageIds = EQ_STAGES.filter(({order}) => order < stage.order).map(({id}) => id);
+ const progress = {...createLocalProgressDefault(),ageBand:'explorer',currencyCode:'GBP'};
+ await page.setViewportSize({width:320,height:760});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.addInitScript(() => Object.defineProperty(window,'speechSynthesis',{value:undefined}));
+ await page.goto(`/${locale}/entrepreneur-quest/build`);
+ for (const [sales,cost,profit,cue] of [[650,500,150,'↑'],[350,500,-150,'↓'],[450,450,0,'=']] as const) {
+  state.latestSimulatorRun = {
+   startingMoneyMinorUnits:5000,materialsMinorUnits:0,packagingMinorUnits:0,advertisingMinorUnits:0,savedAsideMinorUnits:0,
+   unitsMade:10,unitsSold:8,salesMinorUnits:sales,costsMinorUnits:cost,profitMinorUnits:profit,remainingMoneyMinorUnits:5000+profit,
+  };
+  await page.evaluate(({progress,state}) => {
+   localStorage.setItem('moneyquest_local_progress_v1',JSON.stringify(progress));
+   localStorage.setItem('moneyquest_entrepreneur_quest_v1',JSON.stringify({byBand:{explorer:state}}));
+  },{progress,state});
+  await page.reload();
+  const view = page.locator('[data-explorer-profit]');
+  const match = view.locator('[data-profit-match]');
+  await expect(view.locator('[data-profit-result]')).toHaveCount(0);
+  await match.press('Enter');
+  await expect(match).toHaveAttribute('aria-expanded','true');
+  await expect(view.locator(`[data-profit-covered="${Math.min(sales,cost)}"]`)).toBeVisible();
+  const result = view.locator(`[data-profit-remainder="${profit}"]`);
+  await expect(result).toContainText(cue);
+  await expect(result.locator('[data-profit-coins]')).toHaveAttribute('data-profit-coins',String(Math.floor(Math.abs(profit)/100)));
+  await expect(result.locator('[data-profit-fraction="50"]')).toHaveCount(profit === 0 ? 0 : 1);
+  await match.click();
+  await expect(view.locator('[data-profit-result]')).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+ }
+});
