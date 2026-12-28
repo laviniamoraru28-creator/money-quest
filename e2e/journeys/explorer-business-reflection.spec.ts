@@ -2,6 +2,7 @@ import {expect,test} from "@playwright/test";
 import {LOCALES} from "../../src/i18n/config";
 import {createDefaultState as createLocalProgress} from "../../src/lib/local-progress/state";
 import {createDefaultState as createEntrepreneurState} from "../../src/lib/entrepreneur-quest/state";
+import {explorerPitchChoices} from "../../src/content/entrepreneur-quest/explorer-pitch-copy";
 import {formatCurrency} from "../../src/lib/currency/format";
 import {EQ_STAGES} from "../../src/content/entrepreneur-quest/structures";
 import {explorerBusinessReflection} from "../../src/content/explorer-business-reflection";
@@ -102,32 +103,48 @@ for (const locale of LOCALES) test(`${locale}: Explorer sees and saves a picture
  await expect(logo.locator('[data-logo-preview="star"] svg polygon')).toHaveClass("fill-gold");
 });
 
-for (const locale of LOCALES) test(`${locale}: Explorer opens pictorial pitch panels with saved amounts`, async ({page}) => {
- const state = createEntrepreneurState();
- state.pitchCompleted = true;
- state.completedStageIds = EQ_STAGES.map(({id}) => id);
- Object.assign(state.business, {
-  businessName:"Blue Cabin", productCategory:"crafts", productDescription:"Paper models",
-  nextStep:"Try a new design", costPerUnitMinorUnits:200, priceMinorUnits:400,
- });
- Object.assign(state.stats,{revenueMinorUnits:800,costsMinorUnits:400});
+
+for (const locale of LOCALES) test(`${locale}: Explorer distinguishes unit margin, total profit and saved actions`, async ({page}) => {
  await page.setViewportSize({width:320,height:760});
- await page.addInitScript(({progress, eq}) => {
-  Object.defineProperty(window,"speechSynthesis",{value:undefined});
-  localStorage.setItem("moneyquest_local_progress_v1",JSON.stringify(progress));
-  localStorage.setItem("moneyquest_entrepreneur_quest_v1",JSON.stringify({byBand:{explorer:eq}}));
- },{progress:{...createLocalProgress(),ageBand:"explorer",currencyCode:"GBP"},eq:state});
+ await page.emulateMedia({reducedMotion:"reduce"});
+ const copy = explorerPitchChoices[locale]!;
+ const progress = {...createLocalProgress(),ageBand:"explorer",currencyCode:"GBP"};
+ const key = "moneyquest_entrepreneur_quest_v1";
+ await page.addInitScript(() => Object.defineProperty(window,"speechSynthesis",{value:undefined}));
  await page.goto(`/${locale}/entrepreneur-quest/pitch`);
- const pitch = page.locator("[data-explorer-pitch]");
- const panel = (id: string) => pitch.locator(`[data-pitch-panel="${id}"]`);
- await expect(pitch.locator('input,textarea,[contenteditable="true"]')).toHaveCount(0);
- await expect(pitch.locator('[data-pitch-active="product"]')).toContainText("Paper models");
- await expect(panel("product")).toContainText("✂️");
- await panel("money").press("Enter");
- await expect(panel("money")).toHaveAttribute("aria-pressed","true");
- for (const [key,value] of [["cost",200],["price",400],["profit",400]] as const)
-  await expect(pitch.locator(`[data-pitch-amount="${key}"]`)).toHaveText(formatCurrency(value,"GBP",locale));
- await panel("next").press("Enter");
- await expect(pitch.locator('[data-pitch-active="next"]')).toContainText("Try a new design");
- expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+ for (const [cost,price,sales,cue,choice,icon] of [[200,400,2,"↑",2,"💬"],[400,200,1,"↓",3,"🎨"],[300,300,1,"=",2,"💬"]] as const) {
+  const state = createEntrepreneurState();
+  state.pitchCompleted = true;
+  state.completedStageIds = EQ_STAGES.map(({id}) => id);
+  Object.assign(state.business, {
+   businessName:"Blue Cabin",productCategory:"crafts",productDescription:"Paper models",
+   nextStep:copy[choice],costPerUnitMinorUnits:cost,priceMinorUnits:price,
+  });
+  Object.assign(state.stats,{revenueMinorUnits:sales*price,costsMinorUnits:sales*cost});
+  await page.evaluate(({progress,state,key}) => {
+   localStorage.setItem("moneyquest_local_progress_v1",JSON.stringify(progress));
+   localStorage.setItem(key,JSON.stringify({byBand:{explorer:state}}));
+  },{progress,state,key});
+  await page.reload();
+  const pitch = page.locator("[data-explorer-pitch]");
+  const panel = (id: string) => pitch.locator(`[data-pitch-panel="${id}"]`);
+  const moneyCue = (id: string) => pitch.locator(`[data-pitch-money-cue="${id}"]`);
+  const saved = () => page.evaluate(key => localStorage.getItem(key),key);
+  await expect(pitch.locator('[data-pitch-active="product"]')).toContainText("Paper models");
+  const before = await saved();
+  await expect(panel("product")).toContainText("✂️");
+  await expect(pitch.locator("[data-pitch-next-cue]")).toContainText(icon);
+  await panel("money").press("Enter");
+  await expect(moneyCue("cost")).toHaveText("👛 → 📦");
+  await expect(moneyCue("price")).toHaveText("🏷️ → 👛");
+  await expect(moneyCue("unit")).toContainText(cue);
+  await expect(moneyCue("profit")).toContainText(cue);
+  for (const [id,value] of [["cost",cost],["price",price],["unit",price-cost],["profit",sales*(price-cost)]] as const)
+   await expect(pitch.locator(`[data-pitch-amount="${id}"]`)).toHaveText(formatCurrency(value,"GBP",locale));
+  await panel("next").click();
+  await expect(pitch.locator('[data-pitch-active="next"]')).toContainText(copy[choice]!);
+  await expect(pitch.locator("[data-pitch-next-cue]")).toContainText(icon);
+  expect(await saved()).toEqual(before);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+ }
 });
