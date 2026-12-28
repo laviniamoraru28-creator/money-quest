@@ -114,6 +114,10 @@ for(const lab of learningLabs)test(`actual age-specific lab wording: ${lab.slug}
         await expect(page.locator('[data-explorer-robot-check="guess"] button[data-robot-action]')).toBeVisible();
         continue;
       }
+      if(level===0 && lab.slug==="future-skills" && task.id==="digital-safety"){
+        await expect(page.locator('[data-explorer-privacy="request"] button[data-privacy-action]')).toHaveCount(2);
+        continue;
+      }
       await expect(page.getByText(reading.idea,{exact:true})).toBeVisible();
       await expect(page.getByRole("group",{name:reading.situation,exact:true})).toBeVisible();
       await page.getByRole("button",{name:reading.choices[reading.correct]!,exact:true}).click();

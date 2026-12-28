@@ -20,6 +20,7 @@ import {ExplorerPlanLab} from "@/components/explorer/ExplorerPlanLab";
 import {ExplorerDeskLab} from "@/components/explorer/ExplorerDeskLab";
 import {ExplorerTurnsLab} from "@/components/explorer/ExplorerTurnsLab";
 import {ExplorerConsentLab} from "@/components/explorer/ExplorerConsentLab";
+import {ExplorerPrivacyLab} from "@/components/explorer/ExplorerPrivacyLab";
 import {ExplorerRobotCheckLab} from "@/components/explorer/ExplorerRobotCheckLab";
 import {ExplorerPosterLab} from "@/components/explorer/ExplorerPosterLab";
 import {ExplorerBookmarkLab} from "@/components/explorer/ExplorerBookmarkLab";
@@ -59,12 +60,13 @@ export default function LearningLabExperience({lab,locale="en",variants=labAgeVa
   const visualTurns=level===0 && lab.slug==="mind-lab" && item.id==="relationships";
   const visualConsent=level===0 && lab.slug==="mind-lab" && item.id==="boundaries";
   const visualBreak=level===0 && lab.slug==="mind-lab" && item.id==="calm-choice";
+  const visualPrivacy=level===0 && lab.slug==="future-skills" && item.id==="digital-safety";
   const visualRobotCheck=level===0 && lab.slug==="future-skills" && item.id==="ai-literacy";
   const visualPoster=level===0 && lab.slug==="future-skills" && item.id==="leadership";
   const visualBookmark=level===0 && lab.slug==="future-skills" && item.id==="entrepreneurship";
   const visualBox=level===0 && lab.slug==="future-skills" && item.id==="creativity";
   const visualEvidence=level===0 && lab.slug==="future-skills" && item.id==="critical-thinking";
-  const visualPractice=visualRobotCheck || visualPoster || visualBookmark || visualBox || visualEvidence || visualMemory || visualAttention || visualPerception || visualPerspective || visualDecision || visualSequence || visualFeelings || visualSupport || visualBridge || visualPlan || visualDesk || visualTurns || visualConsent || visualBreak;
+  const visualPractice=visualPrivacy || visualRobotCheck || visualPoster || visualBookmark || visualBox || visualEvidence || visualMemory || visualAttention || visualPerception || visualPerspective || visualDecision || visualSequence || visualFeelings || visualSupport || visualBridge || visualPlan || visualDesk || visualTurns || visualConsent || visualBreak;
   return <div className="min-h-screen bg-fog">    <main id="main-content" tabIndex={-1} className="relative mx-auto max-w-6xl px-5 pb-12 [overflow-wrap:anywhere]"><h1 className="text-3xl">{lab.title}</h1><p className="mt-3 text-lg">{lab.description}</p>
     <Image unoptimized data-learning-decoration src={`/images/money-quest/sections/${lab.slug === "brain-lab" ? "brain-lab-v2" : lab.slug}.webp`} alt="" width={640} height={640} className="mt-5 max-h-80 w-full rounded-2xl bg-cream object-contain"/><GuidePanel message={copy.guide} uiLocale={speechLocale} labels={copy}/>
     <fieldset className="my-5"><legend className="font-bold">{copy.challenge}</legend><div className="mt-2 flex flex-wrap gap-3">{levels.map((name,i)=><button type="button" key={name} aria-pressed={level===i} onClick={()=>{stop();setLevel(i);setAnswer(null)}} className={`min-h-12 rounded-xl border-2 px-4 py-2 ${level===i?"border-teal bg-teal text-white":"border-ink/20 bg-white"}`}>{name}<span aria-hidden="true"> ({ageRanges[i]})</span></button>)}</div><p className="mt-2 text-sm">{copy.levels}</p></fieldset>
@@ -99,6 +101,8 @@ export default function LearningLabExperience({lab,locale="en",variants=labAgeVa
       <ExplorerConsentLab key={key} locale={activityLocale} speechLocale={speechLocale} onComplete={mark}/>
     ) : visualBreak ? (
       <ExplorerBreakLab key={key} locale={activityLocale} speechLocale={speechLocale} onComplete={mark}/>
+    ) : visualPrivacy ? (
+      <ExplorerPrivacyLab key={key} locale={activityLocale} speechLocale={speechLocale} onComplete={mark}/>
     ) : visualRobotCheck ? (
       <ExplorerRobotCheckLab key={key} locale={activityLocale} speechLocale={speechLocale} onComplete={mark}/>
     ) : visualPoster ? (

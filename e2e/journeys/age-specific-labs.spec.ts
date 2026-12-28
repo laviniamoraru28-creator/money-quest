@@ -137,6 +137,11 @@ for(const locale of LOCALES){
       await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
       continue;
      }
+     if(level===0 && lab.slug==="future-skills" && task.id==="digital-safety"){
+      await expect(article.locator('[data-explorer-privacy="request"]')).toBeVisible();
+      await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
+      continue;
+     }
      // Explorer (level 0) renders the prompt in ExplorerPictureChoice's own
      // <p>, not a <fieldset>/<legend> — Builder/Strategist keep the
      // original fieldset unchanged, so check the text itself rather than
@@ -835,5 +840,37 @@ for (const locale of LOCALES) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   await page.reload();
   await expect.poll(saved).toEqual(["future-skills:ai-literacy:0"]);
+ });
+}
+
+for (const locale of LOCALES) {
+ test(`${locale}: Explorer closes a prize request and gets help`, async ({page}) => {
+  await page.setViewportSize({width:320,height:720});
+  await page.goto(`/${locale}/future-skills`);
+  const lab = learningLabs.find(({slug}) => slug === "future-skills")!;
+  const index = lab.tasks.findIndex(({id}) => id === "digital-safety");
+  const task = draftLaboratoryPresentation(lab,locale).lab.tasks[index]!;
+  await page.getByRole("button",{name:`${index+1}. ${task.title}`,exact:true}).click();
+  const scene = page.locator("[data-explorer-privacy]");
+  const action = (id: string) => scene.locator(`[data-privacy-action="${id}"]`);
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_labs_v1") ?? "[]"));
+
+  await expect(scene.locator("input, textarea, [contenteditable=true]")).toHaveCount(0);
+  await action("look").press("Enter");
+  await expect(scene.getByRole("status")).toContainText("🔒 → ✕");
+  await expect(scene.locator("[data-privacy-message]")).toBeVisible();
+  await expect.poll(saved).toEqual([]);
+  await action("close").press("Enter");
+  await expect(scene.locator("[data-privacy-message]")).toHaveCount(0);
+  await expect(action("help")).toBeFocused();
+  await expect.poll(saved).toEqual([]);
+  await action("help").press("Enter");
+  await expect(scene).toHaveAttribute("data-explorer-privacy","done");
+  await expect(scene.locator("[data-privacy-lock]")).toContainText("🔒 🤝");
+  await expect(scene.getByRole("status")).toBeFocused();
+  await expect.poll(saved).toEqual(["future-skills:digital-safety:0"]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+  await page.reload();
+  await expect.poll(saved).toEqual(["future-skills:digital-safety:0"]);
  });
 }
