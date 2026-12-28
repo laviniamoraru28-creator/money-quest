@@ -117,6 +117,11 @@ for(const locale of LOCALES){
       await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
       continue;
      }
+     if(level===0 && lab.slug==="future-skills" && task.id==="creativity"){
+      await expect(article.locator('[data-explorer-box="choose"]')).toBeVisible();
+      await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
+      continue;
+     }
      // Explorer (level 0) renders the prompt in ExplorerPictureChoice's own
      // <p>, not a <fieldset>/<legend> — Builder/Strategist keep the
      // original fieldset unchanged, so check the text itself rather than
@@ -675,5 +680,37 @@ for (const locale of LOCALES) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   await page.reload();
   await expect.poll(saved).toEqual(["future-skills:critical-thinking:0"]);
+ });
+}
+
+for (const locale of LOCALES) {
+ test(`${locale}: Explorer tries two uses for one box`, async ({page}) => {
+  await page.setViewportSize({width:320,height:720});
+  const lab = learningLabs.find(({slug}) => slug === "future-skills")!;
+  const task = draftLaboratoryPresentation(lab,locale).lab.tasks[1]!;
+  const scene = page.locator("[data-explorer-box]");
+  const action = (id: string) => scene.locator(`[data-box-action="${id}"]`);
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_labs_v1") ?? "[]"));
+
+  for (const [first, second] of [["garage","stage"],["stage","garage"]] as const) {
+   await page.goto(`/${locale}/future-skills`);
+   await page.getByRole("button",{name:`2. ${task.title}`,exact:true}).click();
+   await expect(scene.getByRole("textbox")).toHaveCount(0);
+   await action(first).press("Enter");
+   await expect(action("try")).toBeFocused();
+   await expect(scene.locator(`[data-box-picture="${first}"]`)).toBeVisible();
+   await action("try").press("Enter");
+   await expect(scene).toHaveAttribute("data-explorer-box","result");
+   if (first === "garage") await expect.poll(saved).toEqual([]);
+   await action("again").press("Enter");
+   await expect(action(first)).toHaveCount(0);
+   await expect(action(second)).toBeFocused();
+   await action(second).press("Enter");
+   await action("try").press("Enter");
+   await expect(scene).toHaveAttribute("data-explorer-box","done");
+   await expect(scene.getByRole("status")).toBeFocused();
+   await expect.poll(saved).toEqual(["future-skills:creativity:0"]);
+   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+  }
  });
 }
