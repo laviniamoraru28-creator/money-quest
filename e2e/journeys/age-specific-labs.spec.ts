@@ -132,6 +132,11 @@ for(const locale of LOCALES){
       await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
       continue;
      }
+     if(level===0 && lab.slug==="future-skills" && task.id==="ai-literacy"){
+      await expect(article.locator('[data-explorer-robot-check="guess"]')).toBeVisible();
+      await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
+      continue;
+     }
      // Explorer (level 0) renders the prompt in ExplorerPictureChoice's own
      // <p>, not a <fieldset>/<legend> — Builder/Strategist keep the
      // original fieldset unchanged, so check the text itself rather than
@@ -796,5 +801,39 @@ for (const locale of LOCALES) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   await page.reload();
   await expect.poll(saved).toEqual(["future-skills:leadership:0"]);
+ });
+}
+
+for (const locale of LOCALES) {
+ test(`${locale}: Explorer checks a robot answer against a picture guide`, async ({page}) => {
+  await page.setViewportSize({width:320,height:720});
+  await page.goto(`/${locale}/future-skills`);
+  const lab = learningLabs.find(({slug}) => slug === "future-skills")!;
+  const index = lab.tasks.findIndex(({id}) => id === "ai-literacy");
+  const task = draftLaboratoryPresentation(lab,locale).lab.tasks[index]!;
+  await page.getByRole("button",{name:`${index+1}. ${task.title}`,exact:true}).click();
+  const scene = page.locator("[data-explorer-robot-check]");
+  const action = (id: string) => scene.locator(`[data-robot-action="${id}"]`);
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_labs_v1") ?? "[]"));
+
+  await expect(scene.getByRole("textbox")).toHaveCount(0);
+  await expect(action("triangle")).toHaveCount(0);
+  await action("try").press("Enter");
+  await expect(scene.locator('[data-robot-board="empty"]')).toContainText("↛");
+  await expect(action("guide")).toBeFocused();
+  await action("guide").press("Enter");
+  await expect(scene.locator("[data-robot-guide]")).toBeVisible();
+  await expect(action("circle")).toBeFocused();
+  await action("circle").press("Enter");
+  await expect(scene.getByRole("status")).toContainText("↻");
+  await expect.poll(saved).toEqual([]);
+  await action("triangle").press("Enter");
+  await expect(scene.locator('[data-robot-board="fitted"]')).toBeVisible();
+  await expect(scene.getByRole("status")).toBeFocused();
+  await expect(scene.getByRole("status")).toContainText("✓");
+  await expect.poll(saved).toEqual(["future-skills:ai-literacy:0"]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+  await page.reload();
+  await expect.poll(saved).toEqual(["future-skills:ai-literacy:0"]);
  });
 }
