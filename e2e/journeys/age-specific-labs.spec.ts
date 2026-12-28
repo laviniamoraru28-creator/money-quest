@@ -147,6 +147,11 @@ for(const locale of LOCALES){
       await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
       continue;
      }
+     if(level===0 && lab.slug==="future-skills" && task.id==="autonomy"){
+      await expect(article.locator('[data-explorer-budget="choose"]')).toBeVisible();
+      await expect(article.getByText(reading.situation,{exact:true})).toHaveCount(0);
+      continue;
+     }
      // Explorer (level 0) renders the prompt in ExplorerPictureChoice's own
      // <p>, not a <fieldset>/<legend> — Builder/Strategist keep the
      // original fieldset unchanged, so check the text itself rather than
@@ -914,5 +919,39 @@ for (const locale of LOCALES) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   await page.reload();
   await expect.poll(saved).toEqual(["future-skills:practical-skills:0"]);
+ });
+}
+
+for (const locale of LOCALES) {
+ test(`${locale}: Explorer revises an over-budget basket and keeps the remaining coins`, async ({page}) => {
+  await page.setViewportSize({width:320,height:720});
+  const lab = learningLabs.find(({slug}) => slug === "future-skills")!;
+  const index = lab.tasks.findIndex(({id}) => id === "autonomy");
+  const task = draftLaboratoryPresentation(lab,locale).lab.tasks[index]!;
+  const scene = page.locator("[data-explorer-budget]");
+  const item = (id: string) => scene.locator(`[data-budget-item="${id}"]`);
+  const buy = scene.locator("[data-budget-buy]");
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_labs_v1") ?? "[]"));
+  for (const [remove, remaining] of [["toy","2"],["notebook","1"]] as const) {
+   await page.goto(`/${locale}/future-skills`);
+   await page.getByRole("button",{name:`${index+1}. ${task.title}`,exact:true}).click();
+   await expect(scene.getByRole("textbox")).toHaveCount(0);
+   await expect(buy).toBeDisabled();
+   await item("notebook").press("Enter");
+   await item("toy").press("Enter");
+   await expect(scene.locator('[data-budget-total="7"]')).toBeVisible();
+   await expect(buy).toBeDisabled();
+   await expect(scene.getByRole("status")).toContainText("↻");
+   if (remove === "toy") await expect.poll(saved).toEqual([]);
+   await item(remove).press("Enter");
+   await expect(scene.locator(`[data-budget-remaining="${remaining}"]`)).toBeVisible();
+   await buy.press("Enter");
+   await expect(scene).toHaveAttribute("data-explorer-budget","done");
+   await expect(scene.getByRole("status")).toBeFocused();
+   await expect.poll(saved).toEqual(["future-skills:autonomy:0"]);
+   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+  }
+  await page.reload();
+  await expect.poll(saved).toEqual(["future-skills:autonomy:0"]);
  });
 }
