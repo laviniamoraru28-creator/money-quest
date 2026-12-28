@@ -155,6 +155,8 @@ export const EQ_REAL_WORLD_MISSION_IDS: string[] = [
  * the exact same underlying business. Kept to a fixed, child-friendly
  * set rather than a free-for-all list.
  */
+export const EQ_PRODUCT_CATEGORY_ICONS = ["🍔", "🎨", "✂️", "🎮", "🐶", "⚽", "👗", "💻", "🎓", "🌱", "🤝", "⭐"];
+
 export const EQ_PRODUCT_CATEGORY_IDS = [
   "food", "art", "crafts", "games", "pets", "sports", "fashion", "technology", "education", "environment", "helping-people", "other",
 ];

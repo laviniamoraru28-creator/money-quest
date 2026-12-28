@@ -10,6 +10,7 @@ import {
   EQ_STAGES,
   EQ_BADGE_IDS,
   EQ_PRODUCT_CATEGORY_IDS,
+  EQ_PRODUCT_CATEGORY_ICONS,
   EQ_CUSTOMER_CATEGORY_IDS,
   EQ_MARKETING_APPROACH_IDS,
   EQ_LOGO_SHAPE_IDS,
@@ -52,7 +53,6 @@ const REFLECT_FIELD_BY_STAGE: Record<string, keyof BusinessProfile> = {
  * existing translated text labels for Explorer (OWNER-LEARNING-RULES'
  * "no mandatory reading"), not a change to the category ids, their
  * meaning, or their translations. */
-const EQ_PRODUCT_CATEGORY_ICONS = ["🍔", "🎨", "✂️", "🎮", "🐶", "⚽", "👗", "💻", "🎓", "🌱", "🤝", "⭐"];
 const EQ_CUSTOMER_CATEGORY_ICONS = ["🧒", "👨‍👩‍👧", "🧑", "🧑‍💼", "🏫", "🏠", "🐾", "⭐"];
 const EQ_MARKETING_APPROACH_ICONS = ["🪧", "📱", "💬", "📢", "🏷️"];
 
