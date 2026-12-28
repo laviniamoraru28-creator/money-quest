@@ -61,7 +61,9 @@ for(const lab of learningLabs){
    assert(!html.includes(escape(first.situation)));
    assert(!html.includes(escape(copy.mark)));
   } else {
-   for(const visible of [copy.communication,copy.mark,first.idea,first.situation])assert(html.includes(escape(visible)));
+   assert(html.includes('data-explorer-evidence="advert"'));
+   assert(!html.includes(escape(first.situation)));
+   assert(!html.includes(escape(copy.mark)));
   }
   if(locale!=="en"){
    assert(!html.includes(escape(labTaskAtLevel(lab.slug,lab.tasks[0]!,0).idea)),`No global English age-reading leak in ${locale} SSR`);
