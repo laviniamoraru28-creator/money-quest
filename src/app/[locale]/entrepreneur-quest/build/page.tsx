@@ -977,9 +977,9 @@ function ProfitReflectStage({
   const t = useTranslations();
   return (
     <div className="mt-sm">
-      <p className={isExplorer ? "rounded-sm bg-fog p-sm text-lg font-bold text-ink/80" : "rounded-sm bg-fog p-sm text-sm text-ink/80"}>
+      {!isExplorer && <p className="rounded-sm bg-fog p-sm text-sm text-ink/80">
         {t("entrepreneurQuest.simulator.formulaReminder")}
-      </p>
+      </p>}
       {run === null ? (
         <p className={isExplorer ? "mt-sm text-lg font-bold text-ink/70" : "mt-sm text-base text-ink/70"}>
           {t("entrepreneurQuest.stages.calculate-your-profit.noRunYetHint")}
@@ -999,12 +999,18 @@ function ProfitReflectStage({
   );
 }
 
-/** Explorer-only: shows "money coming in" and "money going out" as two
- * rows of Coin icons side by side (never a bare subtraction a
- * non-reading child would have to compute), plus the formatted profit
- * figure for anyone using read-aloud/a screen reader. Capped at 20
- * coins per row purely for layout - amounts above that still show
- * correctly via the "+N" overflow label and the formatted totals. */
+const profitMatchCopy: Record<Locale, readonly [string, string]> = {
+  en: ["Match sales coins to the cost", "Show both piles again"],
+  ro: ["Acoperă costul cu monedele din vânzări", "Arată din nou ambele grămezi"],
+  es: ["Cubre el coste con las monedas de las ventas", "Vuelve a mostrar los dos montones"],
+  fr: ["Couvre le coût avec les pièces des ventes", "Remontre les deux tas"],
+  de: ["Decke die Kosten mit den Münzen aus den Verkäufen", "Zeig die beiden Stapel wieder"],
+  it: ["Copri il costo con le monete delle vendite", "Mostra di nuovo i due mucchietti"],
+  pt: ["Cobre o custo com as moedas das vendas", "Volta a mostrar os dois montes"],
+  nl: ["Betaal de kosten met de munten uit de verkoop", "Toon beide stapels opnieuw"],
+  pl: ["Pokryj koszty monetami ze sprzedaży", "Pokaż ponownie oba stosy"],
+};
+
 function CoinPileComparison({
   revenueMinorUnits,
   costsMinorUnits,
@@ -1017,32 +1023,64 @@ function CoinPileComparison({
   uiLocale: string;
 }) {
   const t = useTranslations();
+  const [matched, setMatched] = useState(false);
   const coinStep = toMinorUnits(1, currencyCode) || 1;
-  const maxDisplayedCoins = 20;
-  const pile = (amountMinorUnits: number) => Math.max(0, Math.round(amountMinorUnits / coinStep));
-  const revenueCoins = pile(revenueMinorUnits);
-  const costsCoins = pile(costsMinorUnits);
+  const amount = (minor: number) => formatCurrency(minor, currencyCode, uiLocale);
+  const profit = revenueMinorUnits - costsMinorUnits;
+  const covered = Math.min(revenueMinorUnits, costsMinorUnits);
+  const remaining = Math.abs(profit);
+  const cue = profit < 0 ? "↓" : profit === 0 ? "=" : "↑";
+  const [match, showAgain] = profitMatchCopy[uiLocale as Locale] ?? profitMatchCopy.en;
+  const moneyIn = t("entrepreneurQuest.stages.calculate-your-profit.moneyInLabel");
+  const moneyOut = t("entrepreneurQuest.stages.calculate-your-profit.moneyOutLabel");
+  const left = t("entrepreneurQuest.stages.calculate-your-profit.leftOverLabel");
+  const speech = matched ? `${left} ${amount(profit)}. ${showAgain}` : `${moneyIn} ${amount(revenueMinorUnits)}. ${moneyOut} ${amount(costsMinorUnits)}. ${match}`;
+
+  function coins(minor: number) {
+    const whole = Math.floor(minor / coinStep);
+    const fraction = minor % coinStep;
+    return (
+      <div className="mt-2xs flex flex-wrap items-center gap-3xs" aria-hidden="true" data-profit-coins={whole}>
+        {Array.from({length:Math.min(whole, 20)}).map((_, index) => <Coin key={index} size="sm" />)}
+        {whole > 20 && <span className="font-bold">+{whole - 20}</span>}
+        {fraction > 0 && <span data-profit-fraction={fraction} className="rounded-full border border-ink/20 bg-white px-2">{amount(fraction)}</span>}
+      </div>
+    );
+  }
 
   return (
-    <div className="mt-sm grid gap-sm sm:grid-cols-2">
-      <div className="rounded-md border border-teal/30 bg-teal/5 p-sm">
-        <p className="text-base font-bold text-ink">{t("entrepreneurQuest.stages.calculate-your-profit.moneyInLabel")}</p>
-        <div className="mt-2xs flex flex-wrap gap-3xs" aria-hidden="true">
-          {Array.from({ length: Math.min(revenueCoins, maxDisplayedCoins) }).map((_, i) => <Coin key={i} size="sm" />)}
-          {revenueCoins > maxDisplayedCoins && <span className="text-lg font-bold">+{revenueCoins - maxDisplayedCoins}</span>}
-        </div>
-        <p className="mt-2xs text-lg font-bold text-teal-text">{formatCurrency(revenueMinorUnits, currencyCode, uiLocale)}</p>
+    <div className="mt-sm grid gap-sm sm:grid-cols-2" data-explorer-profit>
+      <div className="min-w-0 rounded-md border border-teal/30 bg-teal/5 p-sm">
+        <p className="text-base font-bold text-ink"><span aria-hidden="true">🏷️ → 👛 </span><span>{moneyIn}</span></p>
+        {coins(revenueMinorUnits)}
+        <p className="mt-2xs break-words text-lg font-bold text-teal-text">{amount(revenueMinorUnits)}</p>
       </div>
-      <div className="rounded-md border border-coral/30 bg-coral/5 p-sm">
-        <p className="text-base font-bold text-ink">{t("entrepreneurQuest.stages.calculate-your-profit.moneyOutLabel")}</p>
-        <div className="mt-2xs flex flex-wrap gap-3xs" aria-hidden="true">
-          {Array.from({ length: Math.min(costsCoins, maxDisplayedCoins) }).map((_, i) => <Coin key={i} size="sm" />)}
-          {costsCoins > maxDisplayedCoins && <span className="text-lg font-bold">+{costsCoins - maxDisplayedCoins}</span>}
-        </div>
-        <p className="mt-2xs text-lg font-bold text-ink">{formatCurrency(costsMinorUnits, currencyCode, uiLocale)}</p>
+      <div className="min-w-0 rounded-md border border-coral/30 bg-coral/5 p-sm">
+        <p className="text-base font-bold text-ink"><span aria-hidden="true">👛 → 📦 </span><span>{moneyOut}</span></p>
+        {coins(costsMinorUnits)}
+        <p className="mt-2xs break-words text-lg font-bold text-ink">{amount(costsMinorUnits)}</p>
       </div>
-      <p className="sm:col-span-2 mt-2xs text-center text-xl font-bold text-teal-text">
-        {t("entrepreneurQuest.stages.calculate-your-profit.leftOverLabel")} {formatCurrency(revenueMinorUnits - costsMinorUnits, currencyCode, uiLocale)}
+      <div className="flex flex-wrap items-center justify-center gap-2 sm:col-span-2">
+        <button type="button" aria-label={matched ? showAgain : match} aria-expanded={matched} data-profit-match
+          className="min-h-14 rounded-xl border-2 border-teal bg-cream px-4 text-2xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-teal"
+          onClick={() => setMatched(value => !value)}>
+          <span aria-hidden="true">{matched ? "↻" : "🪙 → 📦"}</span>
+        </button>
+        <ReadAloudButton text={speech} uiLocale={explorerSpeechLang()} />
+      </div>
+      {matched && (
+        <div className="grid min-w-0 gap-2 rounded-lg border border-teal/30 bg-white p-3 sm:col-span-2" data-profit-result>
+          <div className="break-words" data-profit-covered={covered} aria-label={`${moneyOut} ${amount(covered)}`}>
+            <span aria-hidden="true">🪙 → 📦 ✓ </span>{amount(covered)}
+          </div>
+          <div className="min-w-0" data-profit-remainder={profit}>
+            <span aria-hidden="true" className="text-2xl">{cue} {profit < 0 ? "📦" : "👛"}</span>
+            {coins(remaining)}
+          </div>
+        </div>
+      )}
+      <p className="mt-2xs break-words text-center text-xl font-bold text-teal-text sm:col-span-2">
+        {left} {amount(profit)}
       </p>
     </div>
   );
