@@ -46,13 +46,9 @@ export default function DiscoveryExperience({presentation}:{presentation:Discove
   </>}
   {note&&<section className="mt-6 rounded-xl border border-teal/20 bg-fog p-4"><label htmlFor="discovery-level" className="font-bold">{ui.chooseChallenge}</label><select id="discovery-level" value={level} onChange={e=>{stop();setLevel(Number(e.target.value));setAnswer(null)}} className="ml-3 min-h-12 max-w-full rounded-lg border border-ink/30 bg-white p-2"><option value={0}>Explorer (6–8)</option><option value={1}>Builder (9–11)</option><option value={2}>Strategist (12–14)</option></select>{!isExplorerPayment&&<><p className="mt-2 text-sm">{guide.levels}</p><p className="mt-3" aria-live="polite">{note.challenges[level]}</p></>}</section>}
   {isExplorerPayment&&<section className="mt-6" aria-label={ui.challenge}>
-    <ExplorerMuseumPayment locale={locale}>
-      <button type="button" disabled={!ready} onClick={mark} data-museum-save
-        className="min-h-12 rounded-xl bg-teal px-5 py-3 font-semibold text-white">
-        {complete(item.slug)?saveFailed?ui.completedAgain:ui.saved:ui.mark}
-      </button>
-      {saveFailed&&<p role="status">{ui.saveFailed}</p>}
-    </ExplorerMuseumPayment>
+    <ExplorerMuseumPayment locale={locale} ready={ready} saved={complete(item.slug) && !saveFailed}
+      saveLabel={complete(item.slug) ? saveFailed ? ui.completedAgain : ui.saved : ui.mark}
+      saveError={saveFailed ? ui.saveFailed : ""} onSave={mark} />
   </section>}
   {!isExplorerPayment&&assessment&&(kind==="museum"||("pages" in item&&page===item.pages.length-1))&&<section className="mt-9 border-t pt-7" aria-label={ui.challenge}><h2 className="text-xl">{ui.challenge}</h2><fieldset className="mt-3"><legend className="text-lg">{assessment.question}</legend><div className="mt-4 grid gap-3">{assessment.answers.map((label,i)=><button key={label} type="button" aria-pressed={answer===i} onClick={()=>setAnswer(i)} className={`min-h-12 rounded-xl border-2 p-4 text-left ${answer===i?"border-teal bg-teal/10":"border-ink/20"}`}>{label}</button>)}</div></fieldset><p role="status" className="mt-4">{answer!==null?(answer===assessment.correct?`${reader.correct} ${assessment.explanation}`:ui.retry):""}</p>{answer===assessment.correct&&<button type="button" disabled={!ready} onClick={mark} className="mt-4 min-h-12 rounded-xl bg-teal px-5 py-3 font-semibold text-white">{complete(item.slug)?saveFailed?ui.completedAgain:ui.saved:ui.mark}</button>}<p role="status" className="mt-2 text-sm">{saveFailed?ui.saveFailed:""}</p></section>}
   {note?.sources&&<details className="mt-6 rounded-xl border border-ink/20 p-4"><summary className="min-h-11 cursor-pointer py-2 font-bold">{ui.sources}</summary><ul className="mt-3 space-y-2">{note.sources.map(source=><li key={source.url}><a className="inline-block min-h-11 py-2 text-teal-text underline" href={source.url} rel="noreferrer">{source.title}</a></li>)}</ul></details>}
