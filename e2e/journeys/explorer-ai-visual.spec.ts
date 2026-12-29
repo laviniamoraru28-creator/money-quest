@@ -34,7 +34,10 @@ for(const [localeIndex,locale] of LOCALES.entries()){
   await final.getByRole("button",{name:explorerAiCopy[locale].share,exact:true}).click();
   await final.locator("button").filter({hasText:"🏠"}).click();
   await final.getByRole("button",{name:explorerAiCopy[locale].keepPrivate,exact:true}).click();
-  await expect(final.getByRole("status")).toContainText(explorerAiCopy[locale].correct);
+  // Scoped off the Listen-unsupported notice, which now shares this
+  // container's role=status with the stage's own feedback (read-aloud-coverage.spec.ts).
+  const feedback=final.getByRole("status").filter({hasNotText:/Listen isn.t available in this browser/});
+  await expect(feedback).toContainText(explorerAiCopy[locale].correct);
   await expect(final.locator('input, textarea, [contenteditable="true"]')).toHaveCount(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  });

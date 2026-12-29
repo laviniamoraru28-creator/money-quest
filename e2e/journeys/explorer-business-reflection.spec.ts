@@ -29,7 +29,9 @@ for(const [localeIndex,locale] of LOCALES.entries())test(`${locale}: Explorer bu
  const problem=page.locator('[data-explorer-reflection="find-a-problem"]');
  await expect(problem.locator('input,textarea,[contenteditable="true"]')).toHaveCount(0);
  await expect(problem.getByRole("button",{name:currentChoices["find-a-problem"][2].label,exact:true})).toHaveAttribute("aria-pressed","true");
- await expect(problem.getByRole("status")).toHaveText(currentChoices["find-a-problem"][2].label);
+ // Scoped off the Listen-unsupported notice, which now shares this
+ // container's role=status with the stage's own selection feedback.
+ await expect(problem.getByRole("status").filter({hasNotText:/Listen isn.t available in this browser/})).toHaveText(currentChoices["find-a-problem"][2].label);
  const problemChoice=problem.locator("[data-visual-choice]").first();
  await problemChoice.focus();await problemChoice.press("Enter");
  await expect(problemChoice).toHaveAttribute("aria-pressed","true");
@@ -38,7 +40,7 @@ for(const [localeIndex,locale] of LOCALES.entries())test(`${locale}: Explorer bu
  const idea=page.locator('[data-explorer-reflection="create-an-idea"]');
  await expect(idea.locator('input,textarea,[contenteditable="true"]')).toHaveCount(0);
  await expect(idea.getByRole("button",{name:currentChoices["create-an-idea"][0].label,exact:true})).toHaveAttribute("aria-pressed","true");
- await expect(idea.getByRole("status")).toHaveText(currentChoices["create-an-idea"][0].label);
+ await expect(idea.getByRole("status").filter({hasNotText:/Listen isn.t available in this browser/})).toHaveText(currentChoices["create-an-idea"][0].label);
  await idea.locator("[data-visual-choice]").nth(1).click();
  await idea.locator("[data-explorer-reflection-continue]").click();
  const firstDecisions=await page.evaluate(()=>JSON.parse(localStorage.getItem("moneyquest_entrepreneur_quest_v1")!).byBand.explorer);
@@ -54,7 +56,7 @@ for(const [localeIndex,locale] of LOCALES.entries())test(`${locale}: Explorer bu
  const name=page.locator('[data-explorer-reflection="name-your-business"]');
  await expect(name.locator('input,textarea,[contenteditable="true"]')).toHaveCount(0);
  await expect(name.getByRole("button",{name:currentChoices["name-your-business"][1].label,exact:true})).toHaveAttribute("aria-pressed","true");
- await expect(name.getByRole("status")).toHaveText(currentChoices["name-your-business"][1].label);
+ await expect(name.getByRole("status").filter({hasNotText:/Listen isn.t available in this browser/})).toHaveText(currentChoices["name-your-business"][1].label);
  await name.locator("[data-visual-choice]").nth(2).click();
  await name.locator("[data-explorer-reflection-continue]").click();
  await expect(page.locator('[data-explorer-reflection="name-your-business"]')).toHaveCount(0);

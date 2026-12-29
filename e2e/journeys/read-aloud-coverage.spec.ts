@@ -71,8 +71,9 @@ test("LessonAssistant's own Listen control is replaced by a quiet explanation, n
     return route.fulfill({ json: { answer: { text: "mock answer", challenge: null }, followUp: "mock" } });
   });
   await page.goto(`/en/play/world/${builderLesson.worldId}/lesson/${builderLesson.id}`);
+  const help = page.locator("[data-universal-help]");
+  await help.getByRole("button", { name: "Help", exact: true }).click();
   const assistant = page.locator("[data-lesson-assistant]");
-  await assistant.getByRole("button", { name: "AI lesson helper" }).click();
   await expect(assistant.getByRole("button", { name: "Listen", exact: true })).toHaveCount(0);
   await expect(assistant.getByRole("status").filter({ hasText: /Listen isn.t available in this browser/ })).toBeVisible();
 });
