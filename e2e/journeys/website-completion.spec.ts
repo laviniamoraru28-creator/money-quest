@@ -1,5 +1,6 @@
 import {test,expect} from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import {LOCALES} from "../../src/i18n/config";
 import {museumRooms,libraryBooks} from "../../src/content/discovery";
 import {publicOriginalBooks} from "../../src/content/library-publication";
 import {labTaskAtLevel} from "../../src/content/lab-age-variants";
@@ -79,4 +80,49 @@ test("keyboard settings and synchronized focus mode",async({page})=>{
 
 test("picture choices fit at 320px without horizontal scrolling",async({page})=>{
  await page.setViewportSize({width:320,height:800});await page.goto("/en/inclusive-learning");await expect(page.getByRole("heading",{name:"Meet money and ways to pay",exact:true})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth)).toBe(false);
+});
+
+
+for (const locale of LOCALES) {
+  test(`${locale} Future Money Lab Explorer practices paying by card at 320 px`, async ({page}) => {
+    await page.setViewportSize({width: 320, height: 760});
+    await page.goto(`/${locale}/museum/future-money`);
+    const activity = page.locator("[data-explorer-museum-payment]");
+    const balance = activity.locator("[data-museum-play-balance]");
+    const pay = activity.locator("[data-museum-pay]");
+    const save = activity.locator("[data-museum-save]");
+
+    await expect(page.locator("main fieldset")).toHaveCount(0);
+    await expect(balance).toHaveText("5");
+    await expect(save).toHaveCount(0);
+    await pay.focus();
+    await page.keyboard.press("Enter");
+    await expect(balance).toHaveText("3");
+    await expect(pay).toBeDisabled();
+    await save.click();
+    const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("money-quest-discovery-v1") ?? "[]"));
+    await expect.poll(saved).toEqual(["museum:future-money"]);
+
+    await activity.locator("[data-museum-payment-retry]").click();
+    await expect(balance).toHaveText("5");
+    await pay.click();
+    await expect(balance).toHaveText("3");
+    await save.click();
+    await page.reload();
+    await expect(balance).toHaveText("5");
+    await expect.poll(saved).toEqual(["museum:future-money"]);
+  });
+}
+
+test("Future Money Lab retains age-specific assessments for Builder and Strategist", async ({page}) => {
+  await page.goto("/en/museum/future-money");
+  const level = page.locator("#discovery-level");
+  for (const value of ["1", "2"]) {
+    await level.selectOption(value);
+    await expect(page.locator("main fieldset button")).toHaveCount(3);
+    await expect(page.locator("[data-explorer-museum-payment]")).toHaveCount(0);
+  }
+  await level.selectOption("0");
+  await expect(page.locator("[data-explorer-museum-payment]")).toBeVisible();
+  await expect(page.locator("main fieldset")).toHaveCount(0);
 });
