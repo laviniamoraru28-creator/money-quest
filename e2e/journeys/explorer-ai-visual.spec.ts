@@ -1,9 +1,11 @@
 import {expect,test} from "@playwright/test";
+import {readFileSync} from "node:fs";
 import {LOCALES} from "../../src/i18n/config";
 import {createDefaultState} from "../../src/lib/local-progress/state";
 import {explorerAiCopy} from "../../src/content/explorer-ai-copy";
 
 const widths=[320,390,768] as const;
+const messagesByLocale=Object.fromEntries(LOCALES.map(locale=>[locale,JSON.parse(readFileSync(`messages/${locale}.json`,"utf8"))]));
 
 for(const [localeIndex,locale] of LOCALES.entries()){
  test(`${locale}: AI Explorer is practical, visual and literacy-optional`,async({page},testInfo)=>{
@@ -36,7 +38,9 @@ for(const [localeIndex,locale] of LOCALES.entries()){
   await final.getByRole("button",{name:explorerAiCopy[locale].keepPrivate,exact:true}).click();
   // Scoped off the Listen-unsupported notice, which now shares this
   // container's role=status with the stage's own feedback (read-aloud-coverage.spec.ts).
-  const feedback=final.getByRole("status").filter({hasNotText:/Listen isn.t available in this browser/});
+  // Filtered by the actual localized copy, not an English-only pattern.
+  const unsupportedNotice=messagesByLocale[locale].a11y.readAloudUnsupportedLabel as string;
+  const feedback=final.getByRole("status").filter({hasNotText:unsupportedNotice});
   await expect(feedback).toContainText(explorerAiCopy[locale].correct);
   await expect(final.locator('input, textarea, [contenteditable="true"]')).toHaveCount(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

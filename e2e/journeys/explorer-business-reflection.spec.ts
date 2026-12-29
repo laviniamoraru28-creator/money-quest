@@ -1,4 +1,5 @@
 import {expect,test} from "@playwright/test";
+import {readFileSync} from "node:fs";
 import {LOCALES} from "../../src/i18n/config";
 import {createDefaultState as createLocalProgress} from "../../src/lib/local-progress/state";
 import {createDefaultState as createEntrepreneurState} from "../../src/lib/entrepreneur-quest/state";
@@ -8,6 +9,7 @@ import {EQ_STAGES} from "../../src/content/entrepreneur-quest/structures";
 import {explorerBusinessReflection} from "../../src/content/explorer-business-reflection";
 
 const widths=[320,390,768] as const;
+const messagesByLocale=Object.fromEntries(LOCALES.map(locale=>[locale,JSON.parse(readFileSync(`messages/${locale}.json`,"utf8"))]));
 
 for(const [localeIndex,locale] of LOCALES.entries())test(`${locale}: Explorer builds the first business decisions without typing`,async({page},testInfo)=>{
  test.skip(testInfo.project.name!=="desktop-chrome");
@@ -17,6 +19,9 @@ for(const [localeIndex,locale] of LOCALES.entries())test(`${locale}: Explorer bu
  const savedLocale=locale==="en"?"ro":"en";
  const previousChoices=explorerBusinessReflection[savedLocale].choices;
  const currentChoices=explorerBusinessReflection[locale].choices;
+ // Localized, not English-only: ReadAloudButton's unsupported-speech
+ // notice shares role=status with each stage's own selection feedback.
+ const unsupportedNotice=messagesByLocale[locale].a11y.readAloudUnsupportedLabel as string;
  initial.business.problem=previousChoices["find-a-problem"][2].label;
  initial.business.ideaDescription=previousChoices["create-an-idea"][0].label;
  await page.addInitScript(([progress,eq])=>{
@@ -31,7 +36,7 @@ for(const [localeIndex,locale] of LOCALES.entries())test(`${locale}: Explorer bu
  await expect(problem.getByRole("button",{name:currentChoices["find-a-problem"][2].label,exact:true})).toHaveAttribute("aria-pressed","true");
  // Scoped off the Listen-unsupported notice, which now shares this
  // container's role=status with the stage's own selection feedback.
- await expect(problem.getByRole("status").filter({hasNotText:/Listen isn.t available in this browser/})).toHaveText(currentChoices["find-a-problem"][2].label);
+ await expect(problem.getByRole("status").filter({hasNotText:unsupportedNotice})).toHaveText(currentChoices["find-a-problem"][2].label);
  const problemChoice=problem.locator("[data-visual-choice]").first();
  await problemChoice.focus();await problemChoice.press("Enter");
  await expect(problemChoice).toHaveAttribute("aria-pressed","true");
@@ -40,7 +45,7 @@ for(const [localeIndex,locale] of LOCALES.entries())test(`${locale}: Explorer bu
  const idea=page.locator('[data-explorer-reflection="create-an-idea"]');
  await expect(idea.locator('input,textarea,[contenteditable="true"]')).toHaveCount(0);
  await expect(idea.getByRole("button",{name:currentChoices["create-an-idea"][0].label,exact:true})).toHaveAttribute("aria-pressed","true");
- await expect(idea.getByRole("status").filter({hasNotText:/Listen isn.t available in this browser/})).toHaveText(currentChoices["create-an-idea"][0].label);
+ await expect(idea.getByRole("status").filter({hasNotText:unsupportedNotice})).toHaveText(currentChoices["create-an-idea"][0].label);
  await idea.locator("[data-visual-choice]").nth(1).click();
  await idea.locator("[data-explorer-reflection-continue]").click();
  const firstDecisions=await page.evaluate(()=>JSON.parse(localStorage.getItem("moneyquest_entrepreneur_quest_v1")!).byBand.explorer);
@@ -56,7 +61,7 @@ for(const [localeIndex,locale] of LOCALES.entries())test(`${locale}: Explorer bu
  const name=page.locator('[data-explorer-reflection="name-your-business"]');
  await expect(name.locator('input,textarea,[contenteditable="true"]')).toHaveCount(0);
  await expect(name.getByRole("button",{name:currentChoices["name-your-business"][1].label,exact:true})).toHaveAttribute("aria-pressed","true");
- await expect(name.getByRole("status").filter({hasNotText:/Listen isn.t available in this browser/})).toHaveText(currentChoices["name-your-business"][1].label);
+ await expect(name.getByRole("status").filter({hasNotText:unsupportedNotice})).toHaveText(currentChoices["name-your-business"][1].label);
  await name.locator("[data-visual-choice]").nth(2).click();
  await name.locator("[data-explorer-reflection-continue]").click();
  await expect(page.locator('[data-explorer-reflection="name-your-business"]')).toHaveCount(0);
