@@ -1,5 +1,6 @@
 import {openBuilderTask} from '../fixtures/builder-scenes';
 import {test,expect,type Page} from '@playwright/test';
+import {explorerBusinessReflection} from '../../src/content/explorer-business-reflection';
 import {LOCALES} from '../../src/i18n/config';
 import AxeBuilder from '@axe-core/playwright';
 import {createDefaultState as createLocalProgressDefault} from '../../src/lib/local-progress/state';
@@ -73,6 +74,7 @@ test('Explorer sees money-in/money-out coin piles for Calculate Your Profit, not
  await expect(page.getByText('Money going out', {exact: true})).toBeVisible();
  await expect(page.getByText('£16.00', {exact: true})).toBeVisible();
  await expect(page.getByText('£8.00', {exact: true})).toBeVisible();
+ await page.locator('[data-profit-match]').click();
  await expect(page.getByText("What's left: £8.00", {exact: true})).toBeVisible();
 });
 
@@ -247,6 +249,7 @@ for (const locale of LOCALES) test(`${locale}: Explorer compares a shop price wi
 });
 
 for (const locale of LOCALES) test(`${locale}: Explorer matches sales coins to costs without rounding`, async ({page}) => {
+ test.setTimeout(60_000);
  const stage = EQ_STAGES.find(({id}) => id === 'calculate-your-profit')!;
  const state = createDefaultState();
  state.completedStageIds = EQ_STAGES.filter(({order}) => order < stage.order).map(({id}) => id);
@@ -255,7 +258,7 @@ for (const locale of LOCALES) test(`${locale}: Explorer matches sales coins to c
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.addInitScript(() => Object.defineProperty(window,'speechSynthesis',{value:undefined}));
  await page.goto(`/${locale}/entrepreneur-quest/build`);
- for (const [sales,cost,profit,cue] of [[650,500,150,'↑'],[350,500,-150,'↓'],[450,450,0,'=']] as const) {
+ for (const [sales,cost,profit,cue] of [[500,300,200,'↑'],[300,300,0,'='],[200,300,-100,'↓'],[0,300,-300,'↓'],[650,500,150,'↑'],[350,500,-150,'↓'],[0,0,0,'=']] as const) {
   state.latestSimulatorRun = {
    startingMoneyMinorUnits:5000,materialsMinorUnits:0,packagingMinorUnits:0,advertisingMinorUnits:0,savedAsideMinorUnits:0,
    unitsMade:10,unitsSold:8,salesMinorUnits:sales,costsMinorUnits:cost,profitMinorUnits:profit,remainingMoneyMinorUnits:5000+profit,
@@ -270,13 +273,56 @@ for (const locale of LOCALES) test(`${locale}: Explorer matches sales coins to c
   await expect(view.locator('[data-profit-result]')).toHaveCount(0);
   await match.press('Enter');
   await expect(match).toHaveAttribute('aria-expanded','true');
-  await expect(view.locator(`[data-profit-covered="${Math.min(sales,cost)}"]`)).toBeVisible();
+  const covered = view.locator(`[data-profit-covered="${Math.min(sales,cost)}"]`);
+  await expect(covered).toBeVisible();
+  await expect(covered.locator('[data-profit-paid]')).toHaveCount(cost > 0 && profit >= 0 ? 1 : 0);
+  await expect(covered.locator('[data-profit-slots="filled"]')).toHaveAttribute('data-profit-coins',String(Math.floor(Math.min(sales,cost)/100)));
   const result = view.locator(`[data-profit-remainder="${profit}"]`);
   await expect(result).toContainText(cue);
   await expect(result.locator('[data-profit-coins]')).toHaveAttribute('data-profit-coins',String(Math.floor(Math.abs(profit)/100)));
-  await expect(result.locator('[data-profit-fraction="50"]')).toHaveCount(profit === 0 ? 0 : 1);
+  await expect(result.locator('[data-profit-coins]')).toHaveAttribute('data-profit-slots',profit < 0 ? 'missing' : 'filled');
+  await expect(result.locator('[data-profit-fraction="50"]')).toHaveCount(Math.abs(profit) % 100 === 50 ? 1 : 0);
   await match.click();
   await expect(view.locator('[data-profit-result]')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
  }
+});
+
+for (const locale of LOCALES) test(`${locale}: Explorer reconfirms the pictured product after changing its category`, async ({page}) => {
+ const stage = EQ_STAGES.find(({id}) => id === 'choose-your-product')!;
+ const savedLocale = locale === 'en' ? 'ro' : 'en';
+ const savedIdea = explorerBusinessReflection[savedLocale].choices['create-an-idea'][0];
+ const localIdea = explorerBusinessReflection[locale].choices['create-an-idea'][0];
+ await seedAtStage(page,'explorer',stage.order,savedIdea.label);
+ await page.addInitScript(() => Object.defineProperty(window,'speechSynthesis',{value:undefined}));
+ await page.setViewportSize({width:320,height:760});
+ await page.goto(`/${locale}/entrepreneur-quest/build`);
+ const view = page.locator('[data-explorer-product]');
+ const category = (icon: string) => view.getByRole('button').filter({hasText:icon});
+ const confirm = view.locator('[data-explorer-product-confirm]');
+ const save = view.locator('[data-explorer-product-save]');
+
+ await expect(view.locator('input,textarea')).toHaveCount(0);
+ await category('🍔').press('Enter');
+ await expect(confirm.locator('[data-product-picture]')).toHaveText(savedIdea.icon);
+ await expect(confirm).toHaveAccessibleName(localIdea.label);
+ await expect(confirm).toContainText(localIdea.label);
+ await expect(save).toBeDisabled();
+ await confirm.press('Enter');
+ await expect(save).toBeEnabled();
+ await page.reload();
+ await expect(confirm).toHaveAccessibleName(localIdea.label);
+ await expect(save).toBeEnabled();
+ await category('🎨').first().click();
+ await expect(confirm).toHaveAttribute('aria-pressed','false');
+ await expect(save).toBeDisabled();
+ await page.reload();
+ await expect(save).toBeDisabled();
+ await confirm.press('Enter');
+ await save.press('Enter');
+ await expect(view).toHaveCount(0);
+ const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('moneyquest_entrepreneur_quest_v1')!).byBand.explorer);
+ expect(saved.business.productCategory).toBe('art');
+ expect(saved.business.productDescription).toBe(savedIdea.label);
+ expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
 });

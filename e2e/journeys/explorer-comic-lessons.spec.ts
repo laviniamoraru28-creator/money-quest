@@ -157,14 +157,30 @@ for (const locale of LOCALES) {
   });
 }
 
-for (const locale of ['en', 'ro'] as const) {
-  test(`${locale}/explorer money_basics completes cash, shopping, change and reward without duplicate screens`, async ({page}) => {
+for (const locale of LOCALES) {
+  test(`${locale}/explorer money_basics completes cash, shopping, change and earns one reward even on replay`, async ({page}) => {
+    await page.setViewportSize({width: 320, height: 760});
     const lesson = explorerLessons.find((item) => item.topicId === 'money_basics')!;
-    await page.addInitScript((state) => localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(state)), progress('explorer'));
+    const key = 'moneyquest_local_progress_v1';
+    await page.addInitScript(({key, state}) => {
+      if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(state));
+    }, {key, state: progress('explorer')});
     await page.goto(`/${locale}/play/world/coin-cove/lesson/${lesson.id}`);
 
+    const saved = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)!), key);
+    const before = await saved();
     await expect(page.locator('[data-explorer-comic-lesson]')).toHaveCount(0);
     await completeExplorerMoneyBasics(page, locale);
     await expect(page.locator('[data-mission-result]')).toBeVisible();
+    await expect.poll(async () => (await saved()).walletBalanceMinorUnits).toBeGreaterThan(before.walletBalanceMinorUnits);
+    const earned = await saved();
+    expect(earned.completedActivityIds).toEqual([lesson.id]);
+
+    await page.reload();
+    await completeExplorerMoneyBasics(page, locale);
+    await expect(page.locator('[data-mission-result]')).toBeVisible();
+    const replayed = await saved();
+    expect(replayed.walletBalanceMinorUnits).toBe(earned.walletBalanceMinorUnits);
+    expect(replayed.completedActivityIds).toEqual(earned.completedActivityIds);
   });
 }
