@@ -40,7 +40,7 @@ test("every Museum room keeps a representative image and accessible description"
   await image.scrollIntoViewIfNeeded();
   await expect.poll(()=>image.evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth>0)).toBe(true);
   await expect(image).toHaveAttribute("alt",museumMedia[room.slug]!.alt.en);
-  await expect(page.getByRole("heading",{name:"Discovery challenge",exact:true})).toBeVisible();
+  await expect(page.getByRole("region",{name:"Discovery challenge",exact:true})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
  }
  await page.screenshot({path:test.info().outputPath("museum-realistic-illustration.png"),fullPage:true});

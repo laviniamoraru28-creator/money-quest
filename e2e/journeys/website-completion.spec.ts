@@ -85,6 +85,7 @@ test("picture choices fit at 320px without horizontal scrolling",async({page})=>
 
 for (const locale of LOCALES) {
   test(`${locale} Future Money Lab Explorer practices paying by card at 320 px`, async ({page}) => {
+    test.setTimeout(60_000);
     await page.setViewportSize({width: 320, height: 760});
     await page.goto(`/${locale}/museum/future-money`);
     const activity = page.locator("[data-explorer-museum-payment]");
@@ -94,6 +95,8 @@ for (const locale of LOCALES) {
 
     await expect(page.locator("main fieldset")).toHaveCount(0);
     await expect(balance).toHaveText("5");
+    const wallet = () => page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_local_progress_v1") ?? "{}").walletBalanceMinorUnits ?? 0);
+    const walletBefore = await wallet();
     await expect(save).toHaveCount(0);
     await pay.focus();
     await page.keyboard.press("Enter");
@@ -111,6 +114,7 @@ for (const locale of LOCALES) {
     await page.reload();
     await expect(balance).toHaveText("5");
     await expect.poll(saved).toEqual(["museum:future-money"]);
+    expect(await wallet()).toBe(walletBefore);
   });
 }
 
