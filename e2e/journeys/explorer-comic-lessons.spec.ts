@@ -157,8 +157,9 @@ for (const locale of LOCALES) {
   });
 }
 
-for (const locale of ['en', 'ro'] as const) {
+for (const locale of LOCALES) {
   test(`${locale}/explorer money_basics completes cash, shopping, change and reward without duplicate screens`, async ({page}) => {
+    await page.setViewportSize({width: 320, height: 760});
     const lesson = explorerLessons.find((item) => item.topicId === 'money_basics')!;
     await page.addInitScript((state) => localStorage.setItem('moneyquest_local_progress_v1', JSON.stringify(state)), progress('explorer'));
     await page.goto(`/${locale}/play/world/coin-cove/lesson/${lesson.id}`);
