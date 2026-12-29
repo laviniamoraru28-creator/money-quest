@@ -13,7 +13,7 @@ import { useLeadershipQuest } from "@/lib/leadership-quest/use-leadership-quest"
 import { isCertificateEligible } from "@/lib/certificates/eligibility";
 import { formatCurrency } from "@/lib/currency/format";
 
-export function RewardsPanel() {
+export function RewardsPanel({ buttonClassName }: { buttonClassName?: string } = {}) {
   const ref = useRef<HTMLDialogElement>(null);
   const locale = useLocale();
   const labels = rewardLabels[locale] ?? rewardLabels.en!;
@@ -30,7 +30,7 @@ export function RewardsPanel() {
     ai: state.completedActivityIds.includes(`ai-quest-${state.ageBand}`),
   };
   return <>
-    <button aria-label={labels[1]} aria-haspopup="dialog" className="grid h-11 w-11 place-items-center rounded-lg border border-gold bg-[#243448] text-xl xl:fixed xl:right-3 xl:top-1/3" onClick={() => ref.current?.showModal()}>🏆</button>
+    <button data-hud-control data-rewards-trigger aria-label={labels[1]} aria-haspopup="dialog" className={buttonClassName ?? "grid h-11 w-11 place-items-center rounded-lg border border-gold bg-[#243448] text-xl xl:fixed xl:right-3 xl:top-1/3"} onClick={() => ref.current?.showModal()}>🏆</button>
     <dialog ref={ref} aria-labelledby="collection-heading" className="fixed inset-y-0 left-auto right-0 m-0 h-[100dvh] max-h-none w-80 max-w-[95vw] overflow-y-auto bg-[#14263e] p-5 text-white backdrop:bg-black/50">
       <div className="flex items-center justify-between gap-2">
         <h2 id="collection-heading" className="font-display text-xl font-bold">{labels[1]}</h2>

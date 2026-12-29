@@ -187,3 +187,42 @@ html[data-high-contrast="true"]:not([data-night-view="true"]) { filter: contrast
 [data-reduced-motion="true"] .mq-coin-fly,
 [data-reduced-motion="true"] .mq-coin-spark,
 [data-reduced-motion="true"] .mq-trophy-reveal {animation:none!important}
+
+
+/* Stars appear briefly and earned trophies travel toward the persistent
+   collection control. The effect never captures input and becomes a static
+   status card for either OS-level or in-site Reduced Motion. */
+@keyframes mq-reward-flight {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.55); }
+  18% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+  72% { opacity: 1; transform: translate(calc(-50% + var(--reward-x) * .72), calc(-50% + var(--reward-y) * .72)) scale(.9); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--reward-x)), calc(-50% + var(--reward-y))) scale(.55); }
+}
+.mq-reward-flight { animation: mq-reward-flight 1.65s cubic-bezier(.2,.75,.25,1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .mq-reward-flight { animation: none !important; transform: translate(-50%, -50%); }
+}
+[data-reduced-motion="true"] .mq-reward-flight {
+  animation: none !important;
+  transform: translate(-50%, -50%);
+}
+
+
+/* Wallet movement uses the real persistent HUD target. Earned coins travel
+   toward it; successful spending reverses the same path. */
+@keyframes mq-wallet-coin-earn {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.55); }
+  20% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--wallet-x)), calc(-50% + var(--wallet-y))) scale(.55); }
+}
+@keyframes mq-wallet-coin-spend {
+  0% { opacity: 0; transform: translate(calc(-50% + var(--wallet-x)), calc(-50% + var(--wallet-y))) scale(.55); }
+  20% { opacity: 1; transform: translate(calc(-50% + var(--wallet-x) * .82), calc(-50% + var(--wallet-y) * .82)) scale(1.05); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(.55); }
+}
+.mq-wallet-coin-earn { animation: mq-wallet-coin-earn 1.35s ease-in-out both; }
+.mq-wallet-coin-spend { animation: mq-wallet-coin-spend 1.35s ease-in-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .mq-wallet-coin { display: none !important; }
+}
+[data-reduced-motion="true"] .mq-wallet-coin { display: none !important; }
