@@ -6,7 +6,7 @@ Questions surfaced by the 30 November 2026 baseline audit that need the owner's 
 
 ### 1. Lucas & Friends interaction principles (EXP-02)
 The brief asks for interaction principles "inspired by Lucas & Friends without copying protected assets or code." No existing reference to this exists anywhere in the codebase or docs. **Needed**: a concrete description of which specific interaction principles are meant (pacing? reward cadence? visual language?) from whoever has the reference in mind — this audit found nothing to build from and won't guess at a third party's IP boundary.
-**Decision (16 Dec 2026, ChatGPT as delegated PM)**: "Lucas & Friends" means the previously-approved general interaction principles, not any specific third-party asset or script: practical visual action; sorting/matching/building/customizing/simulation as the core verbs; animated reactions to the child's choices; brief audio or demo, never mandatory reading, writing, typing, or speech; tap and keyboard alternatives for every interaction; visible consequences with a retry path; and Money Quest's own cinematic identity throughout (no copying protected expression, assets, or code from any third party). This is a concrete spec to build EXP-02 against — not a reference to a specific external property.
+**Decision (16 Dec 2026, ChatGPT as delegated PM)**: "Lucas & Friends" means the previously-approved general interaction principles, not any specific third-party asset or script: practical visual action; sorting/matching/building/customizing/simulation as the core verbs; animated reactions to the child's choices; brief audio or demo, never mandatory reading, writing, typing, or speech; tap and keyboard alternatives for every interaction; visible consequences with a retry path; and Money Quest's own cinematic identity throughout (no copying protected expression, assets, or code from any third party). This is a concrete spec to build EXP-02 against — not a reference to a specific external property. Applies to every Explorer educational activity, not only Quests; see [mandatory learning rules](OWNER-LEARNING-RULES.md) for the interaction and minimal-text requirements and the Builder animated-comic lesson rule.
 
 ### 2. "Five persistent, customisable virtual businesses" — migration path (EXP-04)
 **Decision (30 Nov 2026): approved — five customisable, persistent Explorer businesses**, across 5 configurable categories (`food`, `service`, `retail`, `digital`, `sustainability`). Infrastructure is built — see `TECHNICAL-CONTRACTS.md` §7.
@@ -44,6 +44,15 @@ This doc's anti-manipulation policy (no gambling mechanics, gentle streak resets
 ### 10. Family Cloud Sync: realistic free-tier backend choice (Phase 4, FCS-01–06)
 Not yet investigated in this pass (correctly deferred — the brief itself says not to start this before a privacy/cost assessment). Once that assessment begins, it needs: a real evaluation of free-tier limits for whatever backend is proposed, a UK GDPR / children's-privacy review, and the owner's explicit sign-off before any schema work. This is listed here as a placeholder so it isn't lost, not as a decision to make now.
 **Decision (16 Dec 2026, ChatGPT as delegated PM)**: confirmed deferred, pending a privacy/security/cost evaluation; local-only remains the default until that evaluation happens and the owner signs off. This confirms rather than changes the prior status — _not due yet, tracked, not pending_.
+
+### 11. Inclusive learning across the existing platform (3 December 2026)
+**Decision: approved.** No separate SEND curriculum. Adopt [Inclusive Learning & Neurodiversity Standard](INCLUSIVE-LEARNING-STANDARD.md), INC-01–12, as a release-plan addendum. Core accessibility and claim verification are release gates; optional enhancements follow the standard's delivery order. Implementation pending; no merge or deployment authorized by this documentation decision.
+
+### 12. Seasonal Adventures (3 December 2026)
+**Decision: approved, deferred until current educational release is verified.** See [Seasonal Adventures](SEASONAL-ADVENTURES.md). Reuse existing reward infrastructure; no new release blocker, no implementation now.
+
+### 13. Unified My Learning Hub and Adventure Passport (3 December 2026)
+**Decision: approved for coordinated implementation.** See [Personal Learning Hub](PERSONAL-LEARNING-HUB.md). Preserve current release priorities and deferred Seasonal Adventures; international missions remain proposals.
 
 ---
 
