@@ -154,6 +154,7 @@ for (const locale of LOCALES) test(`${locale}: Explorer distinguishes unit margi
   const panel = (id: string) => pitch.locator(`[data-pitch-panel="${id}"]`);
   const moneyCue = (id: string) => pitch.locator(`[data-pitch-money-cue="${id}"]`);
   const saved = () => page.evaluate(key => localStorage.getItem(key),key);
+  await expect(pitch.locator('input,textarea,[contenteditable="true"]')).toHaveCount(0);
   const product = pitch.locator('[data-pitch-active="product"]');
   await expect(product).toContainText(usesCatalogueProduct ? localIdea.label : "Paper models");
   if (usesCatalogueProduct) await expect(product).not.toContainText(savedIdea.label);
@@ -161,6 +162,7 @@ for (const locale of LOCALES) test(`${locale}: Explorer distinguishes unit margi
   await expect(panel("product")).toContainText(usesCatalogueProduct ? localIdea.icon : "✂️");
   await expect(pitch.locator("[data-pitch-next-cue]")).toContainText(icon);
   await panel("money").press("Enter");
+  await expect(panel("money")).toHaveAttribute("aria-pressed","true");
   await expect(moneyCue("cost")).toHaveText("👛 → 📦");
   await expect(moneyCue("price")).toHaveText("🏷️ → 👛");
   await expect(moneyCue("unit")).toContainText(cue);
