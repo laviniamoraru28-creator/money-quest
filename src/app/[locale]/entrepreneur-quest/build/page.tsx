@@ -891,7 +891,7 @@ function CoinCountStage({
       <label id="eq-coin-count-label" className={isExplorer ? "text-lg font-bold" : "text-sm font-medium"}>
         {labelText}
       </label>
-      {isExplorer && <ReadAloudButton text={labelText} uiLocale={explorerSpeechLang()} />}
+      <ReadAloudButton text={labelText} uiLocale={explorerSpeechLang()} />
       {helpText && <p className={isExplorer ? "mt-3xs text-base text-ink/70" : "mt-3xs text-xs text-ink/70"}>{helpText}</p>}
 
       <div className="mt-sm grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
@@ -1129,7 +1129,7 @@ function MissionStage({
 
   return (
     <div className="mt-sm" key={eventId}>
-      {isExplorer && <ReadAloudButton text={situation} uiLocale={explorerSpeechLang()} />}
+      <ReadAloudButton text={situation} uiLocale={explorerSpeechLang()} />
       <MissionMechanic
         round={round}
         currencyCode={currencyCode}
