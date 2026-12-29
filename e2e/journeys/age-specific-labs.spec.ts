@@ -18,6 +18,14 @@ for(const locale of LOCALES){
    for(const level of [0,1,2,0]){
     const assessment=view.ageAssessments![level]!;
     await selector.selectOption(String(level));
+    if (room.slug === "future-money" && level === 0) {
+      const payment = article.locator("[data-explorer-museum-payment]");
+      await expect(article.locator("fieldset")).toHaveCount(0);
+      await expect(payment.locator("[data-museum-play-balance]")).toHaveText("5");
+      await payment.locator("[data-museum-pay]").click();
+      await expect(payment.locator("[data-museum-play-balance]")).toHaveText("3");
+      continue;
+    }
     await expect(article.locator("legend")).toHaveText(assessment.question);
     await expect(article.getByRole("button",{pressed:true})).toHaveCount(0);
     await expect(article.getByRole("button",{name:discoveryCopy[locale].mark,exact:true})).toHaveCount(0);

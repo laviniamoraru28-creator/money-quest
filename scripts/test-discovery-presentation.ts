@@ -65,12 +65,22 @@ for(const locale of LOCALES){
    assert.equal(item.quiz.correct,source.quiz.correct);assert.equal(item.quiz.answers.length,3);assert.equal(new Set(item.quiz.answers).size,3);
    assert.deepEqual(note.sources,discoveryNotes[source.slug]!.sources,"Keep canonical bibliography and URLs");
    assert.equal(note.challenges.length,3);assert.equal(new Set(note.challenges).size,3);
-   for(const text of [item.title,ui.allDiscoveries,ui.chooseChallenge,note.challenges[0],readerCopy[locale].larger,laboratoryCopy[locale].hideGuide])assert(html.includes(escape(text)),`${locale}/${source.slug}: ${text}`);
+   const explorerPayment = kind === "museum" && source.slug === "future-money";
+   const expectedLabels = [item.title, ui.allDiscoveries, ui.chooseChallenge, laboratoryCopy[locale].hideGuide];
+   if (!explorerPayment) expectedLabels.push(note.challenges[0]!, readerCopy[locale].larger);
+   for (const text of expectedLabels) assert(html.includes(escape(text)), `${locale}/${source.slug}: ${text}`);
    assert(html.includes(`aria-label="${escape(ui.bookPages)}"`) || html.includes(`aria-label="${escape(ui.challenge)}"`), "Keep labelled activity controls after global navigation replaces duplicate links");
    for(const label of ["Explorer (6–8)","Builder (9–11)","Strategist (12–14)"])assert(html.includes(`>${label}</option>`));
    for(const citation of note.sources??[]){assert(html.includes(escape(citation.title)));assert(html.includes(escape(citation.url)));}
    if("story" in item){
-    for(const text of [item.intro,item.story,item.explanation,item.activity,item.quiz.question,ui.communication])assert(html.includes(escape(text)));
+    if (explorerPayment) {
+     assert(html.includes("data-explorer-museum-payment"));
+     assert(html.includes("data-museum-pay"));
+     assert(!html.includes("<fieldset"));
+     assert(!html.includes(escape(item.quiz.question)));
+    } else {
+     for (const text of [item.intro,item.story,item.explanation,item.activity,item.quiz.question,ui.communication]) assert(html.includes(escape(text)));
+    }
     assert(html.includes(escape(museumMedia[item.slug]!.alt[locale])));
     assert(html.includes(`aria-label="${escape(ui.challenge)}"`));
    }else{
