@@ -4,8 +4,9 @@ import {
   getCompetencyStamps,
   getPortfolioEvidence,
   getHubSummary,
+  getRecommendedNextMission,
 } from "../src/lib/learning-hub/passport";
-import { createDefaultState, applyActivityCompletion } from "../src/lib/local-progress/state";
+import { createDefaultState, applyActivityCompletion, recordLastActivity } from "../src/lib/local-progress/state";
 import type { LocalProgressState } from "../src/lib/local-progress/state";
 import { createDefaultState as createDefaultEntrepreneurQuestState, completeStage, completePitch } from "../src/lib/entrepreneur-quest/state";
 import type { SimulatorRun } from "../src/lib/entrepreneur-quest/state";
@@ -13,6 +14,7 @@ import { createDefaultState as createDefaultLeadershipQuestState, completeMissio
 import { EQ_STAGES } from "../src/content/entrepreneur-quest/structures";
 import { LQ_MISSIONS } from "../src/content/leadership-quest/structures";
 import { requiredCertificateActivities } from "../src/lib/certificates/eligibility";
+import { requiredAiLessons } from "../src/lib/certificates/three-quest-eligibility";
 
 let failures = 0;
 function check(label: string, condition: boolean) {
@@ -156,8 +158,58 @@ function completeAllMoney(state: LocalProgressState, band: "explorer" | "builder
   const summary = getHubSummary(fresh, eq, lq);
   check("fresh profile: hub summary band is null", summary.band === null);
   check("fresh profile: hub summary resume is null", summary.resume === null);
+  check("fresh profile: hub summary recommendedNextMission is null (band unset)", summary.recommendedNextMission === null);
   check("fresh profile: hub summary has zero quest stamps (band unset)", summary.questStamps.length === 0);
   check("fresh profile: hub summary wallet balance matches state", summary.walletBalanceMinorUnits === fresh.walletBalanceMinorUnits);
+}
+
+// --- Recommended next mission: fresh explorer profile starts at Money Quest ---
+{
+  const state = { ...createDefaultState(), ageBand: "explorer" as const };
+  const eq = createDefaultEntrepreneurQuestState();
+  const lq = createDefaultLeadershipQuestState();
+  const next = getRecommendedNextMission(state, eq, lq, "explorer");
+  check("fresh explorer profile: recommended next mission is Money Quest's first required activity", next?.quest === "money" && next?.activityId === requiredCertificateActivities("explorer")[0]);
+}
+
+// --- Recommended next mission: follows `resume`'s quest first, not always quest order ---
+{
+  let state: LocalProgressState = { ...createDefaultState(), ageBand: "builder" };
+  let eq = createDefaultEntrepreneurQuestState();
+  eq = completeStage(eq, EQ_STAGES[0]!.id);
+  state = recordLastActivity(state, "entrepreneur", EQ_STAGES[0]!.id);
+  const lq = createDefaultLeadershipQuestState();
+  const next = getRecommendedNextMission(state, eq, lq, "builder");
+  check("last activity was entrepreneur -> recommendation continues entrepreneur, not money", next?.quest === "entrepreneur" && next?.activityId === EQ_STAGES[1]!.id);
+}
+
+// --- Recommended next mission: falls through to the next quest with something left once the resumed quest is fully done ---
+{
+  let state: LocalProgressState = { ...createDefaultState(), ageBand: "builder" };
+  state = completeAllMoney(state, "builder");
+  let eq = createDefaultEntrepreneurQuestState();
+  for (const stage of EQ_STAGES) eq = completeStage(eq, stage.id);
+  eq = completePitch(eq);
+  eq = { ...eq, latestSimulatorRun: {} as SimulatorRun };
+  state = recordLastActivity(state, "entrepreneur", "create-your-final-pitch");
+  const lq = createDefaultLeadershipQuestState();
+  const next = getRecommendedNextMission(state, eq, lq, "builder");
+  check("money + entrepreneur done -> falls through to leadership (next in fixed order), not money again", next?.quest === "leadership" && next?.activityId === LQ_MISSIONS[0]!.id);
+}
+
+// --- Recommended next mission: null once every quest is genuinely complete for the band ---
+{
+  let state: LocalProgressState = { ...createDefaultState(), ageBand: "builder" };
+  state = completeAllMoney(state, "builder");
+  for (const id of requiredAiLessons("builder")) state = applyActivityCompletion(state, id, true, 0, 0, new Date(), "ai").state;
+  let eq = createDefaultEntrepreneurQuestState();
+  for (const stage of EQ_STAGES) eq = completeStage(eq, stage.id);
+  eq = completePitch(eq);
+  eq = { ...eq, latestSimulatorRun: {} as SimulatorRun };
+  let lq = createDefaultLeadershipQuestState();
+  for (const mission of LQ_MISSIONS) lq = completeMission(lq, mission.id);
+  const next = getRecommendedNextMission(state, eq, lq, "builder");
+  check("every quest complete for this band -> recommendation is null, never fabricated", next === null);
 }
 
 // --- Hub summary: never mutates its inputs (pure, read-only contract) ---
@@ -172,7 +224,8 @@ function completeAllMoney(state: LocalProgressState, band: "explorer" | "builder
   getQuestStamps(before, eq, lq, "explorer");
   getCompetencyStamps(before.completedActivityIds, eq, lq, "explorer");
   getPortfolioEvidence(before, "explorer");
-  check("getHubSummary/getQuestStamps/getCompetencyStamps/getPortfolioEvidence never mutate their inputs", JSON.stringify(before) === snapshot && JSON.stringify(eq) === eqSnapshot && JSON.stringify(lq) === lqSnapshot);
+  getRecommendedNextMission(before, eq, lq, "explorer");
+  check("getHubSummary/getQuestStamps/getCompetencyStamps/getPortfolioEvidence/getRecommendedNextMission never mutate their inputs", JSON.stringify(before) === snapshot && JSON.stringify(eq) === eqSnapshot && JSON.stringify(lq) === lqSnapshot);
 }
 
 if (failures > 0) {
