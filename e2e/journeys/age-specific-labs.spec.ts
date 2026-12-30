@@ -18,6 +18,23 @@ for(const locale of LOCALES){
    for(const level of [0,1,2,0]){
     const assessment=view.ageAssessments![level]!;
     await selector.selectOption(String(level));
+    if (room.slug === "money-through-time" && level === 0) {
+      const timeline = article.locator("[data-explorer-museum-payment-timeline]");
+      await expect(article.locator("fieldset, input, textarea")).toHaveCount(0);
+      const save = timeline.locator("[data-timeline-save]");
+      await expect(save).toHaveCount(0);
+      await timeline.locator('[data-timeline-pay="cash"]').click();
+      await expect(timeline.locator("[data-timeline-cash]")).toHaveText("🪙 → 🥖 ✓");
+      await expect(save).toHaveCount(0);
+      const card = timeline.locator('[data-timeline-pay="card"]');
+      await expect(card).toBeFocused();
+      await card.press("Enter");
+      await expect(timeline.locator("[data-timeline-card]")).toHaveText("💳 → 🥖 ✓");
+      await expect(save).toBeFocused();
+      await save.click();
+      await expect(save).toContainText(discoveryCopy[locale].saved);
+      continue;
+    }
     if (room.slug === "strange-money" && level === 0) {
       const market = article.locator("[data-explorer-museum-shell-market]");
       await expect(article.locator("fieldset, input, textarea")).toHaveCount(0);
