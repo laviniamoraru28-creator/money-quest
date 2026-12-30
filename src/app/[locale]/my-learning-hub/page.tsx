@@ -12,6 +12,7 @@ import { learningHubCopy } from "@/content/learning-hub-copy";
 import { isSupportedLocale, type Locale } from "@/i18n/config";
 import { formatCurrency } from "@/lib/currency/format";
 import { WORLDS } from "@/content/worlds";
+import { explorerBusinessResumeHref } from "@/lib/entrepreneur-quest/business-resume";
 import { getActivityHref, getWorldCatalog } from "@/content/catalog";
 import type { Quest } from "@/types/database.types";
 
@@ -52,7 +53,7 @@ export default function MyLearningHubPage() {
   const moneyResume = summary.resume?.quest === "money" ? catalog.find(item => item.id === summary.resume?.activityId) : undefined;
   const resumeHref = !summary.resume ? "/play"
     : summary.resume.quest === "money" && moneyResume ? getActivityHref(moneyResume.worldId, moneyResume)
-    : summary.resume.quest === "entrepreneur" ? "/entrepreneur-quest/build"
+    : summary.resume.quest === "entrepreneur" ? (band === "explorer" ? explorerBusinessResumeHref(summary.resume.activityId) : undefined) ?? "/entrepreneur-quest/build"
     : summary.resume.quest === "leadership" ? (summary.resume.activityId.startsWith("lab-") ? "/leadership-quest/lab" : `/leadership-quest/missions/${summary.resume.activityId}`)
     : summary.resume.quest === "ai" ? "/ai-quest"
     : "/play";
