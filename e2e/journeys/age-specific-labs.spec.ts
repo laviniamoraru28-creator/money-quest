@@ -18,6 +18,20 @@ for(const locale of LOCALES){
    for(const level of [0,1,2,0]){
     const assessment=view.ageAssessments![level]!;
     await selector.selectOption(String(level));
+    if (room.slug === "business-invention" && level === 0) {
+      const trial = article.locator("[data-explorer-museum-invention]");
+      const save = trial.locator("[data-invention-save]");
+      await expect(article.locator("fieldset, input, textarea")).toHaveCount(0);
+      await trial.locator('[data-invention-try="bag"]').click();
+      await expect(trial.locator("[data-invention-table]")).toHaveText("🍎 🍎");
+      await expect(save).toHaveCount(0);
+      await trial.locator('[data-invention-try="basket"]').press("Enter");
+      await expect(trial.locator("[data-invention-packed]")).toHaveText("🧺 🍎 🍎 🍎");
+      await expect(save).toBeFocused();
+      await save.click();
+      await expect(save).toContainText(discoveryCopy[locale].saved);
+      continue;
+    }
     if (room.slug === "around-the-world" && level === 0) {
       const market = article.locator('[data-market-variant="travel"]');
       const save = market.locator("[data-shell-market-save]");
