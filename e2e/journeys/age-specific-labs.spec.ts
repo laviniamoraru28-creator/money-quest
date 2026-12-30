@@ -18,6 +18,21 @@ for(const locale of LOCALES){
    for(const level of [0,1,2,0]){
     const assessment=view.ageAssessments![level]!;
     await selector.selectOption(String(level));
+    if (room.slug === "museum-of-mistakes" && level === 0) {
+      const repair = article.locator("[data-explorer-museum-repair]");
+      const save = repair.locator("[data-repair-save]");
+      await expect(article.locator("fieldset, input, textarea")).toHaveCount(0);
+      await expect(repair.locator("[data-repair-request]")).toContainText("🍎");
+      await repair.locator('[data-repair-offer="pear"]').click();
+      await expect(repair.locator("[data-repair-received]")).toHaveText("🍐 ↻");
+      await expect(save).toHaveCount(0);
+      await repair.locator('[data-repair-offer="apple"]').press("Enter");
+      await expect(repair.locator("[data-repair-received]")).toHaveText("🍎 ✓");
+      await expect(save).toBeFocused();
+      await save.click();
+      await expect(save).toContainText(discoveryCopy[locale].saved);
+      continue;
+    }
     if (room.slug === "business-invention" && level === 0) {
       const trial = article.locator("[data-explorer-museum-invention]");
       const save = trial.locator("[data-invention-save]");
