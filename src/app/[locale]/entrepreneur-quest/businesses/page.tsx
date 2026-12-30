@@ -1,6 +1,8 @@
 "use client";
 
-import {useMemo, useState, type ReactNode} from "react";
+import {Suspense, useMemo, useState, type ReactNode} from "react";
+import {useSearchParams} from "next/navigation";
+import {explorerBusinessCategory} from "@/lib/entrepreneur-quest/business-resume";
 import {useLocale, useTranslations} from "next-intl";
 import {Link} from "@/i18n/navigation";
 import {ReadAloudButton} from "@/components/ui/ReadAloudButton";
@@ -128,6 +130,11 @@ const COUNTERS = ["wood","bright"];
 const COUNTER_ICONS = ["🪵","✨"];
 
 export default function ExplorerBusinessesPage() {
+  return <Suspense fallback={null}><ExplorerBusinesses /></Suspense>;
+}
+
+function ExplorerBusinesses() {
+  const searchParams = useSearchParams();
   const locale = useLocale();
   const t = useTranslations();
   const copy: Copy = COPY[locale] ?? COPY.en!;
@@ -139,7 +146,7 @@ export default function ExplorerBusinessesPage() {
   const [flowerOrder, flowerWait, flowerOffer, flowerDeliver, flowerWaiting, flowerAccepted, flowerDelivered] = FLOWER_COPY[locale] ?? FLOWER_COPY.en!;
   const {state:progress,isLoaded:progressLoaded} = useLocalProgress();
   const businesses = useExplorerBusinesses();
-  const [selected,setSelected] = useState<BusinessCategoryId>("lemonade");
+  const [selected,setSelected] = useState<BusinessCategoryId>(() => explorerBusinessCategory(searchParams.get("shop")) ?? "lemonade");
   const [practiceStep,setPracticeStep] = useState(0);
   const [status,setStatus] = useState("");
   const [showFreePractice,setShowFreePractice] = useState(false);
