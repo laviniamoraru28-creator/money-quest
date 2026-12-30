@@ -33,7 +33,9 @@ export default function DiscoveryExperience({presentation}:{presentation:Discove
   const isExplorerPaymentTimeline = kind === "museum" && slug === "money-through-time" && level === 0;
   const isExplorerPlayNote = kind === "museum" && slug === "banknote-lab" && level === 0;
   const isExplorerGoldVault = kind === "museum" && slug === "gold-vault" && level === 0;
-  const showsExplorerPractice = isExplorerPayment || isExplorerBarter || isExplorerCoinStamp || isExplorerShellMarket || isExplorerPaymentTimeline || isExplorerPlayNote || isExplorerGoldVault;
+  const isExplorerTravel = kind === "museum" && slug === "around-the-world" && level === 0;
+  const marketVariant = isExplorerTravel ? "travel" : isExplorerGoldVault ? "gold" : isExplorerShellMarket ? "shell" : null;
+  const showsExplorerPractice = isExplorerPayment || isExplorerBarter || isExplorerCoinStamp || isExplorerPaymentTimeline || isExplorerPlayNote || marketVariant !== null;
   const readingTitle=useRef<HTMLHeadingElement>(null);
   const {stop}=useReadAloud(speechLocale);
   useEffect(()=>{try{const value=JSON.parse(localStorage.getItem(STORE)||"[]");if(Array.isArray(value))setSaved(value.filter((s):s is string=>typeof s==="string"))}catch{setSaveFailed(true)}setReady(true)},[]);
@@ -72,8 +74,8 @@ export default function DiscoveryExperience({presentation}:{presentation:Discove
       saveLabel={complete(item.slug) ? saveFailed ? ui.completedAgain : ui.saved : ui.mark}
       saveError={saveFailed ? ui.saveFailed : ""} onSave={mark} />
   </section>}
-  {(isExplorerShellMarket||isExplorerGoldVault)&&<section className="mt-6" aria-label={ui.challenge}>
-    <ExplorerMuseumShellMarket key={slug} variant={isExplorerGoldVault ? "gold" : "shell"} locale={locale} ready={ready} saved={complete(item.slug) && !saveFailed}
+  {marketVariant&&<section className="mt-6" aria-label={ui.challenge}>
+    <ExplorerMuseumShellMarket key={slug} variant={marketVariant} locale={locale} ready={ready} saved={complete(item.slug) && !saveFailed}
       saveLabel={complete(item.slug) ? saveFailed ? ui.completedAgain : ui.saved : ui.mark}
       saveError={saveFailed ? ui.saveFailed : ""} onSave={mark} />
   </section>}
