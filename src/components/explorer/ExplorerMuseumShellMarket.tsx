@@ -28,9 +28,24 @@ const goldLabels = {
   pl: ["Przy tym straganie dostaniesz jabłko za monetę do zabawy.", "Błyszczący medal wraca do ciebie. Spróbuj użyć monety do zabawy.", "Oddajesz monetę, dostajesz jabłko i zachowujesz medal.", "Zaoferuj medal", "Zaoferuj monetę do zabawy"],
 } satisfies Record<Locale, readonly [string, string, string, string, string]>;
 
+const travelLabels = {
+  en: ["You’re visiting Harbour Town. The stall takes anchor coins for a pear.", "The stall gives your mountain coin back. Try the anchor coin.", "You paid with the anchor coin and got a pear. You still have the mountain coin.", "Offer the mountain coin", "Offer the anchor coin"],
+  ro: ["Ești în Orașul Portului. Taraba acceptă monede cu ancoră pentru o pară.", "Vânzătorul îți dă înapoi moneda cu munte. Încearcă moneda cu ancoră.", "Ai plătit cu moneda cu ancoră și ai primit o pară. Moneda cu munte a rămas la tine.", "Oferă moneda cu munte", "Oferă moneda cu ancoră"],
+  es: ["Estás en el Pueblo del Puerto. En el puesto aceptan monedas con ancla por una pera.", "Te devuelven la moneda con montaña. Prueba con la moneda con ancla.", "Pagaste con la moneda con ancla y recibiste una pera. Aún tienes la moneda con montaña.", "Ofrece la moneda con montaña", "Ofrece la moneda con ancla"],
+  fr: ["Tu visites la Ville du Port. Au stand, on accepte les pièces à l’ancre pour une poire.", "On te rend la pièce à la montagne. Essaie la pièce à l’ancre.", "Tu as payé avec la pièce à l’ancre et reçu une poire. Tu as gardé la pièce à la montagne.", "Propose la pièce à la montagne", "Propose la pièce à l’ancre"],
+  de: ["Du besuchst die Hafenstadt. Am Stand bekommst du eine Birne für eine Ankermünze.", "Du bekommst deine Bergmünze zurück. Versuch es mit der Ankermünze.", "Du hast mit der Ankermünze bezahlt und eine Birne bekommen. Die Bergmünze hast du noch.", "Biete die Bergmünze an", "Biete die Ankermünze an"],
+  it: ["Stai visitando la Città del Porto. Alla bancarella accettano monete con l’ancora per una pera.", "Ti restituiscono la moneta con la montagna. Prova quella con l’ancora.", "Hai pagato con la moneta con l’ancora e hai ricevuto una pera. Hai ancora la moneta con la montagna.", "Offri la moneta con la montagna", "Offri la moneta con l’ancora"],
+  pt: ["Estás a visitar a Vila do Porto. A banca aceita moedas com âncora em troca de uma pera.", "Devolvem-te a moeda com montanha. Experimenta a moeda com âncora.", "Pagaste com a moeda com âncora e recebeste uma pera. Ainda tens a moeda com montanha.", "Oferece a moeda com montanha", "Oferece a moeda com âncora"],
+  nl: ["Je bezoekt Havenstad. Bij de kraam krijg je een peer voor een ankermunt.", "Je krijgt je bergmunt terug. Probeer de ankermunt.", "Je betaalde met de ankermunt en kreeg een peer. Je hebt de bergmunt nog.", "Bied de bergmunt aan", "Bied de ankermunt aan"],
+  pl: ["Odwiedzasz Miasto Portowe. Na straganie dostaniesz gruszkę za monetę z kotwicą.", "Dostajesz z powrotem monetę z górą. Spróbuj użyć monety z kotwicą.", "Płacisz monetą z kotwicą i dostajesz gruszkę. Moneta z górą zostaje u ciebie.", "Zaoferuj monetę z górą", "Zaoferuj monetę z kotwicą"],
+} satisfies Record<Locale, readonly [string, string, string, string, string]>;
+
+const copyByVariant = {shell: labels, gold: goldLabels, travel: travelLabels};
+
 const offers = {
-  shell: {accepted: "shell", rejected: "stone", currency: "🐚", other: "🪨", item: "🥖"},
-  gold: {accepted: "coin", rejected: "medal", currency: "🪙", other: "🏅", item: "🍎"},
+  shell: {accepted: "shell", rejected: "stone", currency: "🐚", other: "🪨", item: "🥖", shop: "🏪"},
+  gold: {accepted: "coin", rejected: "medal", currency: "🪙", other: "🏅", item: "🍎", shop: "🏪"},
+  travel: {accepted: "anchor", rejected: "mountain", currency: "🪙⚓", other: "🪙⛰️", item: "🍐", shop: "⚓🏪"},
 } as const;
 
 type Props = {
@@ -46,8 +61,8 @@ type Props = {
 export function ExplorerMuseumShellMarket({locale, ready, saved, saveLabel, saveError, onSave, variant = "shell"}: Props) {
   const [state, setState] = useState<"offer" | "retry" | "bought">("offer");
   const save = useRef<HTMLButtonElement>(null);
-  const [instruction, retry, success, otherLabel, acceptedLabel] = (variant === "gold" ? goldLabels : labels)[locale];
-  const {accepted, rejected, currency, other, item} = offers[variant];
+  const [instruction, retry, success, otherLabel, acceptedLabel] = copyByVariant[variant][locale];
+  const {accepted, rejected, currency, other, item, shop} = offers[variant];
   const bought = state === "bought";
   const feedback = bought ? success : state === "retry" ? retry : "";
 
@@ -59,7 +74,7 @@ export function ExplorerMuseumShellMarket({locale, ready, saved, saveLabel, save
     <ReadAloudButton text={feedback || instruction} uiLocale={REGIONAL_LOCALES[locale]}/>
     <div role="status" className="rounded-xl bg-fog p-4 text-2xl">
       <div aria-hidden="true" className="flex flex-wrap items-center gap-4">
-        <span data-shell-market-stall>{bought ? `🏪 ${currency}` : `🏪 ${item} · ${currency} ✓`}</span>
+        <span data-shell-market-stall>{bought ? `${shop} ${currency}` : `${shop} ${item} · ${currency} ✓`}</span>
         <span>{bought ? "⇄ ✓" : state === "retry" ? "↻" : "⇄"}</span>
         <span data-shell-market-learner>{bought ? `🙋 ${item} ${other}` : `🙋 ${currency} ${other}`}</span>
       </div>
