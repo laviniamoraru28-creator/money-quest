@@ -37,6 +37,7 @@ export function ExplorerMuseumOrderRepair({locale, ready, saved, saveLabel, save
   }, [fixed]);
 
   return <div className="mt-4 grid gap-4" data-explorer-museum-repair={step}>
+    {!feedback && <p data-museum-objective className="sr-only">{prompt}</p>}
     <ReadAloudButton text={feedback || prompt} uiLocale={REGIONAL_LOCALES[locale]}/>
     <div role="status" className="flex flex-wrap gap-4 rounded-xl bg-fog p-4 text-2xl">
       <span aria-hidden="true" data-repair-request>🙋 💬 🍎</span>
