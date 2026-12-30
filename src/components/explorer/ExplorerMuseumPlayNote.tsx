@@ -37,6 +37,7 @@ export function ExplorerMuseumPlayNote({locale, ready, saved, saveLabel, saveErr
   }, [step]);
 
   return <div className="mt-4 grid gap-4" data-explorer-museum-play-note={step}>
+    {step === "look" && <p data-museum-objective className="sr-only">{text}</p>}
     <ReadAloudButton text={text} uiLocale={REGIONAL_LOCALES[locale]}/>
     <div role="status" className="rounded-xl bg-fog p-4 text-2xl">
       <span aria-hidden="true" data-play-note-scene>
