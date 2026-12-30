@@ -73,14 +73,15 @@ for(const locale of LOCALES){
    const explorerPlayNote = kind === "museum" && source.slug === "banknote-lab";
    const explorerGoldVault = kind === "museum" && source.slug === "gold-vault";
    const explorerTravel = kind === "museum" && source.slug === "around-the-world";
+   const explorerInvention = kind === "museum" && source.slug === "business-invention";
    const expectedLabels = [item.title, ui.allDiscoveries, ui.chooseChallenge, laboratoryCopy[locale].hideGuide];
-   if (!explorerPayment && !explorerBarter && !explorerCoinStamp && !explorerShellMarket && !explorerPaymentTimeline && !explorerPlayNote && !explorerGoldVault && !explorerTravel) expectedLabels.push(note.challenges[0]!, readerCopy[locale].larger);
+   if (!explorerPayment && !explorerBarter && !explorerCoinStamp && !explorerShellMarket && !explorerPaymentTimeline && !explorerPlayNote && !explorerGoldVault && !explorerTravel && !explorerInvention) expectedLabels.push(note.challenges[0]!, readerCopy[locale].larger);
    for (const text of expectedLabels) assert(html.includes(escape(text)), `${locale}/${source.slug}: ${text}`);
    assert(html.includes(`aria-label="${escape(ui.bookPages)}"`) || html.includes(`aria-label="${escape(ui.challenge)}"`), "Keep labelled activity controls after global navigation replaces duplicate links");
    for(const label of ["Explorer (6–8)","Builder (9–11)","Strategist (12–14)"])assert(html.includes(`>${label}</option>`));
    for(const citation of note.sources??[]){assert(html.includes(escape(citation.title)));assert(html.includes(escape(citation.url)));}
    if("story" in item){
-    if (explorerPayment || explorerBarter || explorerCoinStamp || explorerShellMarket || explorerPaymentTimeline || explorerPlayNote || explorerGoldVault || explorerTravel) {
+    if (explorerPayment || explorerBarter || explorerCoinStamp || explorerShellMarket || explorerPaymentTimeline || explorerPlayNote || explorerGoldVault || explorerTravel || explorerInvention) {
      const controls = explorerPayment
       ? ["data-explorer-museum-payment", "data-museum-pay"]
       : explorerBarter
@@ -95,7 +96,9 @@ for(const locale of LOCALES){
            ? ['data-explorer-museum-play-note="look"', 'data-play-note-match="moon"', 'data-play-note-match="star"']
            : explorerGoldVault
             ? ['data-market-variant="gold"', 'data-shell-market-offer="medal"', 'data-shell-market-offer="coin"']
-            : ['data-market-variant="travel"', 'data-shell-market-offer="mountain"', 'data-shell-market-offer="anchor"'];
+            : explorerTravel
+             ? ['data-market-variant="travel"', 'data-shell-market-offer="mountain"', 'data-shell-market-offer="anchor"']
+             : ['data-explorer-museum-invention="ready"', 'data-invention-try="bag"', 'data-invention-try="basket"'];
      for (const control of controls) assert(html.includes(control), `${locale}/${source.slug}: ${control}`);
      assert(!html.includes("<fieldset"));
      assert(!html.includes(escape(item.quiz.question)));
@@ -104,6 +107,7 @@ for(const locale of LOCALES){
      if (explorerShellMarket || explorerGoldVault || explorerTravel) assert(!html.includes("data-shell-market-save"), "Purchase must happen before saving");
      if (explorerPaymentTimeline) assert(!html.includes("data-timeline-save"), "Both purchases must happen before saving");
      if (explorerPlayNote) assert(!html.includes("data-play-note-save"), "Finish the play-note practice before saving");
+     if (explorerInvention) assert(!html.includes("data-invention-save"), "Solve the carrying problem before saving");
      if (explorerBarter) assert(!html.includes("data-barter-save"), "Trade must happen before saving");
     } else {
      for (const text of [item.intro,item.story,item.explanation,item.activity,item.quiz.question,ui.communication]) assert(html.includes(escape(text)));
