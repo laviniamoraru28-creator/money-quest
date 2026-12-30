@@ -16,6 +16,7 @@ import {LibraryShelves} from "@/components/LibraryShelves";
 import {ExplorerMuseumPayment} from "@/components/explorer/ExplorerMuseumPayment";
 import {ExplorerMuseumBarter} from "@/components/explorer/ExplorerMuseumBarter";
 import {ExplorerMuseumCoinStamp} from "@/components/explorer/ExplorerMuseumCoinStamp";
+import {ExplorerMuseumShellMarket} from "@/components/explorer/ExplorerMuseumShellMarket";
 const STORE="money-quest-discovery-v1";
 export default function DiscoveryExperience({presentation}:{presentation:DiscoveryPresentation}){
   const {kind,locale,entries:items,item,note,shelves,ageAssessments}=presentation,slug=item?.slug;
@@ -26,7 +27,8 @@ export default function DiscoveryExperience({presentation}:{presentation:Discove
   const isExplorerBarter = kind === "museum" && slug === "before-money" && level === 0;
   const isExplorerCoinStamp = kind === "museum" && slug === "first-coins" && level === 0;
   const isExplorerPayment = kind === "museum" && slug === "future-money" && level === 0;
-  const showsExplorerPractice = isExplorerPayment || isExplorerBarter || isExplorerCoinStamp;
+  const isExplorerShellMarket = kind === "museum" && slug === "strange-money" && level === 0;
+  const showsExplorerPractice = isExplorerPayment || isExplorerBarter || isExplorerCoinStamp || isExplorerShellMarket;
   const readingTitle=useRef<HTMLHeadingElement>(null);
   const {stop}=useReadAloud(speechLocale);
   useEffect(()=>{try{const value=JSON.parse(localStorage.getItem(STORE)||"[]");if(Array.isArray(value))setSaved(value.filter((s):s is string=>typeof s==="string"))}catch{setSaveFailed(true)}setReady(true)},[]);
@@ -62,6 +64,11 @@ export default function DiscoveryExperience({presentation}:{presentation:Discove
   </section>}
   {isExplorerCoinStamp&&<section className="mt-6" aria-label={ui.challenge}>
     <ExplorerMuseumCoinStamp locale={locale} ready={ready} saved={complete(item.slug) && !saveFailed}
+      saveLabel={complete(item.slug) ? saveFailed ? ui.completedAgain : ui.saved : ui.mark}
+      saveError={saveFailed ? ui.saveFailed : ""} onSave={mark} />
+  </section>}
+  {isExplorerShellMarket&&<section className="mt-6" aria-label={ui.challenge}>
+    <ExplorerMuseumShellMarket locale={locale} ready={ready} saved={complete(item.slug) && !saveFailed}
       saveLabel={complete(item.slug) ? saveFailed ? ui.completedAgain : ui.saved : ui.mark}
       saveError={saveFailed ? ui.saveFailed : ""} onSave={mark} />
   </section>}
