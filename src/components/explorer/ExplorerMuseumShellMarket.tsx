@@ -71,6 +71,7 @@ export function ExplorerMuseumShellMarket({locale, ready, saved, saveLabel, save
   }, [bought]);
 
   return <div className="mt-4 grid gap-4" data-explorer-museum-shell-market={state} data-market-variant={variant}>
+    {!feedback && <p data-museum-objective className="sr-only">{instruction}</p>}
     <ReadAloudButton text={feedback || instruction} uiLocale={REGIONAL_LOCALES[locale]}/>
     <div role="status" className="rounded-xl bg-fog p-4 text-2xl">
       <div aria-hidden="true" className="flex flex-wrap items-center gap-4">
