@@ -49,6 +49,8 @@ const explorerMuseumControls: Partial<Record<string, readonly string[]>> = {
  "museum-of-mistakes": ['data-explorer-museum-repair="order"', 'data-repair-offer="pear"', 'data-repair-offer="apple"'],
 };
 assert.deepEqual(Object.keys(explorerMuseumControls).sort(), museumRooms.map(room=>room.slug).sort());
+const roomsWithObjectives = new Set(["before-money","strange-money","banknote-lab","gold-vault","around-the-world","business-invention","museum-of-mistakes"]);
+const englishObjectives = new Map<string, string>();
 let renders=0;
 function render(presentation:DiscoveryPresentation){
  const locale=presentation.locale,messages=JSON.parse(readFileSync(`messages/${locale}.json`,"utf8"));
@@ -88,6 +90,14 @@ for(const locale of LOCALES){
    if("story" in item){
     if (controls) {
      for (const control of controls) assert(html.includes(control), `${locale}/${source.slug}: ${control}`);
+     if (roomsWithObjectives.has(source.slug)) {
+      const objectives = [...html.matchAll(/<p data-museum-objective="true" class="sr-only">([^<]+)<\/p>/g)];
+      assert.equal(objectives.length, 1, `${locale}/${source.slug}: one accessible objective`);
+      const [objective] = objectives[0]!.slice(1);
+      assert(objective?.trim(), `${locale}/${source.slug}: accessible objective must contain text`);
+      if (locale === "en") englishObjectives.set(source.slug, objective);
+      else assert.notEqual(objective, englishObjectives.get(source.slug), `${locale}/${source.slug}: localized objective`);
+     }
      assert(!html.includes("<fieldset"));
      assert(!html.includes(escape(item.quiz.question)));
      assert(!html.includes(escape(note.challenges[0]!)));
