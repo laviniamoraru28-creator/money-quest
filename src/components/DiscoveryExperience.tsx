@@ -32,7 +32,8 @@ export default function DiscoveryExperience({presentation}:{presentation:Discove
   const isExplorerShellMarket = kind === "museum" && slug === "strange-money" && level === 0;
   const isExplorerPaymentTimeline = kind === "museum" && slug === "money-through-time" && level === 0;
   const isExplorerPlayNote = kind === "museum" && slug === "banknote-lab" && level === 0;
-  const showsExplorerPractice = isExplorerPayment || isExplorerBarter || isExplorerCoinStamp || isExplorerShellMarket || isExplorerPaymentTimeline || isExplorerPlayNote;
+  const isExplorerGoldVault = kind === "museum" && slug === "gold-vault" && level === 0;
+  const showsExplorerPractice = isExplorerPayment || isExplorerBarter || isExplorerCoinStamp || isExplorerShellMarket || isExplorerPaymentTimeline || isExplorerPlayNote || isExplorerGoldVault;
   const readingTitle=useRef<HTMLHeadingElement>(null);
   const {stop}=useReadAloud(speechLocale);
   useEffect(()=>{try{const value=JSON.parse(localStorage.getItem(STORE)||"[]");if(Array.isArray(value))setSaved(value.filter((s):s is string=>typeof s==="string"))}catch{setSaveFailed(true)}setReady(true)},[]);
@@ -71,8 +72,8 @@ export default function DiscoveryExperience({presentation}:{presentation:Discove
       saveLabel={complete(item.slug) ? saveFailed ? ui.completedAgain : ui.saved : ui.mark}
       saveError={saveFailed ? ui.saveFailed : ""} onSave={mark} />
   </section>}
-  {isExplorerShellMarket&&<section className="mt-6" aria-label={ui.challenge}>
-    <ExplorerMuseumShellMarket locale={locale} ready={ready} saved={complete(item.slug) && !saveFailed}
+  {(isExplorerShellMarket||isExplorerGoldVault)&&<section className="mt-6" aria-label={ui.challenge}>
+    <ExplorerMuseumShellMarket key={slug} variant={isExplorerGoldVault ? "gold" : "shell"} locale={locale} ready={ready} saved={complete(item.slug) && !saveFailed}
       saveLabel={complete(item.slug) ? saveFailed ? ui.completedAgain : ui.saved : ui.mark}
       saveError={saveFailed ? ui.saveFailed : ""} onSave={mark} />
   </section>}
