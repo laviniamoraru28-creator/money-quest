@@ -8,6 +8,8 @@ import {draftDiscoveryPresentation} from "../../src/lib/i18n/discovery-presentat
 import {draftLaboratoryPresentation} from "../../src/lib/i18n/laboratory-presentation";
 import {labTaskAtLevel} from "../../src/content/lab-age-variants";
 
+const roomsWithObjectives = new Set(["before-money","strange-money","banknote-lab","gold-vault","around-the-world","business-invention","museum-of-mistakes"]);
+
 for(const locale of LOCALES){
  test(`${locale}: all Museum selectors change question, choices and feedback`,async({page})=>{
   test.setTimeout(180_000);
@@ -18,6 +20,11 @@ for(const locale of LOCALES){
    for(const level of [0,1,2,0]){
     const assessment=view.ageAssessments![level]!;
     await selector.selectOption(String(level));
+    const objective = article.locator("[data-museum-objective]");
+    if (level === 0 && roomsWithObjectives.has(room.slug)) {
+      await expect(objective).toHaveCount(1);
+      await expect(objective).toHaveText(/\S/);
+    }
     if (room.slug === "museum-of-mistakes" && level === 0) {
       const repair = article.locator("[data-explorer-museum-repair]");
       const save = repair.locator("[data-repair-save]");
@@ -31,6 +38,7 @@ for(const locale of LOCALES){
       await expect(save).toBeFocused();
       await save.click();
       await expect(save).toContainText(discoveryCopy[locale].saved);
+      if (roomsWithObjectives.has(room.slug)) await expect(objective).toHaveCount(0);
       continue;
     }
     if (room.slug === "business-invention" && level === 0) {
@@ -45,6 +53,7 @@ for(const locale of LOCALES){
       await expect(save).toBeFocused();
       await save.click();
       await expect(save).toContainText(discoveryCopy[locale].saved);
+      if (roomsWithObjectives.has(room.slug)) await expect(objective).toHaveCount(0);
       continue;
     }
     if (room.slug === "around-the-world" && level === 0) {
@@ -60,6 +69,7 @@ for(const locale of LOCALES){
       await expect(save).toBeFocused();
       await save.click();
       await expect(save).toContainText(discoveryCopy[locale].saved);
+      if (roomsWithObjectives.has(room.slug)) await expect(objective).toHaveCount(0);
       continue;
     }
     if (room.slug === "gold-vault" && level === 0) {
@@ -76,6 +86,7 @@ for(const locale of LOCALES){
       await expect(save).toBeFocused();
       await save.click();
       await expect(save).toContainText(discoveryCopy[locale].saved);
+      if (roomsWithObjectives.has(room.slug)) await expect(objective).toHaveCount(0);
       continue;
     }
     if (room.slug === "banknote-lab" && level === 0) {
@@ -93,6 +104,7 @@ for(const locale of LOCALES){
       await expect(save).toBeFocused();
       await save.click();
       await expect(save).toContainText(discoveryCopy[locale].saved);
+      if (roomsWithObjectives.has(room.slug)) await expect(objective).toHaveCount(0);
       continue;
     }
     if (room.slug === "money-through-time" && level === 0) {
@@ -110,6 +122,7 @@ for(const locale of LOCALES){
       await expect(save).toBeFocused();
       await save.click();
       await expect(save).toContainText(discoveryCopy[locale].saved);
+      if (roomsWithObjectives.has(room.slug)) await expect(objective).toHaveCount(0);
       continue;
     }
     if (room.slug === "strange-money" && level === 0) {
@@ -125,6 +138,7 @@ for(const locale of LOCALES){
       await expect(save).toBeFocused();
       await save.click();
       await expect(save).toContainText(discoveryCopy[locale].saved);
+      if (roomsWithObjectives.has(room.slug)) await expect(objective).toHaveCount(0);
       continue;
     }
     if (room.slug === "first-coins" && level === 0) {
@@ -141,6 +155,7 @@ for(const locale of LOCALES){
       await expect(save).toBeFocused();
       await save.click();
       await expect(save).toContainText(discoveryCopy[locale].saved);
+      if (roomsWithObjectives.has(room.slug)) await expect(objective).toHaveCount(0);
       continue;
     }
     if (room.slug === "before-money" && level === 0) {
