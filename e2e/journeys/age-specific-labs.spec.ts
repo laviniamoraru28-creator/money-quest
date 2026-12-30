@@ -18,6 +18,21 @@ for(const locale of LOCALES){
    for(const level of [0,1,2,0]){
     const assessment=view.ageAssessments![level]!;
     await selector.selectOption(String(level));
+    if (room.slug === "strange-money" && level === 0) {
+      const market = article.locator("[data-explorer-museum-shell-market]");
+      await expect(article.locator("fieldset, input, textarea")).toHaveCount(0);
+      await market.locator('[data-shell-market-offer="stone"]').click();
+      await expect(market).toHaveAttribute("data-explorer-museum-shell-market","retry");
+      await expect(market.locator("[data-shell-market-stall]")).toContainText("🥖");
+      await expect(market.locator("[data-shell-market-save]")).toHaveCount(0);
+      await market.locator('[data-shell-market-offer="shell"]').press("Enter");
+      await expect(market.locator("[data-shell-market-learner]")).toContainText("🥖");
+      const save = market.locator("[data-shell-market-save]");
+      await expect(save).toBeFocused();
+      await save.click();
+      await expect(save).toContainText(discoveryCopy[locale].saved);
+      continue;
+    }
     if (room.slug === "first-coins" && level === 0) {
       const coin = article.locator("[data-explorer-museum-coin-stamp]");
       await expect(article.locator("fieldset, input, textarea")).toHaveCount(0);
