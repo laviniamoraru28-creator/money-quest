@@ -48,10 +48,27 @@ const shortChapterIndices:Record<string,number[]> = {
   "the-little-compass-and-the-money-choices":[0,2,4,6,7],
   "the-garden-everyone-could-enter":[0,1,2,4,5],
 };
+const firstBookPublicDescription:Record<Locale,string> = {
+ en: "A model boat, a tempting market and a savings plan that can change.",
+ ro: "O bărcuță de jucărie, o piață plină de tentații și un plan de economii care se poate schimba.",
+ es: "Un barco de juguete, un mercado lleno de tentaciones y un plan de ahorro que puede cambiar.",
+ fr: "Un bateau miniature, un marché plein de tentations et un plan d’épargne qui peut changer.",
+ de: "Ein Modellboot, ein Markt voller Versuchungen und ein Sparplan, der sich ändern kann.",
+ it: "Una barchetta giocattolo, un mercato pieno di tentazioni e un piano di risparmio che può cambiare.",
+ pt: "Um barco de brincar, um mercado cheio de tentações e um plano de poupança que pode mudar.",
+ nl: "Een modelboot, een markt vol verleidingen en een spaarplan dat kan veranderen.",
+ pl: "Model łódki, targ pełen pokus i plan oszczędzania, który może się zmienić.",
+};
 export function draftReaderPresentation(book:OriginalBook,locale:Locale):ReaderPresentation {
  // Layout comes from the canonical edition, never a translated audience label.
  const paragraphsPerPage=4;
- const shorten=(edition:OriginalBook):OriginalBook=>({...edition,chapters:(shortChapterIndices[edition.slug]??edition.chapters.map((_,i)=>i)).map(index=>edition.chapters[index]!).filter(Boolean)});
+ const shorten=(edition:OriginalBook):OriginalBook=>{
+  const chapters=(shortChapterIndices[edition.slug]??edition.chapters.map((_,i)=>i)).map(index=>edition.chapters[index]!).filter(Boolean);
+  const description=edition.slug==="the-little-compass-and-the-money-choices"
+   ? firstBookPublicDescription[locale]
+   : edition.description;
+  return {...edition,chapters,description};
+ };
  if(locale==="en")return {book:shorten(book),locale,paragraphsPerPage};
  const draft=bookDrafts[locale];if(!draft)throw new Error(`Original-book translation not ready: ${locale}`);
  const slug=book.slug as keyof typeof books;
