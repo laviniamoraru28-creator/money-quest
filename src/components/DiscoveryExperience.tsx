@@ -20,6 +20,7 @@ import {ExplorerMuseumShellMarket} from "@/components/explorer/ExplorerMuseumShe
 import {ExplorerMuseumPaymentTimeline} from "@/components/explorer/ExplorerMuseumPaymentTimeline";
 import {ExplorerMuseumPlayNote} from "@/components/explorer/ExplorerMuseumPlayNote";
 import {ExplorerMuseumInvention} from "@/components/explorer/ExplorerMuseumInvention";
+import {ExplorerMuseumOrderRepair} from "@/components/explorer/ExplorerMuseumOrderRepair";
 const STORE="money-quest-discovery-v1";
 export default function DiscoveryExperience({presentation}:{presentation:DiscoveryPresentation}){
   const {kind,locale,entries:items,item,note,shelves,ageAssessments}=presentation,slug=item?.slug;
@@ -37,7 +38,8 @@ export default function DiscoveryExperience({presentation}:{presentation:Discove
   const isExplorerTravel = kind === "museum" && slug === "around-the-world" && level === 0;
   const marketVariant = isExplorerTravel ? "travel" : isExplorerGoldVault ? "gold" : isExplorerShellMarket ? "shell" : null;
   const isExplorerInvention = kind === "museum" && slug === "business-invention" && level === 0;
-  const showsExplorerPractice = isExplorerPayment || isExplorerBarter || isExplorerCoinStamp || isExplorerPaymentTimeline || isExplorerPlayNote || marketVariant !== null || isExplorerInvention;
+  const isExplorerOrderRepair = kind === "museum" && slug === "museum-of-mistakes" && level === 0;
+  const showsExplorerPractice = isExplorerPayment || isExplorerBarter || isExplorerCoinStamp || isExplorerPaymentTimeline || isExplorerPlayNote || marketVariant !== null || isExplorerInvention || isExplorerOrderRepair;
   const readingTitle=useRef<HTMLHeadingElement>(null);
   const {stop}=useReadAloud(speechLocale);
   useEffect(()=>{try{const value=JSON.parse(localStorage.getItem(STORE)||"[]");if(Array.isArray(value))setSaved(value.filter((s):s is string=>typeof s==="string"))}catch{setSaveFailed(true)}setReady(true)},[]);
@@ -93,6 +95,11 @@ export default function DiscoveryExperience({presentation}:{presentation:Discove
   </section>}
   {isExplorerInvention&&<section className="mt-6" aria-label={ui.challenge}>
     <ExplorerMuseumInvention locale={locale} ready={ready} saved={complete(item.slug) && !saveFailed}
+      saveLabel={complete(item.slug) ? saveFailed ? ui.completedAgain : ui.saved : ui.mark}
+      saveError={saveFailed ? ui.saveFailed : ""} onSave={mark} />
+  </section>}
+  {isExplorerOrderRepair&&<section className="mt-6" aria-label={ui.challenge}>
+    <ExplorerMuseumOrderRepair locale={locale} ready={ready} saved={complete(item.slug) && !saveFailed}
       saveLabel={complete(item.slug) ? saveFailed ? ui.completedAgain : ui.saved : ui.mark}
       saveError={saveFailed ? ui.saveFailed : ""} onSave={mark} />
   </section>}
