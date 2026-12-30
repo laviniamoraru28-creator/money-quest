@@ -18,6 +18,25 @@ for(const locale of LOCALES){
    for(const level of [0,1,2,0]){
     const assessment=view.ageAssessments![level]!;
     await selector.selectOption(String(level));
+    if (room.slug === "before-money" && level === 0) {
+      const swap = article.locator("[data-explorer-museum-barter]");
+      await expect(article.locator("fieldset, input, textarea")).toHaveCount(0);
+      await expect(article.getByText(view.note!.challenges[level]!,{exact:true})).toHaveCount(0);
+      await expect(swap.locator("[data-barter-save]")).toHaveCount(0);
+      await swap.locator("[data-barter-carrot]").click();
+      await expect(swap).toHaveAttribute("data-explorer-museum-barter","retry");
+      await expect(swap.locator("[data-barter-baker]")).toContainText("🍞");
+      await expect(swap.locator("[data-barter-learner]")).toContainText("🍎");
+      await swap.locator("[data-barter-apple]").press("Enter");
+      await expect(swap.locator("[data-barter-learner]")).toContainText("🍞");
+      await expect(swap.locator("[data-barter-baker]")).toContainText("🍎");
+      const save = swap.locator("[data-barter-save]");
+      await expect(save).toBeFocused();
+      await save.click();
+      await expect(save).toContainText(discoveryCopy[locale].saved);
+      expect(await page.evaluate(()=>JSON.parse(localStorage.getItem("money-quest-discovery-v1")!))).toContain("museum:before-money");
+      continue;
+    }
     if (room.slug === "future-money" && level === 0) {
       const payment = article.locator("[data-explorer-museum-payment]");
       await expect(article.locator("fieldset")).toHaveCount(0);
