@@ -94,7 +94,7 @@ for(const locale of LOCALES){
       const objectives = [...html.matchAll(/<p data-museum-objective="true" class="sr-only">([^<]+)<\/p>/g)];
       assert.equal(objectives.length, 1, `${locale}/${source.slug}: one accessible objective`);
       const [objective] = objectives[0]!.slice(1);
-      assert(objective?.trim(), `${locale}/${source.slug}: accessible objective must contain text`);
+      assert(typeof objective === "string" && objective.trim().length > 0, `${locale}/${source.slug}: accessible objective must contain text`);
       if (locale === "en") englishObjectives.set(source.slug, objective);
       else assert.notEqual(objective, englishObjectives.get(source.slug), `${locale}/${source.slug}: localized objective`);
      }
