@@ -7,6 +7,7 @@ import { AdventureAvatar } from "@/components/AdventureAvatar";
 import { ReadAloudButton } from "@/components/ui/ReadAloudButton";
 import { resumeCopy } from "@/content/resume-copy";
 import { WORLDS } from "@/content/worlds";
+import { explorerBusinessResumeHref } from "@/lib/entrepreneur-quest/business-resume";
 import { getActivityHref, getWorldCatalog } from "@/content/catalog";
 import { isSupportedLocale, type Locale } from "@/i18n/config";
 import { useAccessibilityPrefs } from "@/lib/accessibility/use-accessibility-preferences";
@@ -51,7 +52,7 @@ export function WelcomeBackPrompt() {
   const catalog = WORLDS.flatMap(world => getWorldCatalog(world.id, band, t));
   const moneyActivity = last.quest === "money" ? catalog.find(item => item.id === last.activityId) : undefined;
   const href = last.quest === "money" && moneyActivity ? getActivityHref(moneyActivity.worldId, moneyActivity)
-    : last.quest === "entrepreneur" ? "/entrepreneur-quest/build"
+    : last.quest === "entrepreneur" ? (band === "explorer" ? explorerBusinessResumeHref(last.activityId) : undefined) ?? "/entrepreneur-quest/build"
     : last.quest === "leadership" ? (last.activityId.startsWith("lab-") ? "/leadership-quest/lab" : `/leadership-quest/missions/${last.activityId}`)
     : last.quest === "ai" ? "/ai-quest"
     : "/play";

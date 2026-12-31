@@ -1,4 +1,6 @@
 import {expect, test} from "@playwright/test";
+import {learningHubCopy} from "../../src/content/learning-hub-copy";
+import {resumeCopy} from "../../src/content/resume-copy";
 import {LOCALES} from "../../src/i18n/config";
 import {createDefaultState, applyActivityCompletion} from "../../src/lib/local-progress/state";
 import {BUSINESS_CATEGORIES} from "../../src/lib/entrepreneur-quest/businesses";
@@ -530,6 +532,27 @@ for (const locale of ["en", "ro"]) {
     await shop.locator("[data-business-add-product]").click();
     await shop.locator("[data-business-buy]").click();
     await shop.locator("[data-business-sell]").click();
+
+    if (locale === "en" || locale === "ro") {
+      expect((await readWallet()).lastActivityByBand.explorer.activityId).toBe("business:bakery");
+      const savedShop = () => page.evaluate(() =>
+        JSON.parse(localStorage.getItem("moneyquest_explorer_businesses_v1")!).byBand.explorer.businesses.bakery);
+      const beforeResume = await savedShop();
+      const exactHref = /\/entrepreneur-quest\/businesses\?shop=bakery$/;
+      await page.goto(`/${locale}`);
+      const resume = page.locator("[data-resume-prompt]").getByRole("link", {name:resumeCopy[locale].continueLabel, exact:true});
+      await expect(resume).toHaveAttribute("href",exactHref);
+      await resume.click();
+      await expect(page).toHaveURL(exactHref);
+      await expect(shop).toBeVisible();
+      await page.goto(`/${locale}/my-learning-hub`);
+      const hubResume = page.locator("[data-learning-hub]").getByRole("link", {name:learningHubCopy[locale].continueLabel, exact:true});
+      await expect(hubResume).toHaveAttribute("href",exactHref);
+      await hubResume.click();
+      await expect(page).toHaveURL(exactHref);
+      await expect(shop).toBeVisible();
+      expect(await savedShop()).toEqual(beforeResume);
+    }
 
     const grow = shop.locator("[data-business-reinvest]");
     const keep = shop.locator("[data-business-keep-profit]");
