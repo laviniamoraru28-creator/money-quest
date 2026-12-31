@@ -35,6 +35,7 @@ export function ExplorerMuseumPaymentTimeline({locale, ready, saved, saveLabel, 
   }, [visit]);
 
   return <div className="mt-4 grid gap-4" data-explorer-museum-payment-timeline={visit}>
+    {visit < 2 && <p data-museum-objective className="sr-only">{text}</p>}
     <ReadAloudButton text={text} uiLocale={REGIONAL_LOCALES[locale]}/>
     <div role="status" className="flex flex-wrap gap-4 rounded-xl bg-fog p-4 text-2xl">
       <span aria-hidden="true" data-timeline-cash>{visit === 0 ? "🏪 🥖" : "🪙 → 🥖 ✓"}</span>

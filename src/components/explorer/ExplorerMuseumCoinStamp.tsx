@@ -37,6 +37,7 @@ export function ExplorerMuseumCoinStamp({locale, ready, saved, saveLabel, saveEr
   }, [step]);
 
   return <div className="mt-4 grid gap-4" data-explorer-museum-coin-stamp={step}>
+    {step < 2 && <p data-museum-objective className="sr-only">{line}</p>}
     <ReadAloudButton text={line} uiLocale={REGIONAL_LOCALES[locale]}/>
     <div role="status" className="rounded-xl bg-fog p-4 text-2xl">
       <span aria-hidden="true" data-coin-scene>

@@ -8,7 +8,7 @@ import {draftDiscoveryPresentation} from "../../src/lib/i18n/discovery-presentat
 import {draftLaboratoryPresentation} from "../../src/lib/i18n/laboratory-presentation";
 import {labTaskAtLevel} from "../../src/content/lab-age-variants";
 
-const roomsWithObjectives = new Set(["before-money","strange-money","banknote-lab","gold-vault","around-the-world","business-invention","museum-of-mistakes"]);
+const roomsWithObjectives = new Set(["before-money","strange-money","banknote-lab","gold-vault","around-the-world","business-invention","museum-of-mistakes","future-money","first-coins","money-through-time"]);
 
 for(const locale of LOCALES){
  test(`${locale}: all Museum selectors change question, choices and feedback`,async({page})=>{
@@ -183,6 +183,7 @@ for(const locale of LOCALES){
       await expect(payment.locator("[data-museum-play-balance]")).toHaveText("5");
       await payment.locator("[data-museum-pay]").click();
       await expect(payment.locator("[data-museum-play-balance]")).toHaveText("3");
+      if (roomsWithObjectives.has(room.slug)) await expect(objective).toHaveCount(0);
       continue;
     }
     await expect(article.locator("legend")).toHaveText(assessment.question);

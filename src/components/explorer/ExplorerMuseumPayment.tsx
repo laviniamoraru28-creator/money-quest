@@ -45,6 +45,7 @@ export function ExplorerMuseumPayment({locale, ready, saved, saveLabel, saveErro
 
   return (
     <div className="mt-4 grid gap-4" data-explorer-museum-payment>
+      {!paid && <p data-museum-objective className="sr-only">{instruction}</p>}
       <ReadAloudButton text={paid ? feedback : instruction} uiLocale={REGIONAL_LOCALES[locale]}/>
       <div role="status" className="flex flex-wrap items-center gap-2 rounded-xl bg-fog p-4 text-xl">
         <span aria-hidden="true">💳</span>

@@ -49,7 +49,7 @@ const explorerMuseumControls: Partial<Record<string, readonly string[]>> = {
  "museum-of-mistakes": ['data-explorer-museum-repair="order"', 'data-repair-offer="pear"', 'data-repair-offer="apple"'],
 };
 assert.deepEqual(Object.keys(explorerMuseumControls).sort(), museumRooms.map(room=>room.slug).sort());
-const roomsWithObjectives = new Set(["before-money","strange-money","banknote-lab","gold-vault","around-the-world","business-invention","museum-of-mistakes"]);
+const roomsWithObjectives = new Set(["before-money","strange-money","banknote-lab","gold-vault","around-the-world","business-invention","museum-of-mistakes","future-money","first-coins","money-through-time"]);
 const englishObjectives = new Map<string, string>();
 let renders=0;
 function render(presentation:DiscoveryPresentation){
