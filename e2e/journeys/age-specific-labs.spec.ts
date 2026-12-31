@@ -8,6 +8,8 @@ import {draftDiscoveryPresentation} from "../../src/lib/i18n/discovery-presentat
 import {draftLaboratoryPresentation} from "../../src/lib/i18n/laboratory-presentation";
 import {labTaskAtLevel} from "../../src/content/lab-age-variants";
 
+const roomsWithObjectives = new Set(["before-money","strange-money","banknote-lab","gold-vault","around-the-world","business-invention","museum-of-mistakes"]);
+
 for(const locale of LOCALES){
  test(`${locale}: all Museum selectors change question, choices and feedback`,async({page})=>{
   test.setTimeout(180_000);
@@ -18,6 +20,163 @@ for(const locale of LOCALES){
    for(const level of [0,1,2,0]){
     const assessment=view.ageAssessments![level]!;
     await selector.selectOption(String(level));
+    const objective = article.locator("[data-museum-objective]");
+    if (level === 0 && roomsWithObjectives.has(room.slug)) {
+      await expect(objective).toHaveCount(1);
+      await expect(objective).toHaveText(/\S/);
+    }
+    if (room.slug === "museum-of-mistakes" && level === 0) {
+      const repair = article.locator("[data-explorer-museum-repair]");
+      const save = repair.locator("[data-repair-save]");
+      await expect(article.locator("fieldset, input, textarea")).toHaveCount(0);
+      await expect(repair.locator("[data-repair-request]")).toContainText("🍎");
+      await repair.locator('[data-repair-offer="pear"]').click();
+      await expect(repair.locator("[data-repair-received]")).toHaveText("🍐 ↻");
+      await expect(save).toHaveCount(0);
+      await repair.locator('[data-repair-offer="apple"]').press("Enter");
+      await expect(repair.locator("[data-repair-received]")).toHaveText("🍎 ✓");
+      await expect(save).toBeFocused();
+      await save.click();
+      await expect(save).toContainText(discoveryCopy[locale].saved);
+      if (roomsWithObjectives.has(room.slug)) await expect(objective).toHaveCount(0);
+      continue;
+    }
+    if (room.slug === "business-invention" && level === 0) {
+      const trial = article.locator("[data-explorer-museum-invention]");
+      const save = trial.locator("[data-invention-save]");
+      await expect(article.locator("fieldset, input, textarea")).toHaveCount(0);
+      await trial.locator('[data-invention-try="bag"]').click();
+      await expect(trial.locator("[data-invention-table]")).toHaveText("🍎 🍎");
+      await expect(save).toHaveCount(0);
+      await trial.locator('[data-invention-try="basket"]').press("Enter");
+      await expect(trial.locator("[data-invention-packed]")).toHaveText("🧺 🍎 🍎 🍎");
+      await expect(save).toBeFocused();
+      await save.click();
+      await expect(save).toContainText(discoveryCopy[locale].saved);
+      if (roomsWithObjectives.has(room.slug)) await expect(objective).toHaveCount(0);
+      continue;
+    }
+    if (room.slug === "around-the-world" && level === 0) {
+      const market = article.locator('[data-market-variant="travel"]');
+      const save = market.locator("[data-shell-market-save]");
+      await expect(article.locator("fieldset, input, textarea")).toHaveCount(0);
+      await market.locator('[data-shell-market-offer="mountain"]').click();
+      await expect(market).toHaveAttribute("data-explorer-museum-shell-market","retry");
+      await expect(market.locator("[data-shell-market-stall]")).toContainText("🍐");
+      await expect(save).toHaveCount(0);
+      await market.locator('[data-shell-market-offer="anchor"]').press("Enter");
+      await expect(market.locator("[data-shell-market-learner]")).toContainText("🍐 🪙⛰️");
+      await expect(save).toBeFocused();
+      await save.click();
+      await expect(save).toContainText(discoveryCopy[locale].saved);
+      if (roomsWithObjectives.has(room.slug)) await expect(objective).toHaveCount(0);
+      continue;
+    }
+    if (room.slug === "gold-vault" && level === 0) {
+      const market = article.locator('[data-market-variant="gold"]');
+      const save = market.locator("[data-shell-market-save]");
+      await expect(article.locator("fieldset, input, textarea")).toHaveCount(0);
+      await market.locator('[data-shell-market-offer="medal"]').click();
+      await expect(market).toHaveAttribute("data-explorer-museum-shell-market","retry");
+      await expect(market.locator("[data-shell-market-stall]")).toContainText("🍎");
+      await expect(market.locator("[data-shell-market-learner]")).toContainText("🏅");
+      await expect(save).toHaveCount(0);
+      await market.locator('[data-shell-market-offer="coin"]').press("Enter");
+      await expect(market.locator("[data-shell-market-learner]")).toContainText("🍎 🏅");
+      await expect(save).toBeFocused();
+      await save.click();
+      await expect(save).toContainText(discoveryCopy[locale].saved);
+      if (roomsWithObjectives.has(room.slug)) await expect(objective).toHaveCount(0);
+      continue;
+    }
+    if (room.slug === "banknote-lab" && level === 0) {
+      const note = article.locator("[data-explorer-museum-play-note]");
+      await expect(article.locator("fieldset, input, textarea")).toHaveCount(0);
+      await note.locator('[data-play-note-match="moon"]').click();
+      await expect(note).toHaveAttribute("data-explorer-museum-play-note","retry");
+      await expect(note.locator("[data-play-note-pay], [data-play-note-save]")).toHaveCount(0);
+      await note.locator('[data-play-note-match="star"]').press("Enter");
+      const pay = note.locator("[data-play-note-pay]");
+      await expect(pay).toBeFocused();
+      await pay.press("Enter");
+      await expect(note.locator("[data-play-note-scene]")).toContainText("🥖");
+      const save = note.locator("[data-play-note-save]");
+      await expect(save).toBeFocused();
+      await save.click();
+      await expect(save).toContainText(discoveryCopy[locale].saved);
+      if (roomsWithObjectives.has(room.slug)) await expect(objective).toHaveCount(0);
+      continue;
+    }
+    if (room.slug === "money-through-time" && level === 0) {
+      const timeline = article.locator("[data-explorer-museum-payment-timeline]");
+      await expect(article.locator("fieldset, input, textarea")).toHaveCount(0);
+      const save = timeline.locator("[data-timeline-save]");
+      await expect(save).toHaveCount(0);
+      await timeline.locator('[data-timeline-pay="cash"]').click();
+      await expect(timeline.locator("[data-timeline-cash]")).toHaveText("🪙 → 🥖 ✓");
+      await expect(save).toHaveCount(0);
+      const card = timeline.locator('[data-timeline-pay="card"]');
+      await expect(card).toBeFocused();
+      await card.press("Enter");
+      await expect(timeline.locator("[data-timeline-card]")).toHaveText("💳 → 🥖 ✓");
+      await expect(save).toBeFocused();
+      await save.click();
+      await expect(save).toContainText(discoveryCopy[locale].saved);
+      if (roomsWithObjectives.has(room.slug)) await expect(objective).toHaveCount(0);
+      continue;
+    }
+    if (room.slug === "strange-money" && level === 0) {
+      const market = article.locator("[data-explorer-museum-shell-market]");
+      await expect(article.locator("fieldset, input, textarea")).toHaveCount(0);
+      await market.locator('[data-shell-market-offer="stone"]').click();
+      await expect(market).toHaveAttribute("data-explorer-museum-shell-market","retry");
+      await expect(market.locator("[data-shell-market-stall]")).toContainText("🥖");
+      await expect(market.locator("[data-shell-market-save]")).toHaveCount(0);
+      await market.locator('[data-shell-market-offer="shell"]').press("Enter");
+      await expect(market.locator("[data-shell-market-learner]")).toContainText("🥖");
+      const save = market.locator("[data-shell-market-save]");
+      await expect(save).toBeFocused();
+      await save.click();
+      await expect(save).toContainText(discoveryCopy[locale].saved);
+      if (roomsWithObjectives.has(room.slug)) await expect(objective).toHaveCount(0);
+      continue;
+    }
+    if (room.slug === "first-coins" && level === 0) {
+      const coin = article.locator("[data-explorer-museum-coin-stamp]");
+      await expect(article.locator("fieldset, input, textarea")).toHaveCount(0);
+      await expect(coin.locator("[data-coin-save]")).toHaveCount(0);
+      await coin.locator('[data-coin-action="stamp"]').click();
+      await expect(coin.locator("[data-coin-scene]")).toContainText("🪙🌙");
+      const pay = coin.locator('[data-coin-action="pay"]');
+      await expect(pay).toBeFocused();
+      await pay.press("Enter");
+      await expect(coin.locator("[data-coin-scene]")).toContainText("🍞");
+      const save = coin.locator("[data-coin-save]");
+      await expect(save).toBeFocused();
+      await save.click();
+      await expect(save).toContainText(discoveryCopy[locale].saved);
+      if (roomsWithObjectives.has(room.slug)) await expect(objective).toHaveCount(0);
+      continue;
+    }
+    if (room.slug === "before-money" && level === 0) {
+      const swap = article.locator("[data-explorer-museum-barter]");
+      await expect(article.locator("fieldset, input, textarea")).toHaveCount(0);
+      await expect(article.getByText(view.note!.challenges[level]!,{exact:true})).toHaveCount(0);
+      await expect(swap.locator("[data-barter-save]")).toHaveCount(0);
+      await swap.locator("[data-barter-carrot]").click();
+      await expect(swap).toHaveAttribute("data-explorer-museum-barter","retry");
+      await expect(swap.locator("[data-barter-baker]")).toContainText("🍞");
+      await expect(swap.locator("[data-barter-learner]")).toContainText("🍎");
+      await swap.locator("[data-barter-apple]").press("Enter");
+      await expect(swap.locator("[data-barter-learner]")).toContainText("🍞");
+      await expect(swap.locator("[data-barter-baker]")).toContainText("🍎");
+      const save = swap.locator("[data-barter-save]");
+      await expect(save).toBeFocused();
+      await save.click();
+      await expect(save).toContainText(discoveryCopy[locale].saved);
+      expect(await page.evaluate(()=>JSON.parse(localStorage.getItem("money-quest-discovery-v1")!))).toContain("museum:before-money");
+      continue;
+    }
     if (room.slug === "future-money" && level === 0) {
       const payment = article.locator("[data-explorer-museum-payment]");
       await expect(article.locator("fieldset")).toHaveCount(0);
