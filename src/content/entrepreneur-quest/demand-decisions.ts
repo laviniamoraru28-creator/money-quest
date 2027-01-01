@@ -42,13 +42,13 @@ export const demandDecisions = {
       "choices": [
         {
           "key": "show-star",
-          "label": "Expune mai întâi steaua",
-          "consequence": "Cinci vizitatori au ales steaua și trei au ales luna. Expune câteva semne cu stea și numără vânzările reale."
+          "label": "Expune mai întâi modelul cu stea",
+          "consequence": "Cinci vizitatori au ales steaua și trei au ales luna. Expune câteva semne de carte cu stea și numără vânzările reale."
         },
         {
           "key": "show-moon",
-          "label": "Expune mai întâi luna",
-          "consequence": "Trei vizitatori au ales luna. Expune câteva semne cu lună și numără vânzările înainte să produci mai multe."
+          "label": "Expune mai întâi modelul cu lună",
+          "consequence": "Trei vizitatori au ales luna. Expune câteva semne de carte cu lună și numără vânzările înainte să produci mai multe."
         }
       ]
     },
@@ -57,12 +57,12 @@ export const demandDecisions = {
       "choices": [
         {
           "key": "friends-survey",
-          "label": "Planifică stocul după sondajul între prieteni",
+          "label": "Planifică stocul pe baza sondajului în rândul prietenilor",
           "consequence": "Prietenii pot avea gusturi asemănătoare. Riști să rămâi cu stoc nevândut. Înainte să cumperi alte materiale, numără comenzile plătite la ambele intrări."
         },
         {
           "key": "paid-preorders",
-          "label": "Ia câteva precomenzi plătite la ambele intrări",
+          "label": "Primește câteva precomenzi plătite la ambele intrări",
           "consequence": "Cheltuiești mai puțin la început și compari comenzile plătite din două grupuri. Testul poate să nu includă oamenii care vin în alte zile."
         }
       ]
@@ -293,3 +293,15 @@ export const demandDecisions = {
     }
   }
 } satisfies Record<Locale, Record<"builder" | "strategist", DemandDecision>>;
+
+export const demandEvidenceLabels = {
+  en: { builder: ["Star bookmarks","Moon bookmarks"], strategist: ["Friends","Market visitors"] },
+  ro: { builder: ["Semne de carte cu stea","Semne de carte cu lună"], strategist: ["Prieteni","Vizitatori ai pieței"] },
+  es: { builder: ["Marcapáginas de estrella","Marcapáginas de luna"], strategist: ["Amigos","Visitantes del mercado"] },
+  fr: { builder: ["Marque-pages étoile","Marque-pages lune"], strategist: ["Amis","Visiteurs du marché"] },
+  de: { builder: ["Stern-Lesezeichen","Mond-Lesezeichen"], strategist: ["Freunde","Marktbesucher"] },
+  it: { builder: ["Segnalibri con la stella","Segnalibri con la luna"], strategist: ["Amici","Visitatori del mercato"] },
+  pt: { builder: ["Marcadores com estrela","Marcadores com lua"], strategist: ["Amigos","Visitantes do mercado"] },
+  nl: { builder: ["Boekenleggers met een ster","Boekenleggers met een maan"], strategist: ["Vrienden","Marktbezoekers"] },
+  pl: { builder: ["Zakładki z gwiazdą","Zakładki z księżycem"], strategist: ["Znajomi","Odwiedzający targ"] },
+} satisfies Record<Locale, Record<"builder" | "strategist", [string, string]>>;
