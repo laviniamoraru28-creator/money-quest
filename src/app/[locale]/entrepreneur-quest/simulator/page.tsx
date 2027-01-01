@@ -108,9 +108,9 @@ export default function EntrepreneurQuestSimulatorPage() {
 
           <div className="mt-sm grid gap-2xs">
             {categories.map((category) => (
-              <div key={category.key} className="flex items-center justify-between rounded-sm border border-ink/15 px-sm py-2xs">
-                <span className="font-medium">{t(category.labelKey)}</span>
-                <div className="flex items-center gap-2xs">
+              <div key={category.key} className="flex flex-wrap items-center justify-between gap-x-sm gap-y-2xs rounded-sm border border-ink/15 px-xs py-2xs sm:px-sm">
+                <span className="min-w-0 break-words font-medium">{t(category.labelKey)}</span>
+                <div className="grid w-full max-w-[12rem] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2xs">
                   <button
                     type="button"
                     aria-label={t("a11y.decreaseCategory", { category: t(category.labelKey) })}
@@ -120,7 +120,7 @@ export default function EntrepreneurQuestSimulatorPage() {
                   >
                     −
                   </button>
-                  <span className="min-w-[5rem] text-center font-bold tabular-nums">
+                  <span className="min-w-0 break-words text-center font-bold tabular-nums">
                     {formatCurrency(allocations[category.key], currencyCode, uiLocale)}
                   </span>
                   <button
