@@ -1,6 +1,6 @@
 "use client";
 
-import { demandDecisions } from "@/content/entrepreneur-quest/demand-decisions";
+import { demandDecisions, demandEvidenceLabels } from "@/content/entrepreneur-quest/demand-decisions";
 import { explorerPitchChoices } from "@/content/entrepreneur-quest/explorer-pitch-copy";
 
 import { useState, type ReactNode } from "react";
@@ -161,18 +161,21 @@ export default function EntrepreneurQuestBuildPage() {
 
           {stage.id === "research-demand" && (
             progressState.ageBand === "builder" || progressState.ageBand === "strategist" ? (
-              <MissionStage
-                stageId={stage.id}
-                eventIds={["market-detective-reflection"]}
-                decision={(demandDecisions[uiLocale as Locale] ?? demandDecisions.en)[progressState.ageBand]}
-                stepIndex={0}
-                currencyCode={progressState.currencyCode}
-                uiLocale={uiLocale}
-                isExplorer={false}
-                onChoose={recordDecision}
-                onAdvanceStep={() => {}}
-                onFinishStage={goToNextStage}
-              />
+              <div>
+                <DemandEvidence band={progressState.ageBand} locale={uiLocale as Locale} />
+                <MissionStage
+                  stageId={stage.id}
+                  eventIds={["market-detective-reflection"]}
+                  decision={(demandDecisions[uiLocale as Locale] ?? demandDecisions.en)[progressState.ageBand]}
+                  stepIndex={0}
+                  currencyCode={progressState.currencyCode}
+                  uiLocale={uiLocale}
+                  isExplorer={false}
+                  onChoose={recordDecision}
+                  onAdvanceStep={() => {}}
+                  onFinishStage={goToNextStage}
+                />
+              </div>
             ) : (
               <MarketDetectiveStage
                 stepIndex={missionStepIndex}
@@ -372,6 +375,34 @@ export default function EntrepreneurQuestBuildPage() {
           </StageOpening>
         </Card>
       </main>
+    </div>
+  );
+}
+
+function DemandEvidence({ band, locale }: { band: "builder" | "strategist"; locale: Locale }) {
+  const [firstLabel, secondLabel] = (demandEvidenceLabels[locale] ?? demandEvidenceLabels.en)[band];
+  return (
+    <div data-demand-evidence={band} className="mt-sm grid gap-xs rounded-md border border-ink/15 p-sm">
+      {band === "builder" ? (
+        <ul className="grid gap-xs">
+          {[{ label: firstLabel, count: 5 }, { label: secondLabel, count: 3 }].map(({ label, count }) => (
+            <li key={label} className="flex flex-wrap items-center gap-xs">
+              <span>{label}</span>
+              <span aria-hidden="true" className="flex flex-wrap gap-1">
+                {Array.from({ length: count }, (_, index) => (
+                  <span key={index} className="h-3 w-3 rounded-full border border-teal-text bg-teal/30" />
+                ))}
+              </span>
+              <span className="font-semibold">{count}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <>
+          <BarRow label={firstLabel} value={9} maxValue={10} displayValue="9 / 10" />
+          <BarRow label={secondLabel} value={12} maxValue={30} displayValue="12 / 30" />
+        </>
+      )}
     </div>
   );
 }
