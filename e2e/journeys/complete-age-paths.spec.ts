@@ -287,7 +287,7 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
    if (demand && band !== 'explorer') {
     const other = demandDecisions.en[band === 'builder' ? 'strategist' : 'builder'];
     await expect(main.getByText(demand.situation, {exact:true})).toBeVisible();
-    await expect(main.getByRole('button', {name:other.choices[0].label, exact:true})).toHaveCount(0);
+    await expect(main.getByRole('button', {name:other.choices[0]!.label, exact:true})).toHaveCount(0);
    }
    const choice = demand?.choices[band === 'strategist' ? 1 : 0]
     ?? englishMessages.entrepreneurQuest.decisionEvents[event].choices[0]!;
