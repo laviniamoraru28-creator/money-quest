@@ -1,3 +1,6 @@
+import en from '../../messages/en.json';
+import ro from '../../messages/ro.json';
+import pt from '../../messages/pt.json';
 import {openBuilderTask} from '../fixtures/builder-scenes';
 import {test,expect} from '@playwright/test';
 import {createDefaultState as createLocalProgressDefault} from '../../src/lib/local-progress/state';
@@ -74,4 +77,46 @@ test('keyboard entry opens the simulator and only a completed run advances the b
  await expect.poll(()=>page.evaluate(band=>JSON.parse(localStorage.getItem('moneyquest_entrepreneur_quest_v1')!).byBand[band].latestSimulatorRun,BAND)).toBeTruthy();
  await page.goto('/en/entrepreneur-quest/build');
  await expect(page.getByRole('heading',{name:'Calculate Your Profit',exact:true})).toBeVisible();
+});
+
+test.describe('Business Simulator on narrow touch screens', () => {
+ test.use({hasTouch:true, viewport:{width:320,height:760}});
+
+ for (const band of ['builder','strategist'] as const) {
+  for (const [locale, messages] of Object.entries({en,ro,pt})) {
+   test(`${band} ${locale}: all four allocations fit and respond to touch at 320px`, async ({page}) => {
+    await page.addInitScript(progress => {
+     localStorage.setItem('moneyquest_local_progress_v1',JSON.stringify(progress));
+    },{...createLocalProgressDefault(),ageBand:band});
+    await page.goto(`/${locale}/entrepreneur-quest/simulator`);
+    const simulator = messages.entrepreneurQuest.simulator;
+    await expect(page.getByRole('heading',{name:simulator.title,exact:true})).toBeVisible();
+
+    const seen = page.getByRole('button',{name:simulator.seeResultButton,exact:true});
+    await expect(seen).toBeDisabled();
+    const categories = [simulator.categoryMaterials, simulator.categoryPackaging,
+     simulator.categoryAdvertising, simulator.categorySavedAside];
+    for (const [index, category] of categories.entries()) {
+     const increase = page.getByRole('button',{
+      name:messages.a11y.increaseCategory.replace('{category}',category),exact:true,
+     });
+     const decrease = page.getByRole('button',{
+      name:messages.a11y.decreaseCategory.replace('{category}',category),exact:true,
+     });
+     await expect(decrease).toBeDisabled();
+     const count = index === 0 ? 47 : 1;
+     for (let units=0; units<count; units++) await increase.tap();
+     await expect(decrease).toBeEnabled();
+    }
+    await expect(seen).toBeEnabled();
+    await seen.tap();
+    await expect(page.getByRole('heading',{name:simulator.resultTitle,exact:true})).toBeVisible();
+
+    for (const width of [320,390,768]) {
+     await page.setViewportSize({width,height:760});
+     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+   });
+  }
+ }
 });
