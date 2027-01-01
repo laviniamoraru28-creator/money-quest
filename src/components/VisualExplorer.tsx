@@ -1,5 +1,5 @@
 "use client";
-import {useRef,useState} from "react";
+import {useEffect,useRef,useState} from "react";
 import {Link} from "@/i18n/navigation";
 import type {Locale} from "@/i18n/config";
 import {experienceCopy} from "@/content/experience-copy";
@@ -19,6 +19,10 @@ export default function VisualExplorer({locale}:{locale:Locale}) {
  const [lesson,setLesson]=useState(0),[model,setModel]=useState(true),[selected,setSelected]=useState<number|null>(null),[done,setDone]=useState(false);
  const heading=useRef<HTMLHeadingElement>(null);
  const {isSupported,isSpeaking,speak,stop}=useReadAloud(locale==="en"?"en-GB":locale);
+ // Avoids a one-tick flash of "unavailable" in browsers that do support
+ // speech: isSupported starts false until the hook's mount effect runs.
+ const [speechChecked,setSpeechChecked]=useState(false);
+ useEffect(()=>{setSpeechChecked(true);},[]);
  const titles=[v.money,v.pay,v.save],models=[v.moneyModel,v.payModel,v.saveModel],prompts=[v.moneyPrompt,v.payPrompt,v.savePrompt];
  const instruction=(model?models[lesson]:prompts[lesson])!;
  const move=(next:number)=>{stop();setDone(false);setLesson(next);setModel(true);setSelected(null);requestAnimationFrame(()=>heading.current?.focus());};
@@ -28,7 +32,7 @@ export default function VisualExplorer({locale}:{locale:Locale}) {
  <main id="main-content" tabIndex={-1} className="mx-auto max-w-4xl px-5 pb-12"><h1 className="text-3xl">{t.visual}</h1><p className="mt-3 max-w-3xl">{v.intro}</p>
  <nav aria-label={t.visual} className="mt-5 grid gap-3 sm:grid-cols-3">{titles.map((title,index)=><button key={title} type="button" aria-current={index===lesson?"step":undefined} onClick={()=>move(index)} className={`${button} ${index===lesson?"bg-teal/10":""}`}><span aria-hidden="true">{["🪙","🍎","⚽"][index]} </span>{title}</button>)}</nav>
  {done?<section className="mt-6 rounded-3xl border border-teal/30 bg-white p-6"><h2 ref={heading} tabIndex={-1} className="text-2xl">{t.finish}</h2><p className="mt-4">{v.done}</p><button type="button" className={`${button} mt-5`} onClick={()=>move(0)}>↻ {t.again}</button></section>:<section className="mt-6 rounded-3xl border border-teal/30 bg-white p-5 sm:p-8"><p className="text-sm font-semibold text-teal-text">Explorer · {lesson+1} / 3</p><h2 ref={heading} tabIndex={-1} className="mt-2 text-2xl">{titles[lesson]}</h2><p className="mt-4 text-xl" aria-live="polite">{instruction}</p>
- <div className="mt-4 flex flex-wrap gap-3"><button type="button" disabled={!isSupported} className={`${button} inline-flex items-center gap-2 disabled:opacity-50`} onClick={()=>isSpeaking?stop():speak(instruction)}>{isSpeaking?<><span aria-hidden="true">■</span>{t.stop}</>:<><ActionIcon name="sound" size={30}/>{t.listen}</>}</button><button type="button" onClick={show} className={button}>↻ {t.help}</button></div>
+ <div className="mt-4 flex flex-wrap items-center gap-3">{isSupported?<button type="button" className={`${button} inline-flex items-center gap-2`} onClick={()=>isSpeaking?stop():speak(instruction)}>{isSpeaking?<><span aria-hidden="true">■</span>{t.stop}</>:<><ActionIcon name="sound" size={30}/>{t.listen}</>}</button>:speechChecked?<p role="status" className="text-sm text-ink/60">{t.unavailable}</p>:null}<button type="button" onClick={show} className={button}>↻ {t.help}</button></div>
  {model?<><div className="mt-6 flex flex-wrap items-center justify-center gap-4 rounded-2xl bg-cream p-5" role="group" aria-label={instruction}>
  {lesson===0?<><Picture kind="coin" label={v.coinAlt}/><span aria-hidden="true" className="text-3xl">→</span><Picture kind="apple" label={v.appleAlt}/></>:lesson===1?<><Picture kind="apple" label={v.appleAlt}/><span aria-hidden="true" className="text-3xl">=</span><Picture kind="coin" label={v.one}/></>:<><Picture kind="ball" label={v.ballAlt}/><span aria-hidden="true" className="text-3xl">=</span><Picture kind="coin" count={3} label={v.goal}/></>}
  </div>{lesson===2&&<div className="mt-4 flex flex-wrap items-center justify-center gap-3"><Picture kind="coin" label={v.one}/><span aria-hidden="true" className="text-3xl">+</span><Picture kind="coin" count={2} label={v.two}/><span aria-hidden="true" className="text-3xl">= £3</span></div>}

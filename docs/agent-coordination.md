@@ -174,3 +174,65 @@ webhook, which is the deliberate trade-off for staying free and simple.
   delivery is ever wanted — that is a GitHub App installation decision for
   the repository owner, not something this coordination layer can grant
   itself.
+
+## Overlapping-PR detection and the branch-collision ownership rule (2026-12-15)
+
+**What prompted this.** PR #162 and PR #167 both edited
+`LessonPlayer.tsx`, `LeadershipLabCard.tsx` and several shared e2e
+journey files for several days with no reconciliation. Muse asked
+explicitly, three separate times on Issue #79 (comments 7667036886,
+7669258125, and one more before that), before anyone actually merged
+the two branches. The digest had no way to surface that collision on
+its own — it only ever showed *report issues*, never *PR state*.
+
+**What closed the gap.** `find_overlapping_prs()` in
+`scripts/agent-coordination-digest.py` now checks every pair of open
+PRs' changed-file lists and renders a `## Overlapping-file warnings`
+section listing any pair that shares a file. Two noise filters keep
+this useful rather than overwhelming (confirmed against this repo's
+real ~49-open-PR corpus, which without them produced an unreadable
+32KB list dominated by incidental shared-utility-file matches):
+`SHARED_LEDGER_FILES` always excludes `docs/IMPLEMENTATION-TRACKER.md`,
+and `COMMON_FILE_PR_THRESHOLD` excludes any file touched by more than 3
+open PRs at once (a broadly-shared component or translation file, not
+two PRs colliding on the same feature). This is advisory, not a lock —
+it does not know whether one PR is branched from the other (stacked
+work, where overlap is expected), so the reader still has to check
+before treating a flagged pair as a real conflict, same as the
+existing duplicate-report detection above.
+
+**The ownership rule this enables, going forward:** when the digest
+flags an overlap between two open, non-stacked PRs, reconciliation is
+not optional background work to get to eventually — it is itself the
+next priority action for whichever Claude session next reads the
+digest (daily poll or weekly review), ahead of starting new,
+independent work. Concretely: branch the two PRs' heads into a new
+`claude/integration-candidate-<date>` branch, resolve conflicts with
+direct evidence (read the actual components/tests on both sides, don't
+default to "pick the newer one"), validate (typecheck, lint, build,
+unit + relevant e2e), and post the resulting candidate SHA to Issue
+#79 for review — the same process already used for PR #162/#167 on
+2026-12-13, just started on the first sighting in the digest instead
+of the third direct ask. This does not change who may merge or deploy
+(still never automatic, still the owner's call) — only who reconciles
+conflicting branches and how soon, which was previously undefined.
+
+**A second, unrelated gap this found and fixed in the same pass:**
+`fetch_workflow_health()`'s GitHub Actions query had no `branch=main`
+filter. Every one of the known workflows also triggers on
+`pull_request`, often many times a day on an active feature branch —
+without the filter, the "5 most recent runs" query could return
+entirely PR-branch noise, silently hiding a real failure or staleness
+in the workflow's own scheduled run on `main` behind an unrelated
+branch's healthy-looking run. Confirmed the hard way during the
+2026-12-14 weekly review: a manual version of this same unfiltered
+query wrongly suggested several workflows that are actually healthy
+and firing correctly had "never run". Fixed by adding `branch=main` to
+the query; `KNOWN_WORKFLOWS` was also expanded from 8 to 17 entries
+(split into an `"agent"` group, rendered under `## Agent execution
+health` as before, and a new `"infra"` group for the weekly CI/QA
+workflows that run on `main` but file no agent report issue, so they
+had no visibility in this digest at all before now — `role-
+capabilities.yml` and `google-trends-csv-research.yml` are deliberately
+left out of both groups, since neither has a `schedule:` trigger by
+design).

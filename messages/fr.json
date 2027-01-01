@@ -1,4 +1,66 @@
 {
+  "safetyPractice": {
+    "store": "Range la monnaie et la carte.",
+    "cover": "Cache le code du jeu.",
+    "close": "Ferme le message qui demande les données de la carte.",
+    "help": "Montre-le à un adulte de confiance.",
+    "done": "Tes données sont restées privées.",
+    "offer": "Ouvrir le cadeau",
+    "retry": "Le cadeau demande les données de la carte. Ferme le message."
+  },
+  "travelPurse": {
+    "pack": "Mets la monnaie locale dans le sac : {currency}.",
+    "retry": "Cherche la monnaie : {currency}.",
+    "go": "Destination : {country}"
+  },
+  "picnic": {
+    "title": "Panier de pique-nique",
+    "instruction": "Prends à manger et à boire. Touche encore pour retirer un objet.",
+    "left": "Argent restant",
+    "budget": "Trop cher. Retire un objet.",
+    "essentials": "Prends de la nourriture et de l’eau avant de partir.",
+    "go": "Partir en pique-nique"
+  },
+  "stickerSaving": {
+    "goal": "Autocollant vélo",
+    "instruction": "Touche une pièce. Mets deux pièces à la banque pour l’autocollant.",
+    "redeem": "Acheter l’autocollant",
+    "insufficient": "Il reste trop peu. Recommence.",
+    "reset": "Recommencer"
+  },
+  "changeTray": {
+    "title": "Rends la monnaie.",
+    "paid": "Reçu",
+    "price": "Prix",
+    "more": "Ajoute une pièce.",
+    "less": "Reprends une pièce.",
+    "add": "Donner {amount}",
+    "remove": "Reprendre {amount}",
+    "check": "Vérifier la monnaie"
+  },
+  "crystalShop": {
+    "title": "Boutique de cristaux",
+    "account": "Compte du jeu",
+    "product": "Choisis les deux cristaux.",
+    "budget": "Choisis ce que tu peux payer.",
+    "instrument": "Touche la carte ou le téléphone.",
+    "terminal": "Touche le terminal pour payer.",
+    "receipt": "Tu as trois cristaux !",
+    "retry": "Trois coûtent trop cher. Essaie le petit lot.",
+    "card": "Carte",
+    "phone": "Téléphone",
+    "item": "Cristaux : {count}. Prix : {price}"
+  },
+  "explorerPaymentLab": {
+    "terminal": "Touche la carte pour payer depuis le compte du jeu.",
+    "terminalSuccess": "La carte envoie l’ordre de paiement.",
+    "terminalHint": "Ce sont des espèces. Cherche la carte.",
+    "balance": "Tu as payé avec le téléphone. Où vois-tu combien il reste ?",
+    "balanceSuccess": "Le solde du compte indique combien il reste.",
+    "balanceHint": "Cet objet envoie le paiement. Cherche le solde.",
+    "next": "Continuer",
+    "again": "Rejouer"
+  },
   "seo": {
     "defaultTitle": "Money Quest Education - Comprendre l’argent par le jeu",
     "defaultDescription": "Comment Money Quest Education gère l’apprentissage, l’accessibilité, la confidentialité et les achats facultatifs des adultes."
@@ -295,6 +357,7 @@
     "focusModeLabel": "Mode concentration",
     "focusModeHint": "Masque les détails supplémentaires pour ne montrer que l'activité principale.",
     "listenToLessonLabel": "Écouter",
+    "readAloudUnsupportedLabel": "La fonction Écouter n'est pas disponible dans ce navigateur. Ce texte peut toujours être lu à l'écran.",
     "mainNavigationLabel": "Principal",
     "categoryMayNeedAdjusting": "- cette catégorie pourrait nécessiter un ajustement",
     "answerCorrectAnnouncement": "Bonne réponse",
@@ -381,7 +444,7 @@
     "metaDescription": "Comment Money Quest gère l’apprentissage, l’accessibilité, la confidentialité et les achats facultatifs des adultes.",
     "intro": "Réponses en langage simple aux questions auxquelles nous aimerions voir répondre avant de laisser un enfant utiliser un site comme celui-ci.",
     "q1Title": "Que fait ce site ?",
-    "q1Body": "Money Quest enseigne aux enfants l'éducation financière à travers des leçons, des quiz et des jeux - besoins contre envies, épargne, dépenses, budget, gains, protection contre les arnaques et plus encore. Tout l'argent dans l'application est fictif.",
+    "q1Body": "Les enfants s’exercent à prendre des décisions sur l’argent, l’entrepreneuriat, le travail en équipe et l’intelligence artificielle grâce à des activités adaptées à leur âge. L’argent utilisé est fictif.",
     "q2Title": "Quelles informations collecte-t-il ?",
     "q2Body": "Les préférences et la progression restent dans ce navigateur. L’hébergeur peut conserver des journaux de connexion, dont les adresses IP et les heures des requêtes. Les achats facultatifs des adultes utilisent Stripe, des registres de commandes et des emails de confirmation. Les avis sont conservés pour modération.",
     "q3Title": "Quelles informations NE collecte-t-il PAS ?",
@@ -407,9 +470,9 @@
     "pq1Title": "Qu'est-ce que l'éducation financière, et pourquoi est-ce important ?",
     "pq1Body": "L'éducation financière, c'est apprendre comment l'argent fonctionne : gagner, dépenser, épargner, et faire des choix avec des ressources limitées. Les enfants qui apprennent ces notions tôt deviennent souvent des adultes plus confiants et moins anxieux face à l'argent - non pas parce qu'ils ont mémorisé des faits, mais parce qu'ils ont pu s'entraîner, sans grand risque, à prendre des décisions.",
     "pq2Title": "Qu'est-ce que mon enfant apprendra sur Money Quest ?",
-    "pq2Body": "Sept domaines thématiques, chacun son propre « Monde » : les bases de ce qu'est l'argent, distinguer besoins et envies, épargner pour un objectif, les devises d'autres pays, repérer les arnaques en toute sécurité, planifier à l'avance, et donner. Chaque Monde propose une courte leçon, un ou deux jeux, et des scénarios simples de la vie réelle - jamais un contrôle avec une note qui suit ton enfant.",
+    "pq2Body": "Dans Money, Entrepreneur, Leadership et AI Quest, les enfants apprennent à épargner et à dépenser, à préparer un petit projet d’entreprise, à coopérer et à utiliser l’intelligence artificielle avec discernement.",
     "pq3Title": "Comment fonctionne réellement Money Quest ?",
-    "pq3Body": "Ton enfant choisit un Monde, lit une courte leçon illustrée, essaie une vérification rapide à choix multiple, et joue à un jeu associé. Il gagne des pièces virtuelles et des étoiles en chemin - clairement identifiées comme virtuelles, jamais de l'argent réel. Il n'y a aucun compte à créer et rien où se connecter : la progression est enregistrée uniquement dans ce navigateur, sur cet appareil.",
+    "pq3Body": "Choisissez une tranche d’âge et essayez une activité. Explorer propose des images, des choix concrets et de l’audio facultatif. Builder associe histoires interactives et exercices. Strategist propose des situations plus complexes où il faut peser les options.",
     "pq4Title": "Pour quelle tranche d'âge est-ce prévu ?",
     "pq4Body": "Money Quest est conçu pour les enfants d'environ 6 à 14 ans. Le contenu adapte sa complexité selon trois tranches - Explorateur pour les plus jeunes, Bâtisseur pour les années intermédiaires, Stratège pour les plus âgés - de sorte que le même sujet (comme épargner) est expliqué différemment selon l'âge sélectionné pour ton enfant.",
     "pq5Title": "Comment puis-je utiliser Money Quest avec mon enfant ?",

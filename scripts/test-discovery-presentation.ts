@@ -36,6 +36,21 @@ for(const locale of LOCALES){
 assert.equal(discoveryText("ro","pagePosition",{current:2,total:3}),"Pagina 2 din 3");
 assert.throws(()=>discoveryText("en","pagePosition",{current:1}),/Missing library placeholder/);
 const escape=(value:string)=>value.replaceAll("&","&amp;").replaceAll("'","&#x27;").replaceAll('"',"&quot;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+const explorerMuseumControls: Partial<Record<string, readonly string[]>> = {
+ "future-money": ["data-explorer-museum-payment", "data-museum-pay"],
+ "before-money": ['data-explorer-museum-barter="offer"', "data-barter-carrot", "data-barter-apple"],
+ "first-coins": ['data-explorer-museum-coin-stamp="0"', 'data-coin-action="stamp"'],
+ "strange-money": ['data-explorer-museum-shell-market="offer"', 'data-shell-market-offer="stone"', 'data-shell-market-offer="shell"'],
+ "money-through-time": ['data-explorer-museum-payment-timeline="0"', 'data-timeline-pay="cash"'],
+ "banknote-lab": ['data-explorer-museum-play-note="look"', 'data-play-note-match="moon"', 'data-play-note-match="star"'],
+ "gold-vault": ['data-market-variant="gold"', 'data-shell-market-offer="medal"', 'data-shell-market-offer="coin"'],
+ "around-the-world": ['data-market-variant="travel"', 'data-shell-market-offer="mountain"', 'data-shell-market-offer="anchor"'],
+ "business-invention": ['data-explorer-museum-invention="ready"', 'data-invention-try="bag"', 'data-invention-try="basket"'],
+ "museum-of-mistakes": ['data-explorer-museum-repair="order"', 'data-repair-offer="pear"', 'data-repair-offer="apple"'],
+};
+assert.deepEqual(Object.keys(explorerMuseumControls).sort(), museumRooms.map(room=>room.slug).sort());
+const roomsWithObjectives = new Set(["before-money","strange-money","banknote-lab","gold-vault","around-the-world","business-invention","museum-of-mistakes","future-money","first-coins","money-through-time"]);
+const englishObjectives = new Map<string, string>();
 let renders=0;
 function render(presentation:DiscoveryPresentation){
  const locale=presentation.locale,messages=JSON.parse(readFileSync(`messages/${locale}.json`,"utf8"));
@@ -65,12 +80,31 @@ for(const locale of LOCALES){
    assert.equal(item.quiz.correct,source.quiz.correct);assert.equal(item.quiz.answers.length,3);assert.equal(new Set(item.quiz.answers).size,3);
    assert.deepEqual(note.sources,discoveryNotes[source.slug]!.sources,"Keep canonical bibliography and URLs");
    assert.equal(note.challenges.length,3);assert.equal(new Set(note.challenges).size,3);
-   for(const text of [item.title,ui.allDiscoveries,ui.chooseChallenge,note.challenges[0],readerCopy[locale].larger,laboratoryCopy[locale].hideGuide])assert(html.includes(escape(text)),`${locale}/${source.slug}: ${text}`);
+   const controls = kind === "museum" ? explorerMuseumControls[source.slug] : undefined;
+   const expectedLabels = [item.title, ui.allDiscoveries, ui.chooseChallenge, laboratoryCopy[locale].hideGuide];
+   if (!controls) expectedLabels.push(note.challenges[0]!, readerCopy[locale].larger);
+   for (const text of expectedLabels) assert(html.includes(escape(text)), `${locale}/${source.slug}: ${text}`);
    assert(html.includes(`aria-label="${escape(ui.bookPages)}"`) || html.includes(`aria-label="${escape(ui.challenge)}"`), "Keep labelled activity controls after global navigation replaces duplicate links");
    for(const label of ["Explorer (6–8)","Builder (9–11)","Strategist (12–14)"])assert(html.includes(`>${label}</option>`));
    for(const citation of note.sources??[]){assert(html.includes(escape(citation.title)));assert(html.includes(escape(citation.url)));}
    if("story" in item){
-    for(const text of [item.intro,item.story,item.explanation,item.activity,item.quiz.question,ui.communication])assert(html.includes(escape(text)));
+    if (controls) {
+     for (const control of controls) assert(html.includes(control), `${locale}/${source.slug}: ${control}`);
+     if (roomsWithObjectives.has(source.slug)) {
+      const objectives = [...html.matchAll(/<p data-museum-objective="true" class="sr-only">([^<]+)<\/p>/g)];
+      assert.equal(objectives.length, 1, `${locale}/${source.slug}: one accessible objective`);
+      const [objective] = objectives[0]!.slice(1);
+      assert(typeof objective === "string" && objective.trim().length > 0, `${locale}/${source.slug}: accessible objective must contain text`);
+      if (locale === "en") englishObjectives.set(source.slug, objective);
+      else assert.notEqual(objective, englishObjectives.get(source.slug), `${locale}/${source.slug}: localized objective`);
+     }
+     assert(!html.includes("<fieldset"));
+     assert(!html.includes(escape(item.quiz.question)));
+     assert(!html.includes(escape(note.challenges[0]!)));
+     assert(!/data-(?:museum|barter|coin|shell-market|timeline|play-note|invention|repair)-save[\s=>]/.test(html), "Finish the practice before saving");
+    } else {
+     for (const text of [item.intro,item.story,item.explanation,item.activity,item.quiz.question,ui.communication]) assert(html.includes(escape(text)));
+    }
     assert(html.includes(escape(museumMedia[item.slug]!.alt[locale])));
     assert(html.includes(`aria-label="${escape(ui.challenge)}"`));
    }else{

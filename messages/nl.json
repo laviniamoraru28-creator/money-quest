@@ -1,4 +1,66 @@
 {
+  "safetyPractice": {
+    "store": "Berg het geld en de kaart op.",
+    "cover": "Bedek de oefenpincode.",
+    "close": "Sluit het bericht dat om kaartgegevens vraagt.",
+    "help": "Laat het zien aan een volwassene die je vertrouwt.",
+    "done": "Je gegevens zijn privé gebleven.",
+    "offer": "Cadeau openen",
+    "retry": "Het cadeau vraagt om kaartgegevens. Sluit het bericht."
+  },
+  "travelPurse": {
+    "pack": "Stop het lokale geld in de tas: {currency}.",
+    "retry": "Zoek de munt: {currency}.",
+    "go": "Bestemming: {country}"
+  },
+  "picnic": {
+    "title": "Picknickmand",
+    "instruction": "Pak eten en water in. Tik nog eens om iets terug te leggen.",
+    "left": "Geld over",
+    "budget": "Te duur. Leg iets terug.",
+    "essentials": "Neem eten en water mee voordat je gaat.",
+    "go": "Ga picknicken"
+  },
+  "stickerSaving": {
+    "goal": "Fietssticker",
+    "instruction": "Tik op een munt. Zet twee munten op de bank voor de sticker.",
+    "redeem": "Koop de sticker",
+    "insufficient": "Er is te weinig over. Begin opnieuw.",
+    "reset": "Opnieuw beginnen"
+  },
+  "changeTray": {
+    "title": "Geef wisselgeld terug.",
+    "paid": "Betaald",
+    "price": "Prijs",
+    "more": "Leg er een munt bij.",
+    "less": "Neem een munt terug.",
+    "add": "Geef {amount}",
+    "remove": "Neem {amount} terug",
+    "check": "Controleer het wisselgeld"
+  },
+  "crystalShop": {
+    "title": "Kristalwinkel",
+    "account": "Oefenrekening",
+    "product": "Kies de twee kristallen.",
+    "budget": "Kies wat je kunt betalen.",
+    "instrument": "Tik op de kaart of telefoon.",
+    "terminal": "Tik op de lezer om te betalen.",
+    "receipt": "Je hebt drie kristallen!",
+    "retry": "Drie zijn te duur. Probeer het kleine pakje.",
+    "card": "Kaart",
+    "phone": "Telefoon",
+    "item": "Kristallen: {count}. Prijs: {price}"
+  },
+  "explorerPaymentLab": {
+    "terminal": "Tik op de kaart om vanaf de spelrekening te betalen.",
+    "terminalSuccess": "De kaart geeft de betaalopdracht door.",
+    "terminalHint": "Dat is contant geld. Zoek de kaart.",
+    "balance": "Je hebt met de telefoon betaald. Waar zie je hoeveel geld over is?",
+    "balanceSuccess": "Het saldo laat zien hoeveel geld over is.",
+    "balanceHint": "Daarmee kun je betalen. Zoek het saldo.",
+    "next": "Verder",
+    "again": "Opnieuw spelen"
+  },
   "seo": {
     "defaultTitle": "Money Quest Education - Leer over geld door te spelen",
     "defaultDescription": "Hoe Money Quest Education omgaat met leren, toegankelijkheid, privacy en optionele aankopen door volwassenen."
@@ -2404,6 +2466,7 @@
     "focusModeLabel": "Focusmodus",
     "focusModeHint": "Verbergt extra details zodat alleen de hoofdactiviteit wordt getoond.",
     "listenToLessonLabel": "Luisteren",
+    "readAloudUnsupportedLabel": "Luisteren is niet beschikbaar in deze browser. Deze tekst kan nog steeds op het scherm gelezen worden.",
     "mainNavigationLabel": "Hoofdmenu",
     "categoryMayNeedAdjusting": "- deze categorie moet mogelijk worden aangepast",
     "answerCorrectAnnouncement": "Goed antwoord",
@@ -2490,7 +2553,7 @@
     "metaDescription": "Hoe Money Quest omgaat met leren, toegankelijkheid, privacy en optionele aankopen door volwassenen.",
     "intro": "Antwoorden in eenvoudige taal op de vragen waarvan we zouden willen dat ze beantwoord zijn voordat een kind een website als deze gebruikt.",
     "q1Title": "Wat doet deze website?",
-    "q1Body": "Money Quest leert kinderen financiële geletterdheid via lessen, quizzen en spellen - behoeften versus wensen, sparen, uitgeven, budgetteren, verdienen, veilig blijven tegen oplichting en meer. Al het geld in de app is fictief.",
+    "q1Body": "Kinderen oefenen met keuzes over geld, ondernemen, samenwerken en kunstmatige intelligentie in activiteiten die bij hun leeftijd passen. Het geld in de activiteiten is fictief.",
     "q2Title": "Welke informatie verzamelt het?",
     "q2Body": "Leervoorkeuren en voortgang blijven in deze browser. Hostingdiensten kunnen verbindingslogboeken bewaren, waaronder IP-adressen en tijdstippen van verzoeken. Optionele aankopen door volwassenen gebruiken Stripe, bestelgegevens en bevestigingsmails. Ingestuurde beoordelingen worden voor moderatie bewaard.",
     "q3Title": "Welke informatie verzamelt het NIET?",
@@ -2516,9 +2579,9 @@
     "pq1Title": "Wat is financiële educatie, en waarom is het belangrijk?",
     "pq1Body": "Financiële educatie betekent leren hoe geld werkt: verdienen, uitgeven, sparen en keuzes maken met beperkte middelen. Kinderen die deze ideeën vroeg leren, worden vaak volwassenen die zich zekerder en minder angstig voelen over geld - niet omdat ze feiten hebben onthouden, maar omdat ze met weinig risico hebben geoefend met het nemen van beslissingen.",
     "pq2Title": "Wat leert mijn kind bij Money Quest?",
-    "pq2Body": "Zeven onderwerpen, elk zijn eigen \"Wereld\": de basis van wat geld is, behoeften onderscheiden van wensen, sparen voor een doel, valuta van andere landen, oplichting veilig herkennen, vooruit plannen en geven. Elke Wereld heeft een korte les, een of twee spellen, en eenvoudige praktijkscenario's - nooit een toets met een score die je kind volgt.",
+    "pq2Body": "In Money, Entrepreneur, Leadership en AI Quest oefenen kinderen met sparen en uitgeven, een bedrijfje plannen, samenwerken en kunstmatige intelligentie bewust gebruiken.",
     "pq3Title": "Hoe werkt Money Quest eigenlijk?",
-    "pq3Body": "Je kind kiest een Wereld, leest een korte, geïllustreerde les, probeert een snelle meerkeuzetoets, en speelt een bijbehorend spel. Onderweg verdient het virtuele munten en sterren - duidelijk aangeduid als virtueel, nooit echt geld. Er hoeft geen account aangemaakt te worden en er is nergens om in te loggen: voortgang wordt alleen opgeslagen in deze browser, op dit apparaat.",
+    "pq3Body": "Kies een leeftijdsgroep en probeer een activiteit. Explorer werkt met afbeeldingen, praktische keuzes en optionele audio. Builder combineert interactieve verhalen met oefeningen. In Strategist wegen kinderen opties af in complexere situaties.",
     "pq4Title": "Voor welke leeftijd is dit bedoeld?",
     "pq4Body": "Money Quest is gemaakt voor kinderen van ongeveer 6 tot 14 jaar. De inhoud past zijn complexiteit aan in drie niveaus - Ontdekker voor jongere kinderen, Bouwer voor de middenjaren, Strateeg voor oudere kinderen - zodat hetzelfde onderwerp (zoals sparen) anders wordt uitgelegd afhankelijk van de leeftijd die je voor je kind selecteert.",
     "pq5Title": "Hoe kan ik Money Quest samen met mijn kind gebruiken?",

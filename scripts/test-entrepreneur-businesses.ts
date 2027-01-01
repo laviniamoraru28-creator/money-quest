@@ -15,6 +15,7 @@ import {
   reinvest,
   computeBusinessLevel,
   computeProfitMinorUnits,
+  availableReinvestmentMinorUnits,
   validateBusinessesState,
   getBusinessConstraints,
   hasRecentAction,
@@ -240,10 +241,21 @@ check(
 
 // --- Reinvestment and progression ---
 {
-  let state = createBusiness(createDefaultBusinessesState(), "bakery", "Dog Walking Co");
-  const reinvested = reinvest(state, "bakery", 500);
-  check("Reinvesting increases the business's lifetime reinvested total", reinvested.businesses.bakery?.totalReinvestedMinorUnits === 500);
-  check("Reinvesting does NOT change revenue (it's a separate signal of growth, not a level shortcut)", reinvested.businesses.bakery?.totalRevenueMinorUnits === 0);
+  const empty = createBusiness(createDefaultBusinessesState(), "bakery", "Cake shop");
+  check("A shop without profit cannot reinvest", reinvest(empty, "bakery", 200) === empty);
+  const stockedProduct = addProduct(empty, "bakery", "explorer", { name: "Cupcake", materialCostMinorUnits: 200, priceMinorUnits: 400 });
+  const productId = stockedProduct.state.businesses.bakery!.products[0]!.id;
+  const stocked = buyMaterials(stockedProduct.state, "bakery", productId, 1).state;
+  const state = recordSale(stocked, "bakery", productId, 1).state;
+  const reinvested = reinvest(state, "bakery", 200);
+  check("One sale funds one investment", reinvested.businesses.bakery?.totalReinvestedMinorUnits === 200);
+  check("Reinvestment preserves historical profit", computeProfitMinorUnits(reinvested.businesses.bakery!) === 200);
+  check("Used profit cannot be reinvested twice", availableReinvestmentMinorUnits(reinvested.businesses.bakery!) === 0 && reinvest(reinvested, "bakery", 200) === reinvested);
+  const restocked = buyMaterials(reinvested, "bakery", productId, 1).state;
+  const soldAgain = recordSale(restocked, "bakery", productId, 1).state;
+  check("A new profitable sale restores the option to reinvest", reinvest(soldAgain, "bakery", 200).businesses.bakery?.totalReinvestedMinorUnits === 400);
+  check("Legacy overspending leaves zero available profit", availableReinvestmentMinorUnits({...reinvested.businesses.bakery!, totalReinvestedMinorUnits: 400}) === 0);
+  check("Invalid amounts are rejected", reinvest(state, "bakery", Number.NaN) === state && reinvest(state, "bakery", 0.5) === state && reinvest(state, "bakery", 201) === state);
   check("Reinvesting zero or less is a no-op", reinvest(state, "bakery", 0) === state);
 
   const bigRevenue = { ...state.businesses.bakery!, totalRevenueMinorUnits: 50000 };

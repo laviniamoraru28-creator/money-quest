@@ -22,7 +22,7 @@ env:
   MONEYQUEST_CHECKOUT_PAUSED: "true"
   MONEYQUEST_REVIEW_STORE_PATH: /tmp/moneyquest-ci-reviews.json
   MONEYQUEST_REVIEW_MODERATION_KEY: moneyquest-e2e-moderation-fixture-only
-  CHROMIUM_SHARD_COUNT: 3
+  CHROMIUM_SHARD_COUNT: 5
 
 jobs:
   schedule-gate:
@@ -251,7 +251,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -287,7 +287,7 @@ jobs:
         if: "!cancelled() && steps.browsers.outcome == 'success'"
         run: sudo chown -R "$(id -u):$(id -g)" /var/cache/apt/archives
       - uses: actions/cache/save@v4
-        # Only the first shard saves - all 3 shards would otherwise race to
+        # Only the first shard saves - all 5 shards would otherwise race to
         # save the identical cache key every run, which wastes time for no
         # benefit (the other saves just no-op against an existing key).
         if: "!cancelled() && matrix.shard == 1 && steps.browsers.outcome == 'success' && steps.browser-cache.outputs.cache-hit != 'true'"
@@ -311,16 +311,17 @@ jobs:
           exit 1
       - name: Chromium journeys and axe checks (shard ${{ matrix.shard }}/${{ env.CHROMIUM_SHARD_COUNT }})
         id: chromium
-        # Splits the full desktop-chrome + mobile-chrome run (1298 tests as
-        # of PR #175 - see QA-15) across 3 parallel runners instead of
-        # raising the timeout a third time. Each shard's own baseline is
-        # ~6.5 minutes (1298 tests / 3 shards at the same ~66 tests/min
-        # combined throughput this step has always measured at
-        # --workers=2); 18 minutes gives each shard roughly 2.7x margin -
-        # more headroom than the unsharded step ever had even right after
-        # its own prior recalibration - while the real wall-clock cost of
-        # the whole Chromium stage drops from ~20-26 minutes to whatever
-        # the slowest single shard needs.
+        # Splits the full desktop-chrome + mobile-chrome run across parallel
+        # runners instead of raising the timeout again. Calibrated at 1298
+        # tests / 3 shards (PR #175 - see QA-15); the Museum Explorer rooms
+        # added since then grew the suite to 2530 tests, which pushed
+        # shard-2 (carrying the large age-specific-labs.spec.ts file) past
+        # the 1080s/18min budget twice in a row on the same shard count (CI
+        # runs 52936679975 attempts 1-2, head b6a14d87, 31 Dec 2026) even
+        # though total chromium wall-clock stayed within budget - a genuine
+        # capacity/rebalance issue, not a flake. 5 shards brings the
+        # per-shard count back down to ~506, close to the original 433/shard
+        # baseline's headroom, at the same --workers=2 throughput.
         timeout-minutes: 20
         run: |
           mkdir -p "$AUDIT_DIR"
@@ -367,7 +368,7 @@ jobs:
           pattern: chromium-shard-*-report
           path: shards
           merge-multiple: true
-      - name: Merge the 3 Chromium shard reports into one chromium.json
+      - name: Merge the 5 Chromium shard reports into one chromium.json
         # report.mjs expects exactly one JSON file per group
         # (chromium/safari/tablet) in the same shape a single unsharded
         # run always produced - this is the only place sharding is visible
@@ -388,7 +389,9 @@ jobs:
           node scripts/website-audit/merge-shard-reports.mjs "$AUDIT_DIR/chromium.json" \
             shards/chromium-shard-1.json \
             shards/chromium-shard-2.json \
-            shards/chromium-shard-3.json
+            shards/chromium-shard-3.json \
+            shards/chromium-shard-4.json \
+            shards/chromium-shard-5.json
           cp -r shards/evidence/chromium/. "$AUDIT_DIR/evidence/chromium/" 2>/dev/null || true
       - name: Generate owner report
         id: report

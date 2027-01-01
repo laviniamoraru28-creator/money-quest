@@ -11,7 +11,7 @@
 
 ## Requirement ID scheme
 
-`<SECTION>-<NN>`, assigned once, never reused, never renumbered even if a requirement is dropped (mark it `WITHDRAWN` in the tracker instead). Sections: `STR` (educational structure), `EXP`/`BLD`/`STG` (age bands), `MOD` (modern relevance), `CIN` (cinematic), `NAV` (navigation), `PER` (personalisation), `RWD` (rewards), `FBK` (magical feedback), `ADU` (adult ecosystem), `FCS` (Family Cloud Sync), `WAL` (wallet), `AGT` (educational agents), `AST` (AI Lesson Assistant), `QA` (automated QA), `MIS` (additional requirements).
+`<SECTION>-<NN>`, assigned once, never reused, never renumbered even if a requirement is dropped (mark it `WITHDRAWN` in the tracker instead). Sections: `STR` (educational structure), `EXP`/`BLD`/`STG` (age bands), `MOD` (modern relevance), `CIN` (cinematic), `NAV` (navigation), `PER` (personalisation), `RWD` (rewards), `FBK` (magical feedback), `ADU` (adult ecosystem), `FCS` (Family Cloud Sync), `WAL` (wallet), `AGT` (educational agents), `AST` (AI Lesson Assistant), `QA` (automated QA), `MIS` (additional requirements), `LOC` (localisation and linguistic quality).
 
 ---
 
@@ -26,17 +26,17 @@
 
 ## Explorer (6–8)
 
-- **EXP-01**: Replace traditional lessons and comics across all four Quests with practical visual activities.
+- **EXP-01**: Replace traditional lessons and comics with practical visual activities across all four Quests, Labs, Agency missions, mini-games, simulations, challenges and every other Explorer educational experience.
 - **EXP-02**: Use interaction principles inspired by Lucas & Friends, without copying protected assets or code.
 - **EXP-03**: Money Quest: approximately 50% cash / 50% digital-money activities.
 - **EXP-04**: Entrepreneur Quest: five persistent, customisable virtual businesses.
 - **EXP-05**: Leadership Quest: collaborative projects, animated avatars, roles, emotions, conflict resolution.
 - **EXP-06**: AI Quest: visual simulations, classification, patterns, instructions, training and correcting mistakes.
-- **EXP-07**: Minimal text, clear audio instructions, large interactive objects, accessible alternatives.
+- **EXP-07**: Written educational text only when strictly necessary, using very few words; no mandatory reading, writing, typing or speaking. Provide short audio and visual demonstrations, large interactive objects and accessible alternatives including tap instead of drag.
 
 ## Builder (9–11)
 
-- **BLD-01**: Selectively adapt existing Explorer comics into age-appropriate interactive stories, with branching decisions, visible consequences, practical activities and projects. Never transfer comics unchanged.
+- **BLD-01**: All Builder lessons use age-appropriate cinematic animated comics; adapt existing assets where suitable, never transfer comics unchanged. Non-lesson activities remain interactive practical experiences, with meaningful decisions and visible consequences.
 
 ## Strategist (12–14)
 
@@ -127,6 +127,9 @@
 
 ## Automated quality assurance
 
+Apply the owner-approved [Educational Quality and Continuous Evolution standards](OWNER-LEARNING-RULES.md#owner-approved-educational-quality-and-continuous-evolution-4-december-2026) and [Inclusive Learning Standard](INCLUSIVE-LEARNING-STANDARD.md) to existing QA requirements. Inventory activity IDs across all 12 pathways and nine locales, including extras; record objective, scenario, evidence, reviewer, gap and status. Distinguish completion from demonstrated competency and automated checks from observed learning. Critical safety, accessibility and correctness failures cannot be offset by aggregate scores. Use the existing review process and fictional simulations; no new agent, child data collection or live AI dependency. Weekly horizon scan, monthly gap triage, quarterly audit and annual strategy review; material scope, cost or privacy changes require owner review.
+
+
 - **QA-01**: All 12 Quest/age pathways.
 - **QA-02**: All nine languages.
 - **QA-03**: Progress persistence and migrations.
@@ -155,6 +158,10 @@
 - **MIS-10**: Preserve the existing AI Lesson Assistant work.
 - **MIS-11**: Complete SEO and performance optimisation **after** major educational changes stabilise (sequencing, not a current task).
 - **MIS-12**: Defer the standalone mobile application until the website is stable (sequencing, not a current task).
+
+## Localisation and linguistic quality
+
+- **LOC-01**: Owner-approved final release gate (issue #79, 11 Dec 2026), triggered by the owner observing unnatural Romanian wording in a live SEO article. Run a comprehensive linguistic and localisation review across all 9 languages (EN RO ES FR DE IT PT NL PL) covering every user-facing string and article, lessons, activities, feedback/dialogues, navigation, library, SEO titles/descriptions, PDFs/certificates, adult hubs, AI preset questions/knowledge/fallbacks, and audio/read-aloud scripts - natural idiomatic phrasing, age-appropriate vocabulary, terminology consistency, cultural/jurisdiction accuracy, grammar, punctuation, placeholders, pluralisation, text overflow, and actual read-aloud pronunciation where supported. Preserve educational meaning, SEO intent, and Explorer's no-mandatory-literacy rule. Maintain a per-locale inventory with reviewed-coverage evidence that distinguishes automated checks from real linguistic review; use independent bilingual review where available and disclose any language still lacking native-human validation - no invented signoff, no blanket machine-translation overwrite. Scheduled for after content stabilisation and before publication; does not interrupt current implementation work. Educational coordinator owns meaning/age fit; Language Guardian and the existing growth team own localisation/SEO review; Claude/Work implement fixes; Muse verifies the rendered UX; ChatGPT coordinates. No new agents, no duplicate tasks.
 
 ---
 

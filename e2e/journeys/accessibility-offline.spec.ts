@@ -36,6 +36,96 @@ for(const lab of learningLabs)test(`actual age-specific lab wording: ${lab.slug}
     const task=lab.tasks[taskIndex]!;
     for(const [level,label] of ["Explorer","Builder","Strategist"].entries()){
       await page.getByRole("button",{name:label,exact:true}).click();const reading=labTaskAtLevel(lab.slug,task,level);
+      if(level===0 && lab.slug==="brain-lab" && task.id==="memory"){
+        const activity=page.locator('[data-explorer-memory="sort"]');
+        await expect(activity).toBeVisible();
+        await expect(activity.getByRole("button",{name:"🍎",exact:true})).toBeVisible();
+        continue;
+      }
+      if(level===0 && lab.slug==="brain-lab" && task.id==="attention"){
+        await expect(page.locator('[data-explorer-attention="busy"] [data-attention-pause]')).toBeVisible();
+        continue;
+      }
+      if(level===0 && lab.slug==="brain-lab" && task.id==="perception"){
+        await expect(page.locator('[data-explorer-perception] [data-perception-open]')).toHaveCount(2);
+        continue;
+      }
+      if(level===0 && lab.slug==="brain-lab" && task.id==="thinking"){
+        await expect(page.locator('[data-explorer-perspective="first-wave"] [data-perspective-action]')).toBeVisible();
+        continue;
+      }
+      if(level===0 && lab.slug==="brain-lab" && task.id==="decisions"){
+        await expect(page.locator('[data-explorer-decision="offer"] [data-decision-pause]')).toBeVisible();
+        continue;
+      }
+      if(level===0 && lab.slug==="brain-lab" && task.id==="learning"){
+        await expect(page.locator('[data-explorer-sequence="model"] [data-sequence-hide]')).toBeVisible();
+        continue;
+      }
+      if(level===0 && lab.slug==="mind-lab" && task.id==="feelings"){
+        await expect(page.locator('[data-explorer-feelings="tower"] [data-feeling-watch]')).toBeVisible();
+        continue;
+      }
+      if(level===0 && lab.slug==="mind-lab" && task.id==="self-awareness"){
+        await expect(page.locator('[data-explorer-support="select"] [data-support-mode]')).toHaveCount(2);
+        continue;
+      }
+      if(level===0 && lab.slug==="mind-lab" && task.id==="resilience"){
+        await expect(page.locator('[data-explorer-bridge="ready"] [data-bridge-test]')).toBeVisible();
+        continue;
+      }
+      if(level===0 && lab.slug==="mind-lab" && task.id==="adaptability"){
+        await expect(page.locator('[data-explorer-plan="outdoors"] [data-plan-start]')).toBeVisible();
+        continue;
+      }
+      if(level===0 && lab.slug==="mind-lab" && task.id==="problem-solving"){
+        await expect(page.locator('[data-explorer-desk="tidy"] [data-desk-item]')).toHaveCount(3);
+        continue;
+      }
+      if(level===0 && lab.slug==="mind-lab" && task.id==="relationships"){
+        await expect(page.locator('[data-explorer-turns="ask"] [data-turn-ask]')).toHaveCount(2);
+        continue;
+      }
+      if(level===0 && lab.slug==="mind-lab" && task.id==="boundaries"){
+        await expect(page.locator('[data-explorer-consent="request"] [data-consent-action]')).toHaveCount(2);
+        continue;
+      }
+      if(level===0 && lab.slug==="mind-lab" && task.id==="calm-choice"){
+        await expect(page.locator('[data-explorer-break="room"] [data-break-choice]')).toHaveCount(4);
+        continue;
+      }
+      if(level===0 && lab.slug==="future-skills" && task.id==="critical-thinking"){
+        await expect(page.locator('[data-explorer-evidence="advert"] button[data-evidence-action]')).toBeVisible();
+        continue;
+      }
+      if(level===0 && lab.slug==="future-skills" && task.id==="creativity"){
+        await expect(page.locator('[data-explorer-box="choose"] button[data-box-action]')).toHaveCount(2);
+        continue;
+      }
+      if(level===0 && lab.slug==="future-skills" && task.id==="entrepreneurship"){
+        await expect(page.locator('[data-explorer-bookmark="make"] button[data-bookmark-action]')).toHaveCount(2);
+        continue;
+      }
+      if(level===0 && lab.slug==="future-skills" && task.id==="leadership"){
+        await expect(page.locator('[data-explorer-poster="ask"] button[data-poster-friend]')).toHaveCount(2);
+        continue;
+      }
+      if(level===0 && lab.slug==="future-skills" && task.id==="ai-literacy"){
+        await expect(page.locator('[data-explorer-robot-check="guess"] button[data-robot-action]')).toBeVisible();
+        continue;
+      }
+      if(level===0 && lab.slug==="future-skills" && task.id==="digital-safety"){
+        await expect(page.locator('[data-explorer-privacy="request"] button[data-privacy-action]')).toHaveCount(2);
+        continue;
+      }
+      if(level===0 && lab.slug==="future-skills" && task.id==="practical-skills"){
+        await expect(page.locator('[data-explorer-checklist="0"] button[data-checklist-item]')).toHaveCount(3);
+        continue;
+      }
+      if(level===0 && lab.slug==="future-skills" && task.id==="autonomy"){
+        await expect(page.locator('[data-explorer-budget="choose"] button[data-budget-item]')).toHaveCount(2);
+        continue;
+      }
       await expect(page.getByText(reading.idea,{exact:true})).toBeVisible();
       await expect(page.getByRole("group",{name:reading.situation,exact:true})).toBeVisible();
       await page.getByRole("button",{name:reading.choices[reading.correct]!,exact:true}).click();
@@ -79,4 +169,44 @@ test("offline download covers unvisited books and leadership, with removable loc
   await expect(page.locator("main h1")).toBeVisible();
   await page.locator('button[data-settings-trigger][aria-label="Settings"]').click();await page.getByText("Use without internet",{exact:true}).click();await page.getByRole("button",{name:"Remove offline copy",exact:true}).click();
   await expect(page.getByRole("status").filter({hasText:"Offline copies removed"})).toBeVisible();await context.setOffline(false);
+});
+
+test("a combination of accessibility settings stays enforced across real in-app navigation, not just reload",async({page})=>{
+  // settings-panel.spec.ts already proves these persist to localStorage
+  // and survive a reload; this proves the DOM-level enforcement
+  // (the actual visual/behavioural effect, not just the stored value)
+  // keeps holding as the child navigates between real pages via normal
+  // in-app links - Inclusive Learning & Neurodiversity Standard INC-09
+  // ("reuse existing accessibility state") and INC-03/04 are only
+  // actually met if this is true on every route, not only the one
+  // where the setting was changed.
+  await page.goto("/en");
+  await page.locator('button[data-settings-trigger][aria-label="Settings"]').click();
+  await page.getByRole("checkbox",{name:"Reduced motion",exact:true}).check();
+  await page.getByRole("checkbox",{name:"Focus mode",exact:true}).check();
+  await page.getByRole("checkbox",{name:"High contrast",exact:true}).check();
+  await page.getByRole("combobox",{name:"Image size",exact:true}).selectOption("minimal");
+  const html=page.locator("html");
+  const checkEnforced=async()=>{
+    await expect(html).toHaveAttribute("data-reduced-motion","true");
+    await expect(html).toHaveAttribute("data-focus-mode","true");
+    await expect(html).toHaveAttribute("data-high-contrast","true");
+    await expect(html).toHaveAttribute("data-image-size","minimal");
+  };
+  await checkEnforced();
+  await page.goto("/en/entrepreneur-quest");
+  await checkEnforced();
+  // Navigate via the nav drawer's "Home" link - a client-side <Link>,
+  // not page.goto - so this hop exercises real SPA navigation, the
+  // actual thing INC-09 depends on (page.goto always re-hydrates from
+  // scratch, which would pass even if SPA navigation itself were broken).
+  await page.getByRole("button",{name:"Menu",exact:true}).click();
+  await page.getByRole("link",{name:"Home",exact:true}).click();
+  await expect(page).toHaveURL(/\/en\/?$/);
+  await checkEnforced();
+  await page.goto("/en/leadership-quest");
+  await checkEnforced();
+  // And the combination survives a reload on this third, different page too.
+  await page.reload();
+  await checkEnforced();
 });

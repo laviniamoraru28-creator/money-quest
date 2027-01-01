@@ -18,6 +18,7 @@ import { laboratoryCopy } from "@/content/laboratory-copy";
 import { isSupportedLocale } from "@/i18n/config";
 import { LEVEL_OPTIONS } from "@/content/level-options";
 import type { AgeBand } from "@/types/database.types";
+import { learningHubCopy } from "@/content/learning-hub-copy";
 
 
 
@@ -86,6 +87,10 @@ export default function PlayPage() {
       <main id="main-content" tabIndex={-1} className="mx-auto max-w-[900px]">
         <h1 className="font-display text-2xl font-bold">{t("play.yourWorldMap")}</h1>
         <p className="mt-sm text-xs text-ink/70">{t("play.virtualMoneyExplainer")}</p>
+
+        <Link href="/my-learning-hub" className="mt-sm inline-flex min-h-touch-min-child items-center gap-2xs rounded-xl border-2 border-gold bg-white px-sm py-2xs font-semibold text-ink shadow-resting">
+          <span aria-hidden="true">🧭</span>{learningHubCopy[safeLocale].title}
+        </Link>
 
         <div className="mt-md grid gap-sm sm:grid-cols-2">
           {WORLDS.map((world) => {

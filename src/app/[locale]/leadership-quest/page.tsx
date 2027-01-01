@@ -105,6 +105,13 @@ export default function LeadershipQuestHubPage() {
           <span className="font-medium">{t("leadershipQuest.labLink")}</span>
         </Link>
 
+        {progressState.ageBand === "explorer" && (
+          <Link href="/leadership-quest/projects" data-explorer-projects-link className="mt-sm flex min-h-touch-min-child items-center gap-xs rounded-2xl border-4 border-gold bg-cream p-sm shadow-resting transition-shadow hover:shadow-floating">
+            <span aria-hidden="true" className="text-4xl">🌱🤝</span>
+            <span className="font-bold">{t("leadershipQuest.hubTitle")}</span>
+          </Link>
+        )}
+
         {isQuestComplete && <AcademyCertificateReward />}
 
         {isQuestComplete ? (

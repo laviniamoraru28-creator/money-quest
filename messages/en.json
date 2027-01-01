@@ -1,4 +1,66 @@
 {
+  "safetyPractice": {
+    "store": "Put the money and card away.",
+    "cover": "Cover the pretend PIN.",
+    "close": "Close the message asking for card details.",
+    "help": "Show a trusted adult.",
+    "done": "Your details stayed private.",
+    "offer": "Open the gift",
+    "retry": "A gift is asking for card details. Close it."
+  },
+  "travelPurse": {
+    "pack": "Put the local money in your travel bag: {currency}.",
+    "retry": "Look for {currency}.",
+    "go": "Travel: {country}"
+  },
+  "picnic": {
+    "title": "Picnic basket",
+    "instruction": "Pack food and water. Tap again to put an item back.",
+    "left": "Money left",
+    "budget": "Too expensive. Put something back.",
+    "essentials": "Pack food and water before you go.",
+    "go": "Go on the picnic"
+  },
+  "stickerSaving": {
+    "goal": "Bicycle sticker",
+    "instruction": "Tap a coin. Put two coins in the bank for the sticker.",
+    "redeem": "Buy the sticker",
+    "insufficient": "Too little left. Start again.",
+    "reset": "Start again"
+  },
+  "changeTray": {
+    "title": "Give the change.",
+    "paid": "Paid",
+    "price": "Price",
+    "more": "Add one coin.",
+    "less": "Take one coin back.",
+    "add": "Give {amount}",
+    "remove": "Take back {amount}",
+    "check": "Check the change"
+  },
+  "crystalShop": {
+    "title": "Crystal shop",
+    "account": "Practice account",
+    "product": "Pick the two crystals.",
+    "budget": "Choose what you can afford.",
+    "instrument": "Tap a card or phone.",
+    "terminal": "Tap the reader to pay.",
+    "receipt": "Three crystals are yours!",
+    "retry": "Three costs too much. Try the small pack.",
+    "card": "Card",
+    "phone": "Phone",
+    "item": "Crystals: {count}. Price: {price}"
+  },
+  "explorerPaymentLab": {
+    "terminal": "Tap the card to pay from the pretend account.",
+    "terminalSuccess": "The card sends the payment instruction.",
+    "terminalHint": "That is cash. Find the card.",
+    "balance": "You paid by phone. Where can you see how much money is left?",
+    "balanceSuccess": "The account balance shows the money left.",
+    "balanceHint": "That tool sends the payment. Look for the balance.",
+    "next": "Next",
+    "again": "Play again"
+  },
   "seo": {
     "defaultTitle": "Money Quest Education - Learn about money by playing",
     "defaultDescription": "How Money Quest Education handles learning, accessibility, privacy and optional adult purchases."
@@ -295,6 +357,7 @@
     "focusModeLabel": "Focus mode",
     "focusModeHint": "Hides extra details so only the main activity shows.",
     "listenToLessonLabel": "Listen",
+    "readAloudUnsupportedLabel": "Listen isn't available in this browser. This text can still be read on screen.",
     "mainNavigationLabel": "Main",
     "categoryMayNeedAdjusting": "- this category may need adjusting",
     "answerCorrectAnnouncement": "Correct answer",
@@ -381,7 +444,7 @@
     "metaDescription": "How Money Quest handles learning, accessibility, privacy and optional adult purchases.",
     "intro": "Plain-language answers to the questions we'd want answered before letting a child use a website like this one.",
     "q1Title": "What does this website do?",
-    "q1Body": "Money Quest teaches children financial literacy through lessons, quizzes, and games - needs vs. wants, saving, spending, budgeting, earning, staying safe from scams, and more. All money in the app is fictional.",
+    "q1Body": "Children practise making choices about money, business, teamwork and AI through age-appropriate activities. The activities use pretend money.",
     "q2Title": "What information does it collect?",
     "q2Body": "Learning preferences and progress stay in this browser. Hosting providers may keep connection logs, including IP addresses and request times. Optional adult purchases use Stripe, order records and confirmation email. Submitted reviews are stored for moderation.",
     "q3Title": "What information does it NOT collect?",
@@ -407,9 +470,9 @@
     "pq1Title": "What is financial education, and why does it matter?",
     "pq1Body": "Financial education means learning how money works: earning, spending, saving, and making choices with limited resources. Children who learn these ideas early tend to grow into adults who feel more confident and less anxious about money - not because they've memorised facts, but because they've had low-stakes practice making decisions.",
     "pq2Title": "What will my child learn on Money Quest?",
-    "pq2Body": "Seven topic areas, each its own \"World\": the basics of what money is, telling needs apart from wants, saving toward a goal, currencies from other countries, spotting scams safely, planning ahead, and giving. Each World has a short lesson, a game or two, and simple real-life scenarios - never a test with a score that follows your child around.",
+    "pq2Body": "In Money, Entrepreneur, Leadership and AI Quest, children practise saving and spending, planning a small business, working with others and using AI thoughtfully.",
     "pq3Title": "How does Money Quest actually work?",
-    "pq3Body": "Your child picks a World, reads a short illustrated lesson, tries a quick multiple-choice check, and plays a related game. They earn virtual coins and stars along the way - clearly labelled as virtual, never real money. There's no account to create and nothing to sign in to: progress is saved only in this browser, on this device.",
+    "pq3Body": "Choose an age band and try an activity. Explorer uses pictures and hands-on choices with optional audio. Builder uses interactive stories and practice. Strategist explores more complex scenarios and weighs trade-offs.",
     "pq4Title": "What age range is this for?",
     "pq4Body": "Money Quest is built for children roughly 6 to 14. Content adapts in complexity across three bands - Explorer for younger children, Builder for the middle years, Strategist for older children - so the same topic (like saving) is explained differently depending on the age your child selects.",
     "pq5Title": "How can I use Money Quest with my child?",

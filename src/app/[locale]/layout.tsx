@@ -12,6 +12,8 @@ import { ACTIVE_LOCALES, getTextDirection, isSupportedLocale, type Locale } from
 import { getSiteUrl, DEFAULT_OG_IMAGE } from "@/lib/seo/site-url";
 import {CoinRewardEffect} from "@/components/ui/CoinRewardEffect";
 import {WorldCompletionCelebration} from "@/components/ui/WorldCompletionCelebration";
+import {RewardFlightEffect} from "@/components/ui/RewardFlightEffect";
+import {WelcomeBackPrompt} from "@/components/WelcomeBackPrompt";
 import {PageReadAloud} from "@/components/ui/PageReadAloud";
 import "../globals.css";
 import "@/styles/cinematic-universe.css";
@@ -177,9 +179,11 @@ export default async function LocaleLayout({
         <NextIntlClientProvider locale={locale} messages={messages}>
           <a href="#main-content" className="sr-only z-50 rounded-lg bg-white p-4 font-bold text-teal-text focus:not-sr-only focus:absolute focus:left-4 focus:top-4">{publicNavigationCopy[locale].skip}</a>
           <PageReadAloud locale={locale} copy={siteControlsCopy[locale]}/>
+          <WelcomeBackPrompt/>
           {children}
           <AdventureHud/>
           <CoinRewardEffect/>
+          <RewardFlightEffect/>
           <WorldCompletionCelebration/>
         </NextIntlClientProvider>
       </body>

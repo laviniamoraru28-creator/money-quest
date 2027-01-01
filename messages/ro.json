@@ -1,4 +1,66 @@
 {
+  "safetyPractice": {
+    "store": "Pune banii și cardul la loc sigur.",
+    "cover": "Acoperă codul PIN de joc.",
+    "close": "Închide mesajul care cere datele cardului.",
+    "help": "Arată mesajul unui adult de încredere.",
+    "done": "Datele tale au rămas private.",
+    "offer": "Deschide cadoul",
+    "retry": "Cadoul cere datele cardului. Închide mesajul."
+  },
+  "travelPurse": {
+    "pack": "Pune moneda locală în bagaj: {currency}.",
+    "retry": "Caută moneda: {currency}.",
+    "go": "Destinație: {country}"
+  },
+  "picnic": {
+    "title": "Coșul de picnic",
+    "instruction": "Pune mâncare și apă în coș. Atinge din nou ca să scoți un obiect.",
+    "left": "Bani rămași",
+    "budget": "Costă prea mult. Scoate ceva din coș.",
+    "essentials": "Ia mâncare și apă înainte să pleci.",
+    "go": "Pleacă la picnic"
+  },
+  "stickerSaving": {
+    "goal": "Abțibild cu bicicletă",
+    "instruction": "Atinge o monedă. Pune două monede în cont pentru abțibild.",
+    "redeem": "Cumpără abțibildul",
+    "insufficient": "Au rămas prea puțini bani. Încearcă din nou.",
+    "reset": "Ia-o de la început"
+  },
+  "changeTray": {
+    "title": "Dă restul.",
+    "paid": "Primit",
+    "price": "Preț",
+    "more": "Mai adaugă o monedă.",
+    "less": "Ia o monedă înapoi.",
+    "add": "Dă {amount}",
+    "remove": "Ia înapoi {amount}",
+    "check": "Verifică restul"
+  },
+  "crystalShop": {
+    "title": "Magazinul de cristale",
+    "account": "Cont de exercițiu",
+    "product": "Alege cele două cristale.",
+    "budget": "Alege ce îți poți permite.",
+    "instrument": "Atinge cardul sau telefonul.",
+    "terminal": "Atinge terminalul pentru a plăti.",
+    "receipt": "Ai trei cristale!",
+    "retry": "Trei costă prea mult. Încearcă pachetul mic.",
+    "card": "Card",
+    "phone": "Telefon",
+    "item": "Cristale: {count}. Preț: {price}"
+  },
+  "explorerPaymentLab": {
+    "terminal": "Atinge cardul ca să plătești din contul de joc.",
+    "terminalSuccess": "Cardul trimite instrucțiunea de plată.",
+    "terminalHint": "Ai ales numerar. Caută cardul.",
+    "balance": "Ai plătit cu telefonul. Unde vezi câți bani au rămas?",
+    "balanceSuccess": "Soldul contului arată câți bani au rămas.",
+    "balanceHint": "Cu acel obiect poți plăti. Caută soldul.",
+    "next": "Continuă",
+    "again": "Joacă din nou"
+  },
   "seo": {
     "defaultTitle": "Money Quest Education - Învață despre bani prin joc, prin explorare și prin luarea deciziilor",
     "defaultDescription": "Cum gestionează Money Quest Education învățarea, accesibilitatea, confidențialitatea și cumpărăturile opționale ale adulților."
@@ -295,6 +357,7 @@
     "focusModeLabel": "Mod de concentrare",
     "focusModeHint": "Ascunde detaliile suplimentare astfel încât să se vadă doar activitatea principală.",
     "listenToLessonLabel": "Ascultă",
+    "readAloudUnsupportedLabel": "Funcția Ascultă nu este disponibilă în acest browser. Poți citi în continuare acest text pe ecran.",
     "mainNavigationLabel": "Principal",
     "categoryMayNeedAdjusting": "- această categorie ar putea avea nevoie de ajustări",
     "answerCorrectAnnouncement": "Răspuns corect",
@@ -381,7 +444,7 @@
     "metaDescription": "Cum gestionează Money Quest învățarea, accesibilitatea, confidențialitatea și cumpărăturile opționale ale adulților.",
     "intro": "Răspunsuri în limbaj simplu la întrebările pe care am vrea să le vedem clarificate înainte de a lăsa un copil să folosească un site ca acesta.",
     "q1Title": "Ce face acest site?",
-    "q1Body": "Money Quest îi învață pe copii educație financiară prin lecții, teste și jocuri - nevoi vs. dorințe, economisire, cheltuieli, bugetare, câștig, siguranță împotriva fraudelor și multe altele. Toți banii din aplicație sunt ficțiune.",
+    "q1Body": "Copiii exersează decizii despre bani, afaceri, lucrul în echipă și inteligența artificială, prin activități potrivite vârstei. Banii folosiți în activități sunt fictivi.",
     "q2Title": "Ce informații colectează?",
     "q2Body": "Preferințele de învățare și progresul rămân în acest browser. Furnizorii de găzduire pot păstra jurnale de conectare, inclusiv adrese IP și orele cererilor. Cumpărăturile opționale ale adulților folosesc Stripe, evidențe ale comenzilor și emailuri de confirmare. Recenziile trimise se păstrează pentru moderare.",
     "q3Title": "Ce informații NU colectează?",
@@ -407,9 +470,9 @@
     "pq1Title": "Ce este educația financiară și de ce contează?",
     "pq1Body": "Educația financiară înseamnă a învăța cum funcționează banii: a câștiga, a cheltui, a economisi și a face alegeri cu resurse limitate. Copiii care învață aceste idei de timpuriu tind să devină adulți care se simt mai încrezători și mai puțin anxioși în privința banilor - nu pentru că au memorat fapte, ci pentru că au exersat, cu miză mică, să ia decizii.",
     "pq2Title": "Ce va învăța copilul meu pe Money Quest?",
-    "pq2Body": "Șapte zone tematice, fiecare propria ei „Lume”: elementele de bază despre ce sunt banii, diferența dintre nevoi și dorințe, economisirea către un obiectiv, valutele altor țări, recunoașterea în siguranță a escrocheriilor, planificarea din timp și dăruirea. Fiecare Lume are o lecție scurtă, unul sau două jocuri și scenarii simple din viața reală - niciodată un test cu un scor care să-l urmărească pe copilul tău.",
+    "pq2Body": "În cele patru trasee, Money, Entrepreneur, Leadership și AI Quest, copiii exersează economisirea și cheltuirea, planifică o mică afacere, lucrează în echipă și învață să folosească inteligența artificială cu discernământ.",
     "pq3Title": "Cum funcționează de fapt Money Quest?",
-    "pq3Body": "Copilul tău alege o Lume, citește o lecție scurtă și ilustrată, încearcă o verificare rapidă cu variante multiple și joacă un joc conex. Câștigă monede virtuale și stele pe parcurs - marcate clar ca virtuale, niciodată bani reali. Nu există un cont de creat și nimic în care să te autentifici: progresul este salvat doar în acest browser, pe acest dispozitiv.",
+    "pq3Body": "Alegeți o grupă de vârstă și încercați o activitate. În Explorer, copilul face alegeri cu ajutorul imaginilor și poate asculta indicațiile. În Builder, explorează povești interactive și exersează. În Strategist, analizează situații mai complexe și cântărește opțiunile.",
     "pq4Title": "Pentru ce vârstă este potrivit?",
     "pq4Body": "Money Quest este construit pentru copii de aproximativ 6-14 ani. Conținutul își adaptează complexitatea în trei benzi - Explorator pentru copiii mai mici, Constructor pentru anii de mijloc, Strateg pentru copiii mai mari - astfel încât același subiect (cum ar fi economisirea) este explicat diferit în funcție de vârsta selectată pentru copilul tău.",
     "pq5Title": "Cum pot folosi Money Quest împreună cu copilul meu?",

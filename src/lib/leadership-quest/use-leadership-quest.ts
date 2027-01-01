@@ -114,8 +114,9 @@ export function useLeadershipQuest() {
   );
 
   const completeLabScenario = useCallback(
-    (scenarioId: string) => {
-      persist(completeLabScenarioPure(state, scenarioId));
+    (scenarioId: string, choiceKey?: string) => {
+      const answered = choiceKey ? recordChoicePure(state, scenarioId, choiceKey) : state;
+      persist(completeLabScenarioPure(answered, scenarioId));
       recordLastActivity("leadership", scenarioId);
     },
     [state, persist, recordLastActivity]

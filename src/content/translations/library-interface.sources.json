@@ -1,8 +1,8 @@
 {
   "status": "draft",
-  "recorded": "2026-10-29",
+  "recorded": "2026-12-11",
   "sourceHashes": {
-    "reader": "41d3c75f1cd88a1cd0c14ec29089687f3e741b6e31d5d0f038676bc53b60207e",
+    "reader": "eab9e64581ed5daa04733446b8638331730f5a90f20bacc51298d539124391c2",
     "shelves": "f18f493cc289c70d68958f7f76a28ef21b1461015b96c3083df7f2d391254294"
   },
   "locales": [
@@ -16,8 +16,8 @@
     "nl",
     "pl"
   ],
-  "stringsPerLocale": 75,
-  "translatedStrings": 600,
+  "stringsPerLocale": 76,
+  "translatedStrings": 608,
   "review": "AI multilingual editorial pass, not native-editor certified. EN public only. EN/RO component SSR checks do not certify non-English browser interaction, typography or real narration quality.",
   "scope": "Original book reader, biography profiles and LibraryShelves; DiscoveryExperience hub/short-read controls, shared global UI and metadata are separate remaining work."
 }

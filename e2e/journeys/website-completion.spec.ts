@@ -1,5 +1,6 @@
 import {test,expect} from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import {LOCALES} from "../../src/i18n/config";
 import {museumRooms,libraryBooks} from "../../src/content/discovery";
 import {publicOriginalBooks} from "../../src/content/library-publication";
 import {labTaskAtLevel} from "../../src/content/lab-age-variants";
@@ -41,7 +42,56 @@ for(const lab of learningLabs) test(`${lab.title} covers every task and three ch
  await page.goto(`/en/${lab.slug}`);
  for(let i=0;i<lab.tasks.length;i++){
   const item=lab.tasks[i]!;await expect(page.getByRole("heading",{name:item.title,exact:true})).toBeVisible();
-  for(const [level,index] of [["Explorer",0],["Builder",1],["Strategist",2]] as const){await page.getByRole("button",{name:level,exact:true}).click();await expect(page.getByText(item.tryIt[index],{exact:true})).toBeVisible()}
+  for(const [level,index] of [["Explorer",0],["Builder",1],["Strategist",2]] as const){
+   await page.getByRole("button",{name:level,exact:true}).click();
+   if(level==="Explorer" && lab.slug==="brain-lab" && item.id==="memory"){
+    await expect(page.locator('[data-explorer-memory="sort"]')).toBeVisible();
+   } else if(level==="Explorer" && lab.slug==="brain-lab" && item.id==="attention"){
+    await expect(page.locator('[data-explorer-attention="busy"]')).toBeVisible();
+   } else if(level==="Explorer" && lab.slug==="brain-lab" && item.id==="perception"){
+    await expect(page.locator('[data-explorer-perception]')).toBeVisible();
+   } else if(level==="Explorer" && lab.slug==="brain-lab" && item.id==="thinking"){
+    await expect(page.locator('[data-explorer-perspective="first-wave"]')).toBeVisible();
+   } else if(level==="Explorer" && lab.slug==="brain-lab" && item.id==="decisions"){
+    await expect(page.locator('[data-explorer-decision="offer"]')).toBeVisible();
+   } else if(level==="Explorer" && lab.slug==="brain-lab" && item.id==="learning"){
+    await expect(page.locator('[data-explorer-sequence="model"]')).toBeVisible();
+   } else if(level==="Explorer" && lab.slug==="mind-lab" && item.id==="feelings"){
+    await expect(page.locator('[data-explorer-feelings="tower"]')).toBeVisible();
+   } else if(level==="Explorer" && lab.slug==="mind-lab" && item.id==="self-awareness"){
+    await expect(page.locator('[data-explorer-support="select"]')).toBeVisible();
+   } else if(level==="Explorer" && lab.slug==="mind-lab" && item.id==="resilience"){
+    await expect(page.locator('[data-explorer-bridge="ready"]')).toBeVisible();
+   } else if(level==="Explorer" && lab.slug==="mind-lab" && item.id==="adaptability"){
+    await expect(page.locator('[data-explorer-plan="outdoors"]')).toBeVisible();
+   } else if(level==="Explorer" && lab.slug==="mind-lab" && item.id==="problem-solving"){
+    await expect(page.locator('[data-explorer-desk="tidy"]')).toBeVisible();
+   } else if(level==="Explorer" && lab.slug==="mind-lab" && item.id==="relationships"){
+    await expect(page.locator('[data-explorer-turns="ask"]')).toBeVisible();
+   } else if(level==="Explorer" && lab.slug==="mind-lab" && item.id==="boundaries"){
+    await expect(page.locator('[data-explorer-consent="request"]')).toBeVisible();
+   } else if(level==="Explorer" && lab.slug==="mind-lab" && item.id==="calm-choice"){
+    await expect(page.locator('[data-explorer-break="room"]')).toBeVisible();
+   } else if(level==="Explorer" && lab.slug==="future-skills" && item.id==="critical-thinking"){
+    await expect(page.locator('[data-explorer-evidence="advert"]')).toBeVisible();
+   } else if(level==="Explorer" && lab.slug==="future-skills" && item.id==="creativity"){
+    await expect(page.locator('[data-explorer-box="choose"]')).toBeVisible();
+   } else if(level==="Explorer" && lab.slug==="future-skills" && item.id==="entrepreneurship"){
+    await expect(page.locator('[data-explorer-bookmark="make"]')).toBeVisible();
+   } else if(level==="Explorer" && lab.slug==="future-skills" && item.id==="leadership"){
+    await expect(page.locator('[data-explorer-poster="ask"]')).toBeVisible();
+   } else if(level==="Explorer" && lab.slug==="future-skills" && item.id==="ai-literacy"){
+    await expect(page.locator('[data-explorer-robot-check="guess"]')).toBeVisible();
+   } else if(level==="Explorer" && lab.slug==="future-skills" && item.id==="digital-safety"){
+    await expect(page.locator('[data-explorer-privacy="request"]')).toBeVisible();
+   } else if(level==="Explorer" && lab.slug==="future-skills" && item.id==="practical-skills"){
+    await expect(page.locator('[data-explorer-checklist="0"]')).toBeVisible();
+   } else if(level==="Explorer" && lab.slug==="future-skills" && item.id==="autonomy"){
+    await expect(page.locator('[data-explorer-budget="choose"]')).toBeVisible();
+   } else {
+    await expect(page.getByText(item.tryIt[index],{exact:true})).toBeVisible();
+   }
+  }
   await page.getByRole("button",{name:labTaskAtLevel(lab.slug,item,2).choices[item.correct]!,exact:true}).click();await expect(page.getByRole("status").filter({hasText:"That fits."})).toBeVisible();
   if(i<lab.tasks.length-1)await page.getByRole("button",{name:"Next",exact:true}).click();
  }
@@ -71,7 +121,7 @@ test("money examples separate cash, account money and payment tools",async({page
 });
 test("storage failure leaves learning usable",async({page})=>{
  await page.addInitScript(()=>{Storage.prototype.setItem=()=>{throw new DOMException("Blocked","SecurityError")}});
- await page.goto("/en/brain-lab");await page.getByRole("button",{name:"Mark as practised",exact:true}).click();await expect(page.getByRole("status").filter({hasText:"could not save"})).toBeVisible();await page.getByRole("button",{name:"Next",exact:true}).click();await expect(page.getByRole("heading",{name:"One thing at a time",exact:true})).toBeVisible();
+ await page.goto("/en/brain-lab");await page.getByRole("button",{name:"Builder",exact:true}).click();await page.getByRole("button",{name:"Mark as practised",exact:true}).click();await expect(page.getByRole("status").filter({hasText:"could not save"})).toBeVisible();await page.getByRole("button",{name:"Next",exact:true}).click();await expect(page.getByRole("heading",{name:"One thing at a time",exact:true})).toBeVisible();
 });
 test("keyboard settings and synchronized focus mode",async({page})=>{
  await page.goto("/en/brain-lab");await page.locator("[data-settings-trigger]").click();const checkbox=page.getByRole("checkbox",{name:/Focus Mode/i});await checkbox.check();await expect(page.locator('aside[aria-label="Mission instructions"] img')).toHaveCount(0);await expect(page.locator('[data-learning-decoration]').first()).toBeHidden();await page.keyboard.press("Escape");await expect(checkbox).toBeHidden();await expect(page.locator("[data-settings-trigger]")).toBeFocused();
@@ -79,4 +129,63 @@ test("keyboard settings and synchronized focus mode",async({page})=>{
 
 test("picture choices fit at 320px without horizontal scrolling",async({page})=>{
  await page.setViewportSize({width:320,height:800});await page.goto("/en/inclusive-learning");await expect(page.getByRole("heading",{name:"Meet money and ways to pay",exact:true})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth)).toBe(false);
+});
+
+
+for (const locale of LOCALES) {
+  test(`${locale} Future Money Lab Explorer practices paying by card at 320 px`, async ({page}) => {
+    test.setTimeout(60_000);
+    await page.setViewportSize({width: 320, height: 760});
+    await page.goto(`/${locale}/museum/future-money`);
+    const activity = page.locator("[data-explorer-museum-payment]");
+    const balance = activity.locator("[data-museum-play-balance]");
+    const pay = activity.locator("[data-museum-pay]");
+    const save = activity.locator("[data-museum-save]");
+
+    await expect(page.locator("main fieldset")).toHaveCount(0);
+    await expect(balance).toHaveText("5");
+    const wallet = () => page.evaluate(() => JSON.parse(localStorage.getItem("moneyquest_local_progress_v1") ?? "{}").walletBalanceMinorUnits ?? 0);
+    const walletBefore = await wallet();
+    await expect(save).toHaveCount(0);
+    await expect(pay).toBeEnabled();
+    await pay.focus();
+    await page.keyboard.press("Enter");
+    await expect(balance).toHaveText("3");
+    await expect(pay).toBeDisabled();
+    await expect(save).toBeFocused();
+    const saveCue = save.locator("[data-museum-save-cue]");
+    await expect(saveCue).toHaveText("→ 📘");
+    await page.keyboard.press("Enter");
+    await expect(saveCue).toHaveText("✓ 📘");
+    const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("money-quest-discovery-v1") ?? "[]"));
+    await expect.poll(saved).toEqual(["museum:future-money"]);
+
+    const replay = activity.locator("[data-museum-payment-retry]");
+    await page.keyboard.press("Tab");
+    await expect(replay).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(balance).toHaveText("5");
+    await expect(pay).toBeFocused();
+    await pay.click();
+    await expect(balance).toHaveText("3");
+    await expect(saveCue).toHaveText("✓ 📘");
+    await save.click();
+    await page.reload();
+    await expect(balance).toHaveText("5");
+    await expect.poll(saved).toEqual(["museum:future-money"]);
+    expect(await wallet()).toBe(walletBefore);
+  });
+}
+
+test("Future Money Lab retains age-specific assessments for Builder and Strategist", async ({page}) => {
+  await page.goto("/en/museum/future-money");
+  const level = page.locator("#discovery-level");
+  for (const value of ["1", "2"]) {
+    await level.selectOption(value);
+    await expect(page.locator("main fieldset button")).toHaveCount(3);
+    await expect(page.locator("[data-explorer-museum-payment]")).toHaveCount(0);
+  }
+  await level.selectOption("0");
+  await expect(page.locator("[data-explorer-museum-payment]")).toBeVisible();
+  await expect(page.locator("main fieldset")).toHaveCount(0);
 });

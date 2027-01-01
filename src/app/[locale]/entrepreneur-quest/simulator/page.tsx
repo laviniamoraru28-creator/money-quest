@@ -9,7 +9,9 @@ import { formatCurrency, toMinorUnits } from "@/lib/currency/format";
 import { EQ_STARTING_MONEY_MINOR_UNITS } from "@/content/entrepreneur-quest/structures";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
+import { ReadAloudButton } from "@/components/ui/ReadAloudButton";
 import type { SimulatorRun } from "@/lib/entrepreneur-quest/state";
+import { ExplorerBusinessSimulator } from "./ExplorerBusinessSimulator";
 
 type AllocationKey = "materials" | "packaging" | "advertising" | "savedAside";
 
@@ -83,6 +85,9 @@ export default function EntrepreneurQuestSimulatorPage() {
         </Link>
 
         <h1 className="mt-sm font-display text-2xl font-bold">{t("entrepreneurQuest.simulator.title")}</h1>
+        {progressState.ageBand === "explorer" ? (
+          <ExplorerBusinessSimulator locale={uiLocale} currencyCode={currencyCode} run={runBusinessSimulator} />
+        ) : <>
         <p className="mt-2xs text-base text-ink/70">{t("entrepreneurQuest.simulator.intro")}</p>
 
         <Card variant="data" className="mt-md">
@@ -91,9 +96,15 @@ export default function EntrepreneurQuestSimulatorPage() {
         </Card>
 
         <Card variant="activity" className="mt-sm">
-          <p className="text-base text-ink/80">
-            {t("entrepreneurQuest.simulator.allocateInstructions", { amount: formatCurrency(EQ_STARTING_MONEY_MINOR_UNITS, currencyCode, uiLocale) })}
-          </p>
+          <div className="flex flex-wrap items-start gap-2xs">
+            <p className="text-base text-ink/80">
+              {t("entrepreneurQuest.simulator.allocateInstructions", { amount: formatCurrency(EQ_STARTING_MONEY_MINOR_UNITS, currencyCode, uiLocale) })}
+            </p>
+            <ReadAloudButton
+              text={t("entrepreneurQuest.simulator.allocateInstructions", { amount: formatCurrency(EQ_STARTING_MONEY_MINOR_UNITS, currencyCode, uiLocale) })}
+              uiLocale={uiLocale}
+            />
+          </div>
 
           <div className="mt-sm grid gap-2xs">
             {categories.map((category) => (
@@ -171,6 +182,7 @@ export default function EntrepreneurQuestSimulatorPage() {
             </div>
           </Card>
         )}
+        </>}
       </main>
     </div>
   );

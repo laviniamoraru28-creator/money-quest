@@ -116,6 +116,16 @@ jobs:
             echo '```'
             run_remote "df -h \$HOME"
             echo '```'
+            echo
+            echo "### Backups (accessibility + any activity since the last recorded deploy)"
+            echo '```'
+            run_remote "ls -la --time-style=full-iso \$HOME/moneyquest-backups 2>&1"
+            echo '```'
+            echo
+            echo "### Live app directory mtimes (compare against the backup timestamps above to spot a manual upload)"
+            echo '```'
+            run_remote "find \$HOME -maxdepth 5 -iname server.js -not -path '*/node_modules/*' -exec ls -la --time-style=full-iso {} \; 2>&1"
+            echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
           echo "Discovery complete - nothing above was written to. Use its output to confirm the app_path / activate_cmd inputs for a deploy run."
 

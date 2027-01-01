@@ -12,11 +12,12 @@ import { AdventureAvatar } from "@/components/AdventureAvatar";
 import { GuidePanel } from "@/components/GuidePanel";
 import { MoneyExamples } from "@/components/MoneyExamples";
 import { explorerOtherTopics } from "@/content/explorer-other-lessons";
+import {CrystalShop} from "@/components/explorer/CrystalShop";
 import { ExplorerInteractiveLesson } from "@/components/explorer/ExplorerInteractiveLesson";
 import { ReadAloudButton } from "@/components/ui/ReadAloudButton";
 import { LessonAssistant } from "@/components/lesson/LessonAssistant";
 import { LessonIllustration } from "@/components/lesson/LessonIllustration";
-import { ExplorerComicLesson, hasExplorerComic } from "@/components/lesson/ExplorerComicLesson";
+import { BuilderComicLesson, hasBuilderComic } from "@/components/lesson/BuilderComicLesson";
 import { getWorldById } from "@/content/worlds";
 import { useAccessibilityPrefs } from "@/lib/accessibility/use-accessibility-preferences";
 import { useSound } from "@/lib/audio/use-sound";
@@ -95,16 +96,13 @@ export function LessonPlayer({ activity, backToWorldHref, nextActivityHref, acti
   );
   const { quiz, feedbackMessage } = activity.content;
   const isExplorer = activity.childAgeBand === "explorer";
+  const isBuilder = activity.childAgeBand === "builder";
   const lessonGoal = isExplorer && uiLocale === "ro" && activity.topicId === "money_basics"
     ? romanianExplorerCopy.moneyBasicsLessonGoal
     : t("activityGuide.lessonGoal", {title: activity.title});
   const rewardCurrencyCode = activity.childCurrencyCode;
   const hasInteractiveExplorerLesson = isExplorer && ["money_basics","needs_wants","saving",...explorerOtherTopics].includes(activity.topicId);
-  // Explorer's supplied comic strips replace the usual
-  // illustration+prose panel for the topics that have one, in every
-  // launch locale now that each one has its own localized image —
-  // see ExplorerComicLesson's own doc comment.
-  const explorerComicTopic = isExplorer && hasExplorerComic(activity.topicId) ? activity.topicId : null;
+  const paymentPractice = isExplorer && activity.topicId === "digital_money";
   const world = getWorldById(activity.worldId);
   const worldThemeColor = world?.themeColor ?? "#0F7A6B";
   // Display order only — handleCheckAnswer below always compares the
@@ -161,10 +159,10 @@ export function LessonPlayer({ activity, backToWorldHref, nextActivityHref, acti
           )}
         </div>
       )}
-      {award && (award.xp > 0 || award.coins > 0) && activity.content.rewardMessage && (
+      {award && (award.xp > 0 || award.coins > 0) && !paymentPractice && activity.content.rewardMessage && (
         <p className="mt-2xs text-sm italic text-ink/70">{activity.content.rewardMessage}</p>
       )}
-      {activity.content.challenge && !focusMode && (
+      {activity.content.challenge && !paymentPractice && !focusMode && (
         <div className="mt-sm rounded-md border border-coral/30 bg-coral/10 p-sm">
           <p className="text-xs font-bold uppercase tracking-wide text-ink/70">{t("lesson.tryThisAtHome")}</p>
           <p className="mt-3xs text-sm text-ink/80">{activity.content.challenge}</p>
@@ -196,6 +194,32 @@ export function LessonPlayer({ activity, backToWorldHref, nextActivityHref, acti
       )}
     </div>
   );
+
+  function completeExplorer() {
+    stopSpeech();
+    if (activity.isCompleted || phase === "correct") {
+      explorerReward.current?.focus();
+      return;
+    }
+    const result = onComplete(activity.id, true, activity.xpReward, activity.coinRewardMinorUnits);
+    setAward({xp:result.xpAwarded,coins:result.coinsAwarded});
+    setPhase("correct");
+    playCorrect();
+    requestAnimationFrame(() => explorerReward.current?.focus());
+          }
+
+  if (isExplorer && ["money_basics","saving","needs_wants","currencies","scams","giving","long_term_thinking","investing_basics","junior_isa"].includes(activity.topicId)) return <div id="mission-decision" data-mission-band="explorer">
+    <h1 className="sr-only">{activity.title}</h1><AdventureAvatar size={56}/>
+    <ExplorerInteractiveLesson topicId={activity.topicId} onComplete={completeExplorer}/>
+    {rewardPanel}
+    {isSupportedLocale(uiLocale) && <LessonAssistant lessonId={activity.id} locale={uiLocale} />}
+  </div>;
+
+  if (paymentPractice && isSupportedLocale(uiLocale)) return <div id="mission-decision" data-mission-band="explorer">
+    <CrystalShop locale={uiLocale} currency={rewardCurrencyCode} onComplete={completeExplorer}/>
+    {rewardPanel}
+    {isSupportedLocale(uiLocale) && <LessonAssistant lessonId={activity.id} locale={uiLocale} />}
+  </div>;
 
   return (
     <div className="flex flex-col gap-md" data-mission-band={activity.childAgeBand}>
@@ -233,27 +257,62 @@ export function LessonPlayer({ activity, backToWorldHref, nextActivityHref, acti
         {phase === "correct" && t("a11y.answerCorrectAnnouncement")}
       </div>
 
-      {/* Explorer's own required order is title, then guide, then the
-          comic (see ExplorerComicLesson) — the reverse of the
-          guide-after-content order every other band/locale still
-          uses below. Rendered here, once, only for the comic branch;
-          the later `!explorerComicTopic && isExplorer` guide stays the
-          old position for everyone else. */}
-      {explorerComicTopic && (
-        <>
-          <h1 ref={lessonHeading} tabIndex={-1} className="font-display text-xl font-bold">{activity.title}</h1>
-          <GuidePanel compact message={phase === "incorrect" ? t("activityGuide.lessonRetry") : phase === "correct" ? t("activityGuide.lessonComplete") : lessonGoal} />
-        </>
+      {isBuilder && hasBuilderComic(activity.topicId) && (
+        <h1 ref={lessonHeading} tabIndex={-1} className="font-display text-xl font-bold">{activity.title}</h1>
       )}
 
       <nav className="mq-mission-links" aria-label={t("lesson.interactiveActivityLabel")}>
-        <a href="#mission-story">{isExplorer?t("lesson.keyIdea"):t("lesson.realLifeScenario")}</a>
-        <a href="#mission-decision">{isExplorer?t("lesson.interactiveActivityLabel"):t("lesson.whatWouldYouDo")}</a>
+        <a href="#mission-story">
+          {isExplorer ? <><span aria-hidden="true">👀</span><span className="sr-only">{t("lesson.keyIdea")}</span></> : t("lesson.realLifeScenario")}
+        </a>
+        <a href="#mission-decision">
+          {isExplorer ? <><span aria-hidden="true">🎯</span><span className="sr-only">{t("lesson.interactiveActivityLabel")}</span></> : t("lesson.whatWouldYouDo")}
+        </a>
         {(phase==="correct" || activity.isCompleted) && <a href="#mission-result">{t("play.levelComplete")}</a>}
       </nav>
       <div id="mission-story" tabIndex={-1} className="mq-mission-story">
-      {explorerComicTopic ? (
-        <ExplorerComicLesson topicId={explorerComicTopic} uiLocale={uiLocale} />
+      {paymentPractice ? (
+        <h1 ref={lessonHeading} tabIndex={-1} className="font-display text-xl font-bold">{activity.title}</h1>
+      ) : isBuilder && hasBuilderComic(activity.topicId) ? (
+        <>
+          <BuilderComicLesson
+            topicId={activity.topicId}
+            title={activity.title}
+            uiLocale={uiLocale}
+            backLabel={t("common.back")}
+            continueLabel={t("entrepreneurQuest.continueButton")}
+            sceneTexts={[
+              activity.content.shortIntroduction,
+              activity.content.keyConcept || activity.content.explanation,
+              activity.content.explanation,
+              activity.content.story,
+            ]}
+          />
+          {activity.content.parentNote && (
+            <details className="mt-sm rounded-md border border-ink/15 bg-fog/60 p-sm text-sm">
+              <summary className="cursor-pointer font-medium text-ink/70">
+                {t("lesson.forParentsLabel")}
+              </summary>
+              <p className="mt-2xs text-ink/70">{activity.content.parentNote}</p>
+            </details>
+          )}
+          {activity.content.interactiveActivity && (
+            <details className="mt-2xs rounded-md border border-ink/15 bg-fog/60 p-sm text-sm">
+              <summary className="cursor-pointer font-medium text-ink/70">
+                {t("lesson.interactiveActivityLabel")}
+              </summary>
+              <p className="mt-2xs text-ink/70">{activity.content.interactiveActivity}</p>
+            </details>
+          )}
+          {activity.content.commonMisconception && (
+            <details className="mt-2xs rounded-md border border-ink/15 bg-fog/60 p-sm text-sm">
+              <summary className="cursor-pointer font-medium text-ink/70">
+                {t("lesson.commonMisconceptionLabel")}
+              </summary>
+              <p className="mt-2xs text-ink/70">{activity.content.commonMisconception}</p>
+            </details>
+          )}
+        </>
       ) : (
       /* The book — a two-page spread on desktop/tablet, stacked into
           a single page on mobile. Left page: an illustration relating
@@ -357,29 +416,18 @@ export function LessonPlayer({ activity, backToWorldHref, nextActivityHref, acti
       )}
 
       </div>
-      {!explorerComicTopic && isExplorer && <GuidePanel compact message={phase === "incorrect" ? t("activityGuide.lessonRetry") : phase === "correct" ? t("activityGuide.lessonComplete") : lessonGoal} />}
+      {isExplorer && <GuidePanel compact message={phase === "incorrect" ? t("activityGuide.lessonRetry") : phase === "correct" ? t("activityGuide.lessonComplete") : lessonGoal} />}
 
       {isSupportedLocale(uiLocale) && <LessonAssistant lessonId={activity.id} locale={uiLocale} quest="money" activityTitle={activity.title} />}
 
       {hasInteractiveExplorerLesson ? (
         <Card id="mission-decision" tabIndex={-1} variant="activity" className="min-w-0 border-2 border-coral/30 p-3 sm:p-lg">
-          <ExplorerInteractiveLesson topicId={activity.topicId} onComplete={() => {
-            stopSpeech();
-            if (activity.isCompleted || phase === "correct") {
-              explorerReward.current?.focus();
-              return;
-            }
-            const result = onComplete(activity.id, true, activity.xpReward, activity.coinRewardMinorUnits);
-            setAward({xp:result.xpAwarded,coins:result.coinsAwarded});
-            setPhase("correct");
-            playCorrect();
-            requestAnimationFrame(() => explorerReward.current?.focus());
-          }}/>
+          <ExplorerInteractiveLesson topicId={activity.topicId} onComplete={completeExplorer}/>
           {/* Only for locales where the standalone "examples" section
               still exists — removed for English Explorer along with
               the pre-first-lesson money-forms intro it used to link
-              back to (see explorerComicTopic and the world page). */}
-          {activity.topicId === "money_basics" && !explorerComicTopic && (
+              back to (see the Explorer early return and world page). */}
+          {activity.topicId === "money_basics" && (
             <Button variant="secondary" onClick={() => changeSection("examples")}>{t("lesson.backToMoneyForms")}</Button>
           )}
           {rewardPanel}

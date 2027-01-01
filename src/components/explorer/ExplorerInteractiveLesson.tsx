@@ -1,25 +1,24 @@
 "use client";
 
+import {SaveForLater} from "./SaveForLater";
+import {SafetyPractice} from "./SafetyPractice";
+import {TravelPurse} from "./TravelPurse";
+import {PicnicBasket} from "./PicnicBasket";
+import {ChangeTray} from "./ChangeTray";
 import Image from "next/image";
 import {ReadAloudButton} from "@/components/ui/ReadAloudButton";
 import {useState} from "react";
 import {useLocale} from "next-intl";
-import {ExplorerPictureChoice} from "@/components/explorer/ExplorerPictureChoice";
 import {ExplorerPictureSort} from "@/components/explorer/ExplorerPictureSort";
-import {ExplorerSequence} from "@/components/explorer/ExplorerSequence";
 import {ExplorerCoinCount} from "@/components/explorer/ExplorerCoinCount";
 import {ExplorerSavingJar} from "@/components/explorer/ExplorerSavingJar";
 import {ExplorerMiniShop} from "@/components/explorer/ExplorerMiniShop";
-import {explorerOtherTopics,explorerScenario,type ExplorerOtherTopic} from "@/content/explorer-other-lessons";
-import {currenciesLessonCopy} from "@/content/explorer-currencies-lesson";
-import {safetyLessonCopy} from "@/content/explorer-safety-lesson";
+import {explorerOtherTopics, explorerScenario} from "@/content/explorer-other-lessons";
 import {longtermLessonCopy} from "@/content/explorer-longterm-lesson";
 import {givingLessonCopy} from "@/content/explorer-giving-lesson";
-import {digitalMoneyLessonCopy} from "@/content/explorer-digital-money-lesson";
 import {investingLessonCopy} from "@/content/explorer-investing-lesson";
 import {moneyBasicsLessonCopy} from "@/content/explorer-money-basics-lesson";
 import {needsWantsLessonCopy} from "@/content/explorer-needs-wants-lesson";
-import {savingExtraLessonCopy} from "@/content/explorer-saving-lesson-extra";
 import {isSupportedLocale, type Locale} from "@/i18n/config";
 import {explorerSpeechLang} from "@/lib/explorer/speech-lang";
 import {useLocalProgress} from "@/lib/local-progress/use-local-progress";
@@ -29,7 +28,6 @@ import {learningAmount} from "@/lib/currency/learning-currency";
 /** Topics with their own dedicated multi-activity flow below, instead of
  * the single generic two-option scenario question every other topic in
  * explorerOtherTopics still falls back to. */
-const DEDICATED_OTHER_TOPICS = ["currencies", "scams", "long_term_thinking", "giving", "digital_money", "investing_basics"] as const;
 
 type Copy = {intro:string;listen:string;next:string;success:string;retry:string;coin:string;add:string;remove:string;check:string;count:string;needs:string;food:string;toy:string;save:string;jar:string;spend:string;done:string};
 const fields=(["intro","listen","next","success","retry","coin","add","remove","check","count","needs","food","toy","save","jar","spend","done"] as const);
@@ -49,6 +47,16 @@ const copy=Object.fromEntries(Object.entries(rows).map(([locale,row])=>{
  return [locale,Object.fromEntries(fields.map((field,index)=>[field,values[index]]))];
 })) as Record<Locale,Copy>;
 
+const moneyRepresentations: Partial<Record<string, "cash" | "digital" | "cash digital">> = {
+ money_basics: "cash digital",
+ saving: "cash",
+ currencies: "cash",
+ scams: "cash digital",
+ long_term_thinking: "digital",
+ giving: "cash",
+ junior_isa: "digital",
+};
+
 export function ExplorerInteractiveLesson({topicId,onComplete}:{
  topicId:string;onComplete:()=>void;
 }) {
@@ -57,18 +65,19 @@ export function ExplorerInteractiveLesson({topicId,onComplete}:{
  const locale=isSupportedLocale(requested)?requested:"en";
  const t=copy[locale];
  const [stage,setStage]=useState(0);
+ const [recipient,setRecipient]=useState<"shelter"|"foodbank">("shelter");
  const [finished,setFinished]=useState(false);
+ const [mismatch,setMismatch]=useState(false);
  const [discovered,setDiscovered]=useState<string[]>([]);
  const complete=()=>{
    if(finished)return;
    setFinished(true);
    onComplete();
  };
- const otherTopic=explorerOtherTopics.find(topic=>topic===topicId);
- const scenario=otherTopic?explorerScenario(locale,otherTopic as ExplorerOtherTopic):null;
+ const juniorGuide = topicId === "junior_isa" ? explorerScenario(locale,"junior_isa") : null;
  if(!(["money_basics","needs_wants","saving",...explorerOtherTopics] as string[]).includes(topicId))return null;
- return <section data-explorer-interactive-lesson className="flex flex-col gap-5">
-   <h2 className="text-[1.375rem] font-bold leading-snug sm:text-lg">{t.intro}</h2>
+ return <section data-explorer-interactive-lesson data-money-representations={moneyRepresentations[topicId]} className="flex flex-col gap-5">
+   {topicId!=="money_basics" && topicId!=="saving" && topicId!=="needs_wants" && topicId!=="currencies" && topicId!=="scams" && <h2 className="text-[1.375rem] font-bold leading-snug sm:text-lg">{t.intro}</h2>}
    {topicId==="money_basics" && (() => {
      const m = moneyBasicsLessonCopy[locale];
      const items = [
@@ -76,36 +85,28 @@ export function ExplorerInteractiveLesson({topicId,onComplete}:{
        {id:"banknote", image:"banknote", label:m.banknote, desc:m.banknoteDesc},
        {id:"card", image:"card", label:m.card, desc:m.cardDesc},
      ] as const;
-     if (stage === 0) return <section key="stage-0" data-explorer-discover className="rounded-3xl border border-teal/20 bg-white p-4 md:p-6">
-       <h3 className="text-[1.25rem] font-bold leading-snug sm:text-lg">{m.discoverPrompt}</h3>
-       <ReadAloudButton text={discovered.length ? items.filter(item=>discovered.includes(item.id)).map(item=>`${item.label}. ${item.desc}`).join(" ") : m.discoverPrompt} uiLocale={explorerSpeechLang()} />
-       <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
-         {items.map(item=>
-           <button type="button" key={item.id}
-             aria-pressed={discovered.includes(item.id)}
-             onClick={()=>{setDiscovered(prev=>prev.includes(item.id)?prev:[...prev,item.id]);}}
-             className="flex min-h-40 flex-col items-center justify-center gap-3 rounded-3xl border-4 border-white bg-gradient-to-b from-white to-soft-blue/10 p-5 text-center shadow-md aria-pressed:border-teal aria-pressed:bg-teal/10 focus-visible:outline focus-visible:outline-4 focus-visible:outline-teal">
-             {item.id === "card" ? <Image src="/images/money-quest/money/card.webp" alt="" width={80} height={80} unoptimized className="h-20 w-20 object-contain" /> : <LearningCash kind={item.id === "coin" ? "coin" : "note"}/>}
-             <span className="break-words text-lg font-extrabold leading-snug text-ink">{item.label}</span>
-             {discovered.includes(item.id) && <span className="text-lg leading-relaxed text-ink">{item.desc}</span>}
-           </button>)}
-       </div>
-       <p role="status" aria-live="polite" className="mt-4 text-lg">{discovered.length===items.length?m.continueLabel:""}</p>
-       {discovered.length===items.length &&
-         <button type="button" onClick={()=>setStage(1)} className="mt-3 min-h-12 rounded-full bg-teal px-7 py-3 font-bold text-white shadow-md">{m.continueLabel}</button>}
+     const target=items[[1,0,2][discovered.length]??0]!;
+     const picture=(id:string)=>id==="card"?<Image src="/images/money-quest/money/card.webp" alt="" width={70} height={70}/>:<LearningCash kind={id==="coin"?"coin":"note"}/>;
+     if(stage===0) return <section data-explorer-discover className="rounded-3xl bg-cream p-4 text-center">
+       <ReadAloudButton text={target.label+". "+target.desc} uiLocale={explorerSpeechLang()}/>
+       <div className="mx-auto my-4 flex min-h-24 w-36 items-center justify-center rounded-xl border-2 border-dashed border-teal bg-white" role="img" aria-label={target.label}>{picture(target.id)}</div>
+       <div className="flex flex-wrap justify-center gap-2">{items.map(item=><button type="button" key={item.id} data-match={item.id} aria-label={item.label}
+         className={"min-h-20 min-w-20 rounded-xl border-2 border-teal bg-white p-2" + (mismatch && item.id===target.id ? " outline outline-4 outline-offset-2 outline-teal" : "")}
+         onClick={()=>{if(item.id!==target.id){setMismatch(true);return;}setMismatch(false);setDiscovered([...discovered,item.id]);if(discovered.length===2)setStage(1);}}>
+         {picture(item.id)}</button>)}</div><p role="status">{mismatch && <><span aria-hidden="true" className="inline-flex items-center gap-2">↻ {picture(target.id)}</span><span className="sr-only">{m.retry} {target.label}</span></>}</p>
      </section>;
      if (stage === 1) return <ExplorerCoinCount key="stage-1" target={3} prompt={t.count} coinLabel={t.coin} addLabel={t.add} removeLabel={t.remove}
        checkLabel={t.check} nextLabel={t.next} successMessage={t.success} retryMessage={t.retry}
        onComplete={()=>setStage(2)}/>;
      if (stage === 2) return <ExplorerMiniShop key="stage-2" locale={locale} onComplete={()=>setStage(3)}/>;
-     return <ExplorerPictureChoice
-       key="stage-3" prompt={m.cardPrompt}
-       options={[
-         {id:"bank", label:m.bankAccount, symbol:"🏦", explanation:""},
-         {id:"free", label:m.freeMoney, symbol:"✨", explanation:""},
-       ]}
-       correctId="bank" successMessage={m.success} retryMessage={m.retry}
-       nextLabel={m.next} completeOnCorrect onComplete={complete}/>;
+     if(stage===3) return <ChangeTray locale={locale} onComplete={()=>setStage(4)}/>;
+     return <section data-link-debit className="rounded-3xl bg-cream p-4 text-center">
+       <ReadAloudButton text={m.cardDesc} uiLocale={explorerSpeechLang()}/>
+       <div aria-hidden="true" className="mx-auto w-fit text-3xl">{picture("card")}↓</div>
+       <div className="flex justify-center gap-2"><button type="button" aria-label={m.coin} className="min-h-20 min-w-20 rounded-xl border-2 bg-white" onClick={()=>setMismatch(true)}>{picture("coin")}</button>
+       <button type="button" data-link-account aria-label={m.bankAccount} className="min-h-20 min-w-20 rounded-xl border-2 bg-white px-3 text-2xl" onClick={()=>{setMismatch(false);complete();}}>🏦 {learningAmount(finished?2:3,locale,currencyCode)}</button></div>
+       <p role="status">{finished?"✓":mismatch?"↻":""}<span className="sr-only">{finished?m.success:mismatch?m.retry:""}</span></p>
+     </section>;
    })()}
    {topicId==="needs_wants" && (() => {
      const c = needsWantsLessonCopy[locale];
@@ -123,117 +124,29 @@ export function ExplorerInteractiveLesson({topicId,onComplete}:{
        ]}
        nextLabel={t.next} tryAgainMessage={c.retry} successMessage={c.success}
        onComplete={()=>setStage(1)}/>;
-     if (stage === 1) return <ExplorerPictureChoice
-       // budgetPrompt's "5"/"5"/"10" are monetary amounts (a budget and two
-       // prices), not object counts — give them a currency label instead of
-       // bare digits, same pattern as ExplorerMiniShop's instruction text.
-       key="stage-1" prompt={c.budgetPrompt.replace("10",learningAmount(10,locale,currencyCode)).split("5").join(learningAmount(5,locale,currencyCode))}
-       options={[
-         {id:"ball", label:c.ballChoice, symbol:"⚽", explanation:""},
-         {id:"car", label:c.carChoice, symbol:"🚗", explanation:""},
-       ]}
-       correctId="ball" successMessage={c.success} retryMessage={c.retry}
-       nextLabel={c.next} completeOnCorrect onComplete={complete}/>;
+     return <PicnicBasket locale={locale} onComplete={complete}/>;
    })()}
    {topicId==="saving" && (() => {
-     const c = savingExtraLessonCopy[locale];
-     if (stage === 0) return <ExplorerSavingJar key="stage-0" nextLabel={t.next} onComplete={()=>setStage(1)}/>;
-     if (stage === 1) return <ExplorerPictureChoice
-       key="stage-1" prompt={c.bankPrompt}
-       options={[
-         {id:"bank", label:c.bankChoice, symbol:"🏦", explanation:""},
-         {id:"ground", label:c.groundChoice, symbol:"🍂", explanation:""},
-       ]}
-       correctId="bank" successMessage={c.success} retryMessage={c.retry}
-       nextLabel={c.next} onComplete={()=>setStage(2)}/>;
-     return <ExplorerPictureChoice
-       key="stage-2" prompt={c.choicePrompt}
-       options={[
-         {id:"save", label:c.saveChoice, symbol:"🫙", explanation:""},
-         {id:"spend", label:c.spendChoice, symbol:"🍬", explanation:""},
-       ]}
-       correctId="save" successMessage={c.success} retryMessage={c.retry}
-       nextLabel={c.next} completeOnCorrect onComplete={complete}/>;
+     if(stage===0) return <ExplorerSavingJar key="jar" nextLabel={t.next} onComplete={()=>setStage(1)}/>;
+     return <SaveForLater locale={locale} onComplete={complete}/>;
    })()}
-   {topicId==="currencies" && (() => {
-     const c = currenciesLessonCopy[locale];
-     if (stage === 0) return <ExplorerPictureChoice
-       key="symbol" prompt={c.prompt3}
-       options={[
-         {id:"pound", symbol:"£", label:c.symbolPoundQuestion, explanation:""},
-         {id:"euro", symbol:"€", label:c.symbolPoundWrong, explanation:""},
-       ]}
-       correctId="pound" successMessage={c.success} retryMessage={c.retry}
-       nextLabel={c.next} onComplete={()=>setStage(1)}/>;
-     return <ExplorerPictureChoice
-       key="stage-1"
-       prompt={c.prompt4tripJapan}
-       options={[
-         {id:"yen", label:c.prompt4yen, symbol:"¥", explanation:""},
-         {id:"pound", label:c.prompt4pound, symbol:"£", explanation:""},
-       ]}
-       correctId="yen" successMessage={c.success} retryMessage={c.retry}
-       nextLabel={c.next} completeOnCorrect onComplete={complete}/>;
-   })()}
-   {topicId==="scams" && (() => {
-     const c = safetyLessonCopy[locale];
-     const rounds = [
-       {id:"s0", prompt:c.prompt1, safe:c.safe1, unsafe:c.unsafe1},
-       {id:"s1", prompt:c.prompt2, safe:c.safe2, unsafe:c.unsafe2},
-       {id:"s2", prompt:c.prompt3, safe:c.safe3, unsafe:c.unsafe3},
-       {id:"s3", prompt:c.prompt4, safe:c.safe4, unsafe:c.unsafe4},
-     ];
-     const round = rounds[stage] ?? rounds[rounds.length-1]!;
-     return <ExplorerPictureChoice
-       key={`stage-${stage}`}
-       prompt={round.prompt}
-       options={[
-         {id:"safe", label:round.safe, symbol:"🛡️", explanation:""},
-         {id:"unsafe", label:round.unsafe, symbol:"⚠️", explanation:""},
-       ]}
-       correctId="safe" successMessage={c.success} retryMessage={c.retry}
-       nextLabel={c.next}
-       completeOnCorrect={stage === rounds.length-1}
-       onComplete={stage < rounds.length-1 ? () => setStage(stage+1) : complete}/>;
-   })()}
+   {topicId==="currencies" && <TravelPurse locale={locale} onComplete={complete}/>}
+   {topicId==="scams" && <SafetyPractice locale={locale} onComplete={complete}/>}
    {topicId==="long_term_thinking" && (() => {
      const c = longtermLessonCopy[locale];
-     if (stage === 0) return <ExplorerPictureChoice
-       key="stage-0" prompt={c.prompt1}
-       options={[
-         {id:"save", label:c.goalBike, symbol:"🚲", explanation:""},
-         {id:"spend", label:c.goalSpendNow, symbol:"🍬", explanation:""},
-       ]}
-       correctId="save" successMessage={c.success} retryMessage={c.retry}
-       nextLabel={c.next} onComplete={()=>setStage(1)}/>;
-     if (stage === 1) return <ExplorerSequence
-       key="stage-1" prompt={c.prompt2}
-       steps={[
-         {id:"w1", symbol:"1️⃣", label:c.week1, order:0},
-         {id:"w2", symbol:"2️⃣", label:c.week2, order:1},
-         {id:"w3", symbol:"3️⃣", label:c.week3, order:2},
-         {id:"w4", symbol:"4️⃣", label:c.week4, order:3},
-       ]}
-       nextLabel={t.next} tryAgainMessage={c.retry} successMessage={c.success}
-       onComplete={()=>setStage(2)}/>;
-     if (stage === 2) return <ExplorerPictureChoice
-       key="stage-2" prompt={c.prompt3}
-       options={[
-         {id:"jar", label:c.jarChoice, symbol:"🫙", explanation:""},
-         {id:"pocket", label:c.pocketChoice, symbol:"👖", explanation:""},
-       ]}
-       correctId="jar" successMessage={c.success} retryMessage={c.retry}
-       nextLabel={c.next} onComplete={()=>setStage(3)}/>;
-     return <ExplorerSequence
-       key="stage-3" prompt={c.prompt4}
-       steps={[
-         {id:"p1", symbol:"🎯", label:c.planGoal, order:0},
-         {id:"p2", symbol:"💰", label:c.planSave, order:1},
-         {id:"p3", symbol:"📊", label:c.planCheck, order:2},
-         {id:"p4", symbol:"🏆", label:c.planReach, order:3},
-       ]}
-       nextLabel={t.next} tryAgainMessage={c.retry} successMessage={c.success}
-       completeOnCorrect onComplete={complete}/>;
+     const weeks = [c.week1, c.week2, c.week3, c.week4];
+     return <section data-weekly-saving className="space-y-4 rounded-3xl border-2 border-teal bg-cream p-4 text-center">
+       <ReadAloudButton text={stage < 4 ? weeks[stage] + ". " + c.planSave : c.planReach} uiLocale={explorerSpeechLang()}/>
+       <div aria-hidden="true" className="text-3xl">📅 → 📱 → 🏦 → 🚲</div>
+       <div role="status" className="text-2xl">{weeks[Math.min(stage,3)]} · 🏦 {stage}/4</div>
+       <div aria-hidden="true" className="text-3xl">{"▰".repeat(stage)}{"◯".repeat(4-stage)}</div>
+       {stage < 4 ? <button type="button" data-week-deposit data-digital-deposit aria-label={c.planSave}
+         className="min-h-20 rounded-xl border-2 border-teal bg-white px-5 text-3xl"
+         onClick={()=>setStage(stage+1)}>📱 → 🏦</button> :
+         <button type="button" data-week-goal disabled={finished} aria-label={c.planReach}
+           className="min-h-20 rounded-xl border-2 border-teal bg-white px-5 text-3xl"
+           onClick={complete}>{finished ? "🚲 ✓" : "🏦 → 🚲"}</button>}
+     </section>;
    })()}
    {topicId==="giving" && (() => {
      const c = givingLessonCopy[locale];
@@ -252,76 +165,65 @@ export function ExplorerInteractiveLesson({topicId,onComplete}:{
        ]}
        nextLabel={t.next} tryAgainMessage={c.retry} successMessage={c.remainderMessage}
        onComplete={()=>setStage(1)}/>;
-     if (stage === 1) return <section key="stage-1" className="rounded-3xl border border-teal/20 bg-white p-4 md:p-6">
-       <h3 className="text-xl font-bold">{c.prompt2}</h3>
-       <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-         {[{id:"shelter",label:c.cause1,symbol:"🐾"},{id:"foodbank",label:c.cause2,symbol:"🥫"}].map(option=>
-           <button type="button" key={option.id} onClick={()=>setStage(2)}
-             className="flex min-h-40 flex-col items-center justify-center gap-3 rounded-3xl border-4 border-white bg-gradient-to-b from-white to-soft-blue/10 p-5 text-center shadow-md focus-visible:outline focus-visible:outline-4 focus-visible:outline-teal">
-             <span aria-hidden="true" className="text-6xl">{option.symbol}</span>
-             <span className="break-words text-lg font-extrabold leading-snug text-ink">{option.label}</span>
-           </button>)}
+     const causes = [
+       {id:"shelter", label:c.cause1, symbol:"🐾"},
+       {id:"foodbank", label:c.cause2, symbol:"🥫"},
+     ] as const;
+     if (stage === 1) return <section className="space-y-4 rounded-3xl bg-cream p-4">
+       <ReadAloudButton text={c.prompt2} uiLocale={explorerSpeechLang()}/>
+       <div aria-hidden="true" className="text-center text-4xl">🪙 → ❤️</div>
+       <div className="grid grid-cols-2 gap-4">
+         {causes.map(cause=><button type="button" key={cause.id} aria-label={cause.label}
+           onClick={()=>{setRecipient(cause.id);setStage(2);}}
+           className="min-h-24 rounded-2xl border-2 border-teal bg-white text-5xl">
+           {cause.symbol}
+         </button>)}
        </div>
      </section>;
-     return <ExplorerPictureChoice
-       key="stage-2" prompt={c.prompt3}
-       options={[
-         {id:"send", label:c.sendChoice, symbol:"📲", explanation:""},
-         {id:"close", label:c.closeChoice, symbol:"❌", explanation:""},
-       ]}
-       correctId="send" successMessage={c.success} retryMessage={c.retry}
-       nextLabel={c.next} completeOnCorrect onComplete={complete}/>;
-   })()}
-   {topicId==="digital_money" && (() => {
-     const c = digitalMoneyLessonCopy[locale];
-     // Used to open on ExplorerMiniShop ("buy an apple, pick coins,
-     // banknote or card"), but that's the exact same shop activity
-     // money_basics already teaches — removed as a duplicate (see
-     // money-quest duplicate-activity audit) rather than re-teaching
-     // "three ways to pay" a second time in a lesson whose own topic
-     // is specifically where DIGITAL money comes from.
-     return <ExplorerPictureChoice
-       key="stage-0" prompt={c.prompt1}
-       options={[
-         {id:"sameWay", label:c.sameWay, symbol:"⬇️", explanation:""},
-         {id:"fromNowhere", label:c.fromNowhere, symbol:"❓", explanation:""},
-       ]}
-       correctId="sameWay" successMessage={c.success} retryMessage={c.retry}
-       nextLabel={c.next} completeOnCorrect onComplete={complete}/>;
+     const cause = causes.find(option=>option.id===recipient)!;
+     return <section data-gift-recipient={recipient} className="space-y-4 rounded-3xl border-2 border-teal bg-cream p-4 text-center">
+       <ReadAloudButton text={finished ? c.success : c.sendChoice} uiLocale={explorerSpeechLang()}/>
+       <div role="status" aria-atomic="true" className="flex items-center justify-evenly rounded-2xl bg-white p-4 text-4xl">
+         <span aria-hidden="true">👛 {finished ? "✓" : "🪙"}</span>
+         <span aria-hidden="true">→</span>
+         <span aria-hidden="true">{cause.symbol} {finished && "🪙"}</span>
+         <span className="sr-only">{cause.label}. {finished ? c.success : c.sendChoice}</span>
+       </div>
+       <button type="button" disabled={finished} aria-label={c.sendChoice} onClick={complete}
+         className="min-h-14 min-w-24 rounded-2xl bg-teal text-3xl text-white">
+         {finished ? "✓" : "🪙 →"}
+       </button>
+     </section>;
    })()}
    {topicId==="investing_basics" && (() => {
      const c = investingLessonCopy[locale];
-     if (stage === 0) return <ExplorerSequence
-       key="stage-0" prompt={c.prompt1}
-       steps={[
-         {id:"seed", symbol:"seed", label:c.seed, order:0},
-         {id:"sprout", symbol:"sprout", label:c.sprout, order:1},
-         {id:"bud", symbol:"bud", label:c.bud, order:2},
-         {id:"flower", symbol:"flower", label:c.flower, order:3},
-       ]}
-       nextLabel={t.next} tryAgainMessage={c.retry} successMessage={c.success}
-       onComplete={()=>setStage(1)}/>;
-     if (stage === 1) return <ExplorerPictureChoice
-       key="stage-1" prompt={c.prompt2}
-       options={[
-         {id:"investing", label:c.investingChoice, symbol:"📈", explanation:""},
-         {id:"saving", label:c.savingChoice, symbol:"🫙", explanation:""},
-       ]}
-       correctId="investing" successMessage={c.success} retryMessage={c.retry}
-       nextLabel={c.next} onComplete={()=>setStage(2)}/>;
-     return <ExplorerPictureChoice
-       key="stage-2" prompt={c.prompt3}
-       options={[
-         {id:"updown", label:c.upOrDown, symbol:"📉", explanation:""},
-         {id:"alwaysup", label:c.alwaysUp, symbol:"📈", explanation:""},
-       ]}
-       correctId="updown" successMessage={c.success} retryMessage={c.retry}
-       nextLabel={c.next} completeOnCorrect onComplete={complete}/>;
+     const amount = stage === 0 ? 3 : stage === 1 ? 4 : 2;
+     return <section data-investment-practice className="space-y-4 rounded-3xl border-2 border-teal bg-cream p-4 text-center">
+       <ReadAloudButton text={stage === 0 ? c.investingChoice : c.upOrDown} uiLocale={explorerSpeechLang()}/>
+       <div className="rounded-xl bg-white p-3 text-2xl" aria-label={c.savingChoice}>🫙 · 🪙🪙🪙</div>
+       <div role="status" className="rounded-xl bg-white p-3 text-2xl">
+         <span className="sr-only">{c.investingChoice}</span>
+         <span aria-hidden="true">{["🌰","🌱","🌿"][stage]} · </span>
+         <span data-practice-value={amount}>{stage === 1 ? "↑ " : stage === 2 ? "↓ " : ""}<span className="sr-only">{amount}</span><span aria-hidden="true">{"🪙".repeat(amount)}</span></span>
+       </div>
+       <button type="button" data-investment-next disabled={finished} aria-label={c.next}
+         className="min-h-20 min-w-24 rounded-xl border-2 border-teal bg-white text-3xl"
+         onClick={()=>{if(stage < 2)setStage(stage+1);else complete();}}>
+         {stage < 2 ? "📅 →" : "✓"}
+       </button>
+     </section>;
    })()}
-   {scenario && otherTopic && !(DEDICATED_OTHER_TOPICS as readonly string[]).includes(otherTopic) && <ExplorerPictureChoice prompt={scenario.prompt}
-     options={[{id:"yes",label:scenario.correct,symbol:scenario.correctSymbol,explanation:""},{id:"no",label:scenario.wrong,symbol:scenario.wrongSymbol,explanation:""}]}
-     correctId="yes" successMessage={t.success} retryMessage={t.retry}
-     nextLabel={t.next} completeOnCorrect onComplete={complete}/>}
+   {juniorGuide && <section data-guided-saving className="space-y-4 rounded-3xl border-2 border-teal bg-cream p-4 text-center">
+     <ReadAloudButton text={stage===0 ? juniorGuide.prompt : juniorGuide.correct} uiLocale={explorerSpeechLang()}/>
+     <div aria-hidden="true" className="text-3xl">🧒 → 🧑‍🤝‍🧑 → 🏦</div>
+     {stage===0 ? <button type="button" data-invite-adult aria-label={juniorGuide.correct}
+       className="min-h-20 min-w-24 rounded-xl border-2 border-teal bg-white text-3xl" onClick={()=>setStage(1)}>🧑‍🤝‍🧑 ＋</button> :
+       <div className="space-y-3"><div role="status">{juniorGuide.correct} ✓</div>
+         <button type="button" data-family-deposit disabled={finished} aria-label={longtermLessonCopy[locale].planSave}
+           className="min-h-20 min-w-24 rounded-xl border-2 border-teal bg-white text-3xl"
+           onClick={complete}>{finished ? "🏦 🪙 ✓" : "🪙 → 🏦"}</button>
+       </div>}
+   </section>}
    {finished&&<p role="status" className="rounded-xl bg-teal/10 p-4 text-xl font-bold">{t.done}</p>}
  </section>;
 }

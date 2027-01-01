@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
 import { Link } from "@/i18n/navigation";
 import { REGIONAL_LOCALES, type Locale } from "@/i18n/config";
 import { shuffleArray } from "@/lib/answer-order";
@@ -83,6 +84,7 @@ function AssistantPresets({ lessonId, locale, ready, busy, status, setReady, set
   setStatus: (value: AssistantStatus | null) => void;
 }) {
   const t = useTranslations("lessonAssistant");
+  const ta11y = useTranslations("a11y");
   const privacyId = useId();
   const active = useRef<AbortController | null>(null);
   const [answer, setAnswer] = useState<Answer | null>(null);
@@ -103,6 +105,12 @@ function AssistantPresets({ lessonId, locale, ready, busy, status, setReady, set
     setPicked(null);
     setAnswer({ text: hint, challenge: null });
   }
+
+  // Avoids a one-tick flash of "unsupported" in browsers that do
+  // support speech: isSupported starts false until the hook's mount
+  // effect runs, same reasoning as ReadAloudButton's own checked gate.
+  const [speechChecked, setSpeechChecked] = useState(false);
+  useEffect(() => { setSpeechChecked(true); }, []);
 
   async function ask(action: AssistantAction) {
     if (!ready || active.current) return;
@@ -156,14 +164,16 @@ function AssistantPresets({ lessonId, locale, ready, busy, status, setReady, set
     : [t(usingLocalHints ? "localPrivacy" : "privacy"), ...shortcuts.map(({ action }) => t(action))].join("\n");
 
   return (
-    <div className="min-w-0 space-y-sm break-words" data-lesson-assistant>
+    <Card variant="activity" className="mt-2xs min-w-0 space-y-sm break-words" data-lesson-assistant>
       <p id={privacyId} className="text-sm text-ink/80">{t(usingLocalHints ? "localPrivacy" : "privacy")}</p>
-      {isSupported && (ready || usingLocalHints) && (
+      {(ready || usingLocalHints) && (isSupported ? (
         <Button type="button" size="large" variant="secondary"
           onClick={() => isSpeaking ? stop() : speak(narration)}>
           <span aria-hidden="true">🔊</span>{isSpeaking ? t("stop") : t("listen")}
         </Button>
-      )}
+      ) : speechChecked ? (
+        <p role="status" className="text-sm text-ink/60">{ta11y("readAloudUnsupportedLabel")}</p>
+      ) : null)}
       {(ready || usingLocalHints) && (
         <div className="grid gap-2xs">
           {shortcuts.map(({ action, icon }) => (
@@ -201,6 +211,6 @@ function AssistantPresets({ lessonId, locale, ready, busy, status, setReady, set
           {t("report")}
         </Link>
       )}
-    </div>
+    </Card>
   );
 }
