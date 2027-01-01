@@ -1,5 +1,6 @@
 "use client";
 
+import { demandDecisions } from "@/content/entrepreneur-quest/demand-decisions";
 import { explorerPitchChoices } from "@/content/entrepreneur-quest/explorer-pitch-copy";
 
 import { useState, type ReactNode } from "react";
@@ -159,14 +160,29 @@ export default function EntrepreneurQuestBuildPage() {
           )}
 
           {stage.id === "research-demand" && (
-            <MarketDetectiveStage
-              stepIndex={missionStepIndex}
-              currencyCode={progressState.currencyCode}
-              uiLocale={uiLocale}
-              isExplorer={progressState.ageBand === "explorer"}
-              onChoose={(eventId, choiceKey) => recordDecision(eventId, choiceKey)}
-              onFinishStage={goToNextStage}
-            />
+            progressState.ageBand === "builder" || progressState.ageBand === "strategist" ? (
+              <MissionStage
+                stageId={stage.id}
+                eventIds={["market-detective-reflection"]}
+                decision={(demandDecisions[uiLocale as Locale] ?? demandDecisions.en)[progressState.ageBand]}
+                stepIndex={0}
+                currencyCode={progressState.currencyCode}
+                uiLocale={uiLocale}
+                isExplorer={false}
+                onChoose={recordDecision}
+                onAdvanceStep={() => {}}
+                onFinishStage={goToNextStage}
+              />
+            ) : (
+              <MarketDetectiveStage
+                stepIndex={missionStepIndex}
+                currencyCode={progressState.currencyCode}
+                uiLocale={uiLocale}
+                isExplorer={progressState.ageBand === "explorer"}
+                onChoose={(eventId, choiceKey) => recordDecision(eventId, choiceKey)}
+                onFinishStage={goToNextStage}
+              />
+            )
           )}
 
           {stage.id === "test-the-idea" && stage.missionEventIds && (
@@ -1098,6 +1114,7 @@ function CoinPileComparison({
 function MissionStage({
   stageId,
   eventIds,
+  decision,
   stepIndex,
   currencyCode,
   uiLocale,
@@ -1108,6 +1125,7 @@ function MissionStage({
 }: {
   stageId: string;
   eventIds: string[];
+  decision?: Pick<MissionRound, "situation" | "choices">;
   stepIndex: number;
   currencyCode: string;
   uiLocale: string;
@@ -1122,8 +1140,8 @@ function MissionStage({
 
   if (!eventId) return null;
 
-  const situation = t(`entrepreneurQuest.decisionEvents.${eventId}.situation`);
-  const choices = t.raw(`entrepreneurQuest.decisionEvents.${eventId}.choices`) as MissionRound["choices"];
+  const situation = decision?.situation ?? t(`entrepreneurQuest.decisionEvents.${eventId}.situation`);
+  const choices = decision?.choices ?? t.raw(`entrepreneurQuest.decisionEvents.${eventId}.choices`) as MissionRound["choices"];
   const round = toMissionRound(eventId, situation, choices);
   const isLastEvent = stepIndex === eventIds.length - 1;
 
