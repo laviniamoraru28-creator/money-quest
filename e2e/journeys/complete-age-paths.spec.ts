@@ -1,3 +1,4 @@
+import { demandDecisions, demandEvidenceLabels } from "../../src/content/entrepreneur-quest/demand-decisions";
 import { completeExplorerMoneyBasics } from "../fixtures/explorer-money-basics";
 import {openBuilderTask} from '../fixtures/builder-scenes';
 import englishMessages from '../../messages/en.json';
@@ -282,8 +283,31 @@ for(const band of ['explorer','builder','strategist'] as const)test(`${band}: co
    await expect(main.getByRole('heading', {level:1})).toHaveText(enEntrepreneurStages[stage].title);
    if (band === 'builder') await openBuilderTask(page, stage);
    await expect(save).toHaveCount(0);
-   const choices = englishMessages.entrepreneurQuest.decisionEvents[event].choices;
-   const choice = Object.values(choices)[0]!;
+   const demand = stage === 'research-demand' && band !== 'explorer' ? demandDecisions.en[band] : undefined;
+   if (demand && band !== 'explorer') {
+    const other = demandDecisions.en[band === 'builder' ? 'strategist' : 'builder'];
+    await expect(main.getByText(demand.situation, {exact:true})).toBeVisible();
+    await expect(main.getByRole('button', {name:other.choices[0]!.label, exact:true})).toHaveCount(0);
+    const evidence = main.locator(`[data-demand-evidence="${band}"]`);
+    const [first, second] = demandEvidenceLabels.en[band];
+    if (band === 'builder') {
+     await expect(evidence.getByRole('listitem').filter({hasText:first})).toContainText('5');
+     await expect(evidence.getByRole('listitem').filter({hasText:second})).toContainText('3');
+    } else {
+     await expect(evidence.getByRole('img', {name:`${first}: 9 / 10`})).toBeVisible();
+     await expect(evidence.getByRole('img', {name:`${second}: 12 / 30`})).toBeVisible();
+    }
+    const alternate = demand.choices[band === 'builder' ? 1 : 0]!;
+    await main.getByRole('button', {name:alternate.label, exact:true}).click();
+    await expect(main.getByText(alternate.consequence, {exact:true})).toBeVisible();
+    await page.reload();
+    await expect(main.getByRole('heading', {level:1})).toHaveText(enEntrepreneurStages[stage].title);
+    if (band === 'builder') await openBuilderTask(page, stage);
+    await expect(evidence).toBeVisible();
+    await expect(save).toHaveCount(0);
+   }
+   const choice = demand?.choices[band === 'strategist' ? 1 : 0]
+    ?? englishMessages.entrepreneurQuest.decisionEvents[event].choices[0]!;
    await main.getByRole('button', {name:choice.label, exact:true}).click();
    await expect(main.getByText(choice.consequence, {exact:true})).toBeVisible();
    await save.click();
